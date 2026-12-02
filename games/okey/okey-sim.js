@@ -150,25 +150,34 @@
     // counts, so one memo serves a whole turn's worth of questions.
     // ---------------------------------------------------------------
     const EMPTY = { s: 0, meld: null, rest: null };
+    // the memo key: the counts as two numbers, a face to a base-3 digit (no
+    // face has more than two tiles: two copies, or the two false jokers on
+    // the okey's face), the red and yellow half and the blue and black half,
+    // kept up to date as tiles are taken, plus the okeys (at most two)
+    const DIGIT = [];
+    for (let i = 0; i < 52; i++) DIGIT.push(3 ** (25 - (i % 26)));
     function search(cnt, w, pts, memo, bias) {
-        let f = 0;
+        let a = 0, b = 0;
+        for (let i = 0; i < 52; i++) if (i < 26) a += cnt[i] * DIGIT[i]; else b += cnt[i] * DIGIT[i];
+        return find(cnt, w, pts, memo, bias, a, b, 0);
+    }
+    function find(cnt, w, pts, memo, bias, a, b, f) {
         while (f < 52 && !cnt[f]) f++;
         if (f === 52) return EMPTY;
-        // the key: the counts from f on, four to a digit, and the okeys
-        let a = 0, b = 0;
-        for (let i = f; i < 26; i++) a = a * 4 + cnt[i];
-        for (let i = Math.max(f, 26); i < 52; i++) b = b * 4 + cnt[i];
-        const key = a + ':' + b + ':' + w;
-        const hit = memo.get(key);
+        let row = memo.get(a);
+        if (!row) { row = new Map(); memo.set(a, row); }
+        const key = b * 4 + w;
+        const hit = row.get(key);
         if (hit) return hit;
         const c = (f / 13) | 0, n = f % 13 + 1;
         cnt[f]--;
-        const skip = search(cnt, w, pts, memo, bias);
+        const skip = f < 26 ? find(cnt, w, pts, memo, bias, a - DIGIT[f], b, f) : find(cnt, w, pts, memo, bias, a, b - DIGIT[f], f);
         cnt[f]++;
         let best = { s: skip.s, meld: null, rest: skip };
         const consider = (meld, score, wUsed) => {
-            for (const x of meld) if (x >= 0) cnt[x]--;
-            const r = search(cnt, w - wUsed, pts, memo, bias);
+            let a2 = a, b2 = b;
+            for (const x of meld) if (x >= 0) { cnt[x]--; if (x < 26) a2 -= DIGIT[x]; else b2 -= DIGIT[x]; }
+            const r = find(cnt, w - wUsed, pts, memo, bias, a2, b2, f);
             for (const x of meld) if (x >= 0) cnt[x]++;
             const s = r.s + score;
             if (s > best.s + 1e-9) best = { s, meld: meld.slice(), rest: r };
@@ -223,7 +232,7 @@
             };
             down(13, w, [f]);
         }
-        memo.set(key, best);
+        row.set(key, best);
         return best;
     }
     function meldsOf(r) { const out = []; for (let x = r; x && x.rest; x = x.rest) if (x.meld) out.push(x.meld); return out; }
