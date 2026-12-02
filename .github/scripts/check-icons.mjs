@@ -98,8 +98,8 @@ section('the helper');
         const win = {};
         vm.runInNewContext(block[0] + '\nwindow.icon = icon; window.iconName = iconName;', { window: win });
         const t = win.icon('trophy');
-        expect(/^<svg class="px-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="\/src\/icons\/icons\.svg#i-trophy"\/><\/svg>$/.test(t),
-            'icon(\'trophy\') is one sized, hidden <svg> using the sprite by absolute path', t);
+        expect(/^<svg class="px-icon" width="16" height="16" aria-hidden="true" focusable="false"><use href="#i-trophy"\/><\/svg>$/.test(t),
+            'icon(\'trophy\') is one sized, hidden <svg> using the inlined sprite by local id', t);
         expect(win.icon('no-such-thing').includes('#i-unknown'), 'an unknown name is the generic icon, never an empty box');
         expect(win.icon('', { fallback: 'gamepad' }).includes('#i-gamepad'), 'and a caller can pick the fallback');
         expect(!/[<>"]/.test(win.iconName('"><img src=x onerror=alert(1)>')), 'a hostile name cannot escape the markup');

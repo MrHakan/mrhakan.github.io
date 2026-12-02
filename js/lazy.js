@@ -111,8 +111,30 @@ function icon(name, o) {
     const l = o.label && String(o.label).replace(/[&"<]/g, c => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;' })[c]);
     return '<svg class="px-icon' + (s > 16 ? ' px-' + s : '') + '" width="' + s + '" height="' + s + '"'
         + (l ? ' role="img" aria-label="' + l + '"' : ' aria-hidden="true"')
-        + ' focusable="false"><use href="' + ICON_SPRITE + '#i-' + iconName(name, o.fallback) + '"/></svg>';
+        + ' focusable="false"><use href="#i-' + iconName(name, o.fallback) + '"/></svg>';
 }
 window.icon = icon;
 window.iconName = iconName;
 // ---- end icons ----
+
+// The sprite goes into the page once, and every icon points at it with a
+// local #i-name. An external <use href="/src/icons/icons.svg#..."> would be
+// a subresource the window's load event waits for, and on a slow machine
+// that load never came. A fetch does not hold up load; icons that are drawn
+// before it lands fill in the moment the symbols appear.
+(function loadIconSprite() {
+    if (document.getElementById('px-sprite')) return;
+    const put = text => {
+        if (document.getElementById('px-sprite')) return;
+        const box = document.createElement('div');
+        box.id = 'px-sprite';
+        box.setAttribute('aria-hidden', 'true');
+        box.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+        box.innerHTML = text;
+        document.body.prepend(box);
+    };
+    fetch(ICON_SPRITE).then(r => r.ok ? r.text() : Promise.reject(new Error('sprite ' + r.status))).then(text => {
+        if (document.body) put(text);
+        else document.addEventListener('DOMContentLoaded', () => put(text), { once: true });
+    }).catch(() => { /* icons stay blank squares; nothing else depends on them */ });
+})();

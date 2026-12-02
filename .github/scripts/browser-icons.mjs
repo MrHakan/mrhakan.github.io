@@ -87,7 +87,7 @@ const iconsIn = (p, scope) => p.evaluate(async scope => {
     const ids = all.map(s => (s.querySelector('use') || { getAttribute: () => '' }).getAttribute('href') || '');
     window.__spriteIds = window.__spriteIds || await fetch('/src/icons/icons.svg').then(r => r.text())
         .then(t => [...t.matchAll(/<symbol id="([\w-]+)"/g)].map(m => m[1]));
-    const missing = ids.filter(h => !/^\/src\/icons\/icons\.svg#/.test(h) || !window.__spriteIds.includes(h.split('#')[1]));
+    const missing = ids.filter(h => !/^#i-/.test(h) || !window.__spriteIds.includes(h.split('#')[1]));
     const shown = all.filter(s => { const r = s.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
     const sizes = [...new Set(shown.map(s => Math.round(s.getBoundingClientRect().width / (window.devicePixelRatio || 1) * (window.devicePixelRatio || 1))))];
     // the <use> resolved: its shadow tree has the symbol's paths, with a size
@@ -172,6 +172,13 @@ let desk;
     await p.waitForFunction(() => { const m = document.getElementById('start-menu'); return !m || getComputedStyle(m).display === 'none' || m.classList.contains('hidden'); }, null, { timeout: 5000 });
 
     expect(spriteRequests === 1, 'the sprite is one request, not one per icon', spriteRequests + ' request(s) for the page');
+    const wiring = await p.evaluate(() => ({
+        boxes: document.querySelectorAll('#px-sprite').length,
+        symbols: document.querySelectorAll('#px-sprite symbol').length,
+        external: [...document.querySelectorAll('use')].map(u => u.getAttribute('href') || '').filter(h => !h.startsWith('#')).slice(0, 3),
+    }));
+    expect(wiring.boxes === 1 && wiring.symbols > 100, 'the sprite is inlined into the page exactly once', JSON.stringify(wiring));
+    expect(!wiring.external.length, 'and no <use> points at an external file, which would hold up the load event', wiring.external.join(' '));
 }
 
 // ===================================================================
