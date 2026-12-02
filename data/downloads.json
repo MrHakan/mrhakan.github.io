@@ -1,0 +1,187 @@
+{
+  "user": "MrHakan",
+  "total": 742,
+  "updated": "seed",
+  "repos": [
+    {
+      "name": "Minecraft-Client",
+      "downloads": 369,
+      "releases": 40,
+      "latest": {
+        "tag": "v2.0.13",
+        "url": "https://github.com/MrHakan/Minecraft-Client/releases/tag/v2.0.13",
+        "published": "2026-10-10T14:56:38Z"
+      }
+    },
+    {
+      "name": "FTPortal",
+      "downloads": 93,
+      "releases": 16,
+      "latest": {
+        "tag": "build-43",
+        "url": "https://github.com/MrHakan/FTPortal/releases/tag/build-43",
+        "published": "2026-09-30T01:25:53Z"
+      }
+    },
+    {
+      "name": "deadlock-modkit",
+      "downloads": 90,
+      "releases": 13,
+      "latest": {
+        "tag": "v0.5.3",
+        "url": "https://github.com/MrHakan/deadlock-modkit/releases/tag/v0.5.3",
+        "published": "2026-12-02T03:39:30Z"
+      }
+    },
+    {
+      "name": "FolderLens",
+      "downloads": 90,
+      "releases": 10,
+      "latest": {
+        "tag": "v4.0.0",
+        "url": "https://github.com/MrHakan/FolderLens/releases/tag/v4.0.0",
+        "published": "2026-09-24T20:36:03Z"
+      }
+    },
+    {
+      "name": "TurjHack",
+      "downloads": 26,
+      "releases": 1,
+      "latest": {
+        "tag": "release",
+        "url": "https://github.com/MrHakan/TurjHack/releases/tag/release",
+        "published": "2020-11-10T15:43:00Z"
+      }
+    },
+    {
+      "name": "chart-symbols",
+      "downloads": 15,
+      "releases": 5,
+      "latest": {
+        "tag": "android-v0.5.0",
+        "url": "https://github.com/MrHakan/chart-symbols/releases/tag/android-v0.5.0",
+        "published": "2026-09-18T17:27:10Z"
+      }
+    },
+    {
+      "name": "ERP-Account-Switcher",
+      "downloads": 13,
+      "releases": 7,
+      "latest": {
+        "tag": "v2.1.2",
+        "url": "https://github.com/MrHakan/ERP-Account-Switcher/releases/tag/v2.1.2",
+        "published": "2026-09-19T10:51:32Z"
+      }
+    },
+    {
+      "name": "bonded-store",
+      "downloads": 12,
+      "releases": 3,
+      "latest": {
+        "tag": "v1.0.0",
+        "url": "https://github.com/MrHakan/bonded-store/releases/tag/v1.0.0",
+        "published": "2026-09-06T09:24:07Z"
+      }
+    },
+    {
+      "name": "wow-nested",
+      "downloads": 12,
+      "releases": 4,
+      "latest": {
+        "tag": "v1.2.1",
+        "url": "https://github.com/MrHakan/wow-nested/releases/tag/v1.2.1",
+        "published": "2026-11-13T22:14:14Z"
+      }
+    },
+    {
+      "name": "termux-aify",
+      "downloads": 9,
+      "releases": 4,
+      "latest": {
+        "tag": "v0.3.0",
+        "url": "https://github.com/MrHakan/termux-aify/releases/tag/v0.3.0",
+        "published": "2026-09-04T14:32:10Z"
+      }
+    },
+    {
+      "name": "lsaffe",
+      "downloads": 8,
+      "releases": 17,
+      "latest": {
+        "tag": "v0.1.93",
+        "url": "https://github.com/MrHakan/lsaffe/releases/tag/v0.1.93",
+        "published": "2026-10-04T21:59:20Z"
+      }
+    },
+    {
+      "name": "gdpi-tray",
+      "downloads": 3,
+      "releases": 1,
+      "latest": {
+        "tag": "v1.0.0",
+        "url": "https://github.com/MrHakan/gdpi-tray/releases/tag/v1.0.0",
+        "published": "2026-10-26T10:51:58Z"
+      }
+    },
+    {
+      "name": "meridian-flow",
+      "downloads": 1,
+      "releases": 1,
+      "latest": {
+        "tag": "v0.1.0",
+        "url": "https://github.com/MrHakan/meridian-flow/releases/tag/v0.1.0",
+        "published": "2026-10-20T05:54:51Z"
+      }
+    },
+    {
+      "name": "netscope",
+      "downloads": 1,
+      "releases": 1,
+      "latest": {
+        "tag": "v0.3.0",
+        "url": "https://github.com/MrHakan/netscope/releases/tag/v0.3.0",
+        "published": "2026-09-20T23:16:37Z"
+      }
+    },
+    {
+      "name": "command-forge",
+      "downloads": 0,
+      "releases": 1,
+      "latest": {
+        "tag": "v0.5.0",
+        "url": "https://github.com/MrHakan/command-forge/releases/tag/v0.5.0",
+        "published": "2026-10-13T18:53:03Z"
+      }
+    },
+    {
+      "name": "desknest",
+      "downloads": 0,
+      "releases": 1,
+      "latest": {
+        "tag": "release",
+        "url": "https://github.com/MrHakan/desknest/releases/tag/release",
+        "published": "2026-09-08T12:31:45Z"
+      }
+    },
+    {
+      "name": "focusar",
+      "downloads": 0,
+      "releases": 3,
+      "latest": {
+        "tag": "v0.2-build.3",
+        "url": "https://github.com/MrHakan/focusar/releases/tag/v0.2-build.3",
+        "published": "2026-10-05T17:27:28Z"
+      }
+    },
+    {
+      "name": "WorldForge",
+      "downloads": 0,
+      "releases": 5,
+      "latest": {
+        "tag": "v5.5.0",
+        "url": "https://github.com/MrHakan/WorldForge/releases/tag/v5.5.0",
+        "published": "2026-11-01T11:41:16Z"
+      }
+    }
+  ]
+}

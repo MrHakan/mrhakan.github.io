@@ -1063,6 +1063,7 @@ function siteSearchIndex() {
         ['pong', 'game', () => openPong(), 'tennis arcade'],
         ['which track are you?', 'game', () => openQuiz(), 'quiz personality test'],
         ['trophy room', 'game', () => startMenuAction('trophies'), 'trophies achievements unlocks records high scores best time played share'],
+        ['downloads 98', 'program', () => startMenuAction('downloads'), 'downloads releases download apps exe installer get latest version github stats'],
         ['install mrhakan 98', 'program', () => installSite(), 'install app pwa desktop home screen offline'],
         ['magic 8-ball', 'toy', () => openMagic8Ball(), 'fortune answers'],
         ['visitor poll', 'toy', () => openPoll(), 'vote survey'],
