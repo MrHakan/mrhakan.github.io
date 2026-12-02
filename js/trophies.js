@@ -62,7 +62,7 @@
     // itself saved, as [label, value] pairs, nothing if it saved nothing.
     const SHELVES = [
         {
-            id: 'wizardz', name: 'wizardz 98', icon: '🧙', open: 'wizardz',
+            id: 'wizardz', name: 'wizardz 98', icon: 'wizard', open: 'wizardz',
             has: /^wizardz/, windows: /^wizardz|^customise wizard/,
             records() {
                 const av = obj(json('mrhakan98-wizardz-avatar'));
@@ -70,7 +70,7 @@
             }
         },
         {
-            id: 'dungeonz', name: 'dungeonz 98', icon: '🕯️', open: 'dungeonz',
+            id: 'dungeonz', name: 'dungeonz 98', icon: 'candle', open: 'dungeonz',
             has: /^dungeonz/, windows: /^dungeonz/,
             records() {
                 const m = obj(json('mrhakan98-dungeonz-meta'));
@@ -81,7 +81,7 @@
             }
         },
         {
-            id: 'trailz', name: 'trailz 98', icon: '🏍️', open: 'trailz',
+            id: 'trailz', name: 'trailz 98', icon: 'motorbike', open: 'trailz',
             has: /^trailz/, windows: /^trailz/,
             records() {
                 const m = obj(json('mrhakan98-trailz-meta'));
@@ -90,7 +90,7 @@
             }
         },
         {
-            id: 'blastz', name: 'blastz 98', icon: '💥', open: 'blastz',
+            id: 'blastz', name: 'blastz 98', icon: 'explosion', open: 'blastz',
             has: /^blastz/, windows: /^blastz/,
             records() {
                 const m = obj(json('mrhakan98-blastz-meta'));
@@ -99,7 +99,7 @@
             }
         },
         {
-            id: 'brawlz', name: 'brawlz 98', icon: '⚔️', open: 'brawlz',
+            id: 'brawlz', name: 'brawlz 98', icon: 'swords', open: 'brawlz',
             has: /^brawlz/, windows: /^brawlz/,
             records() {
                 const m = obj(json('mrhakan98-rift-record'));
@@ -108,7 +108,7 @@
             }
         },
         {
-            id: 'tankz', name: 'tankz 98', icon: '🪖', open: 'tankz',
+            id: 'tankz', name: 'tankz 98', icon: 'helmet', open: 'tankz',
             has: /^tankz/, windows: /^tankz/,
             records() {
                 const m = obj(json('mrhakan98-tankz-meta'));
@@ -117,7 +117,7 @@
             }
         },
         {
-            id: 'echoes', name: 'echoes of the tide', icon: '🌊', open: 'echoes',
+            id: 'echoes', name: 'echoes of the tide', icon: 'wave', open: 'echoes',
             has: /^echoes/, windows: /^echoes/,
             records() {
                 const d = obj(json('ECHOES_OF_THE_TIDE_SAVE'));
@@ -128,7 +128,7 @@
             }
         },
         {
-            id: 'jokerz', name: 'jokerz 98', icon: '🃏', open: 'jokerz',
+            id: 'jokerz', name: 'jokerz 98', icon: 'cards', open: 'jokerz',
             has: /^jokerz/, windows: /^jokerz/,
             records() {
                 const r = obj(json('jokerz98-run'));
@@ -137,7 +137,7 @@
             }
         },
         {
-            id: 'trollproblem', name: 'sir, we have a troll problem', icon: '🛡️', open: 'trollproblem',
+            id: 'trollproblem', name: 'sir, we have a troll problem', icon: 'shield', open: 'trollproblem',
             has: /^troll_/, windows: /troll problem/,
             records() {
                 const m = obj(json('trollproblem-meta-v2'));
@@ -147,7 +147,7 @@
             }
         },
         {
-            id: 'becomeuser', name: 'become user', icon: '🖥️', open: 'becomeuser',
+            id: 'becomeuser', name: 'become user', icon: 'computer', open: 'becomeuser',
             has: /^become_user/, windows: /^become user/,
             records() {
                 const m = obj(json('becomeuser-meta-v1'));
@@ -156,7 +156,7 @@
             }
         },
         {
-            id: 'ageoftroll', name: 'age of troll', icon: '🏰', open: 'ageoftroll',
+            id: 'ageoftroll', name: 'age of troll', icon: 'castle', open: 'ageoftroll',
             has: /^aot-/, windows: /age of troll/,
             records() {
                 const m = obj(json('mrhakan98-ageoftroll-meta'));
@@ -165,7 +165,7 @@
             }
         },
         {
-            id: 'classics', name: '2000s classics', icon: '🀄',
+            id: 'classics', name: '2000s classics', icon: 'tile',
             has: /^(okey|kartz|tavla|popz|lavatide|goldclaw|pizzashift|learntoglide|blockroll|deepdrill|battleship)(_|$)/,
             windows: /^(okey|kartz|tavla|popz|lava & tide|gold claw|pizza shift|learn to glide|block roll|deep drill|battleship) 98$/,
             records() {
@@ -183,7 +183,7 @@
             }
         },
         {
-            id: 'arcade', name: 'the arcade', icon: '🕹️',
+            id: 'arcade', name: 'the arcade', icon: 'joystick',
             has: /^(snake10|pong|minesweeper|solitaire|ttt|rps|hangman|simon|g2048|tetris|breakout|whack)$/,
             windows: /^(snake|pong|minesweeper|solitaire|tic tac toe|rock paper scissors|hangman|simon|2048|tetris|breakout|whack a troll)$/,
             records() {
@@ -193,7 +193,7 @@
             }
         },
         {
-            id: 'playground', name: 'the playground', icon: '🧩',
+            id: 'playground', name: 'the playground', icon: 'puzzle',
             has: /^playground/, windows: /^$/,
             records() {
                 const games = playgroundRecords();
@@ -202,13 +202,13 @@
             }
         },
         {
-            id: 'toys', name: 'toys and the old web', icon: '🧸',
+            id: 'toys', name: 'toys and the old web', icon: 'teddy',
             has: /^(adopted|petted|neko|blinkie|stamps|awards|directory|scandisk|setup|ram|virus|hunter2|soundboard|moon|biorhythm|love|cowsay|nat20|surprise|rated|scroller|trail|fortune|voter|quiz)$/,
             windows: /^$/,
             records() { return []; }
         },
         // everything that is not somebody else's
-        { id: 'desktop', name: 'the desktop', icon: '💾', has: /^/, windows: /^$/, records() { return []; } }
+        { id: 'desktop', name: 'the desktop', icon: 'floppy', has: /^/, windows: /^$/, records() { return []; } }
     ];
 
     function shelfOf(id) {
@@ -234,7 +234,7 @@
         if (catalogAsked) return catalogAsked;
         catalogAsked = fetch('data/playground.json').then(r => r.ok ? r.json() : []).catch(() => []).then(list => {
             catalog = (Array.isArray(list) ? list : []).filter(i => i && i.type === 'game' && /^\/games\/[\w-]+\/$/.test(i.url || ''))
-                .map(i => ({ slug: i.url.split('/')[2], name: String(i.name || '').replace(/\s*98$/, '').toLowerCase(), url: i.url, icon: i.icon || '🎮' }));
+                .map(i => ({ slug: i.url.split('/')[2], name: String(i.name || '').replace(/\s*98$/, '').toLowerCase(), url: i.url, icon: i.icon || 'gamepad' }));
             return catalog;
         });
         return catalogAsked;
@@ -355,7 +355,8 @@
         const g = x.createLinearGradient(L, 0, L + WW, 0); g.addColorStop(0, '#000080'); g.addColorStop(1, '#1084d0');
         x.fillStyle = g; x.fillRect(L + 6, T + 6, WW - 12, 44);
         x.fillStyle = '#fff'; x.font = 'bold 26px ' + UI; x.textBaseline = 'middle';
-        x.fillText('🏆 trophy room — mrhakan 98', L + 18, T + 29);
+        const cup = typeof drawIcon === 'function' && drawIcon(x, 'trophy', L + 14, T + 12, 2);
+        x.fillText('trophy room — mrhakan 98', L + (cup ? 54 : 18), T + 29);
         // the big number
         x.fillStyle = '#000'; x.textBaseline = 'alphabetic';
         x.font = 'bold 76px ' + UI; x.fillText(s.got + ' / ' + s.total, L + 30, T + 150);
@@ -373,10 +374,10 @@
         x.fillStyle = '#8a5a1e'; x.fillRect(SL + 3, ST + SH - 22, SW - 6, 19);
         x.fillStyle = '#c08a3e'; x.fillRect(SL + 3, ST + SH - 22, SW - 6, 4);
         const latest = s.latest.slice(0, 10);
-        x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = '64px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif';
+        x.textAlign = 'center'; x.textBaseline = 'middle';
         latest.forEach((id, i) => {
             const a = defs()[id];
-            if (a) x.fillText(a.icon, SL + 60 + i * ((SW - 60) / 10), ST + 60);
+            if (a && typeof drawIcon === 'function') drawIcon(x, a.icon, SL + 28 + i * ((SW - 60) / 10), ST + 28, 4);
         });
         if (!latest.length) {
             x.font = 'italic 26px ' + UI; x.fillStyle = '#9a8ec4';
@@ -406,6 +407,7 @@
 
     function openTrophies(tab) {
         loadCss();
+        loadIcons();
         // one room: asking again brings the open one forward
         const existing = [...document.querySelectorAll('.app-window .tr-room')].find(r => r.closest('.app-window').id && r._show);
         if (existing) { existing._show(typeof tab === 'string' ? tab : null); return; }
@@ -423,7 +425,7 @@
             const got = !!un[id];
             const tip = got ? a.name + ' — ' + a.desc : 'locked — ' + (a.hint || a.desc);
             return `<button type="button" class="tr-plaque${got ? ' got' : ''}" data-id="${esc(id)}" title="${esc(tip)}" aria-label="${esc(tip)}">
-                <span class="tr-plaque-icon">${got ? a.icon : (a.hint ? '?' : a.icon)}</span></button>`;
+                <span class="tr-plaque-icon">${got || !a.hint ? icon(a.icon, { size: 32, fallback: 'trophy' }) : '?'}</span></button>`;
         }
 
         function shelvesPage(s) {
@@ -431,7 +433,7 @@
                 const recs = x.records.map(r => `<span><i>${esc(r[0])}</i> ${esc(r[1])}</span>`);
                 if (x.time) recs.push(`<span><i>played</i> ${duration(x.time)}</span>`);
                 return `<section class="tr-shelf" data-shelf="${x.shelf.id}">
-                    <header class="tr-shelf-head"><span class="tr-shelf-name">${x.shelf.icon} ${esc(x.shelf.name)}</span>
+                    <header class="tr-shelf-head"><span class="tr-shelf-name">${icon(x.shelf.icon)} ${esc(x.shelf.name)}</span>
                         <span class="tr-shelf-count">${x.got} / ${x.ids.length}</span>
                         ${x.shelf.open ? `<button type="button" class="bevel-out tr-btn small" data-open="${x.shelf.open}">open</button>` : ''}</header>
                     <div class="tr-case">${x.ids.map(id => plaque(id, s.unlocked)).join('') || '<span class="tr-none">no trophies here yet, only records</span>'}</div>
@@ -449,7 +451,7 @@
                 <div class="tr-list">${order.map(id => {
                 const a = all[id], got = !!s.unlocked[id];
                 return `<div class="tr-row${got ? ' got' : ''}" data-id="${esc(id)}">
-                        <span class="tr-row-icon">${got || !a.hint ? a.icon : '?'}</span>
+                        <span class="tr-row-icon">${got || !a.hint ? icon(a.icon, { fallback: 'trophy' }) : '?'}</span>
                         <span class="tr-row-text"><b>${esc(a.name)}</b><small>${got ? esc(a.desc) : 'hint: ' + esc(a.hint || a.desc)}</small></span>
                         <span class="tr-row-when">${got ? esc(ago(+s.unlocked[id]) || 'earned') : 'locked'}</span>
                     </div>`;
@@ -458,14 +460,14 @@
 
         function recordsPage(s) {
             const rows = s.shelves.filter(x => x.records.length || x.time).map(x => ({
-                name: x.shelf.icon + ' ' + x.shelf.name,
+                name: x.shelf.name, pic: x.shelf.icon,
                 recs: x.shelf.id === 'playground' ? x.records.slice(0, 1) : x.records,
                 time: x.time, open: x.shelf.open
             }));
-            playgroundRecords().forEach(g => rows.push({ name: g.icon + ' ' + g.name, recs: [['', g.line]], url: g.url }));
+            playgroundRecords().forEach(g => rows.push({ name: g.name, pic: g.icon, recs: [['', g.line]], url: g.url }));
             if (!rows.length) return '<div class="tr-none pad">no records yet. go and play something, then come back bradar.</div>';
             return `<table class="tr-table"><thead><tr><th>game</th><th>records</th><th>played</th></tr></thead><tbody>${rows.map(r => `
-                <tr><td>${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>` : esc(r.name)}</td>
+                <tr><td>${icon(r.pic, { fallback: 'gamepad' })} ${r.url ? `<a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.name)}</a>` : esc(r.name)}</td>
                     <td>${r.recs.map(p => (p[0] ? esc(p[0]) + ' ' : '') + '<b>' + esc(p[1]) + '</b>').join(' · ')}</td>
                     <td>${r.time ? duration(r.time) : '—'}</td></tr>`).join('')}</tbody></table>`;
         }
@@ -475,7 +477,7 @@
             const tabs = [['shelves', 'shelves'], ['all', 'every achievement'], ['records', 'records']];
             room.innerHTML = `
                 <div class="tr-head">
-                    <div class="tr-cup" aria-hidden="true">🏆</div>
+                    <div class="tr-cup">${icon('trophy', { size: 48 })}</div>
                     <div class="tr-sum">
                         <div class="tr-path">C:\\My Documents\\trophy room</div>
                         <div class="tr-meter bevel-in" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${s.percent}" aria-label="achievements unlocked">
@@ -495,9 +497,9 @@
             const st = room.querySelector('.tr-status');
             if (!a || !st) return;
             const un = unlocked();
-            st.textContent = un[id]
-                ? a.icon + ' ' + a.name + ' — ' + a.desc + (ago(+un[id]) ? ' (' + ago(+un[id]) + ')' : '')
-                : '🔒 ' + a.name + ' — hint: ' + (a.hint || a.desc);
+            st.innerHTML = icon(un[id] ? a.icon : 'lock', { label: un[id] ? 'earned' : 'locked' }) + ' ' + esc(un[id]
+                ? a.name + ' — ' + a.desc + (ago(+un[id]) ? ' (' + ago(+un[id]) + ')' : '')
+                : a.name + ' — hint: ' + (a.hint || a.desc));
         }
 
         room.addEventListener('click', e => {
@@ -527,7 +529,22 @@
         unlockAchievement('trophy_room');
     }
 
+    // the share card draws its trophies with src/icons/canvas.js, which
+    // reads the sprite; asked for when the room opens, waited for on share
+    let iconsAsked = null;
+    function loadIcons() {
+        return iconsAsked || (iconsAsked = new Promise(done => {
+            if (typeof loadIconPaths === 'function') return done(loadIconPaths());
+            const s = document.createElement('script');
+            s.src = 'src/icons/canvas.js';
+            s.onload = () => done(typeof loadIconPaths === 'function' ? loadIconPaths() : null);
+            s.onerror = () => done(null);
+            document.head.appendChild(s);
+        }));
+    }
+    let iconsWaited = false;
     function share() {
+        if (!iconsWaited) { iconsWaited = true; loadIcons().then(share, share); return; }
         playSound('click');
         const s = summary();
         let canvas;

@@ -467,8 +467,8 @@ const WEB = (function () {
         tools.innerHTML =
             '<button type="button" class="doc-tool" data-t="text" title="the same document as plain text">¶ text</button>' +
             '<button type="button" class="doc-tool" data-t="print" title="print just this window">⎙ print</button>' +
-            '<button type="button" class="doc-tool" data-t="find" title="find in this document (/)">🔍 find</button>' +
-            (route ? '<button type="button" class="doc-tool" data-t="link" title="copy a link that opens this window">🔗 link</button>' : '') +
+            '<button type="button" class="doc-tool" data-t="find" title="find in this document (/)">' + icon('search') + ' find</button>' +
+            (route ? '<button type="button" class="doc-tool" data-t="link" title="copy a link that opens this window">' + icon('link') + ' link</button>' : '') +
             '<span class="doc-size" role="group" aria-label="text size">' +
             '<button type="button" class="doc-tool" data-t="smaller" title="smaller text" aria-label="smaller text">A-</button>' +
             '<button type="button" class="doc-tool" data-t="bigger" title="bigger text" aria-label="bigger text">A+</button>' +
@@ -635,7 +635,7 @@ const WEB = (function () {
         if (!row) return;
         const b = document.createElement('button');
         b.className = 'ie-titlebar-btn bevel-out';
-        b.textContent = '🔗';
+        b.innerHTML = icon('link');
         b.title = 'copy a link straight to this window';
         b.setAttribute('aria-label', 'copy a link to this window');
         b.onclick = (e) => { e.stopPropagation(); copy(urlFor(slug), 'link to this window copied'); };
@@ -882,6 +882,7 @@ const WEB = (function () {
             go.className = 'ie-fav-go' + (isFav ? '' : ' ie-hist-go');
             go.type = 'button';
             go.textContent = f.name || f.slug;
+            if (!isFav) go.insertAdjacentHTML('afterbegin', icon('clock') + ' ');
             go.title = urlFor(f.slug);
             go.onclick = () => { hidePanel(); open(f.slug); };
             row.appendChild(go);
@@ -1044,7 +1045,7 @@ const WEB = (function () {
         const paintZone = () => {
             if (!zone) return;
             const off = navigator.onLine === false;
-            zone.textContent = off ? '⚠ offline' : '🌐 internet';
+            zone.innerHTML = icon(off ? 'warning' : 'globe') + (off ? ' offline' : ' internet');
             zone.classList.toggle('off', off);
         };
         paintZone();

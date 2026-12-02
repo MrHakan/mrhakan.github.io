@@ -5,7 +5,7 @@
 .tr-room { display: flex; flex-direction: column; gap: 6px; color: #000; font: 12px Tahoma, "MS Sans Serif", "Segoe UI", sans-serif; }
 
 .tr-head { display: flex; align-items: center; gap: 10px; }
-.tr-cup { font-size: 34px; line-height: 1; filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .35)); }
+.tr-cup { line-height: 0; flex: none; filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .35)); }
 .tr-sum { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .tr-path { font: bold 12px "Courier New", monospace; }
 .tr-meter { height: 18px; background: #fff; padding: 2px; }
@@ -40,7 +40,7 @@
     width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
     background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .12);
 }
-.tr-plaque-icon { font-size: 24px; line-height: 1; filter: grayscale(1) brightness(.3); opacity: .8; }
+.tr-plaque-icon { font-size: 24px; line-height: 0; filter: grayscale(1) brightness(.3); opacity: .8; }
 .tr-plaque:not(.got) .tr-plaque-icon { color: #9a8ec4; font: bold 18px "Courier New", monospace; }
 .tr-plaque.got { background: radial-gradient(circle at 50% 40%, rgba(255, 215, 90, .28), transparent 70%); border-color: rgba(255, 215, 90, .5); }
 .tr-plaque.got .tr-plaque-icon { filter: drop-shadow(0 0 4px rgba(255, 215, 90, .55)); opacity: 1; }
@@ -76,7 +76,7 @@
 
 @media (max-width: 560px) {
     .tr-head { flex-wrap: wrap; }
-    .tr-cup { font-size: 26px; }
+    .tr-cup .px-icon { width: 32px; height: 32px; }
     .tr-tab { padding: 4px 6px 5px; }
     .tr-row-when { display: none; }
 }

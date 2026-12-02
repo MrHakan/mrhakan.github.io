@@ -172,7 +172,7 @@ async function openShrine() {
             <p class="doc-intro">${docProse(d.intro)}</p>
             ${d.categories.map(c => `
                 <div class="shrine-cat">
-                    <h3 class="doc-h2">${c.icon} ${escapeHtml(c.title)}</h3>
+                    <h3 class="doc-h2">${icon(c.icon)} ${escapeHtml(c.title)}</h3>
                     <div class="shrine-tags">${c.items.map(i => `<span class="shrine-tag">${escapeHtml(i)}</span>`).join('')}</div>
                 </div>`).join('')}`;
         unlockAchievement('shrine');
@@ -329,10 +329,10 @@ const QUIZ = [
     }
 ];
 const QUIZ_RESULTS = {
-    matrix: { title: 'clubbed to death', artist: 'rob dougan', emoji: '🕶️', desc: 'you are the one. you see the code behind reality and you refuse to touch grass. respect.', track: 3 },
-    goth: { title: 'bring me to life', artist: 'evanescence', emoji: '🖤', desc: 'you feel things very deeply and your playlist knows it. the rain is always falling somewhere in your heart.', track: 1 },
-    euro: { title: 'caramelldansen', artist: 'caramella girls', emoji: '🐰', desc: 'pure unfiltered serotonin. you cannot be stopped, only contained. you make everything a party.', track: 2 },
-    rage: { title: 'bodies', artist: 'drowning pool', emoji: '💀', desc: 'you have exactly one volume setting: maximum. everyone is slightly afraid of you and you love it.', track: null }
+    matrix: { title: 'clubbed to death', artist: 'rob dougan', icon: 'cool', desc: 'you are the one. you see the code behind reality and you refuse to touch grass. respect.', track: 3 },
+    goth: { title: 'bring me to life', artist: 'evanescence', icon: 'heart-black', desc: 'you feel things very deeply and your playlist knows it. the rain is always falling somewhere in your heart.', track: 1 },
+    euro: { title: 'caramelldansen', artist: 'caramella girls', icon: 'rabbit', desc: 'pure unfiltered serotonin. you cannot be stopped, only contained. you make everything a party.', track: 2 },
+    rage: { title: 'bodies', artist: 'drowning pool', icon: 'skull', desc: 'you have exactly one volume setting: maximum. everyone is slightly afraid of you and you love it.', track: null }
 };
 function openQuiz() {
     const { body } = createAppWindow('which track are you?', { icon: 'psychology', width: 360 });
@@ -361,7 +361,7 @@ function openQuiz() {
         const r = QUIZ_RESULTS[win];
         body.innerHTML = `
             <div class="quiz-result">
-                <div class="quiz-emoji">${r.emoji}</div>
+                <div class="quiz-emoji">${icon(r.icon, { size: 48 })}</div>
                 <p class="quiz-label">you are...</p>
                 <h2 class="quiz-title">${escapeHtml(r.title)}</h2>
                 <p class="quiz-artist">${escapeHtml(r.artist)}</p>
@@ -385,33 +385,12 @@ function openQuiz() {
             step = 0; Object.keys(scores).forEach(k => scores[k] = 0); render();
         };
         body.querySelector('#quiz-share').onclick = () => {
-            const txt = `i took the quiz on mrhakan's shithole and i am "${r.title}" by ${r.artist} ${r.emoji} — https://mrhakan.github.io`;
+            const txt = `i took the quiz on mrhakan's shithole and i am "${r.title}" by ${r.artist} — https://mrhakan.github.io`;
             if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => { });
             showToast('quiz', 'result copied! go brag about it');
         };
     };
     render();
-}
-
-// ---------- status widget in the tray ----------
-async function initStatusWidget() {
-    const tray = document.querySelector('#taskbar .bevel-in');
-    if (!tray) return;
-    try {
-        const d = (await loadSiteData()).status;
-        const el = document.createElement('button');
-        el.id = 'tray-status';
-        el.className = 'tray-status';
-        el.title = 'what mrhakan is up to';
-        el.innerHTML = `<span>${d.emoji}</span><span class="tray-status-txt">${escapeHtml(d.text)}</span>`;
-        el.onclick = () => showRetroDialog({
-            title: 'current status',
-            lines: [`${d.emoji}  ${d.text}`, `set on ${d.updated}`, 'see now.txt for the full story.'],
-            okLabel: 'ok', cancelLabel: 'open now.txt',
-            onOk: () => { }
-        });
-        tray.parentElement.insertBefore(el, tray);
-    } catch (e) { /* no status, no problem */ }
 }
 
 // ---------- what's new, on the home page ----------
@@ -429,7 +408,7 @@ function newsItem(item) {
         ? `<button type="button" class="news-btn bevel-out font-header" data-news-app="${escapeHtml(item.app)}">${label} ▸</button>`
         : `<a class="news-btn bevel-out font-header" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">${label} ↗</a>`;
     return `<li class="news-item">
-        <span class="news-icon bevel-in" aria-hidden="true">${escapeHtml(item.icon || '')}</span>
+        <span class="news-icon bevel-in">${icon(item.icon, { size: 32, fallback: 'news' })}</span>
         <div class="news-copy">
             <h3 class="font-header">${escapeHtml(item.title)}${fresh}<time class="font-pixel" datetime="${escapeHtml(item.date)}">${escapeHtml(item.date)}</time></h3>
             <p class="font-pixel" title="${escapeHtml(item.text).replace(/"/g, '&quot;')}">${escapeHtml(item.text)}</p>
@@ -457,5 +436,4 @@ async function initNews() {
 // ---------- boot ----------
 document.addEventListener('DOMContentLoaded', () => {
     initNews();
-    setTimeout(initStatusWidget, 600);
 });

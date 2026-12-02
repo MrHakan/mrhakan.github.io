@@ -117,7 +117,7 @@ function openRPS() {
     const { body } = createAppWindow('rock paper scissors', { icon: 'casino', width: 280 });
     body.classList.add('arc-body');
     const NAMES = { r: 'rock', p: 'paper', s: 'scissors' };
-    const ICON = { r: '✊', p: '✋', s: '✌️' };
+    const ICON = { r: icon('hand-rock', { size: 32 }), p: icon('hand-paper', { size: 32 }), s: icon('hand-scissors', { size: 32 }) };
     const BEATS = { r: 's', p: 'r', s: 'p' };      // key beats value
     const COUNTER = { r: 'p', p: 's', s: 'r' };    // what beats key
 
@@ -150,8 +150,8 @@ function openRPS() {
 
     function throwIt(you) {
         const me = guess();
-        body.querySelector('[data-you]').textContent = ICON[you];
-        body.querySelector('[data-me]').textContent = ICON[me];
+        body.querySelector('[data-you]').innerHTML = ICON[you];
+        body.querySelector('[data-me]').innerHTML = ICON[me];
         const msg = body.querySelector('[data-msg]');
         if (you === me) { score.d++; msg.textContent = 'a draw.'; }
         else if (BEATS[you] === me) {
@@ -736,7 +736,7 @@ function openWhack() {
         <div class="game-hud"><span>hit: <b data-s>0</b></span><span>missed: <b data-m>0</b></span>
             <span>best: <b data-b>0</b></span></div>
         <div class="whack-grid" data-grid>
-            ${Array.from({ length: 9 }, (_, i) => `<button class="whack-hole bevel-in" data-h="${i}"></button>`).join('')}
+            ${Array.from({ length: 9 }, (_, i) => `<button class="whack-hole bevel-in" data-h="${i}" aria-label="hole ${i + 1}">${icon('troll', { size: 32 })}</button>`).join('')}
         </div>
         <div class="arc-msg" data-msg>thirty seconds.</div>
         <button class="bevel-out arc-btn" data-new>start</button>`;

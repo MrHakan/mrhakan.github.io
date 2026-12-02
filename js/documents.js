@@ -49,17 +49,17 @@
     // summary: one line a person can read, out of whatever is stored.
     // 2000s classics: one row each so a backup carries their saves.
     const CLASSIC_DOCS = [
-        ['battleship', 'battleship 98', '🚢', ['mrhakan98-battleship-stats', 'mrhakan98-battleship-save', 'mrhakan98-battleship-prefs']],
-        ['okey', 'okey 98', '🀄', ['mrhakan98-okey-stats', 'mrhakan98-okey-save', 'mrhakan98-okey-prefs']],
-        ['kartz', 'kartz 98', '🃏', ['mrhakan98-kartz-stats', 'mrhakan98-kartz-save', 'mrhakan98-kartz-prefs']],
-        ['tavla', 'tavla 98', '🎲', ['mrhakan98-tavla-stats', 'mrhakan98-tavla-save', 'mrhakan98-tavla-prefs']],
-        ['popz', 'popz 98', '🎈', ['mrhakan98-popz-best', 'mrhakan98-popz-prefs']],
-        ['goldclaw', 'gold claw 98', '⛏️', ['mrhakan98-goldclaw-best-level', 'mrhakan98-goldclaw-best-money']],
-        ['pizzashift', 'pizza shift 98', '🍕', ['mrhakan98-pizzashift-save']],
-        ['learntoglide', 'learn to glide 98', '🐧', ['mrhakan98-learntoglide-save', 'mrhakan98-learntoglide-records', 'mrhakan98-learntoglide-howto']],
-        ['blockroll', 'block roll 98', '🧱', ['mrhakan98-blockroll-save']],
-        ['deepdrill', 'deep drill 98', '🪨', ['mrhakan98-deepdrill-save', 'mrhakan98-deepdrill-best']],
-        ['lavatide', 'lava & tide 98', '🔥', ['mrhakan98-lavatide-best', 'mrhakan98-lavatide-prefs']]
+        ['battleship', 'battleship 98', 'ship', ['mrhakan98-battleship-stats', 'mrhakan98-battleship-save', 'mrhakan98-battleship-prefs']],
+        ['okey', 'okey 98', 'tile', ['mrhakan98-okey-stats', 'mrhakan98-okey-save', 'mrhakan98-okey-prefs']],
+        ['kartz', 'kartz 98', 'cards', ['mrhakan98-kartz-stats', 'mrhakan98-kartz-save', 'mrhakan98-kartz-prefs']],
+        ['tavla', 'tavla 98', 'dice', ['mrhakan98-tavla-stats', 'mrhakan98-tavla-save', 'mrhakan98-tavla-prefs']],
+        ['popz', 'popz 98', 'balloon', ['mrhakan98-popz-best', 'mrhakan98-popz-prefs']],
+        ['goldclaw', 'gold claw 98', 'pickaxe', ['mrhakan98-goldclaw-best-level', 'mrhakan98-goldclaw-best-money']],
+        ['pizzashift', 'pizza shift 98', 'pizza', ['mrhakan98-pizzashift-save']],
+        ['learntoglide', 'learn to glide 98', 'penguin', ['mrhakan98-learntoglide-save', 'mrhakan98-learntoglide-records', 'mrhakan98-learntoglide-howto']],
+        ['blockroll', 'block roll 98', 'brick', ['mrhakan98-blockroll-save']],
+        ['deepdrill', 'deep drill 98', 'hand-rock', ['mrhakan98-deepdrill-save', 'mrhakan98-deepdrill-best']],
+        ['lavatide', 'lava & tide 98', 'fire', ['mrhakan98-lavatide-best', 'mrhakan98-lavatide-prefs']]
     ].map(([id, name, icon, keys]) => ({
         id, name, icon, keys, open: id,
         summary() {
@@ -71,7 +71,7 @@
         {
             id: 'echoes',
             name: 'echoes of the tide',
-            icon: '🌊',
+            icon: 'wave',
             keys: ['ECHOES_OF_THE_TIDE_SAVE', 'ECHOES_OF_THE_TIDE_SAVE_BACKUP'],
             open: 'echoes',
             summary() {
@@ -90,7 +90,7 @@
         {
             id: 'jokerz',
             name: 'jokerz 98',
-            icon: '🃏',
+            icon: 'cards',
             keys: ['jokerz98-run'],
             open: 'jokerz',
             summary() {
@@ -107,7 +107,7 @@
         {
             id: 'becomeuser',
             name: 'become user',
-            icon: '💻',
+            icon: 'computer',
             keys: ['becomeuser-run-v1', 'becomeuser-meta-v1'],
             open: 'becomeuser',
             summary() {
@@ -124,7 +124,7 @@
         {
             id: 'trailz',
             name: 'trailz 98',
-            icon: '🏍️',
+            icon: 'motorbike',
             keys: ['mrhakan98-trailz-meta', 'mrhakan98-trailz-prefs'],
             open: 'trailz',
             summary() {
@@ -140,7 +140,7 @@
         {
             id: 'blastz',
             name: 'blastz 98',
-            icon: '💥',
+            icon: 'explosion',
             keys: ['mrhakan98-blastz-meta', 'mrhakan98-blastz-prefs'],
             open: 'blastz',
             summary() {
@@ -156,7 +156,7 @@
         {
             id: 'tankz',
             name: 'tankz 98',
-            icon: '🪖',
+            icon: 'helmet',
             keys: ['mrhakan98-tankz-meta', 'mrhakan98-tankz-prefs'],
             open: 'tankz',
             summary() {
@@ -172,7 +172,7 @@
         {
             id: 'dungeonz',
             name: 'dungeonz 98',
-            icon: '🕯️',
+            icon: 'candle',
             keys: ['mrhakan98-dungeonz-meta', 'mrhakan98-dungeonz-dungeon', 'mrhakan98-dungeonz-settings'],
             open: 'dungeonz',
             summary() {
@@ -189,7 +189,7 @@
         {
             id: 'brawlz',
             name: 'brawlz 98',
-            icon: '⚔️',
+            icon: 'swords',
             keys: ['mrhakan98-rift-record', 'mrhakan98-rift-prefs'],
             open: 'brawlz',
             summary() {
@@ -204,7 +204,7 @@
         {
             id: 'waveshaper',
             name: 'waveshaper 98',
-            icon: '⌁',
+            icon: 'waveform',
             keys: ['mrhakan98-waveshaper-v2'],
             open: 'waveshaper',
             summary() {
@@ -216,7 +216,7 @@
         {
             id: 'trollproblem',
             name: 'the troll problem',
-            icon: '🚋',
+            icon: 'tram',
             keys: ['trollproblem-run-v3', 'trollproblem-meta-v2', 'trollproblem-prefs'],
             open: 'trollproblem',
             summary() {
@@ -233,7 +233,7 @@
         {
             id: 'ageoftroll',
             name: 'age of troll',
-            icon: '🏰',
+            icon: 'castle',
             keys: ['mrhakan98-ageoftroll-save', 'mrhakan98-ageoftroll-meta', 'mrhakan98-ageoftroll-meta-pref'],
             open: 'ageoftroll',
             summary() {
@@ -248,7 +248,7 @@
         {
             id: 'wizardz',
             name: 'wizardz 98',
-            icon: '🧙',
+            icon: 'wizard',
             keys: ['mrhakan98-wizardz-avatar', 'mrhakan98-wizardz-loadout', 'mrhakan98-wizardz-difficulty', 'mrhakan98-wizardz-manual-cast', 'mrhakan98-wizardz-settings', 'mrhakan98-wizardz-mode', 'mrhakan98-wizardz-map'],
             open: 'wizardz',
             summary() {
@@ -265,7 +265,7 @@
         {
             id: 'harbormaster',
             name: 'harbor master 98',
-            icon: '⚓',
+            icon: 'anchor',
             keys: ['harbor-master-98-best'],
             open: 'harbormaster',
             summary() {
@@ -277,7 +277,7 @@
         {
             id: 'snake',
             name: 'snake',
-            icon: '🐍',
+            icon: 'snake',
             keys: ['snake-best'],
             open: 'snake',
             summary() {
@@ -290,7 +290,7 @@
         {
             id: 'gamesfinder',
             name: 'games menu',
-            icon: '⭐',
+            icon: 'star',
             keys: ['mrhakan98-games-favs', 'mrhakan98-games-recent'],
             summary() {
                 const f = json('mrhakan98-games-favs'), r = json('mrhakan98-games-recent');
@@ -303,7 +303,7 @@
         {
             id: 'achievements',
             name: 'trophy room',
-            icon: '🏆',
+            icon: 'trophy',
             keys: ['achievements', 'mrhakan98-playtime'],
             open: 'trophies',
             summary() {
@@ -317,7 +317,7 @@
         {
             id: 'desktop',
             name: 'desktop settings',
-            icon: '🖥️',
+            icon: 'computer',
             keys: [
                 'wallpaper', 'screensaver', 'sound-enabled', 'crt-off', 'sparkles-off',
                 'stars-off', 'motion-off', 'assistant-off', 'jokerz98-music',
@@ -437,7 +437,7 @@
                 const s = here ? summaryOf(doc) : null;
                 return `
                 <div class="docs-row${here ? '' : ' empty'}" data-doc="${doc.id}">
-                    <span class="docs-icon">${doc.icon}</span>
+                    <span class="docs-icon">${icon(doc.icon, { fallback: 'floppy' })}</span>
                     <span class="docs-name">${doc.name}
                         <i>${here ? ((s && s.line) || 'saved') + ((s && s.when) ? ' — ' + s.when : '') : 'nothing saved'}</i>
                     </span>
