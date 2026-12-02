@@ -89,6 +89,7 @@ const room = p => p.evaluate(() => {
     return {
         line: (r.querySelector('.tr-line') || {}).textContent || '',
         status: (r.querySelector('.tr-status') || {}).textContent || '',
+        statusIcon: ((r.querySelector('.tr-status use') || { getAttribute: () => '' }).getAttribute('href') || '').replace(/.*#i-/, ''),
         tab: (r.querySelector('.tr-tab.on') || {}).textContent || '',
         shelves: [...r.querySelectorAll('.tr-shelf')].map(s => ({
             id: s.dataset.shelf, count: s.querySelector('.tr-shelf-count').textContent,
@@ -159,7 +160,7 @@ section('the trophy room opens from the desktop');
     // a plaque says what it is when clicked
     await p.click('.tr-shelf[data-shelf="dungeonz"] .tr-plaque[data-id="dungeonz_win"]');
     r = await room(p);
-    expect(/🔒 dungeon cleared — hint:/.test(r.status), 'a locked plaque gives its hint in the status bar', r.status);
+    expect(r.statusIcon === 'lock' && /^\s*dungeon cleared — hint:/.test(r.status), 'a locked plaque gives its hint in the status bar, behind a lock', r.statusIcon + ' ' + r.status);
 
     // every achievement, filtered to the locked ones
     await p.click('.tr-tab[data-tab="all"]');
