@@ -94,3 +94,25 @@ const LAZY = (function () {
 })();
 
 window.LAZY = LAZY;
+
+// ---- icons ----
+// icon('trophy', { size: 32, label, fallback }): a pixel icon from the sprite.
+// See src/icons/README.md. ICON_NAMES is written by src/icons/build.mjs.
+const ICON_NAMES = 'anchor antenna arrow axe balloon ballot bomb book bowl brick bridge bsod bubbles calculator candle car card cards cart cassette castle cat cat-black cd chart chat chess city clipboard clock code coffee coins compass computer contrast cool cow crown crystal-ball dagger dice disc-black disc-blue disc-purple disc-red disco dna domino drop egg explosion eyes film fire flag flag-black flag-checkered flashlight flask floppy folder fortune-cookie gamepad gem gift globe glove grid hammer hand-paper hand-rock hand-scissors handshake headphones heart heart-black helmet hexagon hole hourglass hundred ice id-card joystick key keyboard ladder layers letters lightbulb lightning link lock mail math medal microphone microscope moon moon-0 moon-1 moon-2 moon-3 moon-4 moon-5 moon-6 moon-7 motorbike mouse museum music news notepad numbers owl package paddle palette pen penguin people phone pickaxe picture pizza plug puzzle rabbit radio rainbow ring rope ruler satellite scissors scroll search shapes shield ship shrine sign skull slot smiley smiley-dead snake sparkles speaker sprout square-blue square-purple star stethoscope sun swords table tank target teddy tent tile toolbox tower tram trash tree triangle troll trophy unknown virus wand warning wave waveform whale wheel wind window wizard';
+const ICON_SPRITE = '/src/icons/icons.svg';
+const ICON_SET = new Set(ICON_NAMES.split(' '));
+function iconName(name, fallback) {
+    const n = String(name == null ? '' : name).trim().toLowerCase();
+    return ICON_SET.has(n) ? n : (ICON_SET.has(fallback) ? fallback : 'unknown');
+}
+function icon(name, o) {
+    o = o || {};
+    const s = o.size === 32 || o.size === 48 ? o.size : 16;
+    const l = o.label && String(o.label).replace(/[&"<]/g, c => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;' })[c]);
+    return '<svg class="px-icon' + (s > 16 ? ' px-' + s : '') + '" width="' + s + '" height="' + s + '"'
+        + (l ? ' role="img" aria-label="' + l + '"' : ' aria-hidden="true"')
+        + ' focusable="false"><use href="' + ICON_SPRITE + '#i-' + iconName(name, o.fallback) + '"/></svg>';
+}
+window.icon = icon;
+window.iconName = iconName;
+// ---- end icons ----
