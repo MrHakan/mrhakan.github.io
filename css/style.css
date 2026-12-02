@@ -1012,6 +1012,12 @@ body.concert-mode { overflow: hidden !important; height: calc(100dvh / var(--z, 
     margin-bottom: 6px;
 }
 
+.retro-dialog-icon {
+    float: left;
+    margin: 0 12px 4px 0;
+    line-height: 0;
+}
+
 /* the guestbook shows the comment it is about to put on your clipboard,
    so you can read it (and select it by hand) before it goes anywhere */
 .retro-dialog-pre {
@@ -1379,6 +1385,9 @@ body.concert-mode { overflow: hidden !important; height: calc(100dvh / var(--z, 
     background: #c0c0c0;
     font-size: 16px;
     line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .ms-grid {
@@ -2382,7 +2391,8 @@ body.wp-matrix {
 }
 
 .achv-icon {
-    font-size: 30px;
+    flex: none;
+    line-height: 0;
 }
 
 .achv-head {
@@ -3294,8 +3304,7 @@ body.disco-floor::after {
 }
 
 .quiz-emoji {
-    font-size: 46px;
-    line-height: 1;
+    line-height: 0;
 }
 
 .quiz-label {
@@ -3331,37 +3340,6 @@ body.disco-floor::after {
     justify-content: center;
     flex-wrap: wrap;
     margin-top: 8px;
-}
-
-/* ---- tray status widget ---- */
-.tray-status {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    max-width: 230px;
-    height: 32px;
-    padding: 0 8px;
-    margin-right: 4px;
-    background: #c0c0c0;
-    color: #000;
-    font-family: 'Courier New', monospace;
-    font-size: 11px;
-    border-top: 2px solid #404040;
-    border-left: 2px solid #404040;
-    border-right: 2px solid #fff;
-    border-bottom: 2px solid #fff;
-}
-
-.tray-status-txt {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-@media (max-width: 900px) {
-    .tray-status {
-        display: none;
-    }
 }
 
 /* =================================================================== */
@@ -8198,7 +8176,7 @@ body.disco-floor::after {
 
 .docs-row:last-child { border-bottom: 0; }
 .docs-row.empty { opacity: .5; }
-.docs-icon { font-size: 15px; line-height: 1; }
+.docs-icon { line-height: 0; }
 
 .docs-name {
     display: block;
@@ -9054,10 +9032,6 @@ summary:focus-visible,
 .ie-sug.on .ie-sug-why { color: #cfd8ff; }
 
 /* ---------- history ---------- */
-.ie-hist-go::before {
-    content: '⌚ ';
-    color: #555;
-}
 
 .ie-hist-when {
     font-size: 9px;
@@ -9655,7 +9629,10 @@ html.fs-locked body {
 .rps-face {
     font-size: 38px;
     width: 60px;
-    text-align: center;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .rps-v {
@@ -9786,18 +9763,16 @@ html.fs-locked body {
     overflow: hidden;
 }
 
-.whack-hole::after {
-    content: '👹';
+.whack-hole .px-icon {
     position: absolute;
-    left: 0;
-    right: 0;
+    left: calc(50% - 16px);
     bottom: -70px;
-    font-size: 34px;
     transition: bottom 0.09s ease-out;
+    pointer-events: none;
 }
 
-.no-motion .whack-hole::after { transition: none; }
-.whack-hole.up::after { bottom: 4px; }
+.no-motion .whack-hole .px-icon { transition: none; }
+.whack-hole.up .px-icon { bottom: 8px; }
 
 /* ===================================================================
    the toys and the old-web furniture — js/toys.js
@@ -9914,7 +9889,8 @@ html.fs-locked body {
 .neko {
     position: fixed;
     z-index: 9500;
-    font-size: 26px;
+    width: 32px;
+    height: 32px;
     pointer-events: none;
     transform: translate(-50%, -50%);
     line-height: 1;
@@ -10083,9 +10059,9 @@ html.fs-locked body {
 
 /* ---------- moon, clock, biorhythm, love, dice ---------- */
 .moon-face {
-    font-size: 62px;
     text-align: center;
-    line-height: 1.1;
+    line-height: 0;
+    padding: 6px 0;
 }
 
 .wc-list {
@@ -10561,7 +10537,7 @@ html {
 .news-list { margin: 3px 0; padding: 0; list-style: none; background: #fff; }
 .news-item { display: flex; align-items: center; gap: 10px; padding: 7px 8px; }
 .news-item + .news-item { border-top: 1px dashed #a0a0a0; }
-.news-icon { flex: none; display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; font-size: 18px; line-height: 1; background: #f0f0f0; }
+.news-icon { flex: none; display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; line-height: 0; background: #f0f0f0; }
 .news-copy { flex: 1; min-width: 0; }
 .news-copy h3 { font-size: 14px; font-weight: 700; line-height: 1.25; }
 .news-copy time { margin-left: 8px; font-size: 10px; font-weight: 400; color: #555; white-space: nowrap; }
@@ -10587,3 +10563,22 @@ html {
     .news-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; font-size: 15px; }
     .news-foot .news-btn { font-size: 13px; }
 }
+
+/* ---------- pixel icons ----------
+   16x16 pictures from src/icons/icons.svg, drawn with icon() in js/lazy.js.
+   Only whole multiples of 16, so every pixel stays a square of pixels. */
+.px-icon {
+    display: inline-block;
+    flex: none;
+    width: 16px;
+    height: 16px;
+    vertical-align: middle;
+    overflow: hidden;
+    shape-rendering: crispEdges;
+    image-rendering: pixelated;
+}
+
+.px-32 { width: 32px; height: 32px; vertical-align: middle; }
+.px-48 { width: 48px; height: 48px; vertical-align: middle; }
+
+.pg-icon { line-height: 0; }

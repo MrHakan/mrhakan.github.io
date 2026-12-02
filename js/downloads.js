@@ -187,7 +187,7 @@
                 : row && window.CSS && CSS.escape ? '.dl-row[data-repo="' + CSS.escape(row.dataset.repo) + '"] .dl-get' : null;
             room.innerHTML = `
                 <div class="dl-head">
-                    <div class="dl-icon" aria-hidden="true">💾</div>
+                    <div class="dl-icon" aria-hidden="true">${icon('floppy', { size: 32 })}</div>
                     <div class="dl-sum">
                         <div class="dl-path">C:\\My Downloads\\${esc(data ? data.user : 'MrHakan')}</div>
                         <div class="dl-total"><b class="dl-total-n">${data ? fmt(data.total) : '—'}</b> downloads, all time</div>

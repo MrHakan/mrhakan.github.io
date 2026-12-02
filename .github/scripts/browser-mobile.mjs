@@ -103,6 +103,32 @@ try {
             'and it measures the viewport the way the media queries do');
     }
 
+    section('the taskbar fits the phone');
+    {
+        // the Pixel 7 is 412 wide; an iPhone is 390 and 360 is the narrowest
+        // common Android. the window buttons shrink so the clock stays on screen
+        const was = page.viewportSize();
+        for (const width of [was.width, 390, 360]) {
+            await page.setViewportSize({ width, height: was.height });
+            await page.waitForTimeout(150);
+            const bar = await page.evaluate(() => {
+                const shown = [...document.querySelectorAll('#taskbar *')]
+                    .filter(e => e.children.length === 0 && e.getBoundingClientRect().width > 0);
+                const clock = document.getElementById('taskbar-clock');
+                return {
+                    vw: document.documentElement.clientWidth,
+                    right: Math.round(Math.max(...shown.map(e => e.getBoundingClientRect().right))),
+                    clock: clock && clock.getBoundingClientRect().toJSON(),
+                };
+            });
+            expect(bar.clock && bar.clock.width > 0 && bar.clock.right <= bar.vw + 1,
+                `at ${width}px the clock is all on screen`, JSON.stringify(bar));
+            expect(bar.right <= bar.vw + 1, `at ${width}px nothing on the taskbar runs past the right edge`, JSON.stringify(bar));
+        }
+        await page.setViewportSize(was);
+        await page.waitForTimeout(150);
+    }
+
     section('nothing widens the page');
     {
         // the ticker is off the right of the screen for half of every

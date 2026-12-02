@@ -4,7 +4,7 @@
 .dl-room { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: #000; font: 12px Tahoma, "MS Sans Serif", "Segoe UI", sans-serif; }
 
 .dl-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
-.dl-icon { font-size: 34px; line-height: 1; filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .35)); }
+.dl-icon { line-height: 0; filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .35)); }
 .dl-sum { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .dl-path { font: bold 12px "Courier New", monospace; overflow-wrap: anywhere; }
 .dl-total { font-size: 12px; }

@@ -51,7 +51,7 @@ async function openDevlog(focusId) {
                             · <span class="post-cost">${cost(p)}</span>
                             · ${p.tags.map(t => `<span class="post-tag p-category">#${escapeHtml(t)}</span>`).join(' ')}
                             <button type="button" class="post-link" data-permalink="${escapeHtml(p.id)}"
-                                title="copy a link straight to this post">🔗</button>
+                                title="copy a link straight to this post" aria-label="copy a link to this post">${icon('link')}</button>
                         </div>
                         <div class="post-body e-content">${p.body.map(par => `<p>${prose(par)}</p>`).join('')}</div>
                         ${p.id === openId ? `

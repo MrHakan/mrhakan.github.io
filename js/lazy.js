@@ -94,3 +94,47 @@ const LAZY = (function () {
 })();
 
 window.LAZY = LAZY;
+
+// ---- icons ----
+// icon('trophy', { size: 32, label, fallback }): a pixel icon from the sprite.
+// See src/icons/README.md. ICON_NAMES is written by src/icons/build.mjs.
+const ICON_NAMES = 'anchor antenna arrow axe balloon ballot bomb book bowl brick bridge bsod bubbles calculator candle car card cards cart cassette castle cat cat-black cd chart chat chess city clipboard clock code coffee coins compass computer contrast cool cow crown crystal-ball dagger dice disc-black disc-blue disc-purple disc-red disco dna domino drop egg explosion eyes film fire flag flag-black flag-checkered flashlight flask floppy folder fortune-cookie gamepad gem gift globe glove grid hammer hand-paper hand-rock hand-scissors handshake headphones heart heart-black helmet hexagon hole hourglass hundred ice id-card joystick key keyboard ladder layers letters lightbulb lightning link lock mail math medal microphone microscope moon moon-0 moon-1 moon-2 moon-3 moon-4 moon-5 moon-6 moon-7 motorbike mouse museum music news notepad numbers owl package paddle palette pen penguin people phone pickaxe picture pizza plug puzzle rabbit radio rainbow ring rope ruler satellite scissors scroll search shapes shield ship shrine sign skull slot smiley smiley-dead snake sparkles speaker sprout square-blue square-purple star stethoscope sun swords table tank target teddy tent tile toolbox tower tram trash tree triangle troll trophy unknown virus wand warning wave waveform whale wheel wind window wizard';
+const ICON_SPRITE = '/src/icons/icons.svg';
+const ICON_SET = new Set(ICON_NAMES.split(' '));
+function iconName(name, fallback) {
+    const n = String(name == null ? '' : name).trim().toLowerCase();
+    return ICON_SET.has(n) ? n : (ICON_SET.has(fallback) ? fallback : 'unknown');
+}
+function icon(name, o) {
+    o = o || {};
+    const s = o.size === 32 || o.size === 48 ? o.size : 16;
+    const l = o.label && String(o.label).replace(/[&"<]/g, c => ({ '&': '&amp;', '"': '&quot;', '<': '&lt;' })[c]);
+    return '<svg class="px-icon' + (s > 16 ? ' px-' + s : '') + '" width="' + s + '" height="' + s + '"'
+        + (l ? ' role="img" aria-label="' + l + '"' : ' aria-hidden="true"')
+        + ' focusable="false"><use href="#i-' + iconName(name, o.fallback) + '"/></svg>';
+}
+window.icon = icon;
+window.iconName = iconName;
+// ---- end icons ----
+
+// The sprite goes into the page once, and every icon points at it with a
+// local #i-name. An external <use href="/src/icons/icons.svg#..."> would be
+// a subresource the window's load event waits for, and on a slow machine
+// that load never came. A fetch does not hold up load; icons that are drawn
+// before it lands fill in the moment the symbols appear.
+(function loadIconSprite() {
+    if (document.getElementById('px-sprite')) return;
+    const put = text => {
+        if (document.getElementById('px-sprite')) return;
+        const box = document.createElement('div');
+        box.id = 'px-sprite';
+        box.setAttribute('aria-hidden', 'true');
+        box.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+        box.innerHTML = text;
+        document.body.prepend(box);
+    };
+    fetch(ICON_SPRITE).then(r => r.ok ? r.text() : Promise.reject(new Error('sprite ' + r.status))).then(text => {
+        if (document.body) put(text);
+        else document.addEventListener('DOMContentLoaded', () => put(text), { once: true });
+    }).catch(() => { /* icons stay blank squares; nothing else depends on them */ });
+})();

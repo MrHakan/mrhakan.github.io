@@ -1,11 +1,11 @@
 [
     {
-        "name": "🐇 Hare & Hounds 98",
+        "name": "Hare & Hounds 98",
         "type": "game",
         "date": "2026-11-28",
         "url": "/games/hare-hounds/",
         "description": "Local two-player chase on an eleven-point graph with directional hound moves, legal-move highlights and undo.",
-        "icon": "🐇",
+        "icon": "rabbit",
         "tags": [
             "strategy",
             "board-game",
@@ -15,12 +15,12 @@
         ]
     },
     {
-        "name": "🎵 Pitch Desk 98",
+        "name": "Pitch Desk 98",
         "type": "app",
         "date": "2026-11-28",
         "url": "/apps/pitch-desk/",
         "description": "Convert MIDI notes and measured frequencies using adjustable A4 tuning, cents deviation and interval comparisons.",
-        "icon": "🎵",
+        "icon": "music",
         "tags": [
             "music",
             "pitch",
@@ -31,12 +31,12 @@
         ]
     },
     {
-        "name": "🔺 Triangle Trap 98",
+        "name": "Triangle Trap 98",
         "type": "game",
         "date": "2026-11-26",
         "url": "/games/triangle-trap/",
         "description": "Play the classic Sim graph game against a local opponent or computer; avoid completing a triangle of your own color.",
-        "icon": "🔺",
+        "icon": "triangle",
         "tags": [
             "strategy",
             "graph",
@@ -47,12 +47,12 @@
         ]
     },
     {
-        "name": "📐 Polygon Desk 98",
+        "name": "Polygon Desk 98",
         "type": "app",
         "date": "2026-11-26",
         "url": "/apps/polygon-desk/",
         "description": "Enter planar coordinates to visualize a simple polygon and calculate its area, perimeter and winding direction.",
-        "icon": "📐",
+        "icon": "ruler",
         "tags": [
             "geometry",
             "coordinates",
@@ -63,12 +63,12 @@
         ]
     },
     {
-        "name": "🔠 SOS Grid 98",
+        "name": "SOS Grid 98",
         "type": "game",
         "date": "2026-11-25",
         "url": "/games/sos-grid/",
         "description": "Build SOS lines on a six-by-six board in a local two-player strategy game with bonus turns and undo.",
-        "icon": "🔠",
+        "icon": "letters",
         "tags": [
             "strategy",
             "letters",
@@ -79,12 +79,12 @@
         ]
     },
     {
-        "name": "🎞️ Subtitle Shift 98",
+        "name": "Subtitle Shift 98",
         "type": "app",
         "date": "2026-11-25",
         "url": "/apps/subtitle-shift/",
         "description": "Shift SRT subtitle timings forward or backward, preview the result and export a corrected file locally.",
-        "icon": "🎞️",
+        "icon": "film",
         "tags": [
             "subtitles",
             "srt",
@@ -95,12 +95,12 @@
         ]
     },
     {
-        "name": "🎲 Shut the Box 98",
+        "name": "Shut the Box 98",
         "type": "game",
         "date": "2026-11-25",
         "url": "/games/shut-the-box/",
         "description": "Close numbered tiles to match two dice, with legal-move hints, round scoring and local bests.",
-        "icon": "🎲",
+        "icon": "dice",
         "tags": [
             "dice",
             "strategy",
@@ -111,12 +111,12 @@
         ]
     },
     {
-        "name": "🎬 Timecode Desk 98",
+        "name": "Timecode Desk 98",
         "type": "app",
         "date": "2026-11-25",
         "url": "/apps/timecode-desk/",
         "description": "Calculate frame-accurate clip duration, convert timecode to frames and copy editing notes at integer frame rates.",
-        "icon": "🎬",
+        "icon": "film",
         "tags": [
             "video",
             "editing",
@@ -127,12 +127,12 @@
         ]
     },
   {
-    "name": "🔷 Shape Trio 98",
+    "name": "Shape Trio 98",
     "type": "game",
     "date": "2026-11-23",
     "url": "/games/shape-trio/",
     "description": "Find valid three-card trios across count, shape, color and fill in a keyboard-accessible offline logic puzzle.",
-    "icon": "🔷",
+    "icon": "gem",
     "tags": [
       "logic",
       "pattern-recognition",
@@ -144,12 +144,12 @@
     ]
   },
   {
-    "name": "⚓ Draft & Trim Desk 98",
+    "name": "Draft & Trim Desk 98",
     "type": "app",
     "date": "2026-11-23",
     "url": "/apps/draft-trim-desk/",
     "description": "Educational forward/aft draft and trim calculator with linear station interpolation, vessel profile and copyable report.",
-    "icon": "⚓",
+    "icon": "anchor",
     "tags": [
       "maritime",
       "draft",
@@ -161,12 +161,12 @@
     ]
   },
   {
-    "name": "🛰️ Orbit Lock 98",
+    "name": "Orbit Lock 98",
     "type": "game",
     "date": "2026-11-22",
     "url": "/games/orbit-lock/",
     "description": "One-button orbital timing arcade with precision scoring, ten increasingly tricky rounds, keyboard/touch controls and local bests.",
-    "icon": "🛰️",
+    "icon": "satellite",
     "tags": [
       "arcade",
       "timing",
@@ -178,12 +178,12 @@
     ]
   },
   {
-    "name": "📡 Transfer Time Desk 98",
+    "name": "Transfer Time Desk 98",
     "type": "app",
     "date": "2026-11-22",
     "url": "/apps/transfer-time-desk/",
     "description": "Private file transfer time estimator with decimal/binary size units, network speeds, overhead and scenario comparisons.",
-    "icon": "📡",
+    "icon": "antenna",
     "tags": [
       "network",
       "download",
@@ -195,12 +195,12 @@
     ]
   },
   {
-    "name": "🪢 Hangman Harbor 98",
+    "name": "Hangman Harbor 98",
     "type": "game",
     "date": "2026-11-21",
     "url": "/games/hangman-harbor/",
     "description": "Offline maritime word guessing with daily challenge, clue, hints, keyboard/touch play and local wins.",
-    "icon": "🪢",
+    "icon": "rope",
     "tags": [
       "hangman",
       "words",
@@ -212,12 +212,12 @@
     ]
   },
   {
-    "name": "🎨 Resistor Bands Desk 98",
+    "name": "Resistor Bands Desk 98",
     "type": "app",
     "date": "2026-11-21",
     "url": "/apps/resistor-bands/",
     "description": "Decode four- and five-band resistor colors with live preview, tolerance limits and copyable results.",
-    "icon": "🎨",
+    "icon": "palette",
     "tags": [
       "electronics",
       "resistors",
@@ -228,12 +228,12 @@
     ]
   },
   {
-    "name": "🔤 Anagram Sprint 98",
+    "name": "Anagram Sprint 98",
     "type": "game",
     "date": "2026-11-20",
     "url": "/games/anagram-sprint/",
     "description": "Offline timed word-unscramble game with daily rounds, practice, hints, streaks and local bests.",
-    "icon": "🔤",
+    "icon": "letters",
     "tags": [
       "anagram",
       "words",
@@ -245,12 +245,12 @@
     ]
   },
   {
-    "name": "💧 Dew Point Desk 98",
+    "name": "Dew Point Desk 98",
     "type": "app",
     "date": "2026-11-20",
     "url": "/apps/dew-point-desk/",
     "description": "Private Magnus dew-point and vapor-pressure calculator with humidity curve, saturation proximity and copyable report.",
-    "icon": "💧",
+    "icon": "drop",
     "tags": [
       "weather",
       "humidity",
@@ -262,12 +262,12 @@
     ]
   },
   {
-    "name": "🃏 Higher or Lower 98",
+    "name": "Higher or Lower 98",
     "type": "game",
     "date": "2026-11-19",
     "url": "/games/higher-lower/",
     "description": "Predict the next card in a fair 52-card deck with streak bonuses, keyboard/touch controls and local high scores.",
-    "icon": "🃏",
+    "icon": "cards",
     "tags": [
       "cards",
       "prediction",
@@ -278,12 +278,12 @@
     ]
   },
   {
-    "name": "🌬️ Apparent Wind Desk 98",
+    "name": "Apparent Wind Desk 98",
     "type": "app",
     "date": "2026-11-19",
     "url": "/apps/apparent-wind-desk/",
     "description": "Educational true-to-apparent wind vector calculator with relative bow bearing, ship-up SVG and copyable results.",
-    "icon": "🌬️",
+    "icon": "wind",
     "tags": [
       "maritime",
       "wind",
@@ -295,12 +295,12 @@
     ]
   },
   {
-    "name": "✊ RPS Arena 98",
+    "name": "RPS Arena 98",
     "type": "game",
     "date": "2026-11-18",
     "url": "/games/rps-arena/",
     "description": "Offline rock-paper-scissors first-to-five matches with an adaptive rival, keyboard/touch play and local match records.",
-    "icon": "✊",
+    "icon": "hand-rock",
     "tags": [
       "rock-paper-scissors",
       "arcade",
@@ -311,12 +311,12 @@
     ]
   },
   {
-    "name": "💳 Loan Planner 98",
+    "name": "Loan Planner 98",
     "type": "app",
     "date": "2026-11-18",
     "url": "/apps/loan-planner/",
     "description": "Private fixed-rate loan calculator comparing scheduled payments, extra principal, interest savings and payoff charts.",
-    "icon": "💳",
+    "icon": "card",
     "tags": [
       "finance",
       "loan",
@@ -328,12 +328,12 @@
     ]
   },
   {
-    "name": "🃏 Memory Flip 98",
+    "name": "Memory Flip 98",
     "type": "game",
     "date": "2026-11-17",
     "url": "/games/memory-flip/",
     "description": "Flip and match eight pairs with a one-time peek, keyboard/touch controls and locally saved best scores.",
-    "icon": "🃏",
+    "icon": "cards",
     "tags": [
       "memory",
       "cards",
@@ -344,12 +344,12 @@
     ]
   },
   {
-    "name": "⚓ Squat Desk 98",
+    "name": "Squat Desk 98",
     "type": "app",
     "date": "2026-11-17",
     "url": "/apps/squat-desk/",
     "description": "Explore an educational Barrass-style ship squat estimate, speed sensitivity and indicative clearance.",
-    "icon": "⚓",
+    "icon": "anchor",
     "tags": [
       "maritime",
       "squat",
@@ -359,12 +359,12 @@
     ]
   },
   {
-    "name": "🧾 Bill Split Desk 98",
+    "name": "Bill Split Desk 98",
     "type": "app",
     "date": "2026-11-16",
     "url": "/apps/bill-split-desk/",
     "description": "Itemize a shared bill, add tax and tip, and split the total fairly with exact cent rounding and copyable results.",
-    "icon": "🧾",
+    "icon": "clipboard",
     "tags": [
       "finance",
       "calculator",
@@ -374,12 +374,12 @@
     ]
   },
   {
-    "name": "🧩 Path Sum 98",
+    "name": "Path Sum 98",
     "type": "game",
     "date": "2026-11-16",
     "url": "/games/path-sum/",
     "description": "Trace four adjacent number tiles to reach a target sum. Guaranteed solutions, undo, hints and touch-friendly keyboard-accessible play.",
-    "icon": "🧩",
+    "icon": "puzzle",
     "tags": [
       "number-puzzle",
       "logic",
@@ -390,13 +390,13 @@
     ]
   },
   {
-    "name": "⚓ Harbor Master 98",
+    "name": "Harbor Master 98",
     "app": "harbormaster",
     "type": "game",
     "date": "2026-11-15",
     "url": "/games/harbor-master/",
     "description": "Route Patron, Joe Cool and Sahur into matching docks, keep traffic apart and survive a two-minute harbor watch. Seeded arrivals, keyboard and touch controls, and local records.",
-    "icon": "⚓",
+    "icon": "anchor",
     "daily": false,
     "tags": [
       "maritime",
@@ -408,12 +408,12 @@
     ]
   },
   {
-    "name": "🟣 Peg Solitaire 98",
+    "name": "Peg Solitaire 98",
     "type": "game",
     "date": "2026-11-15",
     "url": "/games/peg-solitaire/",
     "description": "Classic 33-hole peg-jumping puzzle with accessible keyboard/touch play, legal-move hints and unlimited undo.",
-    "icon": "🟣",
+    "icon": "disc-purple",
     "tags": [
       "peg-solitaire",
       "logic",
@@ -425,12 +425,12 @@
     ]
   },
   {
-    "name": "📈 Growth Desk 98",
+    "name": "Growth Desk 98",
     "type": "app",
     "date": "2026-11-15",
     "url": "/apps/growth-desk/",
     "description": "Private compound-growth calculator with monthly deposits, inflation-adjusted balances, SVG chart and CSV export.",
-    "icon": "📈",
+    "icon": "chart",
     "tags": [
       "finance",
       "compound-interest",
@@ -443,12 +443,12 @@
     ]
   },
   {
-    "name": "🔐 Codebreaker 98",
+    "name": "Codebreaker 98",
     "type": "game",
     "date": "2026-11-14",
     "url": "/games/codebreaker/",
     "description": "Offline color-code deduction puzzle with daily challenge, accessible labels and keyboard controls.",
-    "icon": "🔐",
+    "icon": "lock",
     "tags": [
       "logic",
       "deduction",
@@ -459,12 +459,12 @@
     ]
   },
   {
-    "name": "🔤 Type Scale Desk 98",
+    "name": "Type Scale Desk 98",
     "type": "app",
     "date": "2026-11-14",
     "url": "/apps/type-scale-desk/",
     "description": "Local modular typography scale generator with live specimens, rem variables and CSS export.",
-    "icon": "🔤",
+    "icon": "letters",
     "tags": [
       "typography",
       "css",
@@ -475,12 +475,12 @@
     ]
   },
   {
-    "name": "♛ Queen's Gambit 98",
+    "name": "Queen's Gambit 98",
     "type": "game",
     "date": "2026-11-13",
     "url": "/games/queens-gambit/",
     "description": "Offline N-Queens chess puzzle with daily fixed queen, conflict highlights, hints and keyboard controls.",
-    "icon": "♛",
+    "icon": "chess",
     "tags": [
       "chess",
       "queens",
@@ -492,12 +492,12 @@
     ]
   },
   {
-    "name": "🧭 CPA Plotter 98",
+    "name": "CPA Plotter 98",
     "type": "app",
     "date": "2026-11-13",
     "url": "/apps/cpa-plotter/",
     "description": "Private educational closest-point-of-approach and TCPA calculator with relative-motion SVG plot.",
-    "icon": "🧭",
+    "icon": "compass",
     "tags": [
       "maritime",
       "navigation",
@@ -510,12 +510,12 @@
     ]
   },
   {
-    "name": "🎲 Dice Odds Desk 98",
+    "name": "Dice Odds Desk 98",
     "type": "app",
     "date": "2026-11-12",
     "url": "/apps/dice-odds-desk/",
     "description": "Private exact dice-sum probability explorer with local roll simulations, chart and copyable CSV.",
-    "icon": "🎲",
+    "icon": "dice",
     "tags": [
       "probability",
       "dice",
@@ -527,12 +527,12 @@
     ]
   },
   {
-    "name": "🧮 Equation Rush 98",
+    "name": "Equation Rush 98",
     "type": "game",
     "date": "2026-11-12",
     "url": "/games/equation-rush/",
     "description": "Offline timed mental-math arcade with daily seeded questions, streak bonuses, keyboard input and local bests.",
-    "icon": "🧮",
+    "icon": "calculator",
     "tags": [
       "math",
       "arcade",
@@ -543,12 +543,12 @@
     ]
   },
   {
-    "name": "🔢 Pocket Sudoku 98",
+    "name": "Pocket Sudoku 98",
     "type": "game",
     "date": "2026-11-11",
     "url": "/games/pocket-sudoku/",
     "description": "Uniquely solvable daily 4×4 Sudoku with practice, hints, undo and accessible keyboard/touch controls.",
-    "icon": "🔢",
+    "icon": "numbers",
     "tags": [
       "sudoku",
       "logic",
@@ -560,12 +560,12 @@
     ]
   },
   {
-    "name": "🌊 Tide Twelfths Desk 98",
+    "name": "Tide Twelfths Desk 98",
     "type": "app",
     "date": "2026-11-11",
     "url": "/apps/tide-twelfths/",
     "description": "Private educational rule-of-twelfths tide-height estimator with interactive curve, hourly table and copyable values.",
-    "icon": "🌊",
+    "icon": "wave",
     "tags": [
       "maritime",
       "tides",
@@ -577,12 +577,12 @@
     ]
   },
   {
-    "name": "🔎 Word Hunt 98",
+    "name": "Word Hunt 98",
     "type": "game",
     "date": "2026-11-10",
     "url": "/games/word-hunt/",
     "description": "Offline seeded daily word search with keyboard-accessible endpoint selection, hints and practice puzzles.",
-    "icon": "🔎",
+    "icon": "search",
     "tags": [
       "word-search",
       "puzzle",
@@ -594,12 +594,12 @@
     ]
   },
   {
-    "name": "🧭 Great Circle Desk 98",
+    "name": "Great Circle Desk 98",
     "type": "app",
     "date": "2026-11-10",
     "url": "/apps/great-circle-desk/",
     "description": "Private spherical great-circle distance, initial true course and equal-distance waypoint calculator.",
-    "icon": "🧭",
+    "icon": "compass",
     "tags": [
       "maritime",
       "navigation",
@@ -619,7 +619,7 @@
     "daily": false,
     "url": "/games/rift-rumble/",
     "description": "A pixel platform fighter with online 1v1 and 2v2, 12 original cursed emoji fighters, six desktop arenas, double jumps, specials and bots.",
-    "icon": "⚔",
+    "icon": "swords",
     "tags": [
       "platform-fighter",
       "multiplayer",
@@ -631,12 +631,12 @@
     ]
   },
   {
-    "name": "🥥 Mancala Pocket 98",
+    "name": "Mancala Pocket 98",
     "type": "game",
     "date": "2026-11-09",
     "url": "/games/mancala-pocket/",
     "description": "Offline Kalah strategy with a computer opponent, two-player mode, extra turns, captures and undo.",
-    "icon": "🥥",
+    "icon": "bowl",
     "tags": [
       "mancala",
       "kalah",
@@ -649,12 +649,12 @@
     ]
   },
   {
-    "name": "🪄 Filter Desk 98",
+    "name": "Filter Desk 98",
     "type": "app",
     "date": "2026-11-09",
     "url": "/apps/filter-desk/",
     "description": "Private CSS image filter workbench with local uploads, live sliders, copyable CSS and PNG export.",
-    "icon": "🪄",
+    "icon": "wand",
     "tags": [
       "css",
       "filters",
@@ -674,7 +674,7 @@
     "daily": false,
     "url": "/games/waveshaper/",
     "description": "Four buttons, one wave. Match square and triangle bends in a minimalist vector score attack. Timed hits with keyboard, touch and gamepad.",
-    "icon": "⌁",
+    "icon": "waveform",
     "tags": [
       "arcade",
       "reflex",
@@ -684,12 +684,12 @@
     ]
   },
   {
-    "name": "🔴 Connect Four 98",
+    "name": "Connect Four 98",
     "type": "game",
     "date": "2026-11-08",
     "url": "/games/connect-four/",
     "description": "Offline four-in-a-row strategy with local computer opponent, two-player mode, undo and keyboard or touch controls.",
-    "icon": "🔴",
+    "icon": "disc-red",
     "tags": [
       "connect-four",
       "strategy",
@@ -701,12 +701,12 @@
     ]
   },
   {
-    "name": "🛒 Unit Price Desk 98",
+    "name": "Unit Price Desk 98",
     "type": "app",
     "date": "2026-11-08",
     "url": "/apps/unit-price-desk/",
     "description": "Compare package prices across weight, volume or count units, including discounts and copyable results.",
-    "icon": "🛒",
+    "icon": "cart",
     "tags": [
       "shopping",
       "unit-price",
@@ -718,12 +718,12 @@
     ]
   },
   {
-    "name": "⚫ Reversi Pocket 98",
+    "name": "Reversi Pocket 98",
     "type": "game",
     "date": "2026-11-07",
     "url": "/games/reversi-pocket/",
     "description": "Offline 6×6 Reversi with local computer opponent, two-player mode, legal-move hints, passing and undo.",
-    "icon": "⚫",
+    "icon": "disc-black",
     "tags": [
       "reversi",
       "strategy",
@@ -735,12 +735,12 @@
     ]
   },
   {
-    "name": "🥣 Recipe Ratio 98",
+    "name": "Recipe Ratio 98",
     "type": "app",
     "date": "2026-11-07",
     "url": "/apps/recipe-ratio/",
     "description": "Private recipe portion scaler with editable ingredient amounts, flexible units and copyable shopping list.",
-    "icon": "🥣",
+    "icon": "bowl",
     "tags": [
       "cooking",
       "recipe",
@@ -757,7 +757,7 @@
     "date": "2026-11-06",
     "url": "/games/slide-fifteen/",
     "description": "Solvable daily 3×3 and 4×4 sliding-tile puzzles with keyboard/touch controls, undo, heuristic hints and local bests.",
-    "icon": "🧩",
+    "icon": "puzzle",
     "tags": [
       "sliding-puzzle",
       "15-puzzle",
@@ -774,7 +774,7 @@
     "date": "2026-11-06",
     "url": "/apps/radius-craft/",
     "description": "Private elliptical CSS border-radius playground with four-corner sliders, presets, live preview and copyable CSS.",
-    "icon": "🟪",
+    "icon": "square-purple",
     "tags": [
       "css",
       "border-radius",
@@ -791,7 +791,7 @@
     "date": "2026-11-05",
     "url": "/games/lights-out/",
     "description": "Offline 5×5 light-switch puzzle with seeded daily boards, shortest-solution hints, undo and keyboard/touch controls.",
-    "icon": "💡",
+    "icon": "lightbulb",
     "tags": [
       "lights-out",
       "logic",
@@ -808,7 +808,7 @@
     "date": "2026-11-05",
     "url": "/apps/voyage-eta/",
     "description": "Private nautical ETA planner with UTC departure, speed, distance, delays, local arrival offset and speed scenarios.",
-    "icon": "🚢",
+    "icon": "ship",
     "tags": [
       "maritime",
       "navigation",
@@ -826,7 +826,7 @@
     "date": "2026-11-04",
     "url": "/games/flood-tiles/",
     "description": "Offline flood-fill color puzzle with daily seeded boards, random practice, undo, keyboard/touch controls and a 25-move challenge.",
-    "icon": "🎨",
+    "icon": "palette",
     "tags": [
       "flood-fill",
       "colors",
@@ -844,7 +844,7 @@
     "date": "2026-11-04",
     "url": "/apps/aspect-frame/",
     "description": "Private responsive aspect-ratio and image-fit preview with presets, live CSS generation and shareable settings.",
-    "icon": "🖼️",
+    "icon": "picture",
     "tags": [
       "css",
       "aspect-ratio",
@@ -862,7 +862,7 @@
     "date": "2026-11-03",
     "url": "/games/color-echo/",
     "description": "Retro Simon-style memory challenge with seeded daily sequences, practice mode, keyboard/touch controls, optional tones and local records.",
-    "icon": "🔴",
+    "icon": "disc-red",
     "tags": [
       "memory",
       "simon",
@@ -880,7 +880,7 @@
     "date": "2026-11-03",
     "url": "/apps/pattern-loom/",
     "description": "Private seamless SVG pattern maker with five vector motifs, tile spacing, scale, rotation, colors, random presets and local export.",
-    "icon": "🧵",
+    "icon": "rope",
     "tags": [
       "svg",
       "pattern",
@@ -898,7 +898,7 @@
     "date": "2026-11-02",
     "url": "/games/nim-terminal/",
     "description": "Retro take-away strategy against a local XOR-aware computer, with seeded daily boards, casual/expert modes, hints, undo and local win records.",
-    "icon": "🪙",
+    "icon": "coins",
     "tags": [
       "nim",
       "strategy",
@@ -917,7 +917,7 @@
     "date": "2026-11-02",
     "url": "/apps/gm-explorer/",
     "description": "Educational small-angle ship stability sandbox for corrected GM, free-surface effect, heel, righting arm and moment with live SVG diagrams.",
-    "icon": "⚓",
+    "icon": "anchor",
     "tags": [
       "maritime",
       "stability",
@@ -936,7 +936,7 @@
     "date": "2026-11-01",
     "url": "/games/dots-and-boxes/",
     "description": "Retro two-player line-and-square strategy with a risk-aware offline computer opponent, three board sizes, undo, keyboard/touch controls and local records.",
-    "icon": "🟦",
+    "icon": "square-blue",
     "tags": [
       "dots-and-boxes",
       "strategy",
@@ -954,7 +954,7 @@
     "date": "2026-11-01",
     "url": "/apps/markdown-desk/",
     "description": "Private Markdown writing desk with safe live preview, document outline, local autosave, file import and Markdown/HTML export.",
-    "icon": "📝",
+    "icon": "notepad",
     "tags": [
       "markdown",
       "writing",
@@ -972,7 +972,7 @@
     "date": "2026-10-31",
     "url": "/games/vault-cipher/",
     "description": "Daily four-digit Mastermind-style codebreaker with exact/misplaced clues, eight attempts, keyboard/touch controls, optional hint and local clean-win records.",
-    "icon": "🔐",
+    "icon": "lock",
     "tags": [
       "mastermind",
       "deduction",
@@ -990,7 +990,7 @@
     "date": "2026-10-31",
     "url": "/apps/chartsmith/",
     "description": "Private CSV/TSV chart workbench with column, line and dot plots, local file import, data preview, accessible SVG and download/copy export.",
-    "icon": "📊",
+    "icon": "chart",
     "tags": [
       "charts",
       "csv",
@@ -1009,7 +1009,7 @@
     "date": "2026-10-30",
     "url": "/games/star-sector/",
     "description": "Eight uniquely solvable 6×6 star-placement puzzles with coloured regions, no-touch rules, hints, undo, daily rotation and local records.",
-    "icon": "🌟",
+    "icon": "star",
     "tags": [
       "star-battle",
       "queens",
@@ -1027,7 +1027,7 @@
     "date": "2026-10-30",
     "url": "/apps/clip-studio/",
     "description": "Private visual CSS clip-path polygon editor with draggable vertices, presets, CSS import/copy, SVG export and shareable shapes.",
-    "icon": "✂️",
+    "icon": "scissors",
     "tags": [
       "css",
       "clip-path",
@@ -1045,7 +1045,7 @@
     "date": "2026-10-29",
     "url": "/games/island-bridges/",
     "description": "Eight uniquely solvable Hashiwokakero island networks with bridge-count clues, crossing checks, hints, undo, daily rotation and local bests.",
-    "icon": "🌉",
+    "icon": "bridge",
     "tags": [
       "hashiwokakero",
       "bridges",
@@ -1063,7 +1063,7 @@
     "date": "2026-10-29",
     "url": "/apps/reading-lens/",
     "description": "Private English/Turkish writing dashboard with word counts, reading time, long-sentence insights, keyword frequency and approximate English readability.",
-    "icon": "📖",
+    "icon": "book",
     "tags": [
       "writing",
       "readability",
@@ -1081,7 +1081,7 @@
     "date": "2026-10-28",
     "url": "/games/river-ferry/",
     "description": "Eight safe river-crossing cargo puzzles with shortest-route hints, undo, daily rotation, keyboard/touch controls and local records.",
-    "icon": "🛶",
+    "icon": "ship",
     "tags": [
       "river-crossing",
       "logic",
@@ -1099,7 +1099,7 @@
     "date": "2026-10-28",
     "url": "/apps/deck-converter/",
     "description": "Private nautical unit converter for knots, nautical miles, fathoms, mass, pressure, volume and temperature with quick presets and share links.",
-    "icon": "⚓",
+    "icon": "anchor",
     "tags": [
       "maritime",
       "converter",
@@ -1116,7 +1116,7 @@
     "date": "2026-10-27",
     "url": "/games/disk-transfer/",
     "description": "Daily Tower of Hanoi with shortest-path hints, undo, 3–7 disks, keyboard/touch controls and local records.",
-    "icon": "🗼",
+    "icon": "tower",
     "tags": [
       "hanoi",
       "daily",
@@ -1133,7 +1133,7 @@
     "date": "2026-10-27",
     "url": "/apps/streak-garden/",
     "description": "Private habit tracker with 14-day check-ins, streak statistics, local storage and JSON backup/import.",
-    "icon": "🌱",
+    "icon": "sprout",
     "tags": [
       "habits",
       "productivity",
@@ -1149,7 +1149,7 @@
     "date": "2026-10-26",
     "url": "/games/word-ladder/",
     "description": "Eight offline four-letter word ladders with shortest-path hints, daily rotation, undo and local records.",
-    "icon": "🪜",
+    "icon": "ladder",
     "tags": [
       "word",
       "daily",
@@ -1166,7 +1166,7 @@
     "date": "2026-10-26",
     "url": "/apps/decision-wheel/",
     "description": "Private weighted choice spinner with fair browser randomness, presets, accessible odds, share links and local history.",
-    "icon": "🎡",
+    "icon": "wheel",
     "tags": [
       "random",
       "decision",
@@ -1183,7 +1183,7 @@
     "date": "2026-10-25",
     "url": "/games/lightkeeper/",
     "description": "Eight independently verified unique Akari galleries: light every square, satisfy wall clues, use notes, hints and undo.",
-    "icon": "💡",
+    "icon": "lightbulb",
     "tags": [
       "akari",
       "light-up",
@@ -1200,7 +1200,7 @@
     "date": "2026-10-25",
     "url": "/apps/bezier-workshop/",
     "description": "Draw multi-segment cubic Bézier paths with draggable handles, curve splitting, presets, SVG export and share links.",
-    "icon": "✒️",
+    "icon": "pen",
     "tags": [
       "svg",
       "bezier",
@@ -1217,7 +1217,7 @@
     "date": "2026-10-24",
     "url": "/games/peg-patrol/",
     "description": "Eight solvable peg-solitaire missions on a classic 33-hole cross, with smart hints, undo, daily rotation and local records.",
-    "icon": "🔵",
+    "icon": "disc-blue",
     "tags": [
       "peg-solitaire",
       "logic",
@@ -1233,7 +1233,7 @@
     "date": "2026-10-24",
     "url": "/apps/keyboard-observatory/",
     "description": "Private live keyboard tester showing key codes, chords, rollover, repeats and an optional JSON event export.",
-    "icon": "⌨️",
+    "icon": "keyboard",
     "tags": [
       "keyboard",
       "testing",
@@ -1249,7 +1249,7 @@
     "date": "2026-10-22",
     "url": "/games/crate-shift/",
     "description": "Push crates onto goals across eight original Sokoban warehouses, with daily rotation, undo, solver hints and local best scores.",
-    "icon": "📦",
+    "icon": "package",
     "tags": [
       "sokoban",
       "logic",
@@ -1265,7 +1265,7 @@
     "date": "2026-10-22",
     "url": "/apps/unicode-microscope/",
     "description": "Inspect grapheme clusters, code points, invisible characters, UTF-8 bytes and Unicode normalization entirely in your browser.",
-    "icon": "🔬",
+    "icon": "microscope",
     "tags": [
       "unicode",
       "developer",
@@ -1281,7 +1281,7 @@
     "date": "2026-10-21",
     "url": "/games/domino-detective/",
     "description": "Daily 4×5 Dominosa: pair all ten unique dominoes on eight solver-verified boards, with hints, undo and local records.",
-    "icon": "🁣",
+    "icon": "domino",
     "tags": [
       "daily",
       "dominosa",
@@ -1298,7 +1298,7 @@
     "date": "2026-10-21",
     "url": "/apps/paper-mill/",
     "description": "Create printable graph, dot, ruled, isometric, hex and music paper with millimeter-accurate SVG, print and shareable settings.",
-    "icon": "📐",
+    "icon": "ruler",
     "tags": [
       "print",
       "svg",
@@ -1314,7 +1314,7 @@
     "date": "2026-10-20",
     "url": "/games/hitori-shade/",
     "description": "Daily 5×5 Hitori: shade duplicate numbers and keep whites connected; eight unique boards, hints, undo and local records.",
-    "icon": "▦",
+    "icon": "grid",
     "tags": [
       "daily",
       "hitori",
@@ -1331,7 +1331,7 @@
     "date": "2026-10-20",
     "url": "/apps/tap-tempo/",
     "description": "Find BPM by tapping and run a local Web Audio metronome with accents, subdivisions, swing and shareable settings.",
-    "icon": "🎵",
+    "icon": "music",
     "tags": [
       "music",
       "bpm",
@@ -1347,7 +1347,7 @@
     "date": "2026-10-19",
     "url": "/games/loop-circuit/",
     "description": "Draw one closed loop around a daily 5×5 Slitherlink grid; eight uniquely solvable boards, hints, undo and local records.",
-    "icon": "🔗",
+    "icon": "link",
     "tags": [
       "daily",
       "slitherlink",
@@ -1364,7 +1364,7 @@
     "date": "2026-10-19",
     "url": "/apps/table-forge/",
     "description": "Edit Markdown tables visually, import CSV/TSV, transpose, align columns, preview and export locally.",
-    "icon": "📊",
+    "icon": "chart",
     "tags": [
       "markdown",
       "csv",
@@ -1381,7 +1381,7 @@
     "date": "2026-10-16",
     "url": "/games/gridlock-escape/",
     "description": "Daily 6×6 sliding-car logic puzzle with optimal hints, undo, touch and local records.",
-    "icon": "🚗",
+    "icon": "car",
     "tags": [
       "daily",
       "logic",
@@ -1396,7 +1396,7 @@
     "date": "2026-10-16",
     "url": "/apps/focus-sprint/",
     "description": "Private focus timer, adjustable breaks, task queue, daily stats and JSON backup.",
-    "icon": "⏱️",
+    "icon": "clock",
     "tags": [
       "productivity",
       "focus",
@@ -1410,7 +1410,7 @@
     "type": "game",
     "date": "2026-10-15",
     "url": "/games/rectangle-relay/",
-    "icon": "▦",
+    "icon": "grid",
     "description": "Partition a seeded daily 6×6 grid into rectangles with one area clue each, with hints, undo and local best time.",
     "tags": [
       "daily",
@@ -1425,7 +1425,7 @@
     "type": "app",
     "date": "2026-10-15",
     "url": "/apps/cron-compass/",
-    "icon": "⏱",
+    "icon": "clock",
     "description": "Validate classic five-field cron expressions and preview eight upcoming local run times without a server.",
     "tags": [
       "cron",
@@ -1440,7 +1440,7 @@
     "type": "game",
     "date": "2026-10-14",
     "url": "/games/unequal-grid/",
-    "icon": "≠",
+    "icon": "math",
     "description": "Solve a uniquely determined daily 4×4 Futoshiki with inequality clues, keyboard/touch controls, undo, hints and local best time.",
     "tags": [
       "daily",
@@ -1456,7 +1456,7 @@
     "type": "app",
     "date": "2026-10-14",
     "url": "/apps/morse-beacon/",
-    "icon": "📻",
+    "icon": "radio",
     "description": "Encode text as Morse, play adjustable WPM Web Audio tones, copy code and practice random letters entirely offline.",
     "tags": [
       "morse",
@@ -1472,7 +1472,7 @@
     "type": "game",
     "date": "2026-10-14",
     "url": "/games/camp-logic/",
-    "icon": "⛺",
+    "icon": "tent",
     "description": "Daily campsite logic puzzle.",
     "tags": [
       "daily",
@@ -1484,7 +1484,7 @@
     "type": "app",
     "date": "2026-10-14",
     "url": "/apps/meeting-window/",
-    "icon": "🌐",
+    "icon": "globe",
     "description": "Local time zone meeting planner.",
     "tags": [
       "timezone",
@@ -1496,7 +1496,7 @@
     "type": "game",
     "date": "2026-10-13",
     "url": "/games/knight-trail/",
-    "icon": "♞",
+    "icon": "chess",
     "description": "Complete a daily 5×5 knight tour without revisiting squares; solver-backed hints, undo and local best.",
     "tags": [
       "daily",
@@ -1511,7 +1511,7 @@
     "type": "app",
     "date": "2026-10-13",
     "url": "/apps/meta-preview-lab/",
-    "icon": "🪧",
+    "icon": "sign",
     "description": "Preview social and search cards, generate escaped Open Graph/Twitter tags and test local image previews privately.",
     "tags": [
       "open-graph",
@@ -1526,7 +1526,7 @@
     "type": "game",
     "date": "2026-10-12",
     "url": "/games/triad-finder/",
-    "icon": "🃏",
+    "icon": "cards",
     "description": "Find six daily three-card pattern trios across color, shape, count and shading; hints, scoring and local best.",
     "tags": [
       "daily",
@@ -1541,7 +1541,7 @@
     "type": "app",
     "date": "2026-10-12",
     "url": "/apps/prompt-deck/",
-    "icon": "🎙️",
+    "icon": "microphone",
     "description": "Private browser teleprompter with WPM pacing, mirror mode, countdown, fullscreen and keyboard shortcuts.",
     "tags": [
       "teleprompter",
@@ -1556,7 +1556,7 @@
     "type": "game",
     "date": "2026-10-11",
     "url": "/games/skyline-towers/",
-    "icon": "🏙️",
+    "icon": "city",
     "description": "Solve a uniquely determined daily 4×4 skyscraper puzzle using edge visibility clues, undo and hints.",
     "tags": [
       "daily",
@@ -1571,7 +1571,7 @@
     "type": "app",
     "date": "2026-10-11",
     "url": "/apps/favicon-foundry/",
-    "icon": "🎨",
+    "icon": "palette",
     "description": "Design favicons locally from initials or pictures; export PNG, multi-size ICO and a web manifest.",
     "tags": [
       "favicon",
@@ -1586,7 +1586,7 @@
     "type": "game",
     "date": "2026-10-10",
     "url": "/games/mirror-beam/",
-    "icon": "🔦",
+    "icon": "flashlight",
     "description": "Rotate mirrors to guide a daily laser beam to its target, with undo, hints and local best moves.",
     "tags": [
       "daily",
@@ -1600,7 +1600,7 @@
     "type": "app",
     "date": "2026-10-10",
     "url": "/apps/easing-lab/",
-    "icon": "〰️",
+    "icon": "waveform",
     "description": "Drag CSS cubic-bezier handles, preview motion and copy timing functions without external services.",
     "tags": [
       "css",
@@ -1614,7 +1614,7 @@
     "type": "game",
     "date": "2026-10-09",
     "url": "/games/color-stack/",
-    "icon": "🧱",
+    "icon": "brick",
     "description": "Sort color-coded chips into matching stacks in a guaranteed-solvable daily puzzle with undo and local best moves.",
     "tags": [
       "daily",
@@ -1628,7 +1628,7 @@
     "type": "app",
     "date": "2026-10-09",
     "url": "/apps/grid-studio/",
-    "icon": "▦",
+    "icon": "grid",
     "description": "Design CSS Grid columns, auto-flow, alignment and item spans with live preview, presets and copyable CSS.",
     "tags": [
       "css",
@@ -1642,7 +1642,7 @@
     "type": "game",
     "date": "2026-10-08",
     "url": "/games/arrow-escape/",
-    "icon": "➶",
+    "icon": "arrow",
     "description": "Clear a guaranteed-solvable daily arrow grid by launching only unobstructed arrows, with hints, undo and local best time.",
     "tags": [
       "daily",
@@ -1656,7 +1656,7 @@
     "type": "app",
     "date": "2026-10-08",
     "url": "/apps/flexbox-lab/",
-    "icon": "▤",
+    "icon": "table",
     "description": "Experiment with Flexbox direction, alignment, wrapping and spacing in a live preview, then copy the CSS.",
     "tags": [
       "css",
@@ -1670,7 +1670,7 @@
     "type": "game",
     "date": "2026-10-07",
     "url": "/games/nonogram-mini/",
-    "icon": "▦",
+    "icon": "grid",
     "description": "Solve a compact seeded daily 5×5 picture-logic puzzle from row and column clues.",
     "tags": [
       "daily",
@@ -1684,7 +1684,7 @@
     "type": "app",
     "date": "2026-10-07",
     "url": "/apps/password-forge/",
-    "icon": "🔑",
+    "icon": "key",
     "description": "Generate strong random passwords locally with Web Crypto, character controls and an entropy estimate.",
     "tags": [
       "password",
@@ -1698,7 +1698,7 @@
     "type": "game",
     "date": "2026-10-06",
     "url": "/games/sum-circuit/",
-    "icon": "➗",
+    "icon": "math",
     "description": "Reach a seeded daily arithmetic target using four number tiles and left-to-right operations.",
     "tags": [
       "daily",
@@ -1712,7 +1712,7 @@
     "type": "app",
     "date": "2026-10-06",
     "url": "/apps/clamp-lab/",
-    "icon": "📐",
+    "icon": "ruler",
     "description": "Generate responsive CSS clamp values from size and viewport ranges with a live local preview.",
     "tags": [
       "css",
@@ -1726,7 +1726,7 @@
     "type": "game",
     "date": "2026-10-05",
     "url": "/games/bridge-logic/",
-    "icon": "🌉",
+    "icon": "bridge",
     "description": "Connect numbered islands with one or two bridges until every island reaches its required count.",
     "tags": [
       "daily",
@@ -1740,7 +1740,7 @@
     "type": "app",
     "date": "2026-10-05",
     "url": "/apps/uuid-lab/",
-    "icon": "🪪",
+    "icon": "id-card",
     "description": "Generate UUID v4 values and inspect UUID syntax, version and variant entirely in the browser.",
     "tags": [
       "uuid",
@@ -1754,7 +1754,7 @@
     "type": "game",
     "date": "2026-10-04",
     "url": "/games/ghost-click/",
-    "icon": "◎",
+    "icon": "target",
     "description": "Memorize a target that vanishes, then click its remembered center across five precision rounds.",
     "tags": [
       "memory",
@@ -1768,7 +1768,7 @@
     "type": "app",
     "date": "2026-10-04",
     "url": "/apps/jwt-lens/",
-    "icon": "🔎",
+    "icon": "search",
     "description": "Decode JWT headers and payloads locally, inspect timestamps and expiry without uploading tokens.",
     "tags": [
       "jwt",
@@ -1782,7 +1782,7 @@
     "type": "game",
     "date": "2026-10-03",
     "url": "/games/binary-bloom/",
-    "icon": "☼",
+    "icon": "sun",
     "description": "Toggle a seeded daily binary grid until every lamp is lit in a compact lights-out logic puzzle.",
     "tags": [
       "daily",
@@ -1796,7 +1796,7 @@
     "type": "app",
     "date": "2026-10-03",
     "url": "/apps/base64-lab/",
-    "icon": "64",
+    "icon": "numbers",
     "description": "Encode and decode UTF-8 Base64 or local files entirely in the browser.",
     "tags": [
       "base64",
@@ -1810,7 +1810,7 @@
     "type": "game",
     "date": "2026-10-02",
     "url": "/games/color-fuse/",
-    "icon": "◆",
+    "icon": "gem",
     "description": "Clear connected color clusters, chain big-group combos and chase a local high score.",
     "tags": [
       "cluster",
@@ -1824,7 +1824,7 @@
     "type": "app",
     "date": "2026-10-02",
     "url": "/apps/csv-json-lab/",
-    "icon": "▤",
+    "icon": "table",
     "description": "Convert CSV and JSON locally with delimiter controls, validation and clipboard export.",
     "tags": [
       "csv",
@@ -1838,7 +1838,7 @@
     "type": "game",
     "date": "2026-10-01",
     "url": "/games/wire-trace/",
-    "icon": "〰",
+    "icon": "waveform",
     "description": "Draw one continuous wire through every grid cell exactly once in a compact daily logic puzzle.",
     "tags": [
       "daily",
@@ -1852,7 +1852,7 @@
     "type": "app",
     "date": "2026-10-01",
     "url": "/apps/shadow-lab/",
-    "icon": "▣",
+    "icon": "layers",
     "description": "Build layered CSS box shadows visually with presets and copy production-ready CSS locally.",
     "tags": [
       "css",
@@ -1866,7 +1866,7 @@
     "type": "game",
     "date": "2026-09-30",
     "url": "/games/hex-merge/",
-    "icon": "⬡",
+    "icon": "hexagon",
     "description": "Slide numbered hex tiles in six directions, merge matching values and chase 2048 or a new high score.",
     "tags": [
       "hex",
@@ -1880,7 +1880,7 @@
     "type": "app",
     "date": "2026-09-30",
     "url": "/apps/contrast-matrix/",
-    "icon": "◐",
+    "icon": "contrast",
     "description": "Test every color pair in a palette for WCAG contrast and copy accessible foreground/background combinations.",
     "tags": [
       "accessibility",
@@ -1894,7 +1894,7 @@
     "type": "game",
     "date": "2026-09-29",
     "url": "/games/pixel-lock/",
-    "icon": "🔐",
+    "icon": "lock",
     "description": "Crack a seeded daily four-symbol lock in eight guesses using exact and misplaced clues.",
     "tags": [
       "daily",
@@ -1908,7 +1908,7 @@
     "type": "app",
     "date": "2026-09-29",
     "url": "/apps/url-lab/",
-    "icon": "🔗",
+    "icon": "link",
     "description": "Parse, edit and rebuild URLs locally with query parameters, encoding helpers and copy actions.",
     "tags": [
       "url",
@@ -1922,7 +1922,7 @@
     "type": "game",
     "date": "2026-09-27",
     "url": "/games/network-patch/",
-    "icon": "🌐",
+    "icon": "globe",
     "description": "Rotate a scrambled daily network grid until every terminal is powered by the server.",
     "tags": [
       "puzzle",
@@ -1936,7 +1936,7 @@
     "type": "app",
     "date": "2026-09-27",
     "url": "/apps/diff-lab/",
-    "icon": "🧾",
+    "icon": "clipboard",
     "description": "Compare two texts locally with side-by-side line diffs, stats, options and unified diff copy.",
     "tags": [
       "diff",
@@ -1950,7 +1950,7 @@
     "type": "game",
     "date": "2026-09-23",
     "url": "/games/popup-pinball/",
-    "icon": "🪟",
+    "icon": "window",
     "description": "Keep a cursor-ball alive with taskbar flippers, smash popup windows and build score combos.",
     "tags": [
       "pinball",
@@ -1963,7 +1963,7 @@
     "type": "app",
     "date": "2026-09-23",
     "url": "/apps/regex-lab/",
-    "icon": "🧬",
+    "icon": "dna",
     "description": "Test JavaScript regular expressions, inspect capture groups and preview replacements entirely locally.",
     "tags": [
       "regex",
@@ -1976,7 +1976,7 @@
     "type": "game",
     "date": "2026-09-22",
     "url": "/games/cursor-snake/",
-    "icon": "🖱️",
+    "icon": "mouse",
     "description": "Steer a growing cursor trail through glowing pixels without crossing yourself or the screen edge.",
     "tags": [
       "snake",
@@ -1989,7 +1989,7 @@
     "type": "app",
     "date": "2026-09-22",
     "url": "/apps/timestamp-lab/",
-    "icon": "🕒",
+    "icon": "clock",
     "description": "Convert Unix timestamps and dates, inspect time zones, relative time and live countdowns locally.",
     "tags": [
       "time",
@@ -2002,7 +2002,7 @@
     "type": "game",
     "date": "2026-09-21",
     "url": "/games/signal-sweep/",
-    "icon": "📡",
+    "icon": "antenna",
     "description": "Triangulate a hidden network node using distance pings before your lives run out.",
     "tags": [
       "puzzle",
@@ -2015,7 +2015,7 @@
     "type": "app",
     "date": "2026-09-21",
     "url": "/apps/json-lab/",
-    "icon": "🧪",
+    "icon": "flask",
     "description": "Format, validate, sort, inspect, query and export JSON entirely in the browser.",
     "tags": [
       "json",
@@ -2028,7 +2028,7 @@
     "type": "game",
     "date": "2026-09-20",
     "url": "/games/icon-sorter/",
-    "icon": "🗂️",
+    "icon": "folder",
     "description": "Drag falling desktop files into the correct folders before the screen fills up.",
     "tags": [
       "drag-drop",
@@ -2041,7 +2041,7 @@
     "type": "app",
     "date": "2026-09-20",
     "url": "/apps/image-privacy-lab/",
-    "icon": "🛡️",
+    "icon": "shield",
     "description": "Re-encode images locally through Canvas to make clean shareable copies without uploads.",
     "tags": [
       "image",
@@ -2054,7 +2054,7 @@
     "type": "game",
     "date": "2026-09-19",
     "url": "/games/cursor-maze/",
-    "icon": "🖱️",
+    "icon": "mouse",
     "description": "Guide the cursor through procedural mazes without touching the walls.",
     "tags": [
       "maze",
@@ -2067,7 +2067,7 @@
     "type": "app",
     "date": "2026-09-19",
     "url": "/apps/hash-lab/",
-    "icon": "🔐",
+    "icon": "lock",
     "description": "Generate and verify SHA-256, SHA-384 and SHA-512 hashes for text or local files.",
     "tags": [
       "hash",
@@ -2080,7 +2080,7 @@
     "type": "game",
     "date": "2026-09-18",
     "url": "/games/shutdown-sequence/",
-    "icon": "🔌",
+    "icon": "plug",
     "description": "Repeat an increasingly fast four-pad shutdown sequence in a retro memory challenge.",
     "tags": [
       "memory",
@@ -2093,7 +2093,7 @@
     "type": "app",
     "date": "2026-09-18",
     "url": "/apps/sprite-sheet-lab/",
-    "icon": "🧩",
+    "icon": "puzzle",
     "description": "Slice local sprite sheets into frames, preview cells and export selected frames as PNG.",
     "tags": [
       "sprites",
@@ -2106,7 +2106,7 @@
     "type": "game",
     "date": "2026-09-17",
     "url": "/games/desktop-sweeper/",
-    "icon": "💣",
+    "icon": "bomb",
     "description": "A Windows desktop take on Minesweeper with safe first click, flags and mobile long-press.",
     "tags": [
       "minesweeper",
@@ -2119,7 +2119,7 @@
     "type": "app",
     "date": "2026-09-17",
     "url": "/apps/gradient-lab/",
-    "icon": "🌈",
+    "icon": "rainbow",
     "description": "Design linear, radial and conic CSS gradients, then copy CSS or export a PNG.",
     "tags": [
       "css",
@@ -2132,7 +2132,7 @@
     "type": "game",
     "date": "2026-09-16",
     "url": "/games/bsod-dodge/",
-    "icon": "💥",
+    "icon": "explosion",
     "description": "Dodge incoming fatal-error windows with your cursor and grab SAFE MODE pickups.",
     "tags": [
       "dodge",
@@ -2145,7 +2145,7 @@
     "type": "app",
     "date": "2026-09-16",
     "url": "/apps/text-transform-lab/",
-    "icon": "📝",
+    "icon": "notepad",
     "description": "Transform casing, lines, whitespace and developer-friendly text formats locally.",
     "tags": [
       "text",
@@ -2158,7 +2158,7 @@
     "type": "game",
     "date": "2026-09-15",
     "url": "/games/taskbar-tumble/",
-    "icon": "🪟",
+    "icon": "window",
     "description": "Catch falling app windows on the taskbar tray while avoiding red error dialogs.",
     "tags": [
       "catch",
@@ -2171,7 +2171,7 @@
     "type": "app",
     "date": "2026-09-15",
     "url": "/apps/ascii-lab/",
-    "icon": "⌨️",
+    "icon": "keyboard",
     "description": "Turn local images into configurable ASCII art and export the result as text or PNG.",
     "tags": [
       "ascii",
@@ -2184,7 +2184,7 @@
     "type": "game",
     "date": "2026-09-14",
     "url": "/games/selection-frenzy/",
-    "icon": "🖱️",
+    "icon": "mouse",
     "description": "Draw desktop selection rectangles around only the requested file types before time expires.",
     "tags": [
       "selection",
@@ -2197,7 +2197,7 @@
     "type": "app",
     "date": "2026-09-14",
     "url": "/apps/palette-lab/",
-    "icon": "🎨",
+    "icon": "palette",
     "description": "Extract dominant color palettes from local images and export HEX, CSS, JSON or GPL.",
     "tags": [
       "palette",
@@ -2210,7 +2210,7 @@
     "type": "game",
     "date": "2026-09-13",
     "url": "/games/dialup-drift/",
-    "icon": "📞",
+    "icon": "phone",
     "description": "Hold and release to keep a modem carrier inside an increasingly narrow signal corridor.",
     "tags": [
       "one-button",
@@ -2223,7 +2223,7 @@
     "type": "app",
     "date": "2026-09-13",
     "url": "/apps/guilloche-lab/",
-    "icon": "🪙",
+    "icon": "coins",
     "description": "Generate seeded banknote-style guilloche patterns and export them as PNG or SVG.",
     "tags": [
       "generative",
@@ -2236,7 +2236,7 @@
     "type": "game",
     "date": "2026-09-13",
     "url": "/games/recycle-golf/",
-    "icon": "🗑️",
+    "icon": "trash",
     "description": "Fling file icons into the Recycle Bin using bank shots across five desktop holes.",
     "tags": [
       "physics",
@@ -2249,7 +2249,7 @@
     "type": "app",
     "date": "2026-09-13",
     "url": "/apps/pixel-icon-lab/",
-    "icon": "🎨",
+    "icon": "palette",
     "description": "Draw pixel icons with symmetry, fill, eyedropper, undo/redo and transparent PNG export.",
     "tags": [
       "pixel-art",
@@ -2262,7 +2262,7 @@
     "type": "game",
     "date": "2026-09-12",
     "url": "/games/window-panic/",
-    "icon": "🪟",
+    "icon": "window",
     "description": "Survive a flood of Windows dialogs by clicking, closing or dragging each one correctly.",
     "tags": [
       "reflex",
@@ -2275,7 +2275,7 @@
     "type": "app",
     "date": "2026-09-12",
     "url": "/apps/sfx-lab/",
-    "icon": "🔊",
+    "icon": "speaker",
     "description": "Synthesize retro game sound effects with presets, waveform controls and WAV export.",
     "tags": [
       "audio",
@@ -2288,7 +2288,7 @@
     "type": "game",
     "date": "2026-09-12",
     "url": "/games/floppy-stack/",
-    "icon": "💾",
+    "icon": "floppy",
     "description": "Drop moving floppy disks onto the stack with perfect timing as the platform narrows.",
     "tags": [
       "timing",
@@ -2301,7 +2301,7 @@
     "type": "app",
     "date": "2026-09-12",
     "url": "/apps/wallpaper-lab/",
-    "icon": "🖼️",
+    "icon": "picture",
     "description": "Generate seeded retro wallpapers with multiple patterns, palettes and PNG export.",
     "tags": [
       "wallpaper",
@@ -2314,7 +2314,7 @@
     "type": "game",
     "date": "2026-09-11",
     "url": "/games/packet-panic/",
-    "icon": "📡",
+    "icon": "antenna",
     "description": "Route SSH, MAIL and WEB packets to the correct network lane before they expire.",
     "tags": [
       "network",
@@ -2327,7 +2327,7 @@
     "type": "app",
     "date": "2026-09-11",
     "url": "/apps/kinetic-type-lab/",
-    "icon": "🔤",
+    "icon": "letters",
     "description": "Build animated typography compositions with palettes, wave controls and PNG capture.",
     "tags": [
       "typography",
@@ -2340,7 +2340,7 @@
     "type": "game",
     "date": "2026-09-10",
     "url": "/games/orbit-hop/",
-    "icon": "🌍",
+    "icon": "globe",
     "description": "A seeded daily orbit runner where you jump craters and collect starbits.",
     "tags": [
       "daily",
@@ -2353,7 +2353,7 @@
     "type": "app",
     "date": "2026-09-10",
     "url": "/apps/pixel-dither-lab/",
-    "icon": "🖼️",
+    "icon": "picture",
     "description": "Dither local images with retro palettes, pixel sizing and multiple algorithms.",
     "tags": [
       "dither",

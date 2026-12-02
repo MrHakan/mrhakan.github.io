@@ -128,7 +128,9 @@ data/                 site and board config, projects, GitHub snapshot,
                       news.json (what's new) and playground.json (the
                       standalone games/apps catalog)
 src/                  assets only: images, fonts, music, and icons/, the app
-                      icons, drawn by .github/scripts/make-icons.py
+                      icons (drawn by .github/scripts/make-icons.py) and the
+                      desktop's pixel icon sprite, icons.svg (drawn by hand in
+                      icons/art.mjs, built by icons/build.mjs; see its README)
 server/               the optional self-hosted netplay relay
 feed.xml              the rss, written by hand
 feed.json             the json feed, generated from feed.xml
@@ -136,6 +138,12 @@ feed.json             the json feed, generated from feed.xml
                       build-feed-json.mjs and build-tailwind.mjs are the two
                       generators. Neither runs on deploy
 ```
+
+No emoji in the shell: index.html, js/, css/ and data/ draw pictures with
+`icon('name')` from js/lazy.js, a 16x16 pixel icon out of one sprite, and data
+files store the icon's name (`"icon": "ship"`). The names, the emoji each one
+replaced, and how to draw a new one are in src/icons/README.md;
+check-icons.mjs fails on any emoji that creeps back in.
 
 ## Running it
 
@@ -249,6 +257,7 @@ exits non-zero if anything drifted.
 | `check-defrag.mjs` | the defragmenter's plan never loses a cluster |
 | `check-echoes.mjs` | a few thousand fights against the RPG's balance targets, and its maps |
 | `check-age-of-troll.mjs` | the lane game's rules, what it sends over the wire, and a few hundred bot games: no unit or plan dominates, the difficulties are really difficulties, and a game lasts about as long as intended; and replays: recorded matches played back to the same last bit on several seeds, scrubbing, link lengths measured, and broken, cut, oversized and old-version links turned away without a crash |
+| `check-icons.mjs` | the pixel icons: every symbol in the sprite a 16x16 crisp pixel picture with an outline, the sprite built from art.mjs and small enough, icon() in js/lazy.js, every icon name the shell and data ask for in the sprite, not one pictographic emoji left in index.html, js/, css/ or data/, and the emoji map in src/icons/README.md |
 | `check-trophies.mjs` | every achievement a game hands out exists and lands on its game's shelf, the room against an empty browser and ten kinds of broken save without rewriting any of them, the playground's records found under each game's own key, and `site.webmanifest` against what Chrome asks before it offers an install: sizes read out of the PNGs, maskable icons with nothing see-through, shortcuts that open something real |
 | `check-web.mjs` | the reading layer against a fake window, the route names in js/web.js, 404.html and sitemap.xml agreeing, and feed.json matching feed.xml |
 | `browser-check.mjs` | the site opens, two tabs duel, the guestbook works both ways |
@@ -267,6 +276,7 @@ exits non-zero if anything drifted.
 | `browser-scale.mjs` | desktop scaling across viewport sizes |
 | `browser-trailz.mjs` | trailz 98 ridden: none of it in the first load, the start menu and the address bar, a match against a bot from the menu with real keys turning and braking, a crash, the clock turned up to the end; the picture checked for a perspective floor under a dark sky from every camera and the frame rate written down; a phone with real taps and sideways fullscreen; two browsers direct with a guest's turn landing where it was pressed even with 250ms of lag each way, the line going quiet, the link dying and a guest walking out; three over the relays with the bytes counted and a newcomer taking a seat; a full match of eight browsers over the relays with the bytes counted and a ninth turned away; a public lobby on a stranger's list. Brings its own server and relay |
 | `browser-mobile.mjs` | every app on a Pixel 7: nothing widens the page, a finger drags and closes a window, the troll problem asks before it builds, and the music is never handed to a sleeping audio graph |
+| `browser-icons.mjs` | the pixel icons drawn by a browser: the news, the playground, the trophy room, a toast, documents and the toys each asked whether every `<use>` found its symbol and painted, one request for the sprite, no emoji on screen, the taskbar without the tray status, a phone, the share card on a canvas, and the cable out. Brings its own server on localhost |
 | `browser-trophies.mjs` | the trophy room opened from the desktop icon and the start menu, dungeonz handing out an achievement and the room showing it, a playground record in another tab, the share picture, an empty and a fully broken browser, a phone; the install button with a stand-in for Chrome's prompt, an iPhone, and the installed copy; Chrome's own installability verdict over CDP; and the cable out: a returning visitor offline, every on-demand game opened, the lobby refusing to wait. Brings its own server on localhost, since a service worker needs one |
 | `browser-giscus.mjs` | original boards by default, both posting methods and preserved drafts on desktop and mobile, isolated discussion terms and theme URLs, blocked scripts, service errors and stalled frames; proves CORS and application errors are still detected |
 

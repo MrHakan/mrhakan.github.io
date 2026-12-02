@@ -369,7 +369,7 @@ function openClock() {
 function openCharMap() {
     const { body } = createAppWindow('character map', { icon: 'language', width: 320 });
     const chars = ('☺☻♥♦♣♠•◘○◙♂♀♪♫☼►◄↕‼¶§▬↨↑↓→←∟↔▲▼░▒▓│┤╡╢╖╕╣║╗╝┐└┴┬├─┼╞╟╚╔╩╦╠═╬┘┌█▄▌▐▀' +
-        'αβγδεπστφθΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■¤©®™♀♂☠☢☣⚡★☆✦✧✿❀❁✝✚✰⁂⁑').split('');
+        'αβγδεπστφθΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■¤©®™♀♂☺☻♠♣♥♦★☆✦✧✿❀❁†‡✚✰⁂⁑').split('');
     body.innerHTML = `<div class="charmap-grid" id="charmap-grid"></div>
         <input id="charmap-buf" class="bevel-in charmap-buf" readonly placeholder="click chars to build a string">
         <button class="bevel-out charmap-copy" id="charmap-copy">copy</button>`;

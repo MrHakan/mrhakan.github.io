@@ -2,6 +2,8 @@ let tracks = [];
 let currentTrackIndex = 0;
 let isPlaying = false;
 let audioContext, analyser, dataArray, mediaSource = null;
+// guestbook.html and links.html load this without js/lazy.js: no pictures there
+if (typeof window.icon !== 'function') window.icon = () => '';
 
 // The inline Guestbook has its own document to isolate Giscus from Shoutbox.
 // Resize only from that same-origin document, keeping long threads scrollable.
@@ -599,7 +601,8 @@ function showToast(title, message) {
     toast.className = 'retro-toast';
     const titleEl = document.createElement('div');
     titleEl.className = 'toast-title';
-    titleEl.textContent = `💬 ${title}`;
+    titleEl.textContent = title;
+    titleEl.insertAdjacentHTML('afterbegin', icon('chat'));
     const msgEl = document.createElement('div');
     msgEl.textContent = message;
     toast.appendChild(titleEl);
@@ -2121,7 +2124,7 @@ function topWindowZ() {
     return top;
 }
 
-function showRetroDialog({ title, lines, preview, content, okLabel, cancelLabel, onOk, secondaryLabel, onSecondary }) {
+function showRetroDialog({ title, lines, preview, content, okLabel, cancelLabel, onOk, secondaryLabel, onSecondary, icon: pic }) {
     document.querySelectorAll('.retro-dialog-overlay').forEach(d => d.remove());
     const overlay = document.createElement('div');
     overlay.className = 'retro-dialog-overlay';
@@ -2143,6 +2146,8 @@ function showRetroDialog({ title, lines, preview, content, okLabel, cancelLabel,
     titleBar.appendChild(closeBtn);
     const body = document.createElement('div');
     body.className = 'retro-dialog-body';
+    // the picture a 98 message box has on its left, when there is one
+    if (pic) body.insertAdjacentHTML('afterbegin', '<span class="retro-dialog-icon">' + icon(pic, { size: 32 }) + '</span>');
     lines.forEach(line => {
         const p = document.createElement('p');
         p.textContent = line;
@@ -2690,7 +2695,7 @@ function openMinesweeper() {
     body.innerHTML = `
         <div class="ms-panel">
             <div class="ms-counter" id="ms-mines">010</div>
-            <button class="ms-face bevel-out" id="ms-face">🙂</button>
+            <button class="ms-face bevel-out" id="ms-face" aria-label="new game">${icon('smiley')}</button>
             <div class="ms-counter" id="ms-timer">000</div>
         </div>
         <div class="ms-grid bevel-in" id="ms-grid"></div>
@@ -2711,7 +2716,7 @@ function openMinesweeper() {
         clearInterval(timer);
         timerEl.textContent = '000';
         minesEl.textContent = String(MINES).padStart(3, '0');
-        faceEl.textContent = '🙂';
+        faceEl.innerHTML = icon('smiley');
         render();
     }
     function placeMines(safeR, safeC) {
@@ -2744,7 +2749,7 @@ function openMinesweeper() {
         if (firstClick) { placeMines(r, c); firstClick = false; timer = setInterval(() => { seconds++; timerEl.textContent = String(Math.min(seconds, 999)).padStart(3, '0'); }, 1000); }
         if (grid[r][c] === -1) {
             revealed[r][c] = true; gameOver = true; clearInterval(timer);
-            faceEl.textContent = '💀'; playSound('error');
+            faceEl.innerHTML = icon('smiley-dead'); playSound('error');
             render(); checkWin(); return;
         }
         flood(r, c);
@@ -2765,7 +2770,7 @@ function openMinesweeper() {
             if (grid[r][c] !== -1 && revealed[r][c]) safe++;
         if (safe === ROWS * COLS - MINES) {
             won = true; gameOver = true; clearInterval(timer);
-            faceEl.textContent = '😎'; playSound('ding');
+            faceEl.innerHTML = icon('cool'); playSound('ding');
             showToast('minesweeper.exe', `you win! ${seconds}s. certified minesweeper legend`);
             if (typeof unlockAchievement === 'function') unlockAchievement('minesweeper');
             if (typeof launchConfetti === 'function') launchConfetti(80);
@@ -2778,12 +2783,12 @@ function openMinesweeper() {
             cell.className = 'ms-cell';
             if (revealed[r][c]) {
                 cell.classList.add('ms-open', 'bevel-in-light');
-                if (grid[r][c] === -1) { cell.textContent = '💣'; if (won === false && gameOver) cell.classList.add('ms-boom'); }
+                if (grid[r][c] === -1) { cell.innerHTML = icon('bomb', { label: 'mine' }); if (won === false && gameOver) cell.classList.add('ms-boom'); }
                 else if (grid[r][c] > 0) { cell.textContent = grid[r][c]; cell.style.color = numColors[grid[r][c]]; }
             } else {
                 cell.classList.add('bevel-out');
-                if (flagged[r][c]) cell.textContent = '🚩';
-                if (gameOver && grid[r] && grid[r][c] === -1 && !flagged[r][c]) cell.textContent = '💣';
+                if (flagged[r][c]) cell.innerHTML = icon('flag', { label: 'flag' });
+                if (gameOver && grid[r] && grid[r][c] === -1 && !flagged[r][c]) cell.innerHTML = icon('bomb', { label: 'mine' });
             }
             cell.addEventListener('click', () => reveal(r, c));
             cell.addEventListener('contextmenu', (e) => { e.preventDefault(); toggleFlag(r, c); });
@@ -3256,7 +3261,6 @@ function renderPlaygroundCatalog() {
 
     grid.innerHTML = visible.map(item => {
         const kind = item.type === 'game' ? 'GAME' : 'APP';
-        const icon = item.icon || (item.type === 'game' ? '🎮' : '🧰');
         const tags = (item.tags || []).slice(0, 3).map(t =>
             '<span class="bg-black text-[#0df259] px-1 py-[2px] text-[9px] font-pixel">' + playgroundEscape(t) + '</span>'
         ).join('');
@@ -3266,7 +3270,7 @@ function renderPlaygroundCatalog() {
             : '<a href="' + playgroundEscape(item.url) + '" target="_blank" rel="noopener" class="' + launchClass + '">launch ' + (item.type === 'game' ? 'game' : 'app') + ' ↗</a>';
         return '<article class="bg-[#f0f0f0] border-2 border-black shadow-[3px_3px_0_#808080] p-3 flex flex-col min-h-[190px]">' +
             '<div class="flex items-start gap-2">' +
-              '<div class="text-3xl leading-none" aria-hidden="true">' + playgroundEscape(icon) + '</div>' +
+              '<div class="pg-icon">' + icon(item.icon, { size: 32, fallback: item.type === 'game' ? 'gamepad' : 'toolbox' }) + '</div>' +
               '<div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap">' +
                 '<h3 class="font-header font-bold text-black text-lg leading-tight">' + playgroundEscape(item.name) + '</h3>' +
                 '<span class="text-[9px] font-pixel border border-black bg-retro-gray px-1">' + kind + '</span>' +

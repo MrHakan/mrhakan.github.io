@@ -318,7 +318,7 @@ section('copying the link');
         await clip(p));
 
     // the title bar has one too, for windows with no toolbar
-    expect(await p.locator('.app-window .ie-titlebar-btn', { hasText: '🔗' }).count() > 0,
+    expect(await p.locator('.app-window .ie-titlebar-btn use[href$="#i-link"]').count() > 0,
         'and so does the title bar');
 
     const p2 = await open(BASE + '/?app=now');
@@ -469,6 +469,7 @@ section('the status bar');
     await p.waitForSelector('.doc-tools', { timeout: 15000 });
     expect(await p.locator('#ie-status').isVisible(), 'the window has one');
     expect(/internet/.test(await p.locator('#ie-zone').textContent()), 'and it names the zone');
+    expect(await p.locator('#ie-zone use[href$="#i-globe"]').count() === 1, 'next to a globe');
     const link = p.locator('.doc-body a[href^="http"]').first();
     await link.scrollIntoViewIfNeeded();
     await link.hover();

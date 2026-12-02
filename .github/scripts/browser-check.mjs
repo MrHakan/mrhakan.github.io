@@ -637,7 +637,12 @@ try {
         for (const f of ['js/index.js', 'js/apps.js', 'js/fun.js', 'js/pages.js', 'js/extras.js', 'js/themes.js',
             'js/theme-maker.js', 'js/web.js', 'games/netplay.js', 'games/wizardz/wizardz.js', 'games/wizardz/wizardz-data.js']) {
             const src = await fetch(f).then(r => r.text()).catch(() => '');
-            for (const m of src.matchAll(/icon: '([a-z0-9_]+)'/g)) names.add(m[1]);
+            // an icon: beside a desc: (achievements, the quiz) or in a dialog is
+            // a pixel icon from the sprite, which check-icons.mjs looks after
+            for (const line of src.split('\n')) {
+                if (/\bdesc:|showRetroDialog\(/.test(line)) continue;
+                for (const m of line.matchAll(/icon: '([a-z0-9_]+)'/g)) names.add(m[1]);
+            }
             for (const m of src.matchAll(/material-symbols-outlined[^>]*>([a-z0-9_]+)</g)) names.add(m[1]);
         }
         return [...names];

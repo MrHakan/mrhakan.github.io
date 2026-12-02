@@ -24,8 +24,8 @@ const PET_KEY = 'mrhakan.pet';
 const PET_KINDS = [
     { id: 'blob', name: 'blob', face: ['( ˘ ³˘)', '( ˘ω˘ )', '( ・_・)', '(x_x)'] },
     { id: 'cat', name: 'cat', face: ['(=^･ω･^=)', '(=｀ω´=)', '(=；ｪ；=)', '(=xエx=)'] },
-    { id: 'troll', name: 'troll', face: ['( ͡° ͜ʖ ͡°)', '(◣_◢)', '(╥﹏╥)', '(✖╭╮✖)'] },
-    { id: 'ghost', name: 'ghost', face: ['(∩｀-´)⊃', '( ⚆ _ ⚆ )', '( ˘︹˘ )', '( ✖﹏✖ )'] }
+    { id: 'troll', name: 'troll', face: ['( ͡° ͜ʖ ͡°)', '(◣_◢)', '(╥﹏╥)', '(✕╭╮✕)'] },
+    { id: 'ghost', name: 'ghost', face: ['(∩｀-´)⊃', '( ⚆ _ ⚆ )', '( ˘︹˘ )', '( ✕﹏✕ )'] }
 ];
 
 function petLoad() {
@@ -137,7 +137,7 @@ function toggleNeko() {
     nekoEl = document.createElement('div');
     nekoEl.className = 'neko';
     nekoEl.setAttribute('aria-hidden', 'true');
-    nekoEl.textContent = '🐈';
+    nekoEl.innerHTML = icon('cat', { size: 32 });
     document.body.appendChild(nekoEl);
     unlockAchievement('neko');
     showToast('oneko', 'a cat is following your cursor now');
@@ -161,12 +161,12 @@ function toggleNeko() {
             x += (dx / d) * speed;
             y += (dy / d) * speed;
             still = 0;
+            if (nekoEl.classList.contains('asleep')) nekoEl.innerHTML = icon('cat', { size: 32 });
             nekoEl.classList.remove('asleep');
-            nekoEl.textContent = '🐈';
             nekoEl.style.transform = 'translate(-50%,-50%) scaleX(' + (dx < 0 ? -1 : 1) + ')';
         } else if (++still > 180) {
+            if (!nekoEl.classList.contains('asleep')) nekoEl.innerHTML = icon('cat-black', { size: 32 });
             nekoEl.classList.add('asleep');
-            nekoEl.textContent = '🐈‍⬛';
         }
         nekoEl.style.left = x + 'px';
         nekoEl.style.top = y + 'px';
@@ -703,11 +703,11 @@ function openMoon() {
     body.classList.add('toy-body');
     const NAMES = ['new moon', 'waxing crescent', 'first quarter', 'waxing gibbous',
         'full moon', 'waning gibbous', 'last quarter', 'waning crescent'];
-    const GLYPH = ['🌑', '🌒', '🌓', '🌔', '🌕', '🌖', '🌗', '🌘'];
+    const PHASES = ['moon-0', 'moon-1', 'moon-2', 'moon-3', 'moon-4', 'moon-5', 'moon-6', 'moon-7'];
     const age = moonPhase(new Date());
     const i = Math.min(7, Math.floor((age / 29.53) * 8 + 0.5) % 8);
     body.innerHTML = `
-        <div class="moon-face">${GLYPH[i]}</div>
+        <div class="moon-face">${icon(PHASES[i], { size: 48, label: NAMES[i] })}</div>
         <div class="toy-h">${NAMES[i]}</div>
         <p class="toy-p">the moon is about <b>${age}</b> days into its cycle.</p>
         <p class="toy-p toy-dim">conway's approximation, computed on your machine. off by a day at
@@ -737,7 +737,7 @@ function openWorldClock() {
             } catch (e) { }
             const hour = +t.slice(0, 2);
             const night = hour < 7 || hour >= 20;
-            return `<div class="wc-row"><span>${night ? '🌙' : '☀️'} ${escapeHtml(name)}</span><b>${t}</b></div>`;
+            return `<div class="wc-row"><span>${icon(night ? 'moon' : 'sun', { label: night ? 'night' : 'day' })} ${escapeHtml(name)}</span><b>${t}</b></div>`;
         }).join('');
     }
     tick();
