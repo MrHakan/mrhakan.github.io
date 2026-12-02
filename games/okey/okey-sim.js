@@ -886,11 +886,17 @@
             }
             if (lvl !== 'easy') {
                 extra -= feedPenalty(m, seat, x) * (lvl === 'hard' ? 1.4 : 0.7);
-                // a seat still short of 101 likes high tiles: don't hand them over when it costs little
-                if (!h.opened[nx] && fx >= 0) extra -= (fx % 13 + 1) * (lvl === 'hard' ? 0.25 : 0.12);
+                // a seat still short of 101 likes high tiles: don't hand them over when it costs
+                // little (hard used to hold them back twice as hard, which kept the next seat
+                // from opening: hard bots ran the pile dry in more hands than normal ones)
+                if (!h.opened[nx] && fx >= 0) extra -= (fx % 13 + 1) * 0.12;
             }
             const rest = mine.filter(y => y !== x);
-            cands.push({ x, rest, extra, v: extra + (opened ? evalOpen(rest, ok, h.table, opened, memo) : evalClosed(rest, ok, memo)) });
+            let v = opened ? evalOpen(rest, ok, h.table, opened, memo) : evalClosed(rest, ok, memo);
+            // short of 101, what goes down once it opens counts most: a rack
+            // that only gets to 101 leaves the rest stuck, and the hand runs dry
+            if (un) v += 20 * quickDump(rest, ok, memo, un.fit, 0.2);
+            cands.push({ x, rest, extra, v: extra + v });
         }
         cands.sort((a, b) => b.v - a.v);
         // short of 101, the few best throws get a look ahead: some futures (the
@@ -912,7 +918,8 @@
                 for (const f of futures) {
                     const all = c.rest.concat(f), v = meldPoints(all, ok, memo);
                     sum += Math.min(v, 101) * 0.5;
-                    if (v >= 101) sum += 100 - (all.length - quickDump(all, ok, memo, un.fit)) * 8;
+                    // (a rack that opens is never scored below one that doesn't)
+                    if (v >= 101) sum += 100 + Math.max(0, 12 - (all.length - quickDump(all, ok, memo, un.fit))) * 8;
                 }
                 c.v = c.extra + sum / futures.length;
             }
@@ -1044,8 +1051,10 @@
     }
     // how many tiles of a rack go down in an opening turn, quickly: the
     // melds, plus leftovers whose face fits the table as it is (`fit`, by
-    // face; 52 is the okey)
-    function quickDump(ids, ok, memo, fit) {
+    // face; 52 is the okey). With `near`, stuck tiles that are one tile off
+    // a meld (a red 5 and 6, a red 5 and 7, two 9s in different colours)
+    // count that much each
+    function quickDump(ids, ok, memo, fit, near) {
         const { cnt, w } = countsOf(ids, ok);
         let sub = memo.get('c');
         if (!sub) { sub = new Map(); memo.set('c', sub); }
@@ -1054,6 +1063,17 @@
         for (const mm of meldsOf(r)) for (const f of mm) { if (f < 0) wl--; else cnt[f]--; }
         for (let f = 0; f < 52; f++) if (cnt[f] && fit[f]) down += cnt[f];
         if (wl > 0 && fit[52]) down += wl;
+        if (near) {
+            let nv = 0;
+            for (let f = 0; f < 52; f++) {
+                if (!cnt[f] || fit[f]) continue;
+                const c = (f / 13) | 0, n = f % 13;
+                if (n < 12 && cnt[f + 1] && !fit[f + 1]) nv += 1;
+                if (n < 11 && cnt[f + 2] && !fit[f + 2]) nv += 0.5;
+                for (let k = c + 1; k < 4; k++) if (cnt[k * 13 + n] && !fit[k * 13 + n]) nv += 1;
+            }
+            down += near * nv;
+        }
         return down;
     }
     // the tiles one seat has not seen (not in its rack, not thrown, not on
