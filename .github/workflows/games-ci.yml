@@ -418,6 +418,12 @@ jobs:
               if: matrix.group == 'desktop'
               run: node .github/scripts/browser-trophies.mjs
 
+            # downloads 98: the snapshot, the live swap from the stats worker,
+            # the release links and the phone layout
+            - name: The downloads window
+              if: matrix.group == 'desktop'
+              run: node .github/scripts/browser-downloads.mjs
+
             - name: Giscus isolation, responsive boards and failure recovery
               if: matrix.group == 'desktop'
               run: |
