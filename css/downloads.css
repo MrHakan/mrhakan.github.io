@@ -1,0 +1,58 @@
+/* downloads 98 (js/downloads.js). Loaded with the window, not with the
+   desktop, the same way the trophy room's stylesheet is. */
+.dl-body { padding: 4px; background: #c0c0c0; }
+.dl-room { display: flex; flex-direction: column; gap: 6px; min-width: 0; color: #000; font: 12px Tahoma, "MS Sans Serif", "Segoe UI", sans-serif; }
+
+.dl-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.dl-icon { font-size: 34px; line-height: 1; filter: drop-shadow(2px 2px 0 rgba(0, 0, 0, .35)); }
+.dl-sum { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.dl-path { font: bold 12px "Courier New", monospace; overflow-wrap: anywhere; }
+.dl-total { font-size: 12px; }
+.dl-total-n { font: bold 22px "Courier New", monospace; color: #000080; margin-right: 4px; }
+.dl-line { font-size: 11px; color: #222; }
+.dl-btn { background: #c0c0c0; color: #000; padding: 4px 10px; min-height: 30px; font: 12px Tahoma, "MS Sans Serif", sans-serif; cursor: pointer; white-space: nowrap; }
+.dl-btn[aria-busy="true"] { color: #808080; cursor: progress; }
+.dl-btn:active { transform: translateY(1px); }
+
+/* a white list view, like explorer in details mode */
+.dl-page { background: #fff; padding: 0; max-height: min(430px, calc(60vh / var(--z, 1))); overflow-y: auto; overflow-x: hidden; }
+.dl-list { list-style: none; margin: 0; padding: 0; }
+.dl-row { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-bottom: 1px dotted #c0c0c0; min-width: 0; }
+.dl-row:hover { background: #eef; }
+.dl-rank { width: 22px; flex-shrink: 0; text-align: right; font: bold 11px "Courier New", monospace; color: #808080; }
+.dl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.dl-name { font-weight: bold; overflow-wrap: anywhere; }
+.dl-desc { font-size: 11px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-meta { font-size: 10px; color: #555; overflow-wrap: anywhere; }
+.dl-tag { font-family: "Courier New", monospace; color: #000080; }
+.dl-count { width: 118px; flex-shrink: 0; display: flex; flex-direction: column; gap: 2px; font-size: 11px; text-align: right; }
+.dl-n b { font-family: "Courier New", monospace; font-size: 13px; }
+.dl-bar { display: block; height: 10px; background: #fff; padding: 1px; }
+/* the Win98 progress bar is blocks, not a gradient */
+.dl-fill { display: block; height: 100%; min-width: 0; background: repeating-linear-gradient(90deg, #000080 0 6px, transparent 6px 8px); }
+.dl-get {
+    flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; min-height: 26px; padding: 2px 10px;
+    background: #c0c0c0; color: #000; text-decoration: none; font-size: 11px; font-weight: bold; white-space: nowrap;
+}
+.dl-get:hover { color: #000080; }
+.dl-get:active { transform: translateY(1px); }
+.dl-btn:focus-visible, .dl-get:focus-visible, .dl-all:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+.dl-none { padding: 18px 8px; text-align: center; color: #444; }
+.dl-none a, .dl-all { color: #000080; }
+
+.dl-status { display: flex; align-items: center; gap: 8px; padding: 2px 6px; font-size: 11px; min-height: 20px; }
+.dl-note { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.dl-note.live { color: #006400; }
+.dl-note.snapshot { color: #555; }
+
+/* a phone: the count and the button drop under the name */
+@media (max-width: 520px) {
+    .dl-row { flex-wrap: wrap; }
+    .dl-main { flex-basis: calc(100% - 30px); }
+    .dl-count { width: auto; flex: 1; margin-left: 30px; text-align: left; }
+    .dl-total-n { font-size: 18px; }
+    .dl-icon { display: none; }
+}
+@media (pointer: coarse) {
+    .dl-get, .dl-btn { min-height: 36px; }
+}

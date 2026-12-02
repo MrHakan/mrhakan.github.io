@@ -321,6 +321,12 @@ function appActions() {
         netplay: () => openNetplay(),
         defrag: openDefrag,
         documents: openDocuments,
+        // downloads 98 — js/downloads.js, fetched the first time it is opened
+        downloads: () => {
+            const route = window.WEB ? WEB.pendingRoute() : null;
+            LAZY.load('js/downloads.js').then(() => window.WEB ? WEB.withRoute(route, () => openDownloads()) : openDownloads(),
+                () => showToast('downloads 98', 'could not load that bradar. check the cable?'));
+        },
         devlog: openDevlog,
         find: openFindFiles,
         rss: () => window.open('feed.xml', '_blank', 'noopener'),
@@ -469,6 +475,7 @@ function execRunCommand() {
         'achv': openAchievements,
         'trophy': openTrophies,
         'trophies': openTrophies,
+        'releases': () => startMenuAction('downloads'),
         'install': installSite,
         'ball': openMagic8Ball,
         '8ball': openMagic8Ball,

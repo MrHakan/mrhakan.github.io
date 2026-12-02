@@ -423,15 +423,17 @@ section('bots: 400 seeded hands of each');
 // a refused move or a hand over 2000 moves fails. Before the 101 bots learnt
 // to go out these seeds gave: 101 23.8% finished (76.3% ran the pile dry),
 // 20.2 turns a hand, each seat opening in 59-65% of hands; classic 97.8%
-// finished, 31.3 turns.
+// finished, 31.3 turns. Going out took 101 to 59.0% (95% 54.1%-63.7%), 17.9
+// turns. Throwing for what goes down after opening, not only for 101 (and
+// hard no longer sitting on high tiles), took it to 64.5% (59.7%-69.0%),
+// 17.5 turns; hard 55.8% -> 60.8%, easy 23.0% as it was.
 //
 // The rates are judged with Wilson's 95% interval, so that a change that
 // moves a few seeds either way doesn't flip the check, while a real drop
-// does: 101 has to keep more hands ending with somebody out than with an
-// empty pile (the interval's low end above 50%); classic must not get worse
-// than before (its low end above 95%). With 20 tiles in the pile (106 - 4 x 21
-// - 1 - the indicator) every seat draws about five times, so a lot of hands
-// still run dry: see games/README.md.
+// does: 101's low end has to stay above 56% (the 59.0% bot's was 54.1%);
+// classic must not get worse than before (its low end above 95%). With 20
+// tiles in the pile (106 - 4 x 21 - 1 - the indicator) every seat draws about
+// five times, so a lot of hands still run dry: see games/README.md.
 const BENCH = `
 const { parentPort, workerData } = require('worker_threads');
 const S = require(workerData.sim);
@@ -480,7 +482,7 @@ function wilson(k, n) {
         if (level !== 'normal') { console.log('        ' + line); continue; }
         expect(!errs.length && done.length === N, N + ' ' + mode + ' hands of four bots play to the end: no refused move, no stall, every tile accounted for after every move', errs.length ? errs.slice(0, 3).join(' | ') : undefined);
         expect(done.every(r => !r.pens), 'and no bot ever pays 101 for what it throws');
-        if (mode === '101') expect(lo > 0.5, '101: more hands end with somebody going out than with the pile running dry', line);
+        if (mode === '101') expect(lo > 0.56, '101: well over half the hands end with somebody going out (95% low end above 56%)', line);
         else expect(lo > 0.95 && turns <= 32, 'classic: as good as before (97.8% finished, 31.3 turns)', line);
     }
 }
