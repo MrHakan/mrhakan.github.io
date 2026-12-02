@@ -74,6 +74,9 @@ jobs:
             - name: Check spells, sigils and desktop wiring
               run: node .github/scripts/check-games.mjs
 
+            - name: Check the pixel icons, and that the desktop has no emoji left
+              run: node .github/scripts/check-icons.mjs
+
             - name: Check concert lighting and music playback state
               run: node .github/scripts/check-music-stage.mjs
 
@@ -418,6 +421,12 @@ jobs:
               if: matrix.group == 'desktop'
               run: node .github/scripts/browser-trophies.mjs
 
+            # downloads 98: the snapshot, the live swap from the stats worker,
+            # the release links and the phone layout
+            - name: The downloads window
+              if: matrix.group == 'desktop'
+              run: node .github/scripts/browser-downloads.mjs
+
             - name: Giscus isolation, responsive boards and failure recovery
               if: matrix.group == 'desktop'
               run: |
@@ -457,6 +466,12 @@ jobs:
             - name: Roll block roll levels
               if: matrix.group == 'worlds'
               run: node .github/scripts/browser-blockroll.mjs
+
+            # the pixel icon sprite in a real browser: desktop, start menu, news,
+            # playground, trophy room, toys, phone width and offline
+            - name: The pixel icons
+              if: matrix.group == 'worlds'
+              run: node .github/scripts/browser-icons.mjs
             - name: Play batak, king and pisti against bots and online
               if: matrix.group == 'desktop'
               run: node .github/scripts/browser-kartz.mjs

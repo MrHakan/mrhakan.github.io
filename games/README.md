@@ -1173,21 +1173,30 @@ that fits the table while they have anything else.
 
 In 101 a bot opens the moment it can (with the most tiles that still make 101, or with
 the discard when that is what gets it there; pairs only with six, or five once the pile is
-nearly gone, since a pairs opener rarely goes out). Before that it picks its throw by
-looking ahead: a dozen futures of its remaining draws, taken from the tiles it has not
-seen, scored by how often the rack would reach 101 and how few tiles would be stuck after
+nearly gone, since a pairs opener rarely goes out). Before that it picks its throw for
+what would go down once it opens, not just for 101: tiles in melds or fitting the table
+count most, then tiles one short of a meld, then points. The best few throws get a look
+ahead: a dozen futures of its remaining draws, taken from the tiles it has not seen,
+scored by how often the rack would reach 101 and how few tiles would be stuck after
 opening. After opening it swaps okeys off the table, lays down every meld and adds every
 tile that fits, keeps an okey in the rack unless it makes a meld (it fits somewhere any
 time), takes the discard whenever it goes straight down (a take leaves the pile alone),
 and goes out as soon as one tile is left to throw, the okey last when that also works.
 Nothing it looks at is hidden: shuffle the other racks and the pile and it plays the same
 (check-okey checks that). easy adds noise and skips the defence and the look ahead, hard
-defends harder and looks further.
+keeps away from the next seat's tiles harder and looks further (holding high tiles back
+from a seat short of 101 more than normal did made hard hands run dry more often).
 
 With 20 tiles in the pile (106, less 85 dealt, less the indicator) every seat draws about
 five times, so plenty of 101 hands still run dry. Four normal bots on seeds 5001-5400:
-59% of hands end with somebody going out (24% before this bot), 17.9 turns a hand, each
-seat opening in about two hands of three. Classic: 97.8% finished, 31.3 turns, as before.
+64.5% of hands end with somebody going out (59% for the bot that only aimed at 101, 24%
+before the bots went out at all), 17.5 turns a hand, each seat opening in about two hands
+of three; hard 60.8%, easy 23%. Classic: 97.8% finished, 31.3 turns, as before. 70% looks
+out of reach for bots that only see their own seat: even seeing all of its own future
+draws a seat can reach 101 in only 59% of hands without taking a discard, a seat that
+opens still has five or six tiles to get rid of with about four draws left, and five
+times the look ahead (or 28 other weightings) gains nothing. The 101 bar is what holds it
+back: the same bots opening on 81 would finish 83%.
 
 ### online
 

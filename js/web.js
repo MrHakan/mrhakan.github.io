@@ -41,7 +41,8 @@ const WEB = (function () {
         arcade: 'playground', games: 'playground', apps: 'playground',
         friends: 'blogroll', badges: 'buttons', '88x31': 'buttons',
         timeline: 'nethistory', map: 'sitemap', settings: 'control',
-        search: 'find', about: 'home', feed: 'rss'
+        search: 'find', about: 'home', feed: 'rss',
+        releases: 'downloads'
     };
 
     // actions written as arrows in appActions() carry the slug as their
