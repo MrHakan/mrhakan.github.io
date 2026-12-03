@@ -1,5 +1,35 @@
 [
     {
+        "name": "Vector Rally 98",
+        "type": "game",
+        "date": "2026-12-03",
+        "url": "/games/vector-rally/",
+        "description": "Navigate three grid courses by changing your velocity each turn; avoid walls and beat par with undo and move previews.",
+        "icon": "car",
+        "tags": [
+            "racing",
+            "physics",
+            "strategy",
+            "keyboard",
+            "offline"
+        ]
+    },
+    {
+        "name": "Text Metrics Desk 98",
+        "type": "app",
+        "date": "2026-12-03",
+        "url": "/apps/text-metrics-desk/",
+        "description": "Measure local font advance widths and ink bounds, compare lines against a pixel budget and copy a measurement report.",
+        "icon": "letters",
+        "tags": [
+            "typography",
+            "canvas",
+            "measurement",
+            "design",
+            "offline"
+        ]
+    },
+    {
         "name": "Hare & Hounds 98",
         "type": "game",
         "date": "2026-11-28",
