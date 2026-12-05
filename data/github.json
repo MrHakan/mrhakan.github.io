@@ -1,13 +1,52 @@
 {
-  "generated_at": "2026-12-04T05:58:34.199Z",
+  "generated_at": "2026-12-05T14:24:03.126Z",
   "user": {
     "login": "MrHakan",
     "avatar_url": "https://avatars.githubusercontent.com/u/15964553?v=4",
-    "public_repos": 67,
+    "public_repos": 70,
     "followers": 22,
     "created_at": "2015-11-22T08:01:29Z"
   },
   "repos": [
+    {
+      "name": "fortnite-pirate-shop-autoclaim",
+      "html_url": "https://github.com/MrHakan/fortnite-pirate-shop-autoclaim",
+      "description": "Tampermonkey script that auto-claims every free Fortnite Item Shop item while Pirate Shop Access is active, with a live dashboard.",
+      "language": "JavaScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-05T12:20:03Z",
+      "updated_at": "2026-12-05T12:26:37Z",
+      "has_pages": false,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "stability3d",
+      "html_url": "https://github.com/MrHakan/stability3d",
+      "description": "Offline tanker stability and longitudinal strength simulator (educational) — draft/trim, GZ and IMO criteria, SF/BM against permissible limits, hog/sag on a wave, 3D hull",
+      "language": "JavaScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-05T13:32:23Z",
+      "updated_at": "2026-12-05T01:51:51Z",
+      "has_pages": true,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "hermes-agent",
+      "html_url": "https://github.com/MrHakan/hermes-agent",
+      "description": "The agent that grows with you",
+      "language": null,
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "pushed_at": "2026-12-04T09:53:22Z",
+      "updated_at": "2026-12-04T09:53:04Z",
+      "has_pages": false,
+      "fork": true,
+      "archived": false
+    },
     {
       "name": "game-picker",
       "html_url": "https://github.com/MrHakan/game-picker",
@@ -275,21 +314,8 @@
       "language": "JavaScript",
       "stargazers_count": 1,
       "forks_count": 1,
-      "pushed_at": "2026-12-04T04:15:49Z",
+      "pushed_at": "2026-12-05T11:56:10Z",
       "updated_at": "2026-11-30T15:09:14Z",
-      "has_pages": false,
-      "fork": false,
-      "archived": false
-    },
-    {
-      "name": "deadlock-modkit",
-      "html_url": "https://github.com/MrHakan/deadlock-modkit",
-      "description": "It was a \"In game deadlock counter item overlay for enemy team\" now tf happened dude",
-      "language": "Go",
-      "stargazers_count": 2,
-      "forks_count": 0,
-      "pushed_at": "2026-12-03T08:20:27Z",
-      "updated_at": "2026-11-25T03:56:40Z",
       "has_pages": false,
       "fork": false,
       "archived": false
@@ -308,15 +334,15 @@
       "archived": false
     },
     {
-      "name": "stencil-a4",
-      "html_url": "https://github.com/MrHakan/stencil-a4",
-      "description": null,
-      "language": "JavaScript",
-      "stargazers_count": 1,
+      "name": "deadlock-modkit",
+      "html_url": "https://github.com/MrHakan/deadlock-modkit",
+      "description": "It was a \"In game deadlock counter item overlay for enemy team\" now tf happened dude",
+      "language": "Go",
+      "stargazers_count": 2,
       "forks_count": 0,
-      "pushed_at": "2026-10-04T11:23:29Z",
-      "updated_at": "2026-11-25T03:56:39Z",
-      "has_pages": true,
+      "pushed_at": "2026-12-03T08:20:27Z",
+      "updated_at": "2026-11-25T03:56:40Z",
+      "has_pages": false,
       "fork": false,
       "archived": false
     },
@@ -334,28 +360,15 @@
       "archived": false
     },
     {
-      "name": "final-bounce",
-      "html_url": "https://github.com/MrHakan/final-bounce",
+      "name": "stencil-a4",
+      "html_url": "https://github.com/MrHakan/stencil-a4",
       "description": null,
       "language": "JavaScript",
       "stargazers_count": 1,
       "forks_count": 0,
-      "pushed_at": "2026-09-30T01:51:31Z",
+      "pushed_at": "2026-10-04T11:23:29Z",
       "updated_at": "2026-11-25T03:56:39Z",
       "has_pages": true,
-      "fork": false,
-      "archived": false
-    },
-    {
-      "name": "gdpi-tray",
-      "html_url": "https://github.com/MrHakan/gdpi-tray",
-      "description": "GoodbyeDPI Tray app.",
-      "language": "C#",
-      "stargazers_count": 1,
-      "forks_count": 0,
-      "pushed_at": "2026-12-02T13:14:42Z",
-      "updated_at": "2026-11-25T03:56:39Z",
-      "has_pages": false,
       "fork": false,
       "archived": false
     },
@@ -386,14 +399,27 @@
       "archived": false
     },
     {
-      "name": "port-congestion-sim",
-      "html_url": "https://github.com/MrHakan/port-congestion-sim",
+      "name": "gdpi-tray",
+      "html_url": "https://github.com/MrHakan/gdpi-tray",
+      "description": "GoodbyeDPI Tray app.",
+      "language": "C#",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-02T13:14:42Z",
+      "updated_at": "2026-11-25T03:56:39Z",
+      "has_pages": false,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "final-bounce",
+      "html_url": "https://github.com/MrHakan/final-bounce",
       "description": null,
       "language": "JavaScript",
       "stargazers_count": 1,
       "forks_count": 0,
-      "pushed_at": "2026-09-09T23:16:27Z",
-      "updated_at": "2026-11-25T03:56:38Z",
+      "pushed_at": "2026-09-30T01:51:31Z",
+      "updated_at": "2026-11-25T03:56:39Z",
       "has_pages": true,
       "fork": false,
       "archived": false
@@ -408,6 +434,19 @@
       "pushed_at": "2026-12-02T13:24:10Z",
       "updated_at": "2026-11-25T03:56:38Z",
       "has_pages": false,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "port-congestion-sim",
+      "html_url": "https://github.com/MrHakan/port-congestion-sim",
+      "description": null,
+      "language": "JavaScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-09-09T23:16:27Z",
+      "updated_at": "2026-11-25T03:56:38Z",
+      "has_pages": true,
       "fork": false,
       "archived": false
     },
@@ -438,19 +477,6 @@
       "archived": false
     },
     {
-      "name": "codex-mobile",
-      "html_url": "https://github.com/MrHakan/codex-mobile",
-      "description": "Lightweight coding agent that runs in your terminal",
-      "language": "Rust",
-      "stargazers_count": 1,
-      "forks_count": 0,
-      "pushed_at": "2026-09-05T04:38:13Z",
-      "updated_at": "2026-11-25T03:56:37Z",
-      "has_pages": false,
-      "fork": true,
-      "archived": false
-    },
-    {
       "name": "termux-aify",
       "html_url": "https://github.com/MrHakan/termux-aify",
       "description": null,
@@ -461,6 +487,19 @@
       "updated_at": "2026-11-25T03:56:37Z",
       "has_pages": true,
       "fork": false,
+      "archived": false
+    },
+    {
+      "name": "codex-mobile",
+      "html_url": "https://github.com/MrHakan/codex-mobile",
+      "description": "Lightweight coding agent that runs in your terminal",
+      "language": "Rust",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-09-05T04:38:13Z",
+      "updated_at": "2026-11-25T03:56:37Z",
+      "has_pages": false,
+      "fork": true,
       "archived": false
     },
     {
@@ -490,26 +529,13 @@
       "archived": false
     },
     {
-      "name": "retro",
-      "html_url": "https://github.com/MrHakan/retro",
-      "description": null,
-      "language": "JavaScript",
-      "stargazers_count": 1,
-      "forks_count": 0,
-      "pushed_at": "2026-08-01T18:22:30Z",
-      "updated_at": "2026-11-25T03:56:35Z",
-      "has_pages": true,
-      "fork": false,
-      "archived": false
-    },
-    {
       "name": "colreg3d",
       "html_url": "https://github.com/MrHakan/colreg3d",
       "description": null,
       "language": "JavaScript",
       "stargazers_count": 1,
       "forks_count": 0,
-      "pushed_at": "2026-12-04T01:27:27Z",
+      "pushed_at": "2026-12-04T18:47:40Z",
       "updated_at": "2026-11-25T03:56:35Z",
       "has_pages": true,
       "fork": false,
@@ -529,6 +555,19 @@
       "archived": false
     },
     {
+      "name": "retro",
+      "html_url": "https://github.com/MrHakan/retro",
+      "description": null,
+      "language": "JavaScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-08-01T18:22:30Z",
+      "updated_at": "2026-11-25T03:56:35Z",
+      "has_pages": true,
+      "fork": false,
+      "archived": false
+    },
+    {
       "name": "ChatScraperUltimate",
       "html_url": "https://github.com/MrHakan/ChatScraperUltimate",
       "description": null,
@@ -542,19 +581,6 @@
       "archived": false
     },
     {
-      "name": "Twitch-Minecraft-Server-Scraper",
-      "html_url": "https://github.com/MrHakan/Twitch-Minecraft-Server-Scraper",
-      "description": "Scans through minecraft streams to find aternos&exaroton server ips in stream chats. Based on adam10603's Chat Scraper",
-      "language": "JavaScript",
-      "stargazers_count": 2,
-      "forks_count": 0,
-      "pushed_at": "2026-03-05T03:43:22Z",
-      "updated_at": "2026-11-25T03:56:30Z",
-      "has_pages": false,
-      "fork": false,
-      "archived": false
-    },
-    {
       "name": "Aternos-Suffix-Scanner",
       "html_url": "https://github.com/MrHakan/Aternos-Suffix-Scanner",
       "description": "A multi-threaded Python scanner for finding existing Aternos server suffixes.",
@@ -562,6 +588,19 @@
       "stargazers_count": 1,
       "forks_count": 0,
       "pushed_at": "2026-12-02T14:25:38Z",
+      "updated_at": "2026-11-25T03:56:30Z",
+      "has_pages": false,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "Twitch-Minecraft-Server-Scraper",
+      "html_url": "https://github.com/MrHakan/Twitch-Minecraft-Server-Scraper",
+      "description": "Scans through minecraft streams to find aternos&exaroton server ips in stream chats. Based on adam10603's Chat Scraper",
+      "language": "JavaScript",
+      "stargazers_count": 2,
+      "forks_count": 0,
+      "pushed_at": "2026-03-05T03:43:22Z",
       "updated_at": "2026-11-25T03:56:30Z",
       "has_pages": false,
       "fork": false,
@@ -639,7 +678,7 @@
       "language": "JavaScript",
       "stargazers_count": 2,
       "forks_count": 0,
-      "pushed_at": "2026-12-03T05:09:42Z",
+      "pushed_at": "2026-12-04T05:58:35Z",
       "updated_at": "2026-11-25T03:56:17Z",
       "has_pages": true,
       "fork": false,
