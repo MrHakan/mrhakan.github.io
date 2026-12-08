@@ -1,5 +1,35 @@
 [
     {
+        "name": "Chocolate Chomp 98",
+        "type": "game",
+        "date": "2026-12-08",
+        "url": "/games/chocolate-chomp/",
+        "description": "Take turns biting a chocolate bar from the selected square down and right; avoid the poisoned corner in a local two-player strategy duel.",
+        "icon": "grid",
+        "tags": [
+            "strategy",
+            "math",
+            "two-player",
+            "keyboard",
+            "offline"
+        ]
+    },
+    {
+        "name": "RC Circuit Desk 98",
+        "type": "app",
+        "date": "2026-12-08",
+        "url": "/apps/rc-circuit-desk/",
+        "description": "Explore ideal RC charging and discharging curves, time constants, current and stored energy with adjustable resistance and capacitance.",
+        "icon": "lightning",
+        "tags": [
+            "electronics",
+            "physics",
+            "calculator",
+            "visualization",
+            "offline"
+        ]
+    },
+    {
         "name": "Vector Rally 98",
         "type": "game",
         "date": "2026-12-03",

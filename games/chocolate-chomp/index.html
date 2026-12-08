@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#008080"><meta name="description" content="Take turns biting a chocolate bar from the selected square down and right; avoid the poisoned corner in a local two-player strategy duel.">
+<meta property="og:title" content="Chocolate Chomp 98"><meta property="og:description" content="Take turns biting a chocolate bar from the selected square down and right; avoid the poisoned corner in a local two-player strategy duel."><meta property="og:type" content="website"><meta property="og:url" content="https://mrhakan.github.io/games/chocolate-chomp/"><link rel="canonical" href="https://mrhakan.github.io/games/chocolate-chomp/">
+<title>Chocolate Chomp 98 · Playground</title><style>*{box-sizing:border-box}html{min-height:100%;background:#008080}body{margin:0;padding:16px 8px;font:15px Tahoma,Verdana,sans-serif;color:#222}main{max-width:850px;margin:auto;background:#c0c0c0;border:3px solid;border-color:#fff #555 #555 #fff;padding:3px;box-shadow:5px 5px #005454}header{background:linear-gradient(90deg,#000080,#137fbb);color:white;padding:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}h1{font-size:19px;margin:0}h2{font-size:16px;margin:0 0 10px}a,button,input,select{font:inherit}button,.back{color:#222;background:#ddd;border:2px solid;border-color:white #555 #555 white;padding:8px 12px;min-height:44px;cursor:pointer}button:active{border-color:#555 white white #555}button:disabled{cursor:default;opacity:.55}a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #e09c00;outline-offset:2px}.back{text-decoration:none;font-size:13px;display:inline-flex;align-items:center}.body{padding:14px;min-width:0}.inset{background:#f6f6f6;border:2px inset #ddd;padding:12px}p{line-height:1.5;margin:8px 0}footer{border-top:2px groove white;padding:8px;font-size:12px}button,input,select{max-width:100%}@media(max-width:480px){body{padding:4px}.body{padding:8px}h1{font-size:17px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.board{display:grid;gap:5px;grid-template-columns:repeat(var(--cols),minmax(0,1fr));padding:10px;background:#50301e;border:3px inset #8d6650;max-width:610px;margin:12px auto}.tile{min-width:0;min-height:0;aspect-ratio:1;padding:0;font-weight:bold;color:#fff;background:#86502f;border:3px solid;border-color:#c68c62 #492716 #492716 #c68c62;box-shadow:inset 0 0 0 2px #a06945}.tile[data-poison]{background:#a32336;border-color:#e57985 #571626 #571626 #e57985;box-shadow:none}.tile.preview{background:#bc8353;color:#21150a}.tile.gone{visibility:hidden}.tile:disabled:not(.gone){opacity:1}.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.toolbar select{min-height:44px;padding:6px}.score{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}.score strong{background:#fff;padding:8px;border:2px inset #aaa}.boardwrap{background:#dfcfb6;padding:8px;border:2px inset #aaa}.status{font-weight:bold;color:#123e3e} @media(max-width:380px){.board{gap:3px;padding:5px}.tile{border-width:2px}}</style></head>
+<body><main><header><h1>Chocolate Chomp 98</h1><a class="back" href="../../" aria-label="Back to Playground">✕ Playground</a></header><div class="body"><div class="toolbar"><label>Bar size <select id="size"><option value="3,4">3 × 4</option><option value="4,5">4 × 5</option><option value="5,7" selected>5 × 7</option></select></label><button type="button" id="restart">New round</button><button type="button" id="undo">Undo move</button></div><p>Pass the device to a friend. Choose a square to eat it and every remaining square below and to its right. The red top-left square is poison: whoever takes it loses.</p><div class="score"><strong id="turn">Player 1</strong><strong id="left">35 squares</strong><strong id="wins">P1 0 · P2 0</strong></div><div class="boardwrap"><div id="board" class="board" role="group" aria-label="Chocolate bar"></div><p id="status" class="status" aria-live="polite">Player 1, choose a square.</p></div><p>Hover or focus a square to preview the bite. Use Tab to reach a square and Enter or Space to bite. A finished round cannot be undone.</p></div><footer>Playground 98 · Local, no network required</footer></main>
+<script>
+function bite(rows,r,c){if(!Number.isInteger(r)||!Number.isInteger(c)||r<0||c<0||r>=rows.length||c>=rows[r])return null;return rows.map((n,i)=>i>=r?Math.min(n,c):n)}
+const $=id=>document.getElementById(id), board=$('board');
+let rows=[],turn=1,done=false,history=[],buttons=[],scores=[0,0];
+try{const saved=JSON.parse(localStorage.getItem('chocolate-chomp:wins'));if(Array.isArray(saved)&&saved.length===2&&saved.every(n=>Number.isSafeInteger(n)&&n>=0))scores=saved}catch{}
+function preview(r,c){buttons.forEach(({el,i,j})=>el.classList.toggle('preview',!done&&i>=r&&j>=c&&j<rows[i]&&!(i===0&&j===0)))}
+function clear(){buttons.forEach(({el})=>el.classList.remove('preview'))}
+function render(message){
+ clear();
+ buttons.forEach(({el,i,j})=>{const alive=j<rows[i];el.classList.toggle('gone',!alive);el.disabled=done||!alive;el.setAttribute('aria-hidden',String(!alive))});
+ $('turn').textContent=done?'Round over':'Player '+turn;
+ $('left').textContent=rows.reduce((a,b)=>a+b,0)+' squares left';
+ $('wins').textContent='P1 '+scores[0]+' · P2 '+scores[1];
+ $('undo').disabled=done||history.length===0;
+ $('status').textContent=message;
+}
+function play(i,j){
+ if(done)return;const next=bite(rows,i,j);if(!next)return;
+ history.push({rows:rows.slice(),turn});rows=next;
+ if(i===0&&j===0){done=true;const winner=3-turn;scores[winner-1]++;try{localStorage.setItem('chocolate-chomp:wins',JSON.stringify(scores))}catch{}render('Player '+turn+' ate the poison. Player '+winner+' wins!');$('restart').focus();return}
+ turn=3-turn;render('Player '+turn+', choose a square.');
+ const target=buttons.find(({el})=>!el.disabled);if(target)target.el.focus();
+}
+function reset(){
+ const [h,w]=$('size').value.split(',').map(Number);rows=Array(h).fill(w);turn=1;done=false;history=[];buttons=[];board.replaceChildren();board.style.setProperty('--cols',w);
+ for(let i=0;i<h;i++)for(let j=0;j<w;j++){const el=document.createElement('button');el.type='button';el.className='tile';el.textContent=i===0&&j===0?'!':'';if(i===0&&j===0)el.dataset.poison='';el.setAttribute('aria-label',(i===0&&j===0?'Poison, ':'Chocolate, ')+'row '+(i+1)+', column '+(j+1));el.addEventListener('click',()=>play(i,j));el.addEventListener('pointerenter',()=>preview(i,j));el.addEventListener('pointerleave',clear);el.addEventListener('focus',()=>preview(i,j));el.addEventListener('blur',clear);board.append(el);buttons.push({el,i,j})}
+ render('Player 1, choose a square.');
+}
+$('undo').addEventListener('click',()=>{if(done||!history.length)return;const last=history.pop();rows=last.rows;turn=last.turn;render('Move undone. Player '+turn+', choose a square.');const target=buttons.find(({el})=>!el.disabled);if(target)target.el.focus()});
+$('restart').addEventListener('click',reset);$('size').addEventListener('change',reset);reset();
+</script></body></html>
