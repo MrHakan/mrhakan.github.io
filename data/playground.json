@@ -1,5 +1,117 @@
 [
     {
+        "name": "Hexapawn 98",
+        "type": "game",
+        "date": "2026-12-08",
+        "url": "/games/hexapawn/",
+        "description": "Three-by-three pawn duels with diagonal captures and a race to the far rank.",
+        "icon": "chess",
+        "tags": [
+            "strategy",
+            "chess",
+            "two-player",
+            "offline"
+        ]
+    },
+    {
+        "name": "CIDR Desk 98",
+        "type": "app",
+        "date": "2026-12-08",
+        "url": "/apps/cidr-desk/",
+        "description": "Inspect IPv4 network ranges, masks, address counts and usable hosts from CIDR notation.",
+        "icon": "computer",
+        "tags": [
+            "networking",
+            "ipv4",
+            "calculator",
+            "offline"
+        ]
+    },
+    {
+        "name": "Pig Dice 98",
+        "type": "game",
+        "date": "2026-12-08",
+        "url": "/games/pig-dice/",
+        "description": "Roll or bank your points in a two-player push-your-luck dice race to 50 or 100.",
+        "icon": "dice",
+        "tags": [
+            "dice",
+            "strategy",
+            "two-player",
+            "offline"
+        ]
+    },
+    {
+        "name": "Check Digit Desk 98",
+        "type": "app",
+        "date": "2026-12-08",
+        "url": "/apps/check-digit-desk/",
+        "description": "Generate and validate GTIN, UPC-A, EAN-13 and ISBN-10 check digits locally.",
+        "icon": "clipboard",
+        "tags": [
+            "barcode",
+            "validation",
+            "isbn",
+            "offline"
+        ]
+    },
+    {
+        "name": "Mini Amazons 98",
+        "type": "game",
+        "date": "2026-12-08",
+        "url": "/games/mini-amazons/",
+        "description": "Move like a queen and fire blocking arrows on a compact five-by-five board; trap your opponent.",
+        "icon": "arrow",
+        "tags": [
+            "strategy",
+            "territory",
+            "two-player",
+            "offline"
+        ]
+    },
+    {
+        "name": "Bit Register Desk 98",
+        "type": "app",
+        "date": "2026-12-08",
+        "url": "/apps/bit-register-desk/",
+        "description": "Flip bits and convert 8-, 16- and 32-bit integers between signed decimal, unsigned decimal, hexadecimal and binary.",
+        "icon": "code",
+        "tags": [
+            "binary",
+            "developer",
+            "calculator",
+            "offline"
+        ]
+    },
+    {
+        "name": "Kakuro Pocket 98",
+        "type": "game",
+        "date": "2026-12-08",
+        "url": "/games/kakuro-pocket/",
+        "description": "Solve three unique compact cross-sum puzzles with starter digits, hints and local records.",
+        "icon": "numbers",
+        "tags": [
+            "logic",
+            "math",
+            "puzzle",
+            "offline"
+        ]
+    },
+    {
+        "name": "Decision Matrix Desk 98",
+        "type": "app",
+        "date": "2026-12-08",
+        "url": "/apps/decision-matrix-desk/",
+        "description": "Compare three options against three weighted criteria with editable labels and transparent ranking.",
+        "icon": "table",
+        "tags": [
+            "planning",
+            "decision",
+            "calculator",
+            "offline"
+        ]
+    },
+    {
         "name": "Chocolate Chomp 98",
         "type": "game",
         "date": "2026-12-08",
