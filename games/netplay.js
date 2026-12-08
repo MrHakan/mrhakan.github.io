@@ -35,6 +35,16 @@
     window.Netplay = NP;
 
     NP.VERSION = 2;                 // sender binding; cached v1 clients must refresh
+    // The site's root, from this script's own address: a page in a folder of its own
+    // (bridge3d/ loads /games/netplay.js) still finds data/, games/ and join/ at the
+    // root. Empty when there is no script tag to ask; paths then stay page-relative.
+    NP.BASE = (function () {
+        try {
+            const src = document.currentScript && document.currentScript.src;
+            return src ? new URL('..', src).href : '';
+        } catch (e) { return ''; }
+    })();
+    const fromRoot = path => (!NP.BASE || /^([a-z][a-z0-9+.-]*:|\/)/i.test(path) ? path : NP.BASE + path);
     const PEER_PREFIX = 'mrh98-';   // namespaces our codes on the shared public broker
     // in order: if one cdn is down or blocked, the other one gets a go
     const PEERJS_CDNS = [
@@ -128,7 +138,7 @@
     // best effort: the site config may carry a default relay
     try {
         if (typeof fetch === 'function' && typeof location !== 'undefined') {
-            fetch('data/site.json').then(r => r.json()).then(j => {
+            fetch(fromRoot('data/site.json')).then(r => r.json()).then(j => {
                 if (j && j.multiplayer && j.multiplayer.relay) NP._siteRelay = j.multiplayer.relay;
                 if (j && j.multiplayer && Array.isArray(j.multiplayer.nostrRelays) && j.multiplayer.nostrRelays.length) {
                     NP._siteNostr = j.multiplayer.nostrRelays;
@@ -148,7 +158,7 @@
         if (loaded[src]) return loaded[src];
         loaded[src] = new Promise((res, rej) => {
             const s = document.createElement('script');
-            s.src = src;
+            s.src = fromRoot(src);
             s.onload = res;
             s.onerror = () => { loaded[src] = null; rej(new Error('could not load ' + src)); };
             document.head.appendChild(s);
@@ -1794,7 +1804,7 @@
     // game rather than as the whole site. It hands ?lobby= on to the desktop,
     // which still takes the bare ?lobby= of links made before it existed.
     NP.inviteLink = function (code, gameId) {
-        const base = location.origin + location.pathname.replace(/index\.html?$/, '');
+        const base = NP.BASE || location.origin + location.pathname.replace(/index\.html?$/, '');
         return base + (NP.byId(gameId) ? 'join/' + gameId + '/' : '') + '?lobby=' + code;
     };
 
