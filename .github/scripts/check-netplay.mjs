@@ -123,9 +123,11 @@ function world(options = {}) {
     const win = { localStorage, crypto: globalThis.crypto, performance: globalThis.performance, addEventListener() { } };
     win.window = win;
     const document = {
+        currentScript: options.scriptSrc ? { src: options.scriptSrc } : null,
         readyState: 'complete',
         createElement: () => ({}),
         head: { appendChild(s) {
+            (net.scripts = net.scripts || []).push(s.src);
             setTimeout(() => {
                 if (net.cdnDown) { s.onerror && s.onerror(); return; }
                 win.Peer = FakePeer;
@@ -146,8 +148,8 @@ function world(options = {}) {
     new Function('window', 'localStorage', 'performance', 'WebSocket', 'document', 'Peer', 'fetch',
         'setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'location',
         SOURCE.replace(/\bnew Peer\(/g, 'new window.Peer('))(
-        win, localStorage, globalThis.performance, FakeSocket, document, FakePeer, undefined,
-        fast.setTimeout, fast.clearTimeout, fast.setInterval, fast.clearInterval, undefined);
+        win, localStorage, globalThis.performance, FakeSocket, document, FakePeer, options.fetch,
+        fast.setTimeout, fast.clearTimeout, fast.setInterval, fast.clearInterval, options.location);
     return { NP: win.Netplay, net, localStorage };
 }
 
@@ -970,6 +972,35 @@ await test('every online game has a join page that previews as that game and goe
         assert.deepEqual(size, [1200, 630], id + ': 1200 x 630, which is what the tags say');
         assert.match(html, /location\.replace\('\.\.\/\.\.\/' \+ \(code\.length >= 4 \? '\?lobby=' \+ code/, id + ': and it goes on to the lobby');
     }
+});
+
+// ===================================================================
+section('a page in a folder of its own');
+// ===================================================================
+await test('loaded from bridge3d/, netplay still finds the site root', async () => {
+    const fetched = [];
+    const fetch = url => { fetched.push(url); return Promise.resolve({ json: () => ({ multiplayer: { relay: 'wss://relay.example' } }) }); };
+    const location = { origin: 'https://mrhakan.github.io', pathname: '/bridge3d/', search: '' };
+    const { NP, net } = world({ scriptSrc: 'https://mrhakan.github.io/games/netplay.js', fetch, location });
+    assert.equal(NP.BASE, 'https://mrhakan.github.io/');
+    await sleep(5);
+    assert.deepEqual(fetched, ['https://mrhakan.github.io/data/site.json'], 'the site config from the root');
+    assert.equal(NP.relayUrl(), 'wss://relay.example');
+    assert.equal(NP.inviteLink('ABCD', 'no-such-game'), 'https://mrhakan.github.io/?lobby=ABCD', 'invites go to the desktop');
+    assert.equal(NP.inviteLink('ABCD', 'wizardz'), 'https://mrhakan.github.io/join/wizardz/?lobby=ABCD');
+    await NP.loadScript('games/lobbies.js');
+    await NP.loadScript('https://unpkg.com/x.js');
+    assert.deepEqual(net.scripts, ['https://mrhakan.github.io/games/lobbies.js', 'https://unpkg.com/x.js'], 'game scripts from the root, CDNs as they are');
+});
+await test('without a script tag to ask, paths stay page-relative as before', async () => {
+    const fetched = [];
+    const fetch = url => { fetched.push(url); return Promise.resolve({ json: () => ({}) }); };
+    const location = { origin: 'https://mrhakan.github.io', pathname: '/index.html', search: '' };
+    const { NP } = world({ fetch, location });
+    assert.equal(NP.BASE, '');
+    await sleep(5);
+    assert.deepEqual(fetched, ['data/site.json']);
+    assert.equal(NP.inviteLink('ABCD', 'wizardz'), 'https://mrhakan.github.io/join/wizardz/?lobby=ABCD');
 });
 
 console.log(`\n${checks} netplay regression checks passed.`);
