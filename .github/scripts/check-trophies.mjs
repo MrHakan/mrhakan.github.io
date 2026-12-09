@@ -248,7 +248,7 @@ section('records come out of what the games saved');
 section('the playground keeps its records under its own names');
 // ===================================================================
 {
-    const games = catalogue.filter(i => i.type === 'game');
+    const games = catalogue.filter(i => i.type === 'game' && /^\/games\/[\w-]+\/$/.test(i.url || ''));
     const list = games.map(i => ({ slug: i.url.split('/')[2], name: i.name.replace(/\s*98$/, '').toLowerCase(), url: i.url, icon: i.icon }));
     const r = room({
         'lights-out-98-best': '9',

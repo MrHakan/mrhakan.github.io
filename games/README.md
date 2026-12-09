@@ -818,13 +818,17 @@ NP.CATALOG = [
 ];
 ```
 
-`teams`, `seats` and `options` are optional and a game that has no use for them leaves them out.
+`teams`, `seats`, `options` and `page` are optional and a game that has no use for them leaves them out.
 That entry is also all it takes to be on the open lobby list and in quick match: the first
 option is the mode quick match matches on, and the rest are shown on the list.
+A game whose lobby lives on its own page sets `page: '<folder>/'` and `scripts: []` (like
+`bridge3d/`): `NP.inviteLink()` and `NP.byId()` still know it, while the desktop's own lobby
+window skips it in its game pickers.
 
 An online game also needs a join page, `join/<id>/index.html` with a 1200 x 630 `preview.jpg`.
 The lobby's copy button hands out `join/<id>/?lobby=CODE`, so a link pasted in a chat previews
-as that game, and the page sends the code on to the desktop. `check-netplay.mjs` fails
+as that game, and the page sends the code on to the desktop (as `?lobby=CODE` for desktop-lobby
+games, or `?app=<id>&room=CODE` for a `page` game). `check-netplay.mjs` fails
 for a catalog entry without one. Copy an existing page and change its words and picture.
 
 ### 2. register when your script loads
@@ -1545,3 +1549,26 @@ reload, pausing and minimising, finishes every level alone, plays on a phone
 with the thumb buttons, and plays two browsers through the lobby in
 `same browser` mode to the end of a level. `lavatide-preview.mjs` draws
 `join/lavatide/preview.jpg`.
+
+## bridge3d
+
+A ship-bridge simulator for the Istanbul and Çanakkale Straits (plus a fictional
+strait and open sea), served from its own repository at `/bridge3d/` with its
+own service worker. On the site, `games/classics.js` opens it in a framed
+desktop popup through `games/frame-window.js` (`bridge3d/?embed=1`, width 1280)
+from the Games menu, Playground, search, and `/?app=bridge3d`. It reads
+`?embed=1` and pauses solo runs on `{type: 'game-pause'}` (multiplayer exercises
+ignore the pause).
+
+Online exercises (an instructor and up to five trainees, each on their own
+ship's bridge) load this site's `/games/netplay.js` directly from `/bridge3d/`
+and run their own lobby inside the simulator. Its `NP.CATALOG` entry sets
+`page: 'bridge3d/'` and `scripts: []`, so the desktop's lobby window skips it in
+its game pickers while `NP.inviteLink(code, 'bridge3d')` still produces
+`join/bridge3d/?lobby=CODE`. That join page redirects to
+`/?app=bridge3d&room=CODE`, which opens the popup with
+`bridge3d/?embed=1&room=CODE&play=join` straight on the join form.
+
+Saves: `bridge3d.input` and `bridge3d.fx` (backed up in My Documents). Tests:
+`browser-bridge3d.mjs` stubs `/bridge3d/` and checks the Games menu popup, the
+`?app=bridge3d&room=CODE` deep link, and the `join/bridge3d/?lobby=` redirect.

@@ -13,7 +13,10 @@ const server = http.createServer((req, res) => {
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = 'http://127.0.0.1:' + server.address().port;
-const browser = await chromium.launch();
+const browser = await chromium.launch({
+    args: ['--mute-audio', '--disable-audio-output'],
+    ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {})
+});
 let fail = 0;
 const ok = (c, m) => { console.log((c ? '  ok  ' : '  FAIL  ') + m); if (!c) fail++; };
 try {

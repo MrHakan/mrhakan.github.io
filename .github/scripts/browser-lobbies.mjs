@@ -70,7 +70,7 @@ window.Peer = function (id) {
     setTimeout(() => emit('open', self.id), 5);
 };`;
 
-const browser = await chromium.launch(Object.assign({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }, process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}));
+const browser = await chromium.launch(Object.assign({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--disable-audio-output'] }, process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}));
 const errors = [];
 const contexts = [];
 // a separate browser: its own storage, its own name, and only the relay in common

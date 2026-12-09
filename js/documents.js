@@ -275,6 +275,17 @@
             }
         },
         {
+            id: 'bridge3d',
+            name: 'bridge3d',
+            icon: 'ship',
+            keys: ['bridge3d.input', 'bridge3d.fx'],
+            open: 'bridge3d',
+            summary() {
+                const set = this.keys.filter(k => raw(k) !== null);
+                return set.length ? { line: plural(set.length, 'saved setting'), when: '' } : null;
+            }
+        },
+        {
             id: 'snake',
             name: 'snake',
             icon: 'snake',

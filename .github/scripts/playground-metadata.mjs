@@ -72,6 +72,11 @@ const catalog = JSON.parse(await fs.readFile(path.join(root, 'data/playground.js
 if (!Array.isArray(catalog)) throw new Error('data/playground.json must be an array');
 for (const item of catalog) {
     const url = item?.url;
+    // Separate GitHub Pages repos (e.g. /bridge3d/) are not on this disk.
+    if (item?.external === true && item?.daily === false && typeof item?.app === 'string' && item.app &&
+        typeof url === 'string' && /^\/[a-z0-9-]+\/$/.test(url)) {
+        continue;
+    }
     if (typeof url !== 'string' || !/^\/(games|apps)\/[a-z0-9-]+\/$/.test(url)) {
         errors.push('invalid catalog URL: ' + String(url));
         continue;

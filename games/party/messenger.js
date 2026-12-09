@@ -111,7 +111,7 @@
             '<div class="ms98-footer"><button id="ms98-reconnect">Retry connection</button><button id="ms98-leave">Leave party</button> Only Leave party ends membership. Private messages use TOFU keys, not verified accounts.</div>';
         const q=id=>app.body.querySelector('#ms98-'+id);
         q('name').value=Netplay.profile().name;q('mute').checked=muted;
-        for(const g of Netplay.CATALOG){const o=document.createElement('option');o.value=g.id;o.textContent=g.name;q('game').appendChild(o);}
+        for(const g of Netplay.CATALOG){if(g.page)continue;const o=document.createElement('option');o.value=g.id;o.textContent=g.name;q('game').appendChild(o);}
         q('host').onclick=()=>run(()=>P.create({mode:q('mode').value}));
         q('join').onclick=()=>run(()=>P.join(q('code').value.trim().toUpperCase(),{mode:q('mode').value}));
         q('leave').onclick=()=>run(()=>P.current?.leave());

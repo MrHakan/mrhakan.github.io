@@ -128,4 +128,16 @@ const invalid = run('--write');
 assert.equal(invalid.status, 1);
 assert.match(invalid.stderr, /description/);
 checks++;
+// External sibling-repo popup games (e.g. /bridge3d/) are skipped; invalid external URLs still fail.
+await fs.writeFile(file, custom);
+await fs.writeFile(path.join(root, 'data/playground.json'), JSON.stringify([
+    { url: '/games/example/' },
+    { url: '/bridge3d/', daily: false, app: 'bridge3d', external: true }
+]));
+assert.equal(run('--check').status, 0, 'external popup game entry is allowed without local index.html');
+await fs.writeFile(path.join(root, 'data/playground.json'), JSON.stringify([
+    { url: '/bridge3d/' }
+]));
+assert.equal(run('--check').status, 1, 'non-external root-level URL still fails');
+checks++;
 console.log(`${checks} playground metadata workflow checks passed.`);

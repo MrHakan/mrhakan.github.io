@@ -24,10 +24,19 @@ const FRAMED_CLASSICS = {
     pizzashift: { key: 'pizzashift', title: 'pizza shift 98', icon: 'schedule', src: 'games/pizza-shift/', loading: 'heating the oven...' },
     learntoglide: { key: 'learntoglide', title: 'learn to glide 98', icon: 'rocket_launch', src: 'games/learn-to-glide/', loading: 'waxing the ramp...' },
     blockroll: { key: 'blockroll', title: 'block roll 98', icon: 'flag', src: 'games/block-roll/', loading: 'stacking the tiles...' },
-    deepdrill: { key: 'deepdrill', title: 'deep drill 98', icon: 'storage', src: 'games/deep-drill/', loading: 'fuelling the drill...' }
+    deepdrill: { key: 'deepdrill', title: 'deep drill 98', icon: 'storage', src: 'games/deep-drill/', loading: 'fuelling the drill...' },
+    bridge3d: { key: 'bridge3d', title: 'bridge3d', icon: 'explore', src: 'bridge3d/', width: 1280, loading: 'stepping onto the bridge...' }
 };
-function openFramedClassic(key) {
-    const g = FRAMED_CLASSICS[key];
+function bridge3dQuery(opts) {
+    const q = new URLSearchParams(location.search);
+    const raw = (opts && opts.room) || ((q.get('app') || '').toLowerCase() === 'bridge3d' ? q.get('room') : '');
+    const code = String(raw || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
+    return code.length >= 4 ? { room: code, play: 'join' } : null;
+}
+function openFramedClassic(key, opts) {
+    const base = FRAMED_CLASSICS[key];
+    const query = key === 'bridge3d' ? bridge3dQuery(opts) : opts && opts.query;
+    const g = query ? Object.assign({}, base, { query }) : base;
     if (window.startFramedGame) { startFramedGame(g); return; }
     const { body, win } = createAppWindow(g.title, { icon: g.icon, width: 320 });
     body.innerHTML = '<div class="bj-loading">' + g.loading + '</div>';
@@ -36,5 +45,5 @@ function openFramedClassic(key) {
     }).catch(() => { body.innerHTML = lazyFail(g.title + ' would not open. try again?'); });
 }
 
-window.openClassicNow = key => (NET_CLASSICS[key] ? openNetClassic : openFramedClassic)(key);
+window.openClassicNow = (key, opts) => (NET_CLASSICS[key] ? openNetClassic : openFramedClassic)(key, opts);
 })();
