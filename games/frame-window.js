@@ -13,9 +13,13 @@
     }
     window.startFramedGame = function (g) {
         const cls = 'framed-' + g.key + '-window';
+        const params = new URLSearchParams({ embed: '1' });
+        if (g.query) for (const [k, v] of new URLSearchParams(g.query)) params.set(k, v);
+        const src = g.src + '?' + params.toString();
         const existing = document.querySelector('.' + cls);
         const running = existing?.querySelector('.framed-game');
         if (running) {
+            if (g.query && running.getAttribute('src') !== src) running.src = src;
             existing.style.display = 'flex';
             existing.style.zIndex = ++ieHighestZ;
             running.contentWindow?.focus();
@@ -27,7 +31,7 @@
         const frame = document.createElement('iframe');
         frame.className = 'framed-game';
         frame.title = g.title + ' game';
-        frame.src = g.src + '?embed=1';
+        frame.src = src;
         frame.allow = 'fullscreen';
         frame.allowFullscreen = true;
         app.body.appendChild(frame);

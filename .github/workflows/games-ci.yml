@@ -441,6 +441,9 @@ jobs:
             - name: Open every 2000s classic from the start menu
               if: matrix.group == 'desktop'
               run: node .github/scripts/browser-classics.mjs
+            - name: Open bridge3d from Games, deep link and join redirect
+              if: matrix.group == 'desktop'
+              run: node .github/scripts/browser-bridge3d.mjs
             - name: Sink the battleship bot, then a friend online with both fleets checked
               if: matrix.group == 'desktop'
               run: node .github/scripts/browser-battleship.mjs

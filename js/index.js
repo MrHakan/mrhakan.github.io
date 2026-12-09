@@ -312,6 +312,7 @@ function appActions() {
         learntoglide: () => openClassic('learntoglide'),
         blockroll: () => openClassic('blockroll'),
         deepdrill: () => openClassic('deepdrill'),
+        bridge3d: () => openClassic('bridge3d'),
         becomeuser: openBecomeUser,
         wizardz: () => openWizardz(),
         wizardzbot: () => openWizardz('bot'),

@@ -81,7 +81,7 @@
     }
     function controller(initial, mode, ident, restored) {
         let raw = initial, epoch = raw.isHost ? random() : null, hostKey = restored?.hostKey || null;
-        let members = [], messages = [], match = null, gameId = NP.CATALOG[0].id, gameOptions = optionsFor(gameId), alive = true;
+        let members = [], messages = [], match = null, gameId = (NP.CATALOG.find(g => !g.page) || NP.CATALOG[0]).id, gameOptions = optionsFor(gameId), alive = true;
         let autoFollow = true, presence = 'online', matchSession = null, unsubs = [], reconnectTimer = null, reconnecting = false, retries = 0, generation = 0;
         let staged = null, staging = null, handoff = null, prepareTimer = null, reconnectInFlight = false, stateRevision = 0, authorityProof = null, preparation = 0, redirectTarget = null;
         const handlers = {}, rates = new Map(), challenges = new Map(), prepared = new Map(), admitted = new Map(), seenDM = new Set();

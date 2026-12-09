@@ -1,5 +1,24 @@
 [
     {
+        "name": "bridge3d",
+        "app": "bridge3d",
+        "type": "game",
+        "date": "2026-12-09",
+        "daily": false,
+        "external": true,
+        "url": "/bridge3d/",
+        "description": "Ship-bridge simulator for the Istanbul and Çanakkale Straits: helm, engine telegraph, ECDIS, X-band radar and 3D lookout, solo or with up to six on their own bridges.",
+        "icon": "ship",
+        "tags": [
+            "maritime",
+            "simulator",
+            "multiplayer",
+            "3d",
+            "navigation",
+            "offline"
+        ]
+    },
+    {
         "name": "Hexapawn 98",
         "type": "game",
         "date": "2026-12-08",

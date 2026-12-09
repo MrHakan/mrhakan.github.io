@@ -948,9 +948,10 @@ await test('the links it hands out are the ones the desktop reads', () => {
     assert.match(SOURCE, /NP\.inviteLink\(s\.code, s\.gameId\)/, 'the lobby copies the link for its own game');
 });
 await test('every online game has a join page that previews as that game and goes on to the lobby', () => {
-    const ids = [...SOURCE.slice(SOURCE.indexOf('NP.CATALOG = ['), SOURCE.indexOf('NP.games = {}')).matchAll(/\bid: '([a-z0-9]+)'/g)].map(m => m[1]);
-    assert.ok(ids.length >= 3, 'found the catalog');
-    for (const id of ids) {
+    const { NP } = world();
+    assert.ok(NP.CATALOG.length >= 3, 'found the catalog');
+    for (const g of NP.CATALOG) {
+        const id = g.id;
         const dir = path.join(ROOT, 'join', id);
         const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
         const meta = k => (html.match(new RegExp('<meta (?:property|name)="' + k + '" content="([^"]*)"')) || [])[1];
@@ -970,7 +971,12 @@ await test('every online game has a join page that previews as that game and goe
             i += 2 + jpg.readUInt16BE(i + 2);
         }
         assert.deepEqual(size, [1200, 630], id + ': 1200 x 630, which is what the tags say');
-        assert.match(html, /location\.replace\('\.\.\/\.\.\/' \+ \(code\.length >= 4 \? '\?lobby=' \+ code/, id + ': and it goes on to the lobby');
+        if (g.page) {
+            const re = new RegExp("location\\.replace\\('\\.\\.\\/\\.\\.\\/\\?app=" + id + "' \\+ \\(code\\.length >= 4 \\? '&room=' \\+ code : ''\\)\\)");
+            assert.match(html, re, id + ': and it opens the framed app with ?room= for its own lobby');
+        } else {
+            assert.match(html, /location\.replace\('\.\.\/\.\.\/' \+ \(code\.length >= 4 \? '\?lobby=' \+ code/, id + ': and it goes on to the lobby');
+        }
     }
 });
 
@@ -988,6 +994,9 @@ await test('loaded from bridge3d/, netplay still finds the site root', async () 
     assert.equal(NP.relayUrl(), 'wss://relay.example');
     assert.equal(NP.inviteLink('ABCD', 'no-such-game'), 'https://mrhakan.github.io/?lobby=ABCD', 'invites go to the desktop');
     assert.equal(NP.inviteLink('ABCD', 'wizardz'), 'https://mrhakan.github.io/join/wizardz/?lobby=ABCD');
+    assert.equal(NP.inviteLink('ABCD', 'bridge3d'), 'https://mrhakan.github.io/join/bridge3d/?lobby=ABCD');
+    assert.equal(NP.byId('bridge3d')?.page, 'bridge3d/', 'bridge3d declares its own lobby page');
+    assert.ok(!SOURCE.includes('${NP.CATALOG.map('), 'desktop lobby game pickers filter out own-page entries');
     await NP.loadScript('games/lobbies.js');
     await NP.loadScript('https://unpkg.com/x.js');
     assert.deepEqual(net.scripts, ['https://mrhakan.github.io/games/lobbies.js', 'https://unpkg.com/x.js'], 'game scripts from the root, CDNs as they are');

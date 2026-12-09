@@ -23,13 +23,22 @@ for (const item of Array.isArray(catalog) ? catalog : []) {
     if (item.type === 'game') games++;
     if (item.type === 'app') apps++;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(item.date || ''))) fail(`${label}: date must be YYYY-MM-DD`);
-    if (!/^\/(games|apps)\/[a-z0-9-]+\/$/.test(String(item.url || ''))) fail(`${label}: URL must be /games/<slug>/ or /apps/<slug>/`);
-    if (item.type === 'game' && !String(item.url).startsWith('/games/')) fail(`${label}: game URL must live under /games/`);
-    if (item.type === 'app' && !String(item.url).startsWith('/apps/')) fail(`${label}: app URL must live under /apps/`);
+    const isExternal = item.external === true;
+    if (isExternal) {
+        if (item.daily !== false) fail(`${label}: external entries must set daily: false`);
+        if (typeof item.app !== 'string' || !item.app) fail(`${label}: external entries must declare an app popup`);
+        if (!/^\/[a-z0-9-]+\/$/.test(String(item.url || ''))) fail(`${label}: external URL must be /<slug>/`);
+    } else {
+        if (!/^\/(games|apps)\/[a-z0-9-]+\/$/.test(String(item.url || ''))) fail(`${label}: URL must be /games/<slug>/ or /apps/<slug>/`);
+        if (item.type === 'game' && !String(item.url).startsWith('/games/')) fail(`${label}: game URL must live under /games/`);
+        if (item.type === 'app' && !String(item.url).startsWith('/apps/')) fail(`${label}: app URL must live under /apps/`);
+    }
     if (String(item.url || '').startsWith('/tools/')) fail(`${label}: /tools is reserved for the separate tools site`);
     if (!Array.isArray(item.tags) || item.tags.length < 2) fail(`${label}: add at least two useful tags`);
     if (names.has(item.name)) fail(`${label}: duplicate name`); else names.add(item.name);
     if (urls.has(item.url)) fail(`${label}: duplicate URL`); else urls.add(item.url);
+
+    if (isExternal) continue;
 
     const rel = String(item.url || '').replace(/^\/+/, '');
     const htmlFile = path.join(root, rel, 'index.html');
