@@ -1,5 +1,89 @@
 [
     {
+        "name": "Domineering 98",
+        "type": "game",
+        "date": "2026-12-12",
+        "url": "/games/domineering/",
+        "description": "Place vertical or horizontal dominoes on a six-by-six board; the first player without a legal move loses.",
+        "icon": "domino",
+        "tags": [
+            "strategy",
+            "two-player",
+            "board-game",
+            "offline"
+        ]
+    },
+    {
+        "name": "Fraction Desk 98",
+        "type": "app",
+        "date": "2026-12-12",
+        "url": "/apps/fraction-desk/",
+        "description": "Add, subtract, multiply and divide exact fractions; see reduced and mixed-number results.",
+        "icon": "math",
+        "tags": [
+            "math",
+            "calculator",
+            "education",
+            "offline"
+        ]
+    },
+    {
+        "name": "Hex Link 98",
+        "type": "game",
+        "date": "2026-12-12",
+        "url": "/games/hex-link/",
+        "description": "Connect opposite edges on a five-by-five hex grid in a local two-player connection duel.",
+        "icon": "hexagon",
+        "tags": [
+            "strategy",
+            "connection",
+            "two-player",
+            "offline"
+        ]
+    },
+    {
+        "name": "Print Resolution Desk 98",
+        "type": "app",
+        "date": "2026-12-12",
+        "url": "/apps/print-resolution-desk/",
+        "description": "Calculate print dimensions from pixel sizes and PPI, or estimate required pixels for a physical print.",
+        "icon": "ruler",
+        "tags": [
+            "design",
+            "printing",
+            "calculator",
+            "offline"
+        ]
+    },
+    {
+        "name": "Tapatan 98",
+        "type": "game",
+        "date": "2026-12-12",
+        "url": "/games/tapatan/",
+        "description": "Place and slide three stones along a nine-point board to complete a line; includes repetition draws.",
+        "icon": "tile",
+        "tags": [
+            "strategy",
+            "two-player",
+            "board-game",
+            "offline"
+        ]
+    },
+    {
+        "name": "Roman Numeral Desk 98",
+        "type": "app",
+        "date": "2026-12-12",
+        "url": "/apps/roman-numeral-desk/",
+        "description": "Convert decimal integers to canonical Roman numerals and validate Roman input from I to MMMCMXCIX.",
+        "icon": "numbers",
+        "tags": [
+            "conversion",
+            "education",
+            "numbers",
+            "offline"
+        ]
+    },
+    {
         "name": "bridge3d",
         "app": "bridge3d",
         "type": "game",
