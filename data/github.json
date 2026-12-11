@@ -1,13 +1,39 @@
 {
-  "generated_at": "2026-12-10T20:54:38.029Z",
+  "generated_at": "2026-12-11T21:59:01.174Z",
   "user": {
     "login": "MrHakan",
     "avatar_url": "https://avatars.githubusercontent.com/u/15964553?v=4",
-    "public_repos": 71,
+    "public_repos": 73,
     "followers": 22,
     "created_at": "2015-11-22T08:01:29Z"
   },
   "repos": [
+    {
+      "name": "science-around-us",
+      "html_url": "https://github.com/MrHakan/science-around-us",
+      "description": "An interactive field guide to the core ideas of physics, chemistry, biology and Earth & space — 56 ideas in plain words, each with a hands-on lab",
+      "language": "JavaScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-11T16:57:45Z",
+      "updated_at": "2026-12-11T17:04:05Z",
+      "has_pages": true,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "weather-map-game",
+      "html_url": "https://github.com/MrHakan/weather-map-game",
+      "description": "Learn to read surface pressure charts by playing — pilot, mariner and curious roles, Turkish and English",
+      "language": "TypeScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-11T16:21:53Z",
+      "updated_at": "2026-12-11T17:04:04Z",
+      "has_pages": true,
+      "fork": false,
+      "archived": false
+    },
     {
       "name": "bridge3d",
       "html_url": "https://github.com/MrHakan/bridge3d",
@@ -28,7 +54,7 @@
       "language": "JavaScript",
       "stargazers_count": 1,
       "forks_count": 0,
-      "pushed_at": "2026-12-08T12:56:23Z",
+      "pushed_at": "2026-12-11T12:18:12Z",
       "updated_at": "2026-12-05T12:26:37Z",
       "has_pages": false,
       "fork": false,
@@ -327,8 +353,21 @@
       "language": "JavaScript",
       "stargazers_count": 1,
       "forks_count": 1,
-      "pushed_at": "2026-12-10T18:08:41Z",
+      "pushed_at": "2026-12-11T19:32:08Z",
       "updated_at": "2026-11-30T15:09:14Z",
+      "has_pages": false,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "deadlock-modkit",
+      "html_url": "https://github.com/MrHakan/deadlock-modkit",
+      "description": "It was a \"In game deadlock counter item overlay for enemy team\" now tf happened dude",
+      "language": "Go",
+      "stargazers_count": 2,
+      "forks_count": 0,
+      "pushed_at": "2026-12-10T23:41:08Z",
+      "updated_at": "2026-11-25T03:56:40Z",
       "has_pages": false,
       "fork": false,
       "archived": false
@@ -347,15 +386,15 @@
       "archived": false
     },
     {
-      "name": "deadlock-modkit",
-      "html_url": "https://github.com/MrHakan/deadlock-modkit",
-      "description": "It was a \"In game deadlock counter item overlay for enemy team\" now tf happened dude",
-      "language": "Go",
-      "stargazers_count": 2,
+      "name": "WorldForge",
+      "html_url": "https://github.com/MrHakan/WorldForge",
+      "description": "Procedural World, Civilization & Story Simulation Studio",
+      "language": "JavaScript",
+      "stargazers_count": 1,
       "forks_count": 0,
-      "pushed_at": "2026-12-09T00:52:01Z",
-      "updated_at": "2026-11-25T03:56:40Z",
-      "has_pages": false,
+      "pushed_at": "2026-11-01T11:41:16Z",
+      "updated_at": "2026-11-25T03:56:39Z",
+      "has_pages": true,
       "fork": false,
       "archived": false
     },
@@ -369,6 +408,32 @@
       "pushed_at": "2026-12-02T13:14:42Z",
       "updated_at": "2026-11-25T03:56:39Z",
       "has_pages": false,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "infinite-minesweeper",
+      "html_url": "https://github.com/MrHakan/infinite-minesweeper",
+      "description": null,
+      "language": "JavaScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-09-29T21:26:06Z",
+      "updated_at": "2026-11-25T03:56:39Z",
+      "has_pages": true,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "stencil-a4",
+      "html_url": "https://github.com/MrHakan/stencil-a4",
+      "description": null,
+      "language": "JavaScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-10-04T11:23:29Z",
+      "updated_at": "2026-11-25T03:56:39Z",
+      "has_pages": true,
       "fork": false,
       "archived": false
     },
@@ -393,45 +458,6 @@
       "stargazers_count": 1,
       "forks_count": 0,
       "pushed_at": "2026-12-10T20:14:09Z",
-      "updated_at": "2026-11-25T03:56:39Z",
-      "has_pages": true,
-      "fork": false,
-      "archived": false
-    },
-    {
-      "name": "stencil-a4",
-      "html_url": "https://github.com/MrHakan/stencil-a4",
-      "description": null,
-      "language": "JavaScript",
-      "stargazers_count": 1,
-      "forks_count": 0,
-      "pushed_at": "2026-10-04T11:23:29Z",
-      "updated_at": "2026-11-25T03:56:39Z",
-      "has_pages": true,
-      "fork": false,
-      "archived": false
-    },
-    {
-      "name": "infinite-minesweeper",
-      "html_url": "https://github.com/MrHakan/infinite-minesweeper",
-      "description": null,
-      "language": "JavaScript",
-      "stargazers_count": 1,
-      "forks_count": 0,
-      "pushed_at": "2026-09-29T21:26:06Z",
-      "updated_at": "2026-11-25T03:56:39Z",
-      "has_pages": true,
-      "fork": false,
-      "archived": false
-    },
-    {
-      "name": "WorldForge",
-      "html_url": "https://github.com/MrHakan/WorldForge",
-      "description": "Procedural World, Civilization & Story Simulation Studio",
-      "language": "JavaScript",
-      "stargazers_count": 1,
-      "forks_count": 0,
-      "pushed_at": "2026-11-01T11:41:16Z",
       "updated_at": "2026-11-25T03:56:39Z",
       "has_pages": true,
       "fork": false,
@@ -464,19 +490,6 @@
       "archived": false
     },
     {
-      "name": "termux-aify",
-      "html_url": "https://github.com/MrHakan/termux-aify",
-      "description": null,
-      "language": "Shell",
-      "stargazers_count": 1,
-      "forks_count": 0,
-      "pushed_at": "2026-12-02T13:19:56Z",
-      "updated_at": "2026-11-25T03:56:37Z",
-      "has_pages": true,
-      "fork": false,
-      "archived": false
-    },
-    {
       "name": "codex-mobile",
       "html_url": "https://github.com/MrHakan/codex-mobile",
       "description": "Lightweight coding agent that runs in your terminal",
@@ -487,6 +500,19 @@
       "updated_at": "2026-11-25T03:56:37Z",
       "has_pages": false,
       "fork": true,
+      "archived": false
+    },
+    {
+      "name": "termux-aify",
+      "html_url": "https://github.com/MrHakan/termux-aify",
+      "description": null,
+      "language": "Shell",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-02T13:19:56Z",
+      "updated_at": "2026-11-25T03:56:37Z",
+      "has_pages": true,
+      "fork": false,
       "archived": false
     },
     {
@@ -542,19 +568,6 @@
       "archived": false
     },
     {
-      "name": "pdf-editor",
-      "html_url": "https://github.com/MrHakan/pdf-editor",
-      "description": null,
-      "language": "JavaScript",
-      "stargazers_count": 1,
-      "forks_count": 0,
-      "pushed_at": "2026-07-31T00:26:17Z",
-      "updated_at": "2026-11-25T03:56:35Z",
-      "has_pages": true,
-      "fork": false,
-      "archived": false
-    },
-    {
       "name": "colreg3d",
       "html_url": "https://github.com/MrHakan/colreg3d",
       "description": null,
@@ -581,6 +594,19 @@
       "archived": false
     },
     {
+      "name": "pdf-editor",
+      "html_url": "https://github.com/MrHakan/pdf-editor",
+      "description": null,
+      "language": "JavaScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-07-31T00:26:17Z",
+      "updated_at": "2026-11-25T03:56:35Z",
+      "has_pages": true,
+      "fork": false,
+      "archived": false
+    },
+    {
       "name": "ChatScraperUltimate",
       "html_url": "https://github.com/MrHakan/ChatScraperUltimate",
       "description": null,
@@ -589,19 +615,6 @@
       "forks_count": 0,
       "pushed_at": "2026-09-30T07:09:58Z",
       "updated_at": "2026-11-25T03:56:31Z",
-      "has_pages": false,
-      "fork": false,
-      "archived": false
-    },
-    {
-      "name": "Twitch-Minecraft-Server-Scraper",
-      "html_url": "https://github.com/MrHakan/Twitch-Minecraft-Server-Scraper",
-      "description": "Scans through minecraft streams to find aternos&exaroton server ips in stream chats. Based on adam10603's Chat Scraper",
-      "language": "JavaScript",
-      "stargazers_count": 2,
-      "forks_count": 0,
-      "pushed_at": "2026-03-05T03:43:22Z",
-      "updated_at": "2026-11-25T03:56:30Z",
       "has_pages": false,
       "fork": false,
       "archived": false
@@ -620,6 +633,19 @@
       "archived": false
     },
     {
+      "name": "Twitch-Minecraft-Server-Scraper",
+      "html_url": "https://github.com/MrHakan/Twitch-Minecraft-Server-Scraper",
+      "description": "Scans through minecraft streams to find aternos&exaroton server ips in stream chats. Based on adam10603's Chat Scraper",
+      "language": "JavaScript",
+      "stargazers_count": 2,
+      "forks_count": 0,
+      "pushed_at": "2026-03-05T03:43:22Z",
+      "updated_at": "2026-11-25T03:56:30Z",
+      "has_pages": false,
+      "fork": false,
+      "archived": false
+    },
+    {
       "name": "YoutubeDownloader",
       "html_url": "https://github.com/MrHakan/YoutubeDownloader",
       "description": "Downloads videos and playlists from YouTube. (And actually works)",
@@ -630,6 +656,19 @@
       "updated_at": "2026-11-25T03:56:29Z",
       "has_pages": false,
       "fork": true,
+      "archived": false
+    },
+    {
+      "name": "FolderLens",
+      "html_url": "https://github.com/MrHakan/FolderLens",
+      "description": "a lightweight folder size analyzer for windows with explorer context menu integration.",
+      "language": "Python",
+      "stargazers_count": 5,
+      "forks_count": 0,
+      "pushed_at": "2026-12-02T13:21:00Z",
+      "updated_at": "2026-11-25T03:56:28Z",
+      "has_pages": false,
+      "fork": false,
       "archived": false
     },
     {
@@ -659,19 +698,6 @@
       "archived": false
     },
     {
-      "name": "FolderLens",
-      "html_url": "https://github.com/MrHakan/FolderLens",
-      "description": "a lightweight folder size analyzer for windows with explorer context menu integration.",
-      "language": "Python",
-      "stargazers_count": 5,
-      "forks_count": 0,
-      "pushed_at": "2026-12-02T13:21:00Z",
-      "updated_at": "2026-11-25T03:56:28Z",
-      "has_pages": false,
-      "fork": false,
-      "archived": false
-    },
-    {
       "name": "Cubby",
       "html_url": "https://github.com/MrHakan/Cubby",
       "description": "A 2D platformer game with cool shaders and some features. 6 August 2021 Project start date",
@@ -691,7 +717,7 @@
       "language": "JavaScript",
       "stargazers_count": 2,
       "forks_count": 0,
-      "pushed_at": "2026-12-09T18:58:55Z",
+      "pushed_at": "2026-12-10T20:54:39Z",
       "updated_at": "2026-11-25T03:56:17Z",
       "has_pages": true,
       "fork": false,
