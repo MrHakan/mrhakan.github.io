@@ -361,13 +361,16 @@
 
     // ===============================================================
     // a host's side: put session on the list and keep it right until the
-    // match starts, the lobby fills or the host goes
+    // match starts, the lobby fills or the host goes. opts.name is a name
+    // the page has of its own for the host (bridge3d's instructor), shown
+    // instead of the netplay profile's. A page that never starts a netplay
+    // match (bridge3d runs its own exercise) stops the listing itself
     // ===============================================================
     L.announce = function (session, opts) {
         if (session.listing) return session.listing;
         const h = useHub();
         const since = Math.floor(Date.now() / 1000);
-        const a = { quick: !!(opts && opts.quick), listed: false, stopped: false, since };
+        const a = { quick: !!(opts && opts.quick), name: cleanText(opts && opts.name, 16), listed: false, stopped: false, since };
         let last = 0, timer = 0, q = null, goneEv = null;
         const offs = [];
 
@@ -376,7 +379,7 @@
         function content() {
             const g = game(), o = cleanOptions(g, session.gameOptions);
             const c = {
-                v: 1, pv: NP.VERSION, g: g.id, o, c: session.code, n: cleanText(NP.profile().name, 16) || 'someone',
+                v: 1, pv: NP.VERSION, g: g.id, o, c: session.code, n: a.name || cleanText(NP.profile().name, 16) || 'someone',
                 p: session.players.length, m: seatsFor(g, o), t: since
             };
             const r = region();

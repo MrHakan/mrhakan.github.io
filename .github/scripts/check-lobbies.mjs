@@ -413,6 +413,37 @@ await test('a listed lobby turns up on another page, and leaves it when the host
     stop();
 });
 
+await test('a game with a page of its own lists under the name and the area its page gives', async () => {
+    const host = world();
+    const watcher = world({ net: host.net });
+    let list = [];
+    const stop = watcher.L.watch(l => { list = l; });
+    await sleep(50);
+    // what bridge3d's page does: its area on the session, its instructor's name on the listing
+    const s = fakeSession(host.NP, { code: 'BR234', gameId: 'bridge3d', options: { area: 'canakkale' } });
+    const a = host.L.announce(s, { name: '  Capt.\u202e Demo of the long name ' });
+    await until(() => list.some(l => l.code === 'BR234'), 4000, 'the bridge3d listing');
+    const l = list.find(x => x.code === 'BR234');
+    assert.equal(l.game, 'bridge3d');
+    assert.equal(l.name, 'Capt. Demo of th', 'the page\'s name, cleaned and cut like any other');
+    assert.deepEqual(l.opts, { area: 'canakkale' });
+    assert.deepEqual(L.optionLabels(NP.byId('bridge3d'), l.opts), ['çanakkale strait']);
+    assert.equal(l.seats, 6, 'an instructor and five trainees');
+    assert.equal(l.players, 1);
+    // the page stops it itself when its exercise starts: netplay never sees a match start
+    a.stop('started');
+    await until(() => !list.some(x => x.code === 'BR234'), 2000, 'taken off when the page says so');
+    assert.equal(s.listing, null);
+    // with no name of its own it is the netplay profile's, as for every other game
+    const s2 = fakeSession(host.NP, { code: 'BR235', gameId: 'bridge3d', options: { area: 'istanbul' } });
+    host.L.announce(s2, { name: '\u200b' });
+    await until(() => list.some(x => x.code === 'BR235'), 4000);
+    assert.equal(list.find(x => x.code === 'BR235').name, host.NP.profile().name);
+    s2.leave();
+    await until(() => !list.some(x => x.code === 'BR235'), 2000, 'the host leaving');
+    stop();
+});
+
 await test('the match starting, the lobby filling and the tab closing all take it off', async () => {
     const host = world();
     const watcher = world({ net: host.net });

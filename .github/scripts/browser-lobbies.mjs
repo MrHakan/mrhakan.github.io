@@ -7,7 +7,8 @@
 // stranger sees it and joins with one click, the match starts and the
 // listing goes; a host closing the tab takes its listing with it; two
 // quick matches find each other, one after the other and both at once;
-// and rubbish on the relay leaves the list standing.
+// a bridge3d exercise listed from its own page opens the bridge3d window
+// on its room; and rubbish on the relay leaves the list standing.
 //
 // It brings its own static server and server/nostr-test-relay.mjs, and
 // sends nothing off the machine.
@@ -70,15 +71,35 @@ window.Peer = function (id) {
     setTimeout(() => emit('open', self.id), 5);
 };`;
 
+// bridge3d is its own repo, served at /bridge3d/ by its own pages. This
+// stands in for it the way it uses the site: netplay from /games/, a room
+// in the auto mode, the area on the session and a listing under the
+// instructor's name. Opened in the desktop's popup it just shows its query
+const BRIDGE3D_STUB = String.raw`<!doctype html><meta charset="utf-8"><title>bridge3d stub</title>
+<p id="q"></p>
+<script src="../games/netplay.js"></script>
+<script>
+document.getElementById('q').textContent = location.search;
+if (/[?&]stubhost=1/.test(location.search)) {
+    const NP = window.Netplay;
+    window.stub = NP.host('auto', 'bridge3d', null, null, { background: true }).then(s => {
+        window.link = s;
+        s.gameOptions = Object.assign({}, s.gameOptions, { area: 'canakkale' });
+        return NP.loadLobbies().then(L => { L.announce(s, { name: 'Capt Demo' }); return s.code; });
+    });
+}
+</script>`;
+
 const browser = await chromium.launch(Object.assign({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--disable-audio-output'] }, process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}));
 const errors = [];
 const contexts = [];
 // a separate browser: its own storage, its own name, and only the relay in common
-async function stranger(name) {
+async function browserOf(name) {
     const ctx = await browser.newContext({ viewport: { width: 1180, height: 900 } });
     contexts.push(ctx);
     await ctx.route('**/*', route => {
         const u = route.request().url();
+        if (u.startsWith(BASE + '/bridge3d/')) return route.fulfill({ status: 200, contentType: 'text/html', body: BRIDGE3D_STUB });
         if (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
         if (/peerjs/.test(u)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: NO_PEERJS });
         // komarev.com, waust.at and every other stranger's server
@@ -96,6 +117,10 @@ async function stranger(name) {
             }
         } catch (e) { }
     }, [RELAY, name, TTL]);
+    return ctx;
+}
+async function stranger(name) {
+    const ctx = await browserOf(name);
     const p = await ctx.newPage();
     p.on('pageerror', e => errors.push(name + ': ' + e.message));
     await p.goto(BASE + '/', { waitUntil: 'load' });
@@ -180,6 +205,43 @@ try {
         expect(await listed(watcher, code, false, 6000), 'and the listing is gone from everyone else\'s');
         await alice.context().close();
         await bob.context().close();
+    }
+
+    // ===================================================================
+    section('a bridge3d exercise, listed from its own page');
+    // ===================================================================
+    {
+        const ctx = await browserOf('instructor');
+        const host = await ctx.newPage();
+        host.on('pageerror', e => errors.push('bridge3d: ' + e.message));
+        await host.goto(BASE + '/bridge3d/?stubhost=1', { waitUntil: 'load' });
+        const code = await host.evaluate(() => window.stub);
+        expect(/^[A-Z0-9]{5}$/.test(code), 'the bridge3d page, off the desktop, opens a room and lists it', String(code));
+        expect(await listed(watcher, code), 'the desktop\'s open lobby list shows it');
+        const row = await rowOf(watcher, code);
+        expect(/bridge3d/.test(row) && /çanakkale strait/.test(row), 'as bridge3d, with its area', row);
+        expect(/Capt Demo/.test(row) && /1\/6/.test(row) && /5 free/.test(row), 'under the instructor\'s name, with six seats', row);
+
+        const lena = await stranger('lena');
+        expect(await listed(lena, code), 'a stranger opening the lobby window sees it');
+        await lena.evaluate(() => { window.__samePage = 1; });
+        await lena.click(`.np-lb-join[data-code="${code}"]`);
+        await lena.waitForSelector('.framed-bridge3d-window iframe.framed-game', { timeout: 15000 });
+        const src = await lena.getAttribute('.framed-bridge3d-window iframe.framed-game', 'src');
+        expect(src === 'bridge3d/?embed=1&room=' + code + '&play=join', 'join opens the bridge3d popup on that room', src);
+        const q = await lena.frameLocator('.framed-bridge3d-window iframe.framed-game').locator('#q').textContent({ timeout: 15000 }).catch(e => e.message);
+        expect(q === '?embed=1&room=' + code + '&play=join', 'and the bridge3d page in it gets the room to join', q);
+        // the lobby window takes a moment to animate off the screen
+        await lena.waitForFunction(() => !document.querySelector('#np-lb-list'), null, { timeout: 5000 }).catch(() => { });
+        const after = await lena.evaluate(() => ({ same: window.__samePage === 1, joined: !!(window.Netplay && window.Netplay.current), lobby: !!(window.Netplay && window.Netplay.lobbyWin) || !!document.querySelector('#np-lb-list') }));
+        expect(after.same && !after.joined && !after.lobby && lena.context().pages().length === 1,
+            'on the desktop itself: no new tab, no desktop lobby joined, and the lobby window gives way', JSON.stringify(after));
+
+        // the exercise starts, and bridge3d takes it off the list itself
+        await host.evaluate(() => window.link.listing.stop('started'));
+        expect(await listed(watcher, code, false, 6000), 'once the exercise starts it is gone from the list');
+        await ctx.close();
+        await lena.context().close();
     }
 
     // ===================================================================
