@@ -645,6 +645,56 @@ await test('going quiet is not forever: the duel hears it when the link comes ba
     assert.deepEqual(heard, ['down', 'up']);
     guest.leave(); host.leave();
 });
+await test('a guest the host\'s roster lets go while it is still there knocks again until it is seated again', async () => {
+    const { NP } = world({ relays: [RELAY] });
+    const host = await NP.host('bus', 'wizardz', 'AGAIN');
+    const guest = await NP.join('bus', 'AGAIN');
+    await until(() => guest.seated && host.players.length === 2);
+    // the hellos it knocked with before it was seated have all landed
+    await sleep(4000);
+    const joined = [], eaten = [];
+    host.on('player-join', p => joined.push(p.id));
+    // the relays eat its first two hellos, so one hello is not enough: it has to keep knocking
+    const orig = host._onData.bind(host);
+    host._onData = (pid, env) => {
+        if (env.t === 'np:hello' && eaten.length < 2) { eaten.push(pid); return; }
+        return orig(pid, env);
+    };
+    // the host lets it go as its silence watch does a tab busy too long (the
+    // same steps as _onLeave), and tells the room, the guest among them
+    host._onLeave(guest.id);
+    assert.ok(!host.players.some(p => p.id === guest.id));
+    await until(() => joined.length && guest.seated && guest.players.some(p => p.me), 6000);
+    assert.equal(eaten.length, 2);
+    assert.deepEqual(joined, [guest.id], 'the host has it back');
+    assert.deepEqual(host.players.map(p => p.id).sort(), [host.id, guest.id].sort());
+    guest.leave(); host.leave();
+});
+await test('a guest the host let go in a silence that hid the roster too says hello again once the host is heard', async () => {
+    const { NP } = world({ relays: [RELAY] });
+    const host = await NP.host('bus', 'wizardz', 'MISSD');
+    const guest = await NP.join('bus', 'MISSD');
+    await until(() => guest.seated && host.players.length === 2);
+    await sleep(4000);
+    const heard = [];
+    guest.on('net:down', () => heard.push('down'));
+    guest.on('net:up', () => heard.push('up'));
+    // the link is down: the host lets the guest go and the roster that says so is lost
+    const hostSend = host.transport.send;
+    host.transport.send = () => { };
+    host._onLeave(guest.id);
+    await sleep(6000);
+    // silence is counted in real seconds: say it has lasted long enough
+    guest.lastRx = Date.now() - 7000;
+    await until(() => heard.includes('down'), 3000);
+    assert.ok(guest.seated && guest.players.some(p => p.me), 'the guest never heard it was let go');
+    assert.ok(!host.players.some(p => p.id === guest.id), 'and the host has not heard from it since');
+    host.transport.send = hostSend;
+    await until(() => heard.includes('up') && host.players.some(p => p.id === guest.id), 4000);
+    await until(() => guest.players.length === 2 && guest.seated);
+    assert.deepEqual(heard, ['down', 'up']);
+    guest.leave(); host.leave();
+});
 await test('leaving says goodbye, so nobody waits out the silence', async () => {
     const { NP } = world({ relays: [RELAY] });
     const host = await NP.host('bus', 'wizardz', 'BYE01');

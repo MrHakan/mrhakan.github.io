@@ -1197,6 +1197,8 @@
     // games use this one: send(type, payload) reaches everybody else
     Session.prototype.send = function (type, data, to) {
         if (!this.transport || !this.alive) return;
+        // a goodbye of our own: a roster without us after it is no reason to knock again
+        if (type === 'np:bye') this.saidBye = true;
         const env = { v: NP.VERSION, t: type, d: data, f: this.id, to: to || '*' };
         if (this.connectionOptions.matchId) env.matchId = this.connectionOptions.matchId;
         if (this.isHost) this.transport.send(to && to !== '*' ? this._peerFor(to) : '*', env);
@@ -1283,7 +1285,13 @@
         if (this.isHost && this.connectionOptions.admit && env.t !== 'np:hello' && !this.players.some(p => p.id === env.f)) return;
         // Only authenticated, authorized traffic keeps a player alive.
         this.lastRx = Date.now();
-        if (this._downSent) { this._downSent = false; this.emit('net:up'); }
+        if (this._downSent) {
+            this._downSent = false;
+            this.emit('net:up');
+            // the host may have let us go in that silence, and the roster that
+            // said so went missing with the rest: a hello puts us back if so
+            if (!this.saidBye) this.announceProfile();
+        }
         const seen = this.players.find(p => p.id === env.f);
         if (seen) seen.seen = this.lastRx;
         // host is the switchboard: anything not addressed to it moves on, to
@@ -1400,7 +1408,22 @@
         this.players = list.map(p => Object.assign({}, p, { me: p.id === mine }));
         this.me = this.players.find(p => p.me) || this.me;
         if (this.players.some(p => p.me)) this.seated = true;
+        else if (this.seated && this.alive && !this.saidBye) {
+            // the host let us go (its silence watch, a tab busy too long) and we
+            // are still here: not seated any more, so knock again until we are
+            this.seated = false;
+            this.announceProfile();
+            this._knock();
+        }
         this.emit('roster', this.players);
+    };
+    // a hello can fall between two relays, so a guest keeps knocking until seated
+    Session.prototype._knock = function () {
+        if (this.isHost || this._knocking) return;
+        this._knocking = setInterval(() => {
+            if (!this.alive || this.seated || this.saidBye) { clearInterval(this._knocking); this._knocking = null; }
+            else this.announceProfile();
+        }, 1500);
     };
     Session.prototype._onStart = function (d) {
         if (this.partyOnly || !this.alive || !d || !d.gameId) return;
@@ -1810,11 +1833,7 @@
             s.startPings();          // the guest side only watches for silence
             if (!s.connectionOptions.background) NP.current = s;
             setTimeout(() => s.announceProfile(), 30);
-            // a hello can fall between two relays, so keep knocking until seated
-            const knock = setInterval(() => {
-                if (!s.alive || s.seated) clearInterval(knock);
-                else s.announceProfile();
-            }, 1500);
+            s._knock();
             return s;
         });
     };
