@@ -467,7 +467,7 @@ function openBattleship() {
 }
 
 // games/classics.js
-function openClassic(k) { (window.openClassicNow ? Promise.resolve() : LAZY.load('games/classics.js')).then(() => openClassicNow(k)); }
+function openClassic(k, o) { (window.openClassicNow ? Promise.resolve() : LAZY.load('games/classics.js')).then(() => openClassicNow(k, o)); }
 
 function openRiftRumble() {
     if (window.startRiftRumble) { startRiftRumble(); return; }
