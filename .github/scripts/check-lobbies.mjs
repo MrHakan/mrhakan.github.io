@@ -441,6 +441,12 @@ await test('a game with a page of its own lists under the name and the area its 
     assert.equal(list.find(x => x.code === 'BR235').name, host.NP.profile().name);
     s2.leave();
     await until(() => !list.some(x => x.code === 'BR235'), 2000, 'the host leaving');
+    // the shared mediterranean lists under its own area, not the first one's
+    const s3 = fakeSession(host.NP, { code: 'BR236', gameId: 'bridge3d', options: { area: 'med' } });
+    host.L.announce(s3, { name: 'Sea' });
+    await until(() => list.some(x => x.code === 'BR236'), 4000, 'the mediterranean listing');
+    assert.deepEqual(L.optionLabels(NP.byId('bridge3d'), list.find(x => x.code === 'BR236').opts), ['mediterranean sea']);
+    s3.leave();
     stop();
 });
 
