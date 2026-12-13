@@ -1744,10 +1744,10 @@
             name: 'bridge3d',
             icon: 'explore',
             min: 1, max: 6,
-            blurb: 'an instructor and up to five trainees on their own ship\'s bridges, in one exercise in the istanbul or çanakkale strait',
+            blurb: 'up to six ships\' bridges in one exercise: a strait, the mediterranean or the imazu cases',
             page: 'bridge3d/',
             options: [
-                { key: 'area', label: 'area', values: [['istanbul', 'istanbul strait'], ['canakkale', 'çanakkale strait'], ['fictional', 'fictional strait'], ['imazu', 'open sea']] }
+                { key: 'area', label: 'area', values: [['istanbul', 'istanbul strait'], ['canakkale', 'çanakkale strait'], ['gibraltar', 'strait of gibraltar'], ['dover', 'dover strait'], ['singapore', 'singapore strait'], ['zhoushan', 'zhoushan fishing grounds'], ['med', 'mediterranean sea'], ['imazu', 'open sea: imazu cases']] }
             ],
             scripts: []
         }
