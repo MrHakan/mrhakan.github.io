@@ -7,7 +7,9 @@ whole point.
 
 ## Explore the site
 
-**[Launch mrhakan 98](https://mrhakan.github.io/)** — the live desktop. This is a
+**[Launch mrhakan 98](https://mrhakan.github.io/)** · **[Buy me a coffee](https://buymeacoffee.com/mrhakan)**
+
+The live desktop. This is a
 personal website, an interactive portfolio and a growing collection of small
 games and useful tools, all dressed up as a late-1990s PC.
 
