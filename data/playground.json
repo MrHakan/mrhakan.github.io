@@ -1,5 +1,31 @@
 [
     {
+        "name": "Matchstick Squares 98",
+        "type": "game",
+        "date": "2026-12-14",
+        "url": "/games/matchstick-squares/",
+        "description": "Remove exactly three matchsticks from a two-by-two square grid to leave exactly two complete squares.",
+        "icon": "puzzle",
+        "tags": [
+            "logic",
+            "puzzle",
+            "offline"
+        ]
+    },
+    {
+        "name": "Battery Runtime Desk 98",
+        "type": "app",
+        "date": "2026-12-14",
+        "url": "/apps/battery-runtime-desk/",
+        "description": "Estimate battery runtime from voltage, amp-hours, usable capacity, efficiency and load watts.",
+        "icon": "calculator",
+        "tags": [
+            "energy",
+            "calculator",
+            "offline"
+        ]
+    },
+    {
         "name": "Domineering 98",
         "type": "game",
         "date": "2026-12-12",
