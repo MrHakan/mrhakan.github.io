@@ -518,6 +518,11 @@ await test('a game people join while it runs stays on the list full, and says wh
     s.players.pop();
     s.emit('roster', s.players);
     await until(() => list.some(l => l.code === 'MD234' && l.players === 5), 4000, 'a seat free again');
+    // the page says the seat is still kept for the one who dropped: full, though five are in the room
+    a.set({ taken: 6 });
+    await until(() => list.some(l => l.code === 'MD234' && l.players === 6), 4000, 'kept, so full');
+    a.set({ taken: 5 });
+    await until(() => list.some(l => l.code === 'MD234' && l.players === 5), 4000, 'free again');
     a.stop('ended');
     await until(() => !list.some(l => l.code === 'MD234'), 2000, 'taken off when the page says so');
     s.leave();

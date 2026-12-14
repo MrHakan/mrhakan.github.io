@@ -378,18 +378,21 @@
         // while it runs). running: it is under way; set() says so later
         const a = {
             quick: !!(opts && opts.quick), name: cleanText(opts && opts.name, 16), listed: false, stopped: false, since,
-            keepFull: !!(opts && opts.keepFull), running: !!(opts && opts.running)
+            keepFull: !!(opts && opts.keepFull), running: !!(opts && opts.running), taken: null
         };
         let last = 0, timer = 0, q = null, goneEv = null;
         const offs = [];
 
         const game = () => NP.byId(session.gameId);
-        const full = () => session.players.length >= seatsFor(game(), cleanOptions(game(), session.gameOptions));
+        // the seats taken: the people in the room, or more if the page says so (a seat kept for
+        // someone who dropped, or one out of the game, is no seat for a stranger)
+        const taken = () => Math.max(session.players.length, a.taken || 0);
+        const full = () => taken() >= seatsFor(game(), cleanOptions(game(), session.gameOptions));
         function content() {
             const g = game(), o = cleanOptions(g, session.gameOptions);
             const c = {
                 v: 1, pv: NP.VERSION, g: g.id, o, c: session.code, n: a.name || cleanText(NP.profile().name, 16) || 'someone',
-                p: session.players.length, m: seatsFor(g, o), t: since
+                p: Math.min(taken(), seatsFor(g, o)), m: seatsFor(g, o), t: since
             };
             const r = region();
             if (r) c.r = r;
@@ -427,10 +430,12 @@
             a.soon(0);
         };
         a.info = () => ({ game: session.gameId, mode: a.mode || null, since, code: session.code });
-        // the page's word that its game is now under way
+        // the page's word: its game is now under way (running), or how many seats are
+        // taken however many are in the room (taken)
         a.set = function (o) {
             if (!o || a.stopped) return;
             if ('running' in o) a.running = !!o.running;
+            if ('taken' in o) a.taken = Number.isInteger(o.taken) && o.taken >= 0 ? o.taken : null;
             a.soon(0);
         };
         const onHide = () => { if (a.listed && goneEv) h.pool.sendEvent(goneEv); };
