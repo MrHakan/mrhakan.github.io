@@ -187,6 +187,10 @@ await test('anything that is not a lobby someone can join is dropped, and says w
         assert.equal(why(content({ p })), 'bad player count', String(p));
     assert.equal(why(content({ t: now() + 3600 })), 'bad age');
     assert.equal(why(content({ t: now() - 7 * 3600 })), 'bad age');
+    // one under way (a long voyage people join as it goes) may be up for two days, and no longer
+    assert.equal(why(content({ t: now() - 7 * 3600, u: 1 })), undefined);
+    assert.equal(why(content({ t: now() - 49 * 3600, u: 1 })), 'bad age');
+    assert.equal(why(content({ t: now() - 7 * 3600, u: true })), 'bad age', 'only the number 1 says it');
     assert.equal(why(content({ t: 'yesterday' })), 'bad age');
     assert.equal(why(content({ v: 2 })), 'not a listing');
     assert.equal(why('[1,2,3]'), 'not a listing');
@@ -322,10 +326,21 @@ await test('only the key that listed a lobby can take it down', async () => {
     assert.equal(dir.list().length, 0);
 });
 
-await test('a full lobby is not on the list', async () => {
+await test('a full lobby is not on the list, unless it said to stay on it full', async () => {
     const dir = L.Directory();
     dir.put(listing({ key: 'k', code: 'AAAAA', players: 4, seats: 4 }));
     assert.equal(dir.list().length, 0);
+    // a game people join while it runs: on the list, full, and nobody's quick match
+    const kept = L.readEvent(shaped(content({ c: 'BBBBB', p: 4, k: 1, u: 1 })), now()).listing;
+    assert.equal(kept.keep, true);
+    assert.equal(kept.running, true);
+    dir.put(Object.assign(kept, { key: 'k2' }));
+    assert.deepEqual(dir.list().map(l => l.code), ['BBBBB']);
+    assert.equal(L.pickMatch(dir.list(), 'wizardz', null), null);
+    assert.equal(L.olderMatch({ game: 'wizardz', mode: null, since: now(), code: 'CCCCC' }, dir.list()), null);
+    const plain = L.readEvent(shaped(content({ k: true, u: 'yes' })), now()).listing;
+    assert.equal(plain.keep, false);
+    assert.equal(plain.running, false);
 });
 
 await test('one event a second per key, and a ceiling on keys', async () => {
@@ -481,6 +496,36 @@ await test('the match starting, the lobby filling and the tab closing all take i
     await sleep(1200);       // the goodbye gets signed after the listing
     host.win.fire('pagehide');
     await until(() => !list.some(l => l.code === 'TB234'), 2000, 'the tab closing');
+    stop();
+});
+
+await test('a game people join while it runs stays on the list full, and says when it is under way', async () => {
+    const host = world();
+    const watcher = world({ net: host.net });
+    let list = [];
+    const stop = watcher.L.watch(l => { list = l; });
+    await sleep(50);
+    // what bridge3d's page does on the shared mediterranean
+    const s = fakeSession(host.NP, { code: 'MD234', gameId: 'bridge3d', options: { area: 'med' } });
+    const a = host.L.announce(s, { name: 'Sea', keepFull: true });
+    await until(() => list.some(l => l.code === 'MD234'), 4000, 'the listing');
+    assert.equal(list.find(l => l.code === 'MD234').running, false);
+    a.set({ running: true });
+    await until(() => list.some(l => l.code === 'MD234' && l.running), 4000, 'under way');
+    for (let i = 1; i < 6; i++) s.players.push({ id: 'g' + i, name: 'guest ' + i });
+    s.emit('roster', s.players);
+    await until(() => list.some(l => l.code === 'MD234' && l.players === 6), 4000, 'full, and still there');
+    s.players.pop();
+    s.emit('roster', s.players);
+    await until(() => list.some(l => l.code === 'MD234' && l.players === 5), 4000, 'a seat free again');
+    // the page says the seat is still kept for the one who dropped: full, though five are in the room
+    a.set({ taken: 6 });
+    await until(() => list.some(l => l.code === 'MD234' && l.players === 6), 4000, 'kept, so full');
+    a.set({ taken: 5 });
+    await until(() => list.some(l => l.code === 'MD234' && l.players === 5), 4000, 'free again');
+    a.stop('ended');
+    await until(() => !list.some(l => l.code === 'MD234'), 2000, 'taken off when the page says so');
+    s.leave();
     stop();
 });
 

@@ -131,8 +131,10 @@
         const opts = cleanOptions(game, c.o);
         const seats = seatsFor(game, opts);
         if (!Number.isInteger(c.p) || c.p < 1 || c.p > seats) return { why: 'bad player count' };
-        // both times are off the host's own clock, so its age survives the clock being wrong
-        if (!Number.isInteger(c.t) || c.t > ev.created_at + 5 || c.t < ev.created_at - 6 * 3600) return { why: 'bad age' };
+        // both times are off the host's own clock, so its age survives the clock being wrong. one
+        // that is already under way (a long voyage people join as it goes) may be up for two days
+        const running = c.u === 1;
+        if (!Number.isInteger(c.t) || c.t > ev.created_at + 5 || c.t < ev.created_at - (running ? 48 : 6) * 3600) return { why: 'bad age' };
         const key = modeKey(game);
         return {
             listing: {
@@ -140,6 +142,8 @@
                 name: cleanText(c.n, 16) || 'someone', players: c.p, seats,
                 region: REGIONS.includes(c.r) ? c.r : null,
                 q: typeof c.q === 'string' && NONCE.test(c.q) ? c.q : null,
+                // k: stays on the list when every seat is taken (shown full). u: under way
+                keep: c.k === 1, running,
                 since: c.t, openFor: ev.created_at - c.t, created: ev.created_at
             }
         };
@@ -193,7 +197,7 @@
             const byCode = new Map();
             keys.forEach(v => {
                 const l = v.listing;
-                if (l.players >= l.seats) return;                 // nothing left to join
+                if (l.players >= l.seats && !l.keep) return;      // nothing left to join
                 const other = byCode.get(l.code);
                 // two keys claiming one code: whoever claimed it first keeps it
                 if (!other || v.first < other.first) byCode.set(l.code, v);
@@ -370,21 +374,31 @@
         if (session.listing) return session.listing;
         const h = useHub();
         const since = Math.floor(Date.now() / 1000);
-        const a = { quick: !!(opts && opts.quick), name: cleanText(opts && opts.name, 16), listed: false, stopped: false, since };
+        // keepFull: a full lobby stays on the list, shown full (a game people join
+        // while it runs). running: it is under way; set() says so later
+        const a = {
+            quick: !!(opts && opts.quick), name: cleanText(opts && opts.name, 16), listed: false, stopped: false, since,
+            keepFull: !!(opts && opts.keepFull), running: !!(opts && opts.running), taken: null
+        };
         let last = 0, timer = 0, q = null, goneEv = null;
         const offs = [];
 
         const game = () => NP.byId(session.gameId);
-        const full = () => session.players.length >= seatsFor(game(), cleanOptions(game(), session.gameOptions));
+        // the seats taken: the people in the room, or more if the page says so (a seat kept for
+        // someone who dropped, or one out of the game, is no seat for a stranger)
+        const taken = () => Math.max(session.players.length, a.taken || 0);
+        const full = () => taken() >= seatsFor(game(), cleanOptions(game(), session.gameOptions));
         function content() {
             const g = game(), o = cleanOptions(g, session.gameOptions);
             const c = {
                 v: 1, pv: NP.VERSION, g: g.id, o, c: session.code, n: a.name || cleanText(NP.profile().name, 16) || 'someone',
-                p: session.players.length, m: seatsFor(g, o), t: since
+                p: Math.min(taken(), seatsFor(g, o)), m: seatsFor(g, o), t: since
             };
             const r = region();
             if (r) c.r = r;
             if (q) c.q = q;
+            if (a.keepFull) c.k = 1;
+            if (a.running) c.u = 1;
             return c;
         }
         async function say() {
@@ -392,7 +406,7 @@
             if (a.stopped) return;
             if (!session.alive || session.state !== 'lobby') { a.stop('started'); return; }
             last = Date.now();
-            if (full()) {
+            if (full() && !a.keepFull) {
                 // a full lobby comes off the list, and goes back on if a seat frees up
                 if (a.listed) { a.listed = false; h.publish(TAG, { v: 1, gone: 1, c: session.code }).catch(() => { }); }
                 return;
@@ -416,6 +430,14 @@
             a.soon(0);
         };
         a.info = () => ({ game: session.gameId, mode: a.mode || null, since, code: session.code });
+        // the page's word: its game is now under way (running), or how many seats are
+        // taken however many are in the room (taken)
+        a.set = function (o) {
+            if (!o || a.stopped) return;
+            if ('running' in o) a.running = !!o.running;
+            if ('taken' in o) a.taken = Number.isInteger(o.taken) && o.taken >= 0 ? o.taken : null;
+            a.soon(0);
+        };
         const onHide = () => { if (a.listed && goneEv) h.pool.sendEvent(goneEv); };
         a.stop = function (why) {
             if (a.stopped) return;
@@ -477,6 +499,8 @@
 .np-lb-list{max-height:184px;overflow-y:auto;background:#fff;border-top:2px solid #404040;border-left:2px solid #404040;border-right:2px solid #fff;border-bottom:2px solid #fff}
 .np-lb-row{display:flex;align-items:center;gap:6px;padding:4px 6px;border-bottom:1px dotted #999}
 .np-lb-row.np-lb-other{opacity:.65}
+.np-lb-row.np-lb-full .np-lb-join{opacity:.5;cursor:not-allowed}
+.np-lb-running{color:#0a6e2d}
 .np-lb-main{flex:1;min-width:0}
 .np-lb-title,.np-lb-sub{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .np-lb-sub{font-size:10px;color:#444}
@@ -534,14 +558,14 @@
                 const game = NP.byId(l.game);
                 const bits = optionLabels(game, l.opts);
                 const where = [l.region, l.ping ? '~' + l.ping + 'ms' : null].filter(Boolean).join(' · ') || 'somewhere';
-                const free = l.seats - l.players;
-                return `<div class="np-lb-row${l.game === want ? '' : ' np-lb-other'}">
+                const free = l.seats - l.players, full = free <= 0;
+                return `<div class="np-lb-row${l.game === want ? '' : ' np-lb-other'}${full ? ' np-lb-full' : ''}">
                     <div class="np-lb-main">
-                        <div class="np-lb-title"><b>${esc(game.name)}</b>${bits.map(b => ' · ' + esc(b)).join('')}</div>
+                        <div class="np-lb-title"><b>${esc(game.name)}</b>${bits.map(b => ' · ' + esc(b)).join('')}${l.running ? ' · <span class="np-lb-running">under way</span>' : ''}</div>
                         <div class="np-lb-sub">${esc(l.name)} · ${esc(where)} · open ${esc(ago(l.age))}</div>
                     </div>
-                    <div class="np-lb-seats"><b>${l.players}/${l.seats}</b><br>${free} free</div>
-                    <button class="np-btn np-small np-go np-lb-join" data-code="${esc(l.code)}">join</button>
+                    <div class="np-lb-seats"><b>${l.players}/${l.seats}</b><br>${full ? 'full' : free + ' free'}</div>
+                    <button class="np-btn np-small np-go np-lb-join" data-code="${esc(l.code)}"${full ? ' disabled title="every seat is taken"' : ''}>${full ? 'full' : 'join'}</button>
                 </div>`;
             }).join('');
         }
@@ -549,7 +573,7 @@
             const b = e.target.closest && e.target.closest('[data-code]');
             if (!b) return;
             const l = rows.find(r => r.code === b.dataset.code);
-            if (l) ctx.join(l);
+            if (l && l.players < l.seats) ctx.join(l);
         });
         const unwatch = L.watch(() => draw());
         const tick = setInterval(draw, 2500);      // ages, the ttl and the relays coming up
