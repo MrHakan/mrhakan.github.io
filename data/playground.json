@@ -1,432 +1,458 @@
 [
-    {
-        "name": "Matchstick Squares 98",
-        "type": "game",
-        "date": "2026-12-14",
-        "url": "/games/matchstick-squares/",
-        "description": "Remove exactly three matchsticks from a two-by-two square grid to leave exactly two complete squares.",
-        "icon": "puzzle",
-        "tags": [
-            "logic",
-            "puzzle",
-            "offline"
-        ]
-    },
-    {
-        "name": "Battery Runtime Desk 98",
-        "type": "app",
-        "date": "2026-12-14",
-        "url": "/apps/battery-runtime-desk/",
-        "description": "Estimate battery runtime from voltage, amp-hours, usable capacity, efficiency and load watts.",
-        "icon": "calculator",
-        "tags": [
-            "energy",
-            "calculator",
-            "offline"
-        ]
-    },
-    {
-        "name": "Domineering 98",
-        "type": "game",
-        "date": "2026-12-12",
-        "url": "/games/domineering/",
-        "description": "Place vertical or horizontal dominoes on a six-by-six board; the first player without a legal move loses.",
-        "icon": "domino",
-        "tags": [
-            "strategy",
-            "two-player",
-            "board-game",
-            "offline"
-        ]
-    },
-    {
-        "name": "Fraction Desk 98",
-        "type": "app",
-        "date": "2026-12-12",
-        "url": "/apps/fraction-desk/",
-        "description": "Add, subtract, multiply and divide exact fractions; see reduced and mixed-number results.",
-        "icon": "math",
-        "tags": [
-            "math",
-            "calculator",
-            "education",
-            "offline"
-        ]
-    },
-    {
-        "name": "Hex Link 98",
-        "type": "game",
-        "date": "2026-12-12",
-        "url": "/games/hex-link/",
-        "description": "Connect opposite edges on a five-by-five hex grid in a local two-player connection duel.",
-        "icon": "hexagon",
-        "tags": [
-            "strategy",
-            "connection",
-            "two-player",
-            "offline"
-        ]
-    },
-    {
-        "name": "Print Resolution Desk 98",
-        "type": "app",
-        "date": "2026-12-12",
-        "url": "/apps/print-resolution-desk/",
-        "description": "Calculate print dimensions from pixel sizes and PPI, or estimate required pixels for a physical print.",
-        "icon": "ruler",
-        "tags": [
-            "design",
-            "printing",
-            "calculator",
-            "offline"
-        ]
-    },
-    {
-        "name": "Tapatan 98",
-        "type": "game",
-        "date": "2026-12-12",
-        "url": "/games/tapatan/",
-        "description": "Place and slide three stones along a nine-point board to complete a line; includes repetition draws.",
-        "icon": "tile",
-        "tags": [
-            "strategy",
-            "two-player",
-            "board-game",
-            "offline"
-        ]
-    },
-    {
-        "name": "Roman Numeral Desk 98",
-        "type": "app",
-        "date": "2026-12-12",
-        "url": "/apps/roman-numeral-desk/",
-        "description": "Convert decimal integers to canonical Roman numerals and validate Roman input from I to MMMCMXCIX.",
-        "icon": "numbers",
-        "tags": [
-            "conversion",
-            "education",
-            "numbers",
-            "offline"
-        ]
-    },
-    {
-        "name": "bridge3d",
-        "app": "bridge3d",
-        "type": "game",
-        "date": "2026-12-09",
-        "daily": false,
-        "external": true,
-        "url": "/bridge3d/",
-        "description": "Ship-bridge simulator for the Istanbul and Çanakkale Straits: helm, engine telegraph, ECDIS, X-band radar and 3D lookout, solo or with up to six on their own bridges.",
-        "icon": "ship",
-        "tags": [
-            "maritime",
-            "simulator",
-            "multiplayer",
-            "3d",
-            "navigation",
-            "offline"
-        ]
-    },
-    {
-        "name": "Hexapawn 98",
-        "type": "game",
-        "date": "2026-12-08",
-        "url": "/games/hexapawn/",
-        "description": "Three-by-three pawn duels with diagonal captures and a race to the far rank.",
-        "icon": "chess",
-        "tags": [
-            "strategy",
-            "chess",
-            "two-player",
-            "offline"
-        ]
-    },
-    {
-        "name": "CIDR Desk 98",
-        "type": "app",
-        "date": "2026-12-08",
-        "url": "/apps/cidr-desk/",
-        "description": "Inspect IPv4 network ranges, masks, address counts and usable hosts from CIDR notation.",
-        "icon": "computer",
-        "tags": [
-            "networking",
-            "ipv4",
-            "calculator",
-            "offline"
-        ]
-    },
-    {
-        "name": "Pig Dice 98",
-        "type": "game",
-        "date": "2026-12-08",
-        "url": "/games/pig-dice/",
-        "description": "Roll or bank your points in a two-player push-your-luck dice race to 50 or 100.",
-        "icon": "dice",
-        "tags": [
-            "dice",
-            "strategy",
-            "two-player",
-            "offline"
-        ]
-    },
-    {
-        "name": "Check Digit Desk 98",
-        "type": "app",
-        "date": "2026-12-08",
-        "url": "/apps/check-digit-desk/",
-        "description": "Generate and validate GTIN, UPC-A, EAN-13 and ISBN-10 check digits locally.",
-        "icon": "clipboard",
-        "tags": [
-            "barcode",
-            "validation",
-            "isbn",
-            "offline"
-        ]
-    },
-    {
-        "name": "Mini Amazons 98",
-        "type": "game",
-        "date": "2026-12-08",
-        "url": "/games/mini-amazons/",
-        "description": "Move like a queen and fire blocking arrows on a compact five-by-five board; trap your opponent.",
-        "icon": "arrow",
-        "tags": [
-            "strategy",
-            "territory",
-            "two-player",
-            "offline"
-        ]
-    },
-    {
-        "name": "Bit Register Desk 98",
-        "type": "app",
-        "date": "2026-12-08",
-        "url": "/apps/bit-register-desk/",
-        "description": "Flip bits and convert 8-, 16- and 32-bit integers between signed decimal, unsigned decimal, hexadecimal and binary.",
-        "icon": "code",
-        "tags": [
-            "binary",
-            "developer",
-            "calculator",
-            "offline"
-        ]
-    },
-    {
-        "name": "Kakuro Pocket 98",
-        "type": "game",
-        "date": "2026-12-08",
-        "url": "/games/kakuro-pocket/",
-        "description": "Solve three unique compact cross-sum puzzles with starter digits, hints and local records.",
-        "icon": "numbers",
-        "tags": [
-            "logic",
-            "math",
-            "puzzle",
-            "offline"
-        ]
-    },
-    {
-        "name": "Decision Matrix Desk 98",
-        "type": "app",
-        "date": "2026-12-08",
-        "url": "/apps/decision-matrix-desk/",
-        "description": "Compare three options against three weighted criteria with editable labels and transparent ranking.",
-        "icon": "table",
-        "tags": [
-            "planning",
-            "decision",
-            "calculator",
-            "offline"
-        ]
-    },
-    {
-        "name": "Chocolate Chomp 98",
-        "type": "game",
-        "date": "2026-12-08",
-        "url": "/games/chocolate-chomp/",
-        "description": "Take turns biting a chocolate bar from the selected square down and right; avoid the poisoned corner in a local two-player strategy duel.",
-        "icon": "grid",
-        "tags": [
-            "strategy",
-            "math",
-            "two-player",
-            "keyboard",
-            "offline"
-        ]
-    },
-    {
-        "name": "RC Circuit Desk 98",
-        "type": "app",
-        "date": "2026-12-08",
-        "url": "/apps/rc-circuit-desk/",
-        "description": "Explore ideal RC charging and discharging curves, time constants, current and stored energy with adjustable resistance and capacitance.",
-        "icon": "lightning",
-        "tags": [
-            "electronics",
-            "physics",
-            "calculator",
-            "visualization",
-            "offline"
-        ]
-    },
-    {
-        "name": "Vector Rally 98",
-        "type": "game",
-        "date": "2026-12-03",
-        "url": "/games/vector-rally/",
-        "description": "Navigate three grid courses by changing your velocity each turn; avoid walls and beat par with undo and move previews.",
-        "icon": "car",
-        "tags": [
-            "racing",
-            "physics",
-            "strategy",
-            "keyboard",
-            "offline"
-        ]
-    },
-    {
-        "name": "Text Metrics Desk 98",
-        "type": "app",
-        "date": "2026-12-03",
-        "url": "/apps/text-metrics-desk/",
-        "description": "Measure local font advance widths and ink bounds, compare lines against a pixel budget and copy a measurement report.",
-        "icon": "letters",
-        "tags": [
-            "typography",
-            "canvas",
-            "measurement",
-            "design",
-            "offline"
-        ]
-    },
-    {
-        "name": "Hare & Hounds 98",
-        "type": "game",
-        "date": "2026-11-28",
-        "url": "/games/hare-hounds/",
-        "description": "Local two-player chase on an eleven-point graph with directional hound moves, legal-move highlights and undo.",
-        "icon": "rabbit",
-        "tags": [
-            "strategy",
-            "board-game",
-            "two-player",
-            "keyboard",
-            "offline"
-        ]
-    },
-    {
-        "name": "Pitch Desk 98",
-        "type": "app",
-        "date": "2026-11-28",
-        "url": "/apps/pitch-desk/",
-        "description": "Convert MIDI notes and measured frequencies using adjustable A4 tuning, cents deviation and interval comparisons.",
-        "icon": "music",
-        "tags": [
-            "music",
-            "pitch",
-            "midi",
-            "frequency",
-            "calculator",
-            "offline"
-        ]
-    },
-    {
-        "name": "Triangle Trap 98",
-        "type": "game",
-        "date": "2026-11-26",
-        "url": "/games/triangle-trap/",
-        "description": "Play the classic Sim graph game against a local opponent or computer; avoid completing a triangle of your own color.",
-        "icon": "triangle",
-        "tags": [
-            "strategy",
-            "graph",
-            "sim",
-            "two-player",
-            "keyboard",
-            "offline"
-        ]
-    },
-    {
-        "name": "Polygon Desk 98",
-        "type": "app",
-        "date": "2026-11-26",
-        "url": "/apps/polygon-desk/",
-        "description": "Enter planar coordinates to visualize a simple polygon and calculate its area, perimeter and winding direction.",
-        "icon": "ruler",
-        "tags": [
-            "geometry",
-            "coordinates",
-            "area",
-            "svg",
-            "calculator",
-            "offline"
-        ]
-    },
-    {
-        "name": "SOS Grid 98",
-        "type": "game",
-        "date": "2026-11-25",
-        "url": "/games/sos-grid/",
-        "description": "Build SOS lines on a six-by-six board in a local two-player strategy game with bonus turns and undo.",
-        "icon": "letters",
-        "tags": [
-            "strategy",
-            "letters",
-            "board-game",
-            "two-player",
-            "keyboard",
-            "offline"
-        ]
-    },
-    {
-        "name": "Subtitle Shift 98",
-        "type": "app",
-        "date": "2026-11-25",
-        "url": "/apps/subtitle-shift/",
-        "description": "Shift SRT subtitle timings forward or backward, preview the result and export a corrected file locally.",
-        "icon": "film",
-        "tags": [
-            "subtitles",
-            "srt",
-            "video",
-            "editing",
-            "privacy",
-            "offline"
-        ]
-    },
-    {
-        "name": "Shut the Box 98",
-        "type": "game",
-        "date": "2026-11-25",
-        "url": "/games/shut-the-box/",
-        "description": "Close numbered tiles to match two dice, with legal-move hints, round scoring and local bests.",
-        "icon": "dice",
-        "tags": [
-            "dice",
-            "strategy",
-            "numbers",
-            "board-game",
-            "keyboard",
-            "offline"
-        ]
-    },
-    {
-        "name": "Timecode Desk 98",
-        "type": "app",
-        "date": "2026-11-25",
-        "url": "/apps/timecode-desk/",
-        "description": "Calculate frame-accurate clip duration, convert timecode to frames and copy editing notes at integer frame rates.",
-        "icon": "film",
-        "tags": [
-            "video",
-            "editing",
-            "timecode",
-            "frames",
-            "calculator",
-            "offline"
-        ]
-    },
+  {
+    "name": "Euclid Duel 98",
+    "type": "game",
+    "date": "2026-12-17",
+    "url": "/games/euclid-duel/",
+    "description": "Subtract multiples of the smaller number and race a computer opponent to zero.",
+    "icon": "numbers",
+    "tags": [
+      "strategy",
+      "math",
+      "offline"
+    ]
+  },
+  {
+    "name": "Gear Ratio Desk 98",
+    "type": "app",
+    "date": "2026-12-17",
+    "url": "/apps/gear-ratio-desk/",
+    "description": "Calculate ideal speed and torque ratios for a one- or two-stage external gear train.",
+    "icon": "calculator",
+    "tags": [
+      "engineering",
+      "calculator",
+      "offline"
+    ]
+  },
+  {
+    "name": "Matchstick Squares 98",
+    "type": "game",
+    "date": "2026-12-14",
+    "url": "/games/matchstick-squares/",
+    "description": "Remove exactly three matchsticks from a two-by-two square grid to leave exactly two complete squares.",
+    "icon": "puzzle",
+    "tags": [
+      "logic",
+      "puzzle",
+      "offline"
+    ]
+  },
+  {
+    "name": "Battery Runtime Desk 98",
+    "type": "app",
+    "date": "2026-12-14",
+    "url": "/apps/battery-runtime-desk/",
+    "description": "Estimate battery runtime from voltage, amp-hours, usable capacity, efficiency and load watts.",
+    "icon": "calculator",
+    "tags": [
+      "energy",
+      "calculator",
+      "offline"
+    ]
+  },
+  {
+    "name": "Domineering 98",
+    "type": "game",
+    "date": "2026-12-12",
+    "url": "/games/domineering/",
+    "description": "Place vertical or horizontal dominoes on a six-by-six board; the first player without a legal move loses.",
+    "icon": "domino",
+    "tags": [
+      "strategy",
+      "two-player",
+      "board-game",
+      "offline"
+    ]
+  },
+  {
+    "name": "Fraction Desk 98",
+    "type": "app",
+    "date": "2026-12-12",
+    "url": "/apps/fraction-desk/",
+    "description": "Add, subtract, multiply and divide exact fractions; see reduced and mixed-number results.",
+    "icon": "math",
+    "tags": [
+      "math",
+      "calculator",
+      "education",
+      "offline"
+    ]
+  },
+  {
+    "name": "Hex Link 98",
+    "type": "game",
+    "date": "2026-12-12",
+    "url": "/games/hex-link/",
+    "description": "Connect opposite edges on a five-by-five hex grid in a local two-player connection duel.",
+    "icon": "hexagon",
+    "tags": [
+      "strategy",
+      "connection",
+      "two-player",
+      "offline"
+    ]
+  },
+  {
+    "name": "Print Resolution Desk 98",
+    "type": "app",
+    "date": "2026-12-12",
+    "url": "/apps/print-resolution-desk/",
+    "description": "Calculate print dimensions from pixel sizes and PPI, or estimate required pixels for a physical print.",
+    "icon": "ruler",
+    "tags": [
+      "design",
+      "printing",
+      "calculator",
+      "offline"
+    ]
+  },
+  {
+    "name": "Tapatan 98",
+    "type": "game",
+    "date": "2026-12-12",
+    "url": "/games/tapatan/",
+    "description": "Place and slide three stones along a nine-point board to complete a line; includes repetition draws.",
+    "icon": "tile",
+    "tags": [
+      "strategy",
+      "two-player",
+      "board-game",
+      "offline"
+    ]
+  },
+  {
+    "name": "Roman Numeral Desk 98",
+    "type": "app",
+    "date": "2026-12-12",
+    "url": "/apps/roman-numeral-desk/",
+    "description": "Convert decimal integers to canonical Roman numerals and validate Roman input from I to MMMCMXCIX.",
+    "icon": "numbers",
+    "tags": [
+      "conversion",
+      "education",
+      "numbers",
+      "offline"
+    ]
+  },
+  {
+    "name": "bridge3d",
+    "app": "bridge3d",
+    "type": "game",
+    "date": "2026-12-09",
+    "daily": false,
+    "external": true,
+    "url": "/bridge3d/",
+    "description": "Ship-bridge simulator for the Istanbul and Çanakkale Straits: helm, engine telegraph, ECDIS, X-band radar and 3D lookout, solo or with up to six on their own bridges.",
+    "icon": "ship",
+    "tags": [
+      "maritime",
+      "simulator",
+      "multiplayer",
+      "3d",
+      "navigation",
+      "offline"
+    ]
+  },
+  {
+    "name": "Hexapawn 98",
+    "type": "game",
+    "date": "2026-12-08",
+    "url": "/games/hexapawn/",
+    "description": "Three-by-three pawn duels with diagonal captures and a race to the far rank.",
+    "icon": "chess",
+    "tags": [
+      "strategy",
+      "chess",
+      "two-player",
+      "offline"
+    ]
+  },
+  {
+    "name": "CIDR Desk 98",
+    "type": "app",
+    "date": "2026-12-08",
+    "url": "/apps/cidr-desk/",
+    "description": "Inspect IPv4 network ranges, masks, address counts and usable hosts from CIDR notation.",
+    "icon": "computer",
+    "tags": [
+      "networking",
+      "ipv4",
+      "calculator",
+      "offline"
+    ]
+  },
+  {
+    "name": "Pig Dice 98",
+    "type": "game",
+    "date": "2026-12-08",
+    "url": "/games/pig-dice/",
+    "description": "Roll or bank your points in a two-player push-your-luck dice race to 50 or 100.",
+    "icon": "dice",
+    "tags": [
+      "dice",
+      "strategy",
+      "two-player",
+      "offline"
+    ]
+  },
+  {
+    "name": "Check Digit Desk 98",
+    "type": "app",
+    "date": "2026-12-08",
+    "url": "/apps/check-digit-desk/",
+    "description": "Generate and validate GTIN, UPC-A, EAN-13 and ISBN-10 check digits locally.",
+    "icon": "clipboard",
+    "tags": [
+      "barcode",
+      "validation",
+      "isbn",
+      "offline"
+    ]
+  },
+  {
+    "name": "Mini Amazons 98",
+    "type": "game",
+    "date": "2026-12-08",
+    "url": "/games/mini-amazons/",
+    "description": "Move like a queen and fire blocking arrows on a compact five-by-five board; trap your opponent.",
+    "icon": "arrow",
+    "tags": [
+      "strategy",
+      "territory",
+      "two-player",
+      "offline"
+    ]
+  },
+  {
+    "name": "Bit Register Desk 98",
+    "type": "app",
+    "date": "2026-12-08",
+    "url": "/apps/bit-register-desk/",
+    "description": "Flip bits and convert 8-, 16- and 32-bit integers between signed decimal, unsigned decimal, hexadecimal and binary.",
+    "icon": "code",
+    "tags": [
+      "binary",
+      "developer",
+      "calculator",
+      "offline"
+    ]
+  },
+  {
+    "name": "Kakuro Pocket 98",
+    "type": "game",
+    "date": "2026-12-08",
+    "url": "/games/kakuro-pocket/",
+    "description": "Solve three unique compact cross-sum puzzles with starter digits, hints and local records.",
+    "icon": "numbers",
+    "tags": [
+      "logic",
+      "math",
+      "puzzle",
+      "offline"
+    ]
+  },
+  {
+    "name": "Decision Matrix Desk 98",
+    "type": "app",
+    "date": "2026-12-08",
+    "url": "/apps/decision-matrix-desk/",
+    "description": "Compare three options against three weighted criteria with editable labels and transparent ranking.",
+    "icon": "table",
+    "tags": [
+      "planning",
+      "decision",
+      "calculator",
+      "offline"
+    ]
+  },
+  {
+    "name": "Chocolate Chomp 98",
+    "type": "game",
+    "date": "2026-12-08",
+    "url": "/games/chocolate-chomp/",
+    "description": "Take turns biting a chocolate bar from the selected square down and right; avoid the poisoned corner in a local two-player strategy duel.",
+    "icon": "grid",
+    "tags": [
+      "strategy",
+      "math",
+      "two-player",
+      "keyboard",
+      "offline"
+    ]
+  },
+  {
+    "name": "RC Circuit Desk 98",
+    "type": "app",
+    "date": "2026-12-08",
+    "url": "/apps/rc-circuit-desk/",
+    "description": "Explore ideal RC charging and discharging curves, time constants, current and stored energy with adjustable resistance and capacitance.",
+    "icon": "lightning",
+    "tags": [
+      "electronics",
+      "physics",
+      "calculator",
+      "visualization",
+      "offline"
+    ]
+  },
+  {
+    "name": "Vector Rally 98",
+    "type": "game",
+    "date": "2026-12-03",
+    "url": "/games/vector-rally/",
+    "description": "Navigate three grid courses by changing your velocity each turn; avoid walls and beat par with undo and move previews.",
+    "icon": "car",
+    "tags": [
+      "racing",
+      "physics",
+      "strategy",
+      "keyboard",
+      "offline"
+    ]
+  },
+  {
+    "name": "Text Metrics Desk 98",
+    "type": "app",
+    "date": "2026-12-03",
+    "url": "/apps/text-metrics-desk/",
+    "description": "Measure local font advance widths and ink bounds, compare lines against a pixel budget and copy a measurement report.",
+    "icon": "letters",
+    "tags": [
+      "typography",
+      "canvas",
+      "measurement",
+      "design",
+      "offline"
+    ]
+  },
+  {
+    "name": "Hare & Hounds 98",
+    "type": "game",
+    "date": "2026-11-28",
+    "url": "/games/hare-hounds/",
+    "description": "Local two-player chase on an eleven-point graph with directional hound moves, legal-move highlights and undo.",
+    "icon": "rabbit",
+    "tags": [
+      "strategy",
+      "board-game",
+      "two-player",
+      "keyboard",
+      "offline"
+    ]
+  },
+  {
+    "name": "Pitch Desk 98",
+    "type": "app",
+    "date": "2026-11-28",
+    "url": "/apps/pitch-desk/",
+    "description": "Convert MIDI notes and measured frequencies using adjustable A4 tuning, cents deviation and interval comparisons.",
+    "icon": "music",
+    "tags": [
+      "music",
+      "pitch",
+      "midi",
+      "frequency",
+      "calculator",
+      "offline"
+    ]
+  },
+  {
+    "name": "Triangle Trap 98",
+    "type": "game",
+    "date": "2026-11-26",
+    "url": "/games/triangle-trap/",
+    "description": "Play the classic Sim graph game against a local opponent or computer; avoid completing a triangle of your own color.",
+    "icon": "triangle",
+    "tags": [
+      "strategy",
+      "graph",
+      "sim",
+      "two-player",
+      "keyboard",
+      "offline"
+    ]
+  },
+  {
+    "name": "Polygon Desk 98",
+    "type": "app",
+    "date": "2026-11-26",
+    "url": "/apps/polygon-desk/",
+    "description": "Enter planar coordinates to visualize a simple polygon and calculate its area, perimeter and winding direction.",
+    "icon": "ruler",
+    "tags": [
+      "geometry",
+      "coordinates",
+      "area",
+      "svg",
+      "calculator",
+      "offline"
+    ]
+  },
+  {
+    "name": "SOS Grid 98",
+    "type": "game",
+    "date": "2026-11-25",
+    "url": "/games/sos-grid/",
+    "description": "Build SOS lines on a six-by-six board in a local two-player strategy game with bonus turns and undo.",
+    "icon": "letters",
+    "tags": [
+      "strategy",
+      "letters",
+      "board-game",
+      "two-player",
+      "keyboard",
+      "offline"
+    ]
+  },
+  {
+    "name": "Subtitle Shift 98",
+    "type": "app",
+    "date": "2026-11-25",
+    "url": "/apps/subtitle-shift/",
+    "description": "Shift SRT subtitle timings forward or backward, preview the result and export a corrected file locally.",
+    "icon": "film",
+    "tags": [
+      "subtitles",
+      "srt",
+      "video",
+      "editing",
+      "privacy",
+      "offline"
+    ]
+  },
+  {
+    "name": "Shut the Box 98",
+    "type": "game",
+    "date": "2026-11-25",
+    "url": "/games/shut-the-box/",
+    "description": "Close numbered tiles to match two dice, with legal-move hints, round scoring and local bests.",
+    "icon": "dice",
+    "tags": [
+      "dice",
+      "strategy",
+      "numbers",
+      "board-game",
+      "keyboard",
+      "offline"
+    ]
+  },
+  {
+    "name": "Timecode Desk 98",
+    "type": "app",
+    "date": "2026-11-25",
+    "url": "/apps/timecode-desk/",
+    "description": "Calculate frame-accurate clip duration, convert timecode to frames and copy editing notes at integer frame rates.",
+    "icon": "film",
+    "tags": [
+      "video",
+      "editing",
+      "timecode",
+      "frames",
+      "calculator",
+      "offline"
+    ]
+  },
   {
     "name": "Shape Trio 98",
     "type": "game",
