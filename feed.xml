@@ -8,6 +8,65 @@
     <atom:link href="https://mrhakan.github.io/feed.xml" rel="self" type="application/rss+xml" />
 
     <item>
+      <title>v10.8 — bridge3d</title>
+      <link>https://mrhakan.github.io/?app=bridge3d</link>
+      <guid isPermaLink="false">mrhakan-v10.8</guid>
+      <pubDate>Sat, 12 Dec 2026 12:00:00 +0300</pubDate>
+      <description><![CDATA[
+        Bridge3d is a 3D ship-bridge simulator for the Istanbul and Çanakkale
+        straits: helm, engine telegraph, ECDIS, X-band radar and lookout, solo
+        or with an instructor and up to five trainees on their own bridges. It
+        opens in a desktop popup from the games menu, and an instructor can put
+        the exercise on the open lobby list while the crew musters.
+
+        The playground kept growing too: Hexapawn, Pig Dice, Mini Amazons,
+        Kakuro Pocket, Chocolate Chomp, Tapatan, Hex Link and Domineering, plus
+        a pile of small desks.
+      ]]></description>
+    </item>
+
+    <item>
+      <title>v10.7 — pixel icons, downloads 98 and smarter okey bots</title>
+      <link>https://mrhakan.github.io/?app=downloads</link>
+      <guid isPermaLink="false">mrhakan-v10.7</guid>
+      <pubDate>Wed, 02 Dec 2026 12:00:00 +0300</pubDate>
+      <description><![CDATA[
+        The emoji are gone: every picture on the desktop is a hand-drawn 16x16
+        pixel icon now, the same on every computer.
+
+        Downloads 98 lists every app I ever released, how many times it got
+        downloaded and a get it button. The numbers come live from a little
+        counter and fall back to a snapshot when the cable is out.
+
+        The Okey 101 bots throw for what goes down after they open, so more
+        hands end with somebody out (64.5%, up from 59%), and they think about
+        three times faster.
+      ]]></description>
+    </item>
+
+    <item>
+      <title>v10.6 — ten internet classics, Messenger98 and battleship</title>
+      <link>https://mrhakan.github.io/?app=okey</link>
+      <guid isPermaLink="false">mrhakan-v10.6</guid>
+      <pubDate>Sun, 22 Nov 2026 12:00:00 +0300</pubDate>
+      <description><![CDATA[
+        Ten 2000s internet classics: Okey and 101, Batak/King/Pişti, Tavla,
+        Popz and Lava & Tide play online or against bots; Gold Claw, Pizza
+        Shift, Learn to Glide, Block Roll and Deep Drill are single player.
+
+        Messenger98 keeps your party and chat when game windows close, with
+        local contacts and recipient-encrypted private messages. No accounts.
+
+        Battleship 98 plays against three bots and online, with both fleets
+        sealed until the end, when every answer is checked. Start > Games has a
+        search box, favourites and recent games, and the classics bring
+        eighteen achievements with their own trophy shelf. Tankz got a reload
+        meter and new mazes; Age of Troll got new castles and a server worth
+        fighting for.
+      ]]></description>
+    </item>
+
+    <item>
       <title>v10.5 — harbor master, and a safer publication preflight</title>
       <link>https://mrhakan.github.io/games/harbor-master/</link>
       <guid isPermaLink="false">mrhakan-v10.5</guid>
