@@ -726,10 +726,267 @@
             text('DIAL-UP VS THE INTERNET', 900, 742, 24, rgba(c, 0.6), 'Georgia', 'center');
         },
         villain() {
-            gradient(0, 0, 1440, 900, '#3a2b55', '#141019');
-            glow(1020, 380, 260 + bass * 80, c, 0.35 + bass * 0.2);
-            ellipse(1020, 400, 120, 150, a);
-            text('ALL CAPS', 1020, 720, 80, b, 'Impact', 'center');
+            const ink = '#0d0a17', green = '#29966e', pine = '#114c47', mint = '#7be5aa';
+            const steel = '#a6b4bd', shade = '#505768', light = '#ebf4eb', gold = '#ffca36';
+            const dusk = Math.min(1, Math.max(0, (at - 111) / 4));
+            const live = 1 - dusk, kick = bass * live, fizz = air * live;
+            // The plates are registered to the artboard, even when cropped to a small cel.
+            function cel(key, x, y, w, h, paint) {
+                const image = layer('villain:' + key, w, h, () => {
+                    g.translate(-x, -y); g.lineJoin = 'round'; g.lineCap = 'round'; paint();
+                });
+                if (image) g.drawImage(image, x, y, w, h);
+                else paint();
+            }
+            // Lines, quadratic folds and cubic sweeps in a single ink contour.
+            function shape(fill, weight, start, ...segments) {
+                g.beginPath(); g.moveTo(...start);
+                for (const s of segments) {
+                    if (s.length === 2) g.lineTo(...s);
+                    else if (s.length === 4) g.quadraticCurveTo(...s);
+                    else g.bezierCurveTo(...s);
+                }
+                if (fill) { g.closePath(); g.fillStyle = fill; g.fill(); }
+                if (weight) { g.strokeStyle = ink; g.lineWidth = weight; g.stroke(); }
+            }
+            function rivet(x, y, r = 8) {
+                ellipse(x - 2, y + 2, r + 2, r + 1, ink);
+                ellipse(x, y, r, r, shade, ink, 2);
+                ellipse(x + 1, y - r * .25, r * .72, r * .62, steel);
+                ellipse(x + r * .25, y - r * .43, r * .33, r * .27, light);
+            }
+            g.lineJoin = 'round'; g.lineCap = 'round';
+            g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
+            rect(0, 0, 1440, 900, '#7964ad');
+            // Tapered action lines end well short of the eyes.
+            for (let i = 0; i < 64; i++) {
+                const angle = i * TAU / 64 + noise(i) * .06;
+                const end = 425 + noise(i + 72) * 400 - kick * 118;
+                transformed(1030, 340, angle, 1, () => {
+                    path([[end, 0], [1210, -4], [1210, 9 + 22 * noise(i + 21)]],
+                        rgba(i % 3 ? '#392456' : '#ffe7bb', .22 + .34 * kick));
+                });
+            }
+            function smoke() {
+                // A rolling bank of red smoke with pockets of loose printer's ink.
+                const banks = [[-50,310,158],[90,355,97],[170,413,74],[261,443,60],[338,440,42],
+                    [398,403,60],[448,382,34],[509,335,63],[587,317,46],[635,285,34],[700,252,60],
+                    [777,302,74],[832,334,60],[1200,451,130],[1320,383,85],[1388,321,63],[1485,233,112]];
+                for (const [x, y, r] of banks) {
+                    for (let j = 0; j < 9; j++) {
+                        const angle = noise(x + j) * 3.8 - 3.4, d = r + 10 + noise(y - j) * 72;
+                        const size = 2 + 21 * noise(x - j - 9) ** 3;
+                        ellipse(x + Math.cos(angle) * d, y + Math.sin(angle) * d, size, size, ink);
+                    }
+                }
+                for (const [color, extra, dy] of [[ink,7,40], [ink,6,0], ['#b63250',0,40], ['#ff6254',0,0]]) {
+                    for (const [x, y, r] of banks) {
+                        ellipse(x, y + dy, r + extra, r + extra, color);
+                        ellipse(x - 16, y + r + dy, r * 1.32 + extra, r + extra, color);
+                    }
+                }
+                for (const [x, y, r] of banks) transformed(x, y, -.32, r / 100, () => {
+                    shape('#ff9c72', 0, [-78,-45], [-58,-96,6,-90], [-39,-81,-78,-45]);
+                    shape(ink, 0, [49,-89], [88,-74,102,-26], [83,-64,49,-89]);
+                });
+            }
+            g.save(); g.translate(8 * live * Math.sin(t * .32), 54 * dusk - 17 * kick + 7 * live * Math.sin(t * .77));
+            cel('smoke', -16, 0, 1472, 810, smoke); g.restore();
+
+            function mask() {
+                // The left temple turns away into the hood. The face seam sits off-centre.
+                shape(shade, 10, [-161,-48], [-125,-128], [-54,-217,93,-203,144,-113],
+                    [169,-45], [151,56], [124,126], [57,185], [-5,192], [-127,132], [-166,48]);
+                shape(steel, 5, [-121,-106], [-83,-195,83,-215,142,-113], [101,-63], [9,-49]);
+                shape(shade, 0, [-118,-105], [-64,-205,65,-172], [-19,-159,-31,-78]);
+                shape(light, 0, [17,-131], [38,-173,97,-154,110,-124], [77,-143,43,-110]);
+                path([[-163,-34],[-118,1],[-100,55],[-98,145],[-128,126],[-159,47]], ink);
+                path([[-160,-23],[-129,8],[-114,52],[-117,118],[-144,66]], '#29283a');
+                shape(steel, 6, [-122,-13], [140,-17], [141,43], [116,72], [110,130], [54,175],
+                    [9,181], [-108,128], [-104,55], [-126,23]);
+                path([[-118,2],[26,16],[23,169],[-90,119],[-93,46]], shade);
+                path([[-90,24],[4,38],[-22,46],[-54,63],[-66,124],[-88,115]], steel);
+                path([[60,36],[136,3],[129,38],[104,67],[98,115],[87,128],[91,59]], light);
+                shape(ink, 0, [-96,53], [-72,43,-35,45], [-72,48,-96,53]);
+                path([[104,59],[122,42],[102,86]], ink);
+                // Short, inset vertical flutes, bevelled at the lips.
+                path([[-54,124],[-47,78],[-19,60],[61,60],[84,80],[85,123],[56,142],[-24,136]], ink, ink, 4);
+                path([[-43,80],[-17,66],[58,66],[77,81],[53,74],[-16,74]], light);
+                for (let i = 0; i < 8; i++) {
+                    const x = -37 + i * 15, base = 123 + Math.min(i, 7 - i) * 2;
+                    path([[x,81],[x+6,79],[x+6,base],[x-2,base-3]], i < 4 ? shade : steel);
+                    line([[x+5,81],[x+4,base-10]], i < 4 ? steel : light, 2);
+                }
+                path([[-36,142],[17,151],[62,147],[42,170],[10,175]], shade);
+                path([[21,150],[59,146],[34,156],[19,174]], light);
+                // Brow plates, square sockets and a sidelong stare.
+                shape(steel, 6, [-154,-49], [-124,-127], [-56,-103,21,-87], [28,-8], [-8,28], [-127,10]);
+                shape(steel, 6, [21,-87], [91,-99,141,-129], [163,-53], [145,13], [49,28], [26,-4]);
+                shape(shade, 0, [-146,-54], [-123,-119], [-87,-100,-34,-90], [-98,-91], [-113,5]);
+                shape(light, 0, [31,-82], [91,-90,139,-121], [128,-99], [47,-76]);
+                path([[-120,-80],[-3,-55],[1,13],[-129,-4]], shade, ink, 4);
+                path([[49,-55],[140,-79],[145,0],[48,14]], shade, ink, 4);
+                path([[-111,-68],[-10,-45],[-9,3],[-119,-10]], ink);
+                path([[56,-45],[135,-67],[137,-9],[56,4]], ink);
+                shape('#fffde7', 0, [-104,-49], [-14,-30], [-14,-6], [-110,-17]);
+                shape('#fffde7', 0, [60,-29], [130,-50], [131,-15], [60,-5]);
+                ellipse(-75,-30,18,17,ink); ellipse(83,-24,16,17,ink);
+                ellipse(-70,-34,4,4,light); ellipse(87,-28,4,4,light);
+                path([[-122,-86],[-30,-69],[2,-54],[-92,-78]], light);
+                path([[54,-54],[66,-64],[135,-85]], light);
+                path([[-124,1],[-28,14],[-4,23],[-107,8]], light);
+                path([[60,17],[138,5],[73,22]], light);
+                path([[13,-48],[37,-48],[44,5],[70,44],[-20,42],[9,5]], steel, ink, 5);
+                path([[13,-41],[26,-42],[29,8],[-13,37],[13,3]], shade);
+                path([[28,-42],[34,-41],[41,9],[59,35],[30,9]], light);
+                path([[-15,41],[30,11],[66,43],[22,53]], shade, ink, 4);
+                path([[30,16],[58,40],[30,35]], steel);
+                for (const [x,y] of [[-96,-99],[-26,-79],[65,-78],[119,-99],[-80,77],[-81,116],[101,100],[-38,150],[71,148]]) rivet(x,y,7);
+            }
+            // Hand-cut bubble caps. Print the drop, keyline and face in separate passes.
+            function masthead() {
+                const letters = {
+                    A: [[1,78],[9,40,22,10],[26,-2,53,-2,57,9],[76,79],[77,92,47,89],[43,74],[29,75],[25,89],[-2,96,1,78]],
+                    L: [[4,5],[14,-3,35,2],[32,57],[59,54],[67,61,60,86],[23,95,3,87],[-2,69,4,5]],
+                    C: [[70,19],[72,32,47,35],[43,15,29,34,32,56],[34,69,47,64,50,49],[73,48,72,60],
+                        [70,98,-1,114,1,52],[-1,-6,60,-14,70,19]],
+                    P: [[4,7],[21,-1,52,-6,67,13],[87,39,62,66,35,65],[33,87],[16,95,3,89],[-1,56,4,7]],
+                    S: [[66,12],[72,19,54,33],[39,15,20,28,47,35],[90,47,72,96,28,92],
+                        [9,91,-4,83,0,74],[12,58],[31,75,54,62,27,56],[-35,36,27,-26,66,12]]
+                };
+                const layout = [['A',39,2,-.08],['L',115,0,.035],['L',182,-7,.09],
+                    ['C',0,88,-.11],['A',72,80,.03],['P',145,76,.07],['S',211,85,-.06]];
+                g.transform(1,0,-.17,1,0,0);
+                for (const drop of [14, 8, 0]) for (const [letter,x,y,angle] of layout) {
+                    transformed(x - drop * .35, y + drop, angle, 1, () => {
+                        const fill = g.createLinearGradient(0,0,8,91);
+                        fill.addColorStop(0,'#fff683'); fill.addColorStop(.55,'#ffd527');
+                        fill.addColorStop(.56,'#ffad20'); fill.addColorStop(1,'#ff7221');
+                        shape(drop ? drop === 8 ? '#ec4132' : ink : fill, drop ? 14 : 6, ...letters[letter]);
+                        if (drop) return;
+                        if (letter === 'A') path([[31,54],[39,26],[43,54]],ink,ink,3);
+                        if (letter === 'P') shape(ink,2,[34,21],[54,20,48,44,33,43]);
+                        if (letter === 'L') shape('#fffdda',0,[10,10],[28,7],[14,16],[9,50]);
+                        else shape('#fffdda',0,[21,21],[31,4,48,9],[32,12,21,21]);
+                    });
+                }
+                path([[47,198],[263,190],[255,224],[49,228]],ink,ink,5);
+                text('MADVILLAIN',152,219,25,'#fff3c5','Arial Black, Arial','center');
+                path([[14,77],[-27,53],[3,54],[-17,25],[29,68],[4,62]],gold,ink,4);
+                path([[254,63],[290,21],[276,51],[313,48],[268,74],[280,60]],gold,ink,4);
+            }
+            function cloak() {
+                shape(green, 11, [377,932], [423,726,553,588,692,562], [635,472,669,360,731,268],
+                    [694,243,730,182,797,145], [862,92,937,85], [998,42,1111,56,1180,93],
+                    [1234,115,1245,179,1242,209], [1267,283,1351,480,1292,548], [1356,530,1403,550,1471,577], [1471,932]);
+                shape(pine, 0, [391,928], [463,684,591,606,715,565], [610,432,722,310,777,239],
+                    [704,395,773,537,867,565], [926,606,1015,566], [1241,387], [1407,767], [1430,926]);
+                shape(ink, 0, [738,269], [689,239,759,155,890,109], [790,174,797,219], [844,162],
+                    [720,301,665,413,728,547], [640,460,688,356,738,269]);
+                shape(mint, 0, [742,218], [796,120,943,92], [1029,38,1188,107], [1087,74,1007,98],
+                    [1078,93], [888,125,833,165], [853,141], [792,171,742,218]);
+                shape(pine, 0, [772,457], [725,313,875,164,1007,136], [861,215,798,357,813,439],
+                    [822,515,887,558], [761,516,763,381]);
+                shape(ink, 0, [757,419], [736,310,834,220,895,189], [825,240,747,317,757,419]);
+                shape(ink, 0, [803,267], [844,194,950,150], [898,179,803,267]);
+                shape(ink, 6, [833,427], [805,312,942,120,1071,122], [1190,117,1224,238,1226,327],
+                    [1252,466,1185,534,1041,579], [952,558,871,517,833,427]);
+                shape(pine, 0, [1224,248], [1308,394,1308,517,1217,540], [1274,481,1260,409], [1221,488]);
+                shape(mint, 0, [1170,105], [1246,117,1232,216], [1290,345,1294,410], [1258,309,1218,265], [1221,157,1170,105]);
+                transformed(1025, 316, .177, 1, mask);
+                // Rolled lip of the hood, then the cape crossing in front of the neck.
+                shape(green, 0, [800,343], [844,158,974,107,1108,108], [1160,130,1193,185],
+                    [1154,137,1069,137], [965,136,853,281,840,400]);
+                shape(ink, 0, [839,420], [814,278,1024,18,1194,187], [1075,94,948,187,875,319], [863,337,839,420]);
+                shape(ink, 0, [1092,118], [1182,125,1218,218], [1153,133,1092,118]);
+                shape(green, 7, [538,645], [658,540,769,516,857,540], [911,548,989,588], [1051,566,1110,533],
+                    [1209,504,1253,541], [1104,594,1066,646], [987,704,907,665], [744,572,538,645]);
+                shape(mint, 0, [575,622], [673,552,765,545], [699,560,662,589], [725,578], [619,599,575,622]);
+                shape(ink, 0, [627,614], [819,558,936,655], [793,592,627,614]);
+                shape(pine, 0, [826,563], [891,550,992,598], [1088,551], [1003,617,982,658], [955,587,826,563]);
+                shape(green, 0, [436,916], [475,769,546,699,669,670], [789,626,960,705], [907,671,882,640],
+                    [991,720,1107,625], [998,749,949,874], [930,750,807,720], [889,810,893,916]);
+                shape(ink, 0, [477,790], [527,683,696,665], [544,707,477,790]);
+                shape(ink, 0, [703,708], [880,719,916,829], [837,740,703,708]);
+                shape(ink, 0, [996,663], [1045,585,1166,559], [1099,580,996,663]);
+                transformed(599, 623, -.145, .92, masthead);
+                // Two lengths of twisted gold cord disappearing behind the fist.
+                for (const side of [-1, 1]) {
+                    const x = 994 + side * 126;
+                    ellipse(x,555,31,35,ink); ellipse(x,555,23,27,steel); ellipse(x,557,18,22,ink);
+                    for (let i = 0; i < 31; i++) {
+                        const u = i / 30, px = x + side * (12 * u - 70 * u * u), py = 557 + i * 12;
+                        transformed(px, py, .6 + side * .31 * u, 1, () => {
+                            ellipse(-2,4,15,9,ink,ink,5);
+                            ellipse(0,0,15,9,'#bc5a18',ink,3);
+                            ellipse(-2,-2,12,6,gold); ellipse(-6,-4,5,2,'#fff9ab');
+                        });
+                    }
+                }
+            }
+            cel('cover', 360, 0, 1080, 900, cloak);
+
+            function grip() {
+                // The microphone is pitched back towards the mouth, not straight up.
+                transformed(1161, 493, -.275, 1, () => {
+                    path([[-38,40],[38,40],[27,401],[-26,401]], shade, ink, 9);
+                    path([[-6,61],[32,53],[23,394],[2,395]], steel);
+                    line([[21,70],[17,185]],light,7);
+                    rect(-37,73,74,24,ink); rect(-36,77,72,12,gold); rect(-29,77,23,12,'#b75c22');
+                    ellipse(0,0,76,76,ink,ink,9);
+                    g.save(); g.clip();
+                    ellipse(20,-21,62,72,shade); ellipse(36,-41,46,45,steel);
+                    for (let i = -15; i <= 15; i++) {
+                        for (const side of [-1,1]) {
+                            shape(null, 3, [-86,i*10+side*86], [10,i*10-26,86,i*10-side*86]);
+                            g.strokeStyle = i < 1 ? light : steel; g.lineWidth = 2; g.stroke();
+                        }
+                    }
+                    shape(steel,5,[-80,-9],[-5,13,81,-10],[79,5],[-2,32,-80,9]);
+                    shape(light,0,[-68,-3],[-12,11,73,-5],[38,9,-24,8]);
+                    g.restore(); ellipse(0,0,74,74,null,ink,5);
+                });
+                // Thumb behind the shaft, fingers locking across it in the foreground.
+                shape(shade, 9, [1178,618], [1150,585,1112,610], [1061,665], [1056,729], [1121,835], [1305,898], [1431,830], [1374,659], [1305,584]);
+                path([[1067,685],[1108,627],[1136,617],[1113,664],[1110,738],[1067,711]],steel,ink,4);
+                path([[1118,627],[1080,685],[1094,677]],light);
+                shape(steel, 9, [1237,620], [1301,578,1339,602], [1386,631], [1490,680], [1500,965], [1306,958], [1219,834]);
+                shape(shade, 0, [1324,605], [1432,706,1363,872], [1475,950], [1472,677]);
+                shape(ink, 0, [1324,605], [1416,667,1373,835], [1383,663,1324,605]);
+                for (let i = 3; i >= 0; i--) {
+                    transformed(1264 + i * 12, 618 + i * 63, -.22 + i * .035, 1 - i * .044, () => {
+                        shape(steel, 8, [-137,-20], [-102,-35], [-3,-39], [26,-36,33,-16], [37,10],
+                            [35,33,5,38], [-115,33], [-142,16]);
+                        path([[-133,-16],[-104,-29],[-20,-31],[-39,-20],[-45,18],[-27,32],[-110,28],[-136,13]],shade);
+                        line([[-90,-28],[-60,-30],[-35,-30]],steel,4);
+                        shape(null, 4, [-85,-30], [-107,-11,-93,28]);
+                        shape(ink, 0, [-10,-37], [-51,-21,-22,34], [-44,-1,-10,-37]);
+                        path([[-24,-16],[-8,-32],[15,-29],[23,-17],[8,-23]],light);
+                        rivet(1,1,13);
+                    });
+                }
+                for (let i = 0; i < 3; i++) rivet(1370 + 10 * i, 668 + 62 * i, 8);
+            }
+            const bob = 2 * live * Math.sin(t * 1.9) - 12 * kick;
+            g.save(); g.translate(-4 * kick, bob);
+            cel('mic', 1030, 395, 430, 550, grip); g.restore();
+            for (const [x,y] of [[962,270],[1116,304]]) star(x,y,3 + kick * 15, '#fffad8',.18,4);
+            for (const [x,y] of [[878,586],[886,745],[1097,191],[1200,450+bob],[1271,603+bob]]) {
+                const size = 4 + (6 + fizz * 21) * Math.max(0, Math.sin(t * 3.2 + x)) ** 6;
+                star(x,y,size,light,.22,4);
+            }
+            // A small, fixed screen keeps the paper grain still as the cels move.
+            const paper = layer('villain:paper', 240, 240, () => {
+                for (let row = 0; row < 60; row++) for (let col = 0; col < 30; col++) {
+                    ellipse(2 + col * 8 + row % 2 * 4, row * 4 + 2, 1.3, 1.3, '#220d34');
+                }
+                for (let i = 0; i < 4500; i++) rect(noise(i) * 240, noise(i + 17) * 240, 1.5, 1, i % 2 ? ink : '#fff4d3');
+            });
+            if (paper) {
+                g.save(); g.globalAlpha = .14 + kick * .12;
+                g.fillStyle = g.createPattern(paper, 'repeat'); g.fillRect(0, 0, 1440, 900); g.restore();
+            }
+            if (dusk) rect(0,0,1440,900,rgba('#190e32', dusk * .26));
         },
         incursion() {
             gradient(0, 0, 1440, 900, '#05070f', '#0b1230');
