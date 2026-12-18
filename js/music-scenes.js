@@ -272,17 +272,116 @@
             });
         },
         smiley() {
-            gradient(0, 0, 1440, 900, '#231c39', '#101123'); beams(b, 3, 0.7);
-            for (let row = 0; row < 3; row++) for (let col = 0; col < 5; col++) {
-                const x = 690 + col * 145, bounce = Math.abs(Math.sin(t * 2.8 + col * 0.45 + row * 0.7));
-                const y = 240 + row * 165 - bounce * (25 + bass * 30), radius = 45 + (row === 1 ? 8 : 0);
-                transformed(x, y, Math.sin(t * 1.4 + col) * 0.12, 1, () => {
-                    ellipse(0, 0, radius, radius * (0.95 + bounce * 0.06), a, '#463321', 3);
-                    ellipse(-16, -10, 5, 9, '#322738'); ellipse(16, -10, 5, 9, '#322738');
-                    g.beginPath(); g.arc(0, 0, 25, 0.15, Math.PI - 0.15); g.strokeStyle = '#322738'; g.lineWidth = 5; g.stroke();
+            // The warehouse wraps around a turntable stage. Three receding tiers of glow sticks.
+            const arena = () => {
+                gradient(0, 0, 1440, 900, '#100a2d', '#472777');
+                glow(985, 364, 503, b, 0.75);
+                for (let tier = 0; tier < 3; tier++) {
+                    const y = 237 + tier * 101;
+                    g.beginPath(); g.ellipse(985, y - 175, 919, 175, 0, 0, Math.PI);
+                    g.strokeStyle = '#20133f'; g.lineWidth = 30; g.stroke();
+                    g.strokeStyle = tier === 1 ? '#ff86bc' : b; g.lineWidth = 4; g.stroke();
+                    for (let i = 0; i < 530; i++) {
+                        const k = tier * 530 + i, x = 202 + 1240 * noise(k), dy = Math.sqrt(1 - ((x - 985) / 919) ** 2);
+                        const top = y - 157 + 175 * dy + noise(k + 326) * 70, tilt = noise(k + 9) * 6 - 3;
+                        line([[x, top], [x + tilt, top + 2 + noise(k + 83) * 7]], rgba([c, b, '#fb60c1', '#b0eaff'][i % 4], noise(k + 12) * 0.8), 2);
+                    }
+                }
+                for (let i = 0; i < 3; i++) ellipse(985, -97, 760, 159 + i * 14, null, i === 1 ? b : '#34285b', 6);
+                gradient(0, 530, 1440, 370, '#4d3aba', '#0d0924');
+                for (let y = 670; y >= 575; y -= 19) {
+                    ellipse(985, y, 563, 121, '#191333', y === 670 ? '#fc74cb' : '#5542ac', 5);
+                }
+                ellipse(985, 575, 558, 116, '#312469', '#fedfff', 4);
+                for (let i = 0; i < 48; i++) {
+                    const p = i * TAU / 48;
+                    path([[985, 575], [985 + 546 * Math.cos(p), 575 + 110 * Math.sin(p)],
+                        [985 + 546 * Math.cos(p + 0.12), 575 + 110 * Math.sin(p + 0.12)]], i % 2 ? '#453592' : '#3a2e7a');
+                }
+                for (let r = 1; r <= 3; r++) ellipse(985, 575, 137 * r, 28 * r, null, b, 2);
+                for (const side of [-1, 1]) for (let i = 0; i < 5; i++) {
+                    const x = 985 + side * (200 + i * 31), y = 746 - i * 4;
+                    line([[x + side * 17, y - 17], [x, y], [x + side * 17, y + 11]], i % 2 ? b : '#ff86c3', 8);
+                }
+                text('JUMP / REPEAT', 985, 762, 54, c, 'Impact', 'center');
+            };
+            const house = layer('smiley', 1440, 900, arena);
+            if (house) g.drawImage(house, 0, 0); else arena();
+            const beat = (at + 0.12) * 176.5 / 60;
+            for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+                const x = 985 + side * (114 + i * 135), y = 75 - i * 10;
+                const aim = x + side * (Math.sin(t * 1.6 + i) * 145 + 271 - 342 * i), color = i === 1 ? '#ff8bd4' : '#b9cbff';
+                const light = g.createLinearGradient(x, y, x, 585);
+                light.addColorStop(0, rgba(color, 0.48 + bass * 0.4)); light.addColorStop(1, rgba(color, 0.06));
+                path([[x - 10, y], [x + 10, y], [aim + 116, 580], [aim - 116, 580]], light);
+                ellipse(aim, 580, 120, 24, rgba(color, 0.12 + bass * 0.21));
+                glow(x, y, 64 + air * 42, color, 0.72); ellipse(x, y, 15, 8, '#fff');
+                star(x, y, 16 + air * 18, '#fff', 0, 4);
+            }
+            // Vinyl inflatables: half-time for the DJ, double-time for the cheap seats.
+            const jump = (x, floor, r, height, phase, style) => {
+                const flight = Math.max(0, 1 - ((phase % 1 - 0.5) / 0.425) ** 2);
+                const stretch = 1 + 0.15 * Math.sin(flight * Math.PI) - 0.2 * Math.max(0, Math.cos(phase * TAU)) ** 12;
+                const y = floor - r * stretch - flight * height * (0.75 + bass * 0.38);
+                const ink = '#291332', dj = style === 0;
+                ellipse(x, floor, r * (1.08 - flight * 0.35), r * 0.19, rgba('#170d34', 0.81 - 0.42 * flight));
+                ellipse(x, floor, r * (1.05 + flight * 0.4), r * 0.24, null, rgba(c, 0.83 - flight * 0.75), dj ? 5 : 2);
+                transformed(x, y, Math.sin(phase * Math.PI) * (x < 985 ? 0.23 : -0.23), r / 100, () => {
+                    g.scale(1 / Math.sqrt(stretch), stretch);
+                    if (dj) {
+                        g.beginPath(); g.ellipse(0, 0, 110, 116, 0, Math.PI, TAU);
+                        g.strokeStyle = ink; g.lineWidth = 17; g.stroke();
+                        g.strokeStyle = b; g.lineWidth = 5; g.stroke();
+                    }
+                    const skin = g.createRadialGradient(-31, -47, 6, -11, -17, 123);
+                    skin.addColorStop(0, '#fff9ab'); skin.addColorStop(0.35, '#ffe644'); skin.addColorStop(0.7, a);
+                    skin.addColorStop(0.91, '#eb6021'); skin.addColorStop(1, '#ffaccf');
+                    ellipse(0, 0, 100, 100, skin, '#ffdb74', 2);
+                    g.lineCap = 'round';
+                    g.beginPath(); g.arc(0, 0, 89, 3.77, 4.33); g.lineWidth = 7; g.strokeStyle = '#fffcd9'; g.stroke();
+                    for (const side of [-1, 1]) {
+                        if (style === 2 || (style === 3 && side === 1)) line([[side * 43, -34], [side * 19, -21], [side * 43, -12]], ink, 10);
+                        else ellipse(side * 31, -23, 10, 24, ink);
+                        if (dj) transformed(side * 104, -3, side * 0.1, 1, () => {
+                            ellipse(0, 0, 18, 42, '#473082', ink, 6);
+                            ellipse(side * 8, 0, 10, 32, b); ellipse(side * 10, -4, 4, 19, '#f6c5ff');
+                        });
+                    }
+                    g.beginPath(); g.moveTo(-61, 14); g.bezierCurveTo(-43, 88, 43, 88, 61, 14);
+                    if (dj || style === 2) {
+                        g.bezierCurveTo(36, 32, -36, 32, -61, 14); g.fillStyle = ink; g.fill();
+                        ellipse(0, 54, 22, 8, '#ff637b');
+                    } else {
+                        g.strokeStyle = ink; g.lineWidth = 9; g.stroke();
+                    }
+                    for (const side of [-1, 1]) line([[side * 54, 10], [side * 66, 17]], ink, 8);
+                });
+            };
+            for (const side of [-1, 1]) {
+                for (let i = 0; i < 3; i++) jump(985 + side * (227 + i * 94), 415, 37, 162, beat + 1 + i * 0.15 + side * 0.15, i + 1);
+                jump(985 + side * 431, 576, 56, 73, beat * 0.5 + 0.25, 1);
+                jump(985 + side * 292, 622, 88, 112, beat * 0.5 + 0.43 + side * 0.08, side === 1 ? 2 : 3);
+            }
+            jump(985, 626, 147, 198, beat * 0.5, 0);
+            for (let i = 0; i < 86; i++) {
+                const x = 455 + noise(i) * 1010 + Math.sin(t * 3 + i) * 37, y = (noise(i + 6) * 740 + t * (87 + noise(i) * 96)) % 740;
+                const size = i < 34 ? 0.75 : Math.max(0, bass - 0.42) * 2.4;
+                if (!size || (Math.abs(x - 985) < 172 && y > 120 && y < 594)) continue;
+                transformed(x, y, i + t * 4, size, () => {
+                    rect(-4, -9, 8, 18 * Math.sin(i + t * 6), [c, '#ff7cca', '#87fff7'][i % 3]);
                 });
             }
-            perspective(b, 690, true); text('JUMP / REPEAT', 1030, 750, 33, rgba(c, 0.7), 'Impact', 'center');
+            g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
+            for (let i = 0; i < 26; i++) {
+                const x = 383 + i * 44, y = 855 - noise(i) * 32 - Math.sin(beat * Math.PI + i) * (8 + bass * 14);
+                const dark = i % 2 ? '#100c27' : '#211344';
+                if (i % 3 && Math.abs(x - 985) > 261) transformed(x, y, Math.sin(t * 4 + i) * 0.55, 1, () => {
+                    line([[0, 48], [0, -63]], dark, 17); line([[0, -63], [0, -131]], i % 2 ? '#fc80d2' : b, 9);
+                    ellipse(0, -59, 12, 15, dark);
+                });
+                ellipse(x, y, 30, 33, dark); ellipse(x, y + 64, 62, 49, dark);
+                rect(x - 25, y + 63, 51, 92, dark);
+            }
         },
         evolution() {
             gradient(0, 0, 1440, 900, '#123c33', '#071920');
