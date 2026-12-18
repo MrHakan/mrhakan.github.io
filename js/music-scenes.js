@@ -121,23 +121,129 @@
     }
     const scenes = {
         space() {
-            gradient(0, 0, 1440, 900, '#102d75', '#0b172e');
-            for (let i = 0; i < 7; i++) {
-                const x = 500 + ((i * 173 + t * (8 + i)) % 1050);
-                glow(x, 130 + i % 3 * 100, 110, '#dcecff', 0.08);
+            // Night shift on the default desktop. Backlit folds of polar light.
+            const sky = () => {
+                gradient(0, 0, 1440, 430, '#060d31', '#264ba6');
+                gradient(0, 430, 1440, 235, '#264ba6', '#95ffec');
+                glow(1210, 285, 450, '#8f5bff', .46);
+                glow(865, 595, 300, c, .67);
+                for (let i = 0; i < 2; i++) for (let x = 0; x < 1440; x += 3) {
+                    const y = 394 - x * .16 + 98 * Math.sin(x * .005 + i) + 24 * Math.cos(.014 * x) + 100 * i;
+                    const height = 168 + noise(x) * 90 + Math.sin(x * .09) * 20;
+                    const light = g.createLinearGradient(x, y, x + 40, y - height);
+                    light.addColorStop(0, rgba(b, 0)); light.addColorStop(.09, rgba(i ? a : '#58ffda', .38));
+                    light.addColorStop(.44, rgba(i ? '#af79ff' : b, .18)); light.addColorStop(1, rgba(a, 0));
+                    path([[x, y], [x + 5, y], [x + 5 + height / 5, y - height], [x + height / 5, y - height]], light);
+                }
+                for (let i = 0; i < 1450; i++) {
+                    const x = noise(i) * 1440, y = noise(i + 81) * 525, r = 1 + noise(i + 49) ** 5 * 2;
+                    rect(x, y, r, r, rgba(c, .18 + noise(i + 42) * .72));
+                    if (r > 2.7) glow(x, y, 12, b, .45);
+                }
+                for (let i = 0; i < 8; i++) {
+                    const x = 380 + noise(i) * 1100, y = 403 + noise(i + 7) * 116;
+                    for (let j = 0; j < 22; j++) {
+                        const dx = noise(i * 27 + j) * 220 - 110;
+                        ellipse(x + dx, y - noise(j) * (110 - Math.abs(dx)) * .24, 28 + noise(j + 1) * 72, 7 + noise(j) * 8, '#cefaff0e');
+                    }
+                }
+                transformed(690, 126, 0, 1, () => {
+                    glow(0, 0, 138, b, .55);
+                    g.beginPath(); g.arc(0, 0, 49, 0, TAU); g.clip();
+                    g.beginPath(); g.rect(-50, -50, 100, 100); g.arc(21, -16, 49, 0, TAU);
+                    g.fillStyle = '#f2ffff'; g.fill('evenodd');
+                });
+            };
+            const stars = layer('space-sky', 1440, 665, sky);
+            if (stars) g.drawImage(stars, 0, 0);
+            else { g.save(); sky(); g.restore(); }
+            for (let i = 0; i < 30; i++) {
+                const pulse = Math.max(0, Math.sin(t * 2 + i));
+                star(405 + noise(i) * 1040, noise(i + 34) * 510, 2 + pulse * (6 + air * 10), c, 0, 4);
             }
-            hills(660, '#1c5e59', 100, 12, Math.sin(t * 0.1) * 8);
-            hills(770, '#113839', 80, 8);
-            transformed(965, 330 + Math.sin(t * 0.5) * 9, -0.06, 1, () => {
-                windowFrame(-225, -170, 450, 325, 'Untitled - Notepad');
-                rect(-221, -132, 442, 281, '#f4f8ff');
-                text('File  Edit  Format  View  Help', -207, -113, 13, '#324666');
-                const content = ['how to fly in 2009:', '', '> turn the volume up', '> believe the upload', '> with a spirit...'];
-                content.forEach((v, i) => text(v.slice(0, Math.max(0, Math.floor(t * 11) % 140 - i * 18)), -199, -70 + i * 35, 17, '#2252a4'));
-                rect(-199 + Math.min(23, Math.floor(t * 11) % 25) * 10, 73, 8, 19, rgba(a, 0.4 + bass * 0.4));
+            for (let i = 0; i < 4; i++) {
+                const p = (t * .33 + i * .25) % 1;
+                const x = 1590 - p * 1300, y = p * 575 - 125 + 67 * i;
+                const tail = g.createLinearGradient(x, y, x + 207, y - 92);
+                tail.addColorStop(0, c); tail.addColorStop(1, rgba(b, 0));
+                path([[x, y - 2], [x + 207, y - 92], [x, y + 2]], tail);
+                glow(x, y, 13 + air * 14, b, .65); star(x, y, 6, '#fff', 0, 4);
+            }
+            // Three seamless, independently travelling ridgelines. Lights in the valley.
+            for (let i = 0; i < 3; i++) {
+                const top = 491 + i * 100, period = 1440;
+                const paint = () => {
+                    const ridge = x => 72 + Math.sin(x * TAU / period * 2 + i * 3) * 45 + Math.sin(x * TAU / period * 3 + i) * 18;
+                    const edge = Array.from({ length: 241 }, (_, j) => [j * 6, ridge(j * 6)]);
+                    path([...edge, [period, 410], [0, 410]], '#102451'); g.clip();
+                    gradient(0, 0, period, 252, ['#589bc8', '#4ac998', '#167780'][i], ['#1b518b', '#123763', '#081731'][i]);
+                    line(edge, rgba('#91fff1', .5), 5);
+                    for (let j = 0; j < 550; j++) {
+                        const x = noise(j) * period, y = ridge(x) + noise(j + 18) ** 2 * 66;
+                        if (i === 1 && noise(j + 74) > .65) {
+                            rect(x, y, 4, 2, '#ffe6af'); glow(x, y, 9, '#ffbb85', .5);
+                        } else rect(x, y, 2 + noise(j + 70) * 36, 2, '#dcffff20');
+                    }
+                };
+                const strip = layer('space-hill' + i, period, 410 - i * 100, paint);
+                const shift = t * [15, 47, 116][i] % period;
+                for (const x of [-shift, period - shift]) {
+                    if (strip) g.drawImage(strip, x, top);
+                    else transformed(x, top, 0, 1, paint);
+                }
+            }
+            // The modem's upload stream flies out of the valley, one pixel at a time.
+            const flight = (s, lane) => [965 + (212 * Math.sin(7 * s) + lane * 10) * s, 460 + s * 445];
+            for (let lane = -3; lane <= 3; lane++) {
+                const arc = Array.from({ length: 51 }, (_, j) => flight(j / 50, lane));
+                line(arc, rgba(b, .09 + bass * .12), 10);
+                line(arc, rgba(c, .25 + bass * .2), 1.5);
+                for (let i = 0; i < 7; i++) {
+                    const s = 1 - (noise(i + lane * 7) + t * .36) % 1, [x, y] = flight(s, lane);
+                    rect(x, y, 3 + s * 9, 3 + s * 9, i % 2 ? b : c);
+                }
+            }
+            const lift = Math.sin(t * .94) * 21 - bass * 17;
+            glow(975, 396 + lift, 330 + 57 * bass, b, .43 + bass * .3);
+            transformed(976 + Math.sin(t * .73) * 21, 355 + lift, -.079 + Math.sin(t * .65) * .046, 1, () => {
+                rect(-218, -137, 464, 332, '#07174062'); rect(-232, -164, 464, 332, '#11359d');
+                gradient(-231, -163, 462, 326, a, '#154bdd');
+                gradient(-228, -161, 456, 37, '#609dff', '#0749c8');
+                rect(-217, -154, 17, 22, c); rect(-217, -154, 17, 5, b);
+                for (let i = 0; i < 3; i++) {
+                    rect(-214, -146 + i * 4, 11, 1, a);
+                    const x = 135 + 31 * i;
+                    rect(x, -157, 28, 27, '#fff'); gradient(x + 2, -155, 24, 23, i === 2 ? '#ff996b' : '#7fabff', i === 2 ? '#da3317' : '#225ac8');
+                    text(['_', '□', '×'][i], x + 14, -137, 21, '#fff', 'Arial', 'center');
+                }
+                text('Untitled - Notepad', -190, -136, 19, '#fff', 'Arial');
+                rect(-226, -124, 452, 283, '#eeede3'); text('File  Edit  Format  View  Help', -215, -103, 16, '#132044', 'Arial');
+                gradient(-223, -95, 446, 222, '#ffffff', '#e3f2ff'); rect(-223, -96, 446, 2, '#858ba2');
+                const content = ['how to fly in 2009:', '> turn the volume up', '> believe the upload', '> with a spirit...'];
+                let typed = Math.floor(at % 18 * 13), caret = false;
+                content.forEach((v, i) => {
+                    const y = i ? -37 + i * 44 : -52;
+                    const run = i ? v.slice(0, Math.max(0, typed)) : v;
+                    text(run, -201, y, 25, i ? '#1546ad' : '#071c4c', 'Courier New');
+                    if (i && !caret && (typed <= v.length || i === 3)) {
+                        rect(-199 + run.length * 15, y - 22, 3, 26, rgba(a, .55 + Math.cos(t * 7) * .44)); caret = true;
+                    }
+                    if (i) typed -= v.length + 3;
+                });
+                for (let i = 0; i < 2; i++) {
+                    rect(-210 + i * 10, 132 + i * 7, 16, 12, '#153970');
+                    rect(-208 + i * 10, 134 + i * 7, 12, 8, i ? b : a);
+                }
+                text('CONNECTED • 56 Kbps', -174, 150, 16, '#183972');
+                for (let i = 0; i < 12; i++) rect(70 + i * 12, 134, 9, 17, i < 2 + bass * 10 ? a : '#c0cbe0');
             });
-            path([[1235, 570], [1235, 614], [1246, 602], [1258, 626], [1266, 622], [1254, 598], [1272, 599]], '#fff', '#0a1530', 3);
-            text('CONNECTED • 56 Kbps', 780, 730, 15, rgba(c, 0.5));
+            for (let i = 4; i >= 0; i--) {
+                const u = t - i * .09;
+                transformed(1182 + 44 * Math.cos(u * 1.4), 467 + Math.sin(u * 1.8) * 57, -.08, 1.3, () => {
+                    g.globalAlpha = i ? .38 / i : 1;
+                    path([[0, 0], [0, 44], [11, 32], [23, 56], [31, 52], [19, 28], [37, 29]], '#fff', '#0a1530', 3);
+                });
+            }
         },
         rain() {
             gradient(0, 0, 1440, 900, '#101023', '#060c1b');
