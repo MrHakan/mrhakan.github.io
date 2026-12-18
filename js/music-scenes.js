@@ -3,7 +3,12 @@
 (function () {
     'use strict';
     const TAU = Math.PI * 2;
-    let g, t, bass, air, a, b, c;
+    // t is the set's own clock (it rests while paused or hidden); at and dur are
+    // the song's position and length in seconds, for sets choreographed to the track.
+    let g, t, at, dur, bass, air, a, b, c;
+    // Per-scene memo for artwork that is expensive to build and never changes:
+    // key it by scene name, e.g. cache.incursion.
+    const cache = {};
     const rgba = (hex, alpha) => {
         const n = parseInt(hex.slice(1), 16);
         return `rgba(${n >> 16},${n >> 8 & 255},${n & 255},${alpha})`;
@@ -101,6 +106,18 @@
             line([[-12, -14], [-22 + sway, 20], [-35 + sway, 35]], color, 13);
             line([[12, -14], [22 + sway, 20], [35 + sway, 35]], color, 13);
         });
+    }
+    // Paints static artwork once into an offscreen canvas and returns it for
+    // drawImage. Returns null where there is no canvas (callers draw in place).
+    function layer(key, w, h, paint) {
+        if (cache['layer:' + key]) return cache['layer:' + key];
+        let canvas = null, context = null;
+        try { canvas = document.createElement('canvas'); context = canvas.getContext('2d'); } catch (e) { context = null; }
+        if (!context) return null;
+        canvas.width = w; canvas.height = h;
+        const saved = g; g = context;
+        try { paint(); } finally { g = saved; }
+        return (cache['layer:' + key] = canvas);
     }
     const scenes = {
         space() {
@@ -707,12 +724,26 @@
                 line([[x - 12, y + 2], [x + 12, y - 2]], rgba(c, 0.75), 2);
             }
             text('DIAL-UP VS THE INTERNET', 900, 742, 24, rgba(c, 0.6), 'Georgia', 'center');
+        },
+        villain() {
+            gradient(0, 0, 1440, 900, '#3a2b55', '#141019');
+            glow(1020, 380, 260 + bass * 80, c, 0.35 + bass * 0.2);
+            ellipse(1020, 400, 120, 150, a);
+            text('ALL CAPS', 1020, 720, 80, b, 'Impact', 'center');
+        },
+        incursion() {
+            gradient(0, 0, 1440, 900, '#05070f', '#0b1230');
+            const gap = dur ? Math.max(0, 1 - at / 105) : 1;
+            ellipse(1020 - 160 - gap * 160, 400, 130, 130, a);
+            ellipse(1020 + 160 + gap * 160, 400, 130, 130, b);
+            glow(1020, 400, 120 + bass * 120, c, 0.3 + bass * 0.3);
         }
     };
     window.MusicScenes = {
         modes: Object.freeze(Object.keys(scenes)),
         render(context, state) {
             g = context; t = state.time; bass = state.low; air = state.high; [a, b, c] = state.colors;
+            at = Number(state.at) || 0; dur = Number(state.duration) || 0;
             g.save(); (scenes[state.mode] || scenes.space)(); g.restore();
         }
     };

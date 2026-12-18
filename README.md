@@ -84,8 +84,9 @@ js/                   everything the pages load
   fx.js                 the motion layer, and the reduced-motion promise
   music-stage.js        per-track concert scenes, live audio lighting and
                         the immersive music room
-  music-scenes.js       21 original canvas sets, each with its own choreography;
-                        follows the first paint rather than holding it up
+  music-scenes.js       26 original canvas sets, each with its own choreography
+                        (some keyed to the song clock); follows the first
+                        paint rather than holding it up
   vendor/motion.js      Motion 14.1.0 (MIT), locally served reveal timelines,
                         loaded the first time concert mode opens
   touch.js              the site on a phone: device detection, the
