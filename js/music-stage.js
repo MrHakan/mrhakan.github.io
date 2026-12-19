@@ -20,7 +20,7 @@
         lens_flare_explosions: ['flare', 'HIGHWAY FINALE', '#ffac63', '#58cbe8', '#ffe9c5'],
         unregistered_hypercam_watermark: ['hypercam', 'UNREGISTERED MAIN STAGE', '#6571ff', '#e0ff64', '#7de5ff'],
         phantom_thief: ['phantom', 'PHANTOM FREQUENCY', '#f32647', '#ffffff', '#ff817d'],
-        aperture_radio: ['portal', 'APERTURE FM / TEST CHAMBER 00', '#3baeff', '#ff9b3b', '#e0f4ff'],
+        aperture_radio: ['portal', 'RIFT FM / TEST BAY 00', '#3baeff', '#ff9b3b', '#e0f4ff'],
         winter_wonderland: ['winter', 'PARADISE / NUCLEAR WINTER', '#6ccad6', '#e5efcf', '#f4c66b'],
         red_sun_rays: ['sun', 'RED SUN TRANSMISSION', '#f44532', '#ffce63', '#ffe8aa'],
         eastern_mist: ['eastern', 'ENTER THE EAST / VILLAGE 01', '#58c6ae', '#ffb6c5', '#ead7a0'],

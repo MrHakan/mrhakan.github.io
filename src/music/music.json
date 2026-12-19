@@ -719,7 +719,7 @@
         "effect": "phantom_thief",
         "bg": "A phantom thief concert: red and black cut-paper graphics, tilted white stars, sweeping crimson spotlights and a sharp comic-book title card.",
         "stage": {
-            "label": "PHANTOM FREQUENCY / TAKE YOUR TIME",
+            "label": "PHANTOM FREQUENCY / WE TOOK THE EVENING",
             "speed": 1.2,
             "font": "Impact, Arial Black, sans-serif",
             "mode": "phantom",
@@ -746,13 +746,13 @@
             "fontStyle": "Arial, Helvetica, sans-serif"
         },
         "effect": "aperture_radio",
-        "bg": "Aperture's late-night radio booth: paired blue and orange light portals, cool laboratory haze, rotating calibration rings and a clean test-chamber grid.",
+        "bg": "A late-night radio in a white test bay: paired teal and pink rift doors, cool laboratory haze and a clean test-chamber grid.",
         "stage": {
-            "label": "APERTURE FM / TEST CHAMBER 00",
+            "label": "RIFT FM / TEST BAY 00",
             "speed": 0.7,
             "font": "Arial, Helvetica, sans-serif",
             "mode": "portal",
-            "description": "Two linked portals. One companion cube. The test continues."
+            "description": "Two linked rift doors. One plain crate. The test continues."
         },
         "memes": [
             "please remain on the dance floor until testing is complete",
