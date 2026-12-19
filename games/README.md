@@ -2138,3 +2138,62 @@ The start screen lists every level you have reached so you can jump back in.
 - a reload
 - the standalone page
 - a 390px phone with taps, a finger drag, the cannon swap and overflow checks
+
+## echoes of the tide
+
+A drowned-world RPG in a desktop window (start menu → echoes of the tide). The sun
+fell into the sea; you dredge wrecks off the rigs, dive generated wrecks floor by
+floor, fight, forge gear at the Grand Anvil, fish, and get hunted by a drowned
+admiralty that remembers who killed you. The rules, the world and the content are
+described in [echoes/ECHOES-GDD.md](echoes/ECHOES-GDD.md). The game is five lazily
+loaded scripts (`echoes-core.js`, `echoes-sprites.js`, `echoes-world.js`,
+`echoes-data.js`, `echoes.js`) and its own stylesheet, `echoes.css`, which
+`echoes.js` adds when the window opens. None of it is in the boot css or js.
+
+The first screen is a name, the seed, and four suggested divers (harpoon hand,
+knife and lamp, marrow reader, even keel) that each spend the same five free
+points a hand-built diver gets. The five attributes can still be set by hand
+below them, and the long lore sits folded under "the long version". Body text is
+a 14px sans with every text colour at 7:1 or better; the pixel font is kept for
+the title and for numbers drawn on the canvases.
+
+In a run, a bar over the panel shows where you are, when the run was last saved,
+and three buttons: save, sound on/off, and menu. The menu is a pause screen with
+save, export/import, sound, abandon, a short how-to-play and the keys. Event,
+dialogue, hauler and ending screens open on a small scene drawn in canvas (sky
+and sea by realm, rigs, bone towns, wrecks, buoys, the hauler, a lamp-lit cabin
+with whoever is talking). Fights put damage numbers on the picture, shake who
+was hit, and state the outcome with its button straight under the picture. The
+forge shows the heat band and the sweet spot, how each strike landed, and a
+quality line on the finished piece. Fishing draws the line and the fish, which
+comes nearer as it tires and thrashes when it runs.
+
+Keys: arrows or wasd walk, space looks/talks/opens and moves the speech on, esc
+opens the menu or goes back (it is kept from the desktop's close-the-window
+escape while a run is open), 1-9 press the numbered buttons (fight moves,
+answers, choices, divers, realms), enter goes on after a fight, c k i m o u n
+open the character, skills, gear, chart, codex, guilds and admiralty screens.
+Space holds the line when fishing and pulls/strikes at the anvil. On a touch
+screen the pad walks, A looks and ☰ opens the menu.
+
+Saves use these keys, in the same format as before the overhaul:
+
+- `ECHOES_OF_THE_TIDE_SAVE` and `ECHOES_OF_THE_TIDE_SAVE_BACKUP`: the run. It
+  saves after fights, crossings, sleeps and most purchases, from the save
+  button, and when the window closes; "saved … ago" comes from the save's own
+  timestamp.
+- `mrhakan98-echoes-prefs`: the game's own mute. The desktop's sound setting
+  still silences it too. Sounds are short WebAudio tones and the old dings.
+
+`window.ET_ENGINE` exposes the rules (`check-echoes.mjs` runs them without a DOM)
+and, for browser tests, `where()` and `map()` (the diver and the map), `spar()`
+(a fight against the first bestiary entry, on the spot) and `ui()` (screen, save
+time, mute, fight and forge state, the create screen's attributes).
+
+`check-echoes.mjs` covers the content, the GDD, the drowned lords, the dungeon
+graph, balance, saves and the desktop wiring. `browser-echoes.mjs` plays a run
+(create, walk, talk, dive, fight, forge, fish, reload, the hauler, sending a
+lord) and then a first visit from the start menu at 1280x800 and 390x844: the
+stylesheet and drawn title, the folded lore, a quick-start diver, the save,
+sound and menu bar, esc/c/1/enter on the keyboard, a seeded spar with numbers
+on the picture and the outcome above the log, and continuing after a reload.
