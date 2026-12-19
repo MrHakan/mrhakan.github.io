@@ -1591,7 +1591,55 @@ Saves: `bridge3d.input` and `bridge3d.fx` (backed up in My Documents). Tests:
 
 ## jezzball 98
 
-`/?app=jezzball` frames `jezzball/index.html?embed=1`. The walls are still being built.
+`jezzball/index.html` is a framed single-player game after Microsoft JezzBall
+(Entertainment Pack, 1992): `games/classics.js` opens it through
+`frame-window.js` as `?embed=1` from `startMenuAction('jezzball')` or
+`/?app=jezzball`, and the page also works on its own. The room is the original
+28 x 20 = 560 squares. Level n has n+1 atoms (50 from level 49 on) bouncing
+diagonally, n+1 lives and 150, 180, 200, 230, 250... seconds. A click starts a
+wall on that square: the red half grows left/up, the blue half right/down, and
+each solidifies on its own when it reaches a wall. An atom touching a half that
+is still growing breaks that half and costs a life; the other half carries on.
+Every empty area no atom can reach is taken. More than 75% (421 squares) clears
+the level; no lives or no time left is game over.
+
+Score, after the original: each square taken is worth atoms + 5 (7 on level 1);
+a cleared level adds (1500 + 250 x level) per life left, (3000 + 500 x level)
+spread over the squares from 80% to 90%, (9000 + 1500 x level) over the squares
+past 90%, and the time left in tenths of a second.
+
+Controls: click builds, right click / `space` / the toggle button turns the
+wall; arrows move a keyboard cursor and `enter` builds; on a phone a tap builds
+and a two finger tap turns. `p`/`esc` pause, `F2` is a new game. When the frame
+is taller than wide (a portrait phone) the room is drawn on its side, with walls
+and arrows still turning the way the player sees them.
+
+Everything is inline in the one precached page. `<script id="jezzball-sim">` is
+the DOM-free rules (`window.JezzballSim`): integer positions (64 units a
+square), a fixed 60 Hz tick, a seeded generator in the state, atoms moved one
+unit per axis at a time so a blocked step reflects exactly and nothing tunnels,
+atoms bouncing off each other, and a flood fill over 4-connected empty squares
+seeded from every square an atom covers (a growing wall is not a wall yet).
+The second script draws it (a pre-rendered floor layer redrawn only when the
+grid changes, an 8-frame pixel-art atom), handles input and saves. It pauses on
+`{type: 'game-pause'}` and a hidden tab and is silent when `sound-enabled` is
+`false`. Reaching level 5 unlocks `jezzball_level5`. Saves:
+`mrhakan98-jezzball-stats` (best score, best level, games),
+`mrhakan98-jezzball-save` (the level to continue from) and
+`mrhakan98-jezzball-prefs` (wall direction). `window.JEZZBALL` (state, ui,
+cellPos) is always there; `?test=1` adds newGame(seed, level), freeze, place and
+setTime, and `?seed=` fixes the rooms.
+
+`check-jezzball.mjs` loads the inline rules in Node and covers levels, lives and
+times, seeded replays, exact reflections off edges, corners and walls, no
+tunnelling through one-square walls, atom-atom bounces, the flood fill
+(diagonal gaps, straddling atoms, growing walls), every wall hit rule, the 75%
+line, the bonuses against the original's numbers and 200 seeded bot games.
+`browser-jezzball.mjs` opens it from the start menu, clears level 1 with real
+clicks, a right click, keys and the toggle button, plays a level 2 wall with
+moving atoms, pauses from the desktop, reaches level 5 for the achievement,
+runs out of time, checks the standalone page, and plays on a phone with taps and
+a two finger tap.
 
 ## bombz 98
 
