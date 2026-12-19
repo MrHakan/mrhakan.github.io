@@ -109,10 +109,17 @@ try {
         await page.keyboard.press('f');
         s = await st(frame);
         ok(s.fast && await frame.locator('#btn-fast').getAttribute('aria-pressed') === 'true', 'f turns on fast mode');
-        await page.keyboard.press('ArrowUp');
-        await page.waitForTimeout(700);
-        s = await st(frame);
-        ok((Math.abs(s.d) === 4 && s.v < 0.5) || s.mode !== 'ski', 'up turns sideways and stops', s);
+        // in fast mode the skier can hit a tree in the same 700 ms and get up facing downhill again,
+        // so a crash gets another try once it is back on its skis
+        for (let tries = 0; tries < 3; tries++) {
+            const c0 = (await st(frame)).crashes;
+            await page.keyboard.press('ArrowUp');
+            await page.waitForTimeout(700);
+            s = await st(frame);
+            if (s.crashes === c0 && s.mode === 'ski') break;
+            await frame.waitForFunction(() => SLOPEZ_ENGINE.state.mode === 'ski', null, { timeout: 5000 }).catch(() => { });
+        }
+        ok(Math.abs(s.d) === 4 && s.v < 0.5, 'up turns sideways and stops', s);
         await page.keyboard.press('f');
 
         // the mouse: point down and left of the skier and it turns that way
