@@ -154,10 +154,17 @@ try {
         await p.focus(W + ' .lz-app');
         await p.keyboard.press('1');
         ok((await S(p)).aim.weapon === 'shell', 'and 1 goes back to the shell');
-        await p.keyboard.press('d'); await p.keyboard.press('d'); await p.keyboard.press('a');
+        // the walk goes only as far as the feet get. When the bot shoots first, its crater can leave
+        // a wall right of my unit (about 1 match in 50): then the same check runs mirrored, to the left
+        const room = await p.evaluate(() => {
+            const st = LOBZ_ENGINE.state().st, m = LOBZ_SIM.buildMask(st), u = st.units[st.turnUnit];
+            return LOBZ_SIM.walkPath(m, u.x, u.y, 4).pts.length / 2;
+        });
+        const [fwd, back] = room === 4 ? ['d', 'a'] : ['a', 'd'];
+        await p.keyboard.press(fwd); await p.keyboard.press(fwd); await p.keyboard.press(back);
         const walked = (await S(p)).aim.walk;
-        await p.keyboard.press('a');
-        ok(walked >= 0 && walked <= 2 && (await S(p)).aim.walk === 0, 'd, d, a walks two steps right and one back (' + walked + ' px), a again stays put');
+        await p.keyboard.press(back);
+        ok(walked === (fwd === 'd' ? 2 : -2) && (await S(p)).aim.walk === 0, fwd + ', ' + fwd + ', ' + back + ' walks two steps ' + (fwd === 'd' ? 'right' : 'left, as the right is walled in,') + ' and one back (' + walked + ' px), ' + back + ' again stays put');
         const aim = await mouseAim(p);
         ok(aim.close, 'a mouse drag from the unit sets the angle and power (' + JSON.stringify(aim.dragged) + ' for ' + aim.plan.angle + '/' + aim.plan.power + ')');
         ok(aim.trimmed, 'and the arrow keys trim it to the exact shot');
