@@ -1313,13 +1313,21 @@
             }
             // Scuffed tour banner. Keep the grit locked to the lettering as the kick hits.
             const print = () => {
-                path([[8, 73], [67, 66], [57, 15], [423, 20], [411, 64], [478, 57], [461, 198], [430, 196], [445, 254], [33, 248], [46, 197], [6, 206]], '#100c11');
-                g.textAlign = 'center'; g.font = '700 48px Impact, Arial'; g.fillStyle = '#f6ddbf';
-                g.fillText('LET THE', 240, 63, 230); g.fillText('HIT THE FLOOR', 240, 235, 362);
-                g.font = '700 134px Impact, Arial'; g.fillStyle = a; g.fillText('BODIES', 240, 182, 440);
-                for (const side of [-1, 1]) for (let j = 0; j < 3; j++) rect(240 + side * 113, 32 + j * 11, side * (51 - j * 8), 4, a);
-                for (let i = 0; i < 860; i++) {
-                    const x = 28 + noise(i) * 421, y = 74 + noise(i + 32) * 112;
+                // Torn cloth with gaffer-taped corners; the title alone, as loud as it gets.
+                path([[10, 52], [44, 47], [40, 18], [440, 24], [436, 50], [472, 54], [462, 214], [438, 212], [442, 246], [38, 240], [42, 210], [8, 214]], '#100c11');
+                path([[22, 60], [458, 64], [450, 204], [28, 200]], null, rgba(a, 0.5), 3);
+                for (const [x, y, r] of [[24, 34, -0.5], [456, 38, 0.5], [26, 226, 0.5], [454, 230, -0.5]]) {
+                    transformed(x, y, r, 1, () => rect(-26, -9, 52, 18, '#5b5256'));
+                }
+                g.textAlign = 'center'; g.font = '700 178px Impact, Arial';
+                g.fillStyle = '#2a0a0c'; g.fillText('BODIES', 246, 205, 420);
+                g.fillStyle = a; g.fillText('BODIES', 240, 198, 420);
+                const shine = g.createLinearGradient(0, 70, 0, 200);
+                shine.addColorStop(0, '#ffe0a5'); shine.addColorStop(0.45, rgba(a, 0)); g.fillStyle = shine;
+                g.fillText('BODIES', 240, 198, 420);
+                for (const side of [-1, 1]) for (let j = 0; j < 3; j++) rect(240 + side * (60 + j * 52), 228, side * 40, 4, j % 2 ? b : '#f6ddbf');
+                for (let i = 0; i < 900; i++) {
+                    const x = 28 + noise(i) * 421, y = 58 + noise(i + 32) * 146;
                     rect(x, y, noise(i + 3) ** 5 * 17 + 1, noise(i + 6) * 3, '#0d0b11a8');
                 }
             };
