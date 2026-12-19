@@ -4334,61 +4334,208 @@
             glow(899, 729, 103, b, .09 + bass * .22); star(939, 657, 5 + 10 * air, '#fffaca', .18, 4);
         },
         ultrachurch() {
-            gradient(0, 0, 1440, 900, '#24202b', '#0d111b');
-            // A pipe-organ cathedral built into a floating industrial arena.
-            glow(1050, 330, 360 + bass * 45, a, .16 + bass * .13);
-            for (let i = 0; i < 5; i++) {
-                const x = 570 + i * 205;
-                path([[x - 65, 690], [x - 65, 155], [x, 60], [x + 65, 155], [x + 65, 690]], '#2d2b35', '#54515c', 3);
-                path([[x - 42, 630], [x - 42, 174], [x, 108], [x + 42, 174], [x + 42, 630]], '#101522');
-                line([[x - 92, 692], [x - 92, 274], [x - 65, 190]], '#3d3945', 9);
+            const V = [1020, 360], steel = '#5d6170', ink = '#0a080d';
+            const nave = s => ({ l: V[0] - 470 * s, r: V[0] + 470 * s, floor: V[1] + 560 * s, spring: V[1] - 60 * s, apex: V[1] - 600 * s });
+            const arch = (n, inset = 0) => {
+                g.moveTo(n.l + inset, n.floor); g.lineTo(n.l + inset, n.spring);
+                g.quadraticCurveTo(n.l + inset, n.apex + inset, (n.l + n.r) / 2, n.apex + inset);
+                g.quadraticCurveTo(n.r - inset, n.apex + inset, n.r - inset, n.spring); g.lineTo(n.r - inset, n.floor);
+            };
+            const depths = [1.25, .95, .74, .58, .46, .36];
+            const pipes = [];
+            for (let i = -15; i <= 15; i++) {
+                const bell = k => Math.exp(-(((i - k) / 3.4) ** 2));
+                pipes.push([V[0] + i * 21, 150 + 160 * Math.max(bell(0) * 1.15, bell(-10), bell(10)) + 26 * (i % 2 ? 0 : 1)]);
             }
-            // The rose window turns slowly; the light, not the whole scene, swells.
-            transformed(1040, 280, t * .035, 1, () => {
+            // Steel nave, lancet windows and the far rose, painted once.
+            function nave0() {
+                gradient(0, 0, 1440, 900, '#0e0a12', '#1c0c11');
+                for (let k = depths.length - 1; k >= 0; k--) {
+                    const n = nave(depths[k]);
+                    if (k < depths.length - 1) {
+                        const f = nave(depths[k + 1]);
+                        // Lancets between ribs on both walls.
+                        for (const side of [0, 1]) {
+                            const x0 = side ? n.r : n.l, x1 = side ? f.r : f.l, y0 = n.spring + 40 * depths[k], y1 = f.spring + 40 * depths[k + 1];
+                            const bot0 = n.floor - 260 * depths[k], bot1 = f.floor - 260 * depths[k + 1];
+                            const mx = x0 + (x1 - x0) * .18, nx = x0 + (x1 - x0) * .82;
+                            const at0 = u => y0 + (y1 - y0) * u, ab0 = u => bot0 + (bot1 - bot0) * u;
+                            path([[mx, ab0(.18)], [mx, at0(.18)], [(mx + nx) / 2, at0(.5) - 70 * depths[k]], [nx, at0(.82)], [nx, ab0(.82)]], '#160c14');
+                            for (let j = 0; j < 18; j++) {
+                                const u = .2 + (j % 3) * .2 + .02, v = Math.floor(j / 3) / 6;
+                                const xa = x0 + (x1 - x0) * u, xb = x0 + (x1 - x0) * (u + .18);
+                                const ta = at0(u) + (ab0(u) - at0(u)) * v, tb = at0(u + .18) + (ab0(u + .18) - at0(u + .18)) * v;
+                                const h0 = (ab0(u) - at0(u)) / 6, h1 = (ab0(u + .18) - at0(u + .18)) / 6;
+                                path([[xa, ta + 2], [xb, tb + 2], [xb, tb + h1 - 2], [xa, ta + h0 - 2]], rgba([a, b, c, '#7b2140'][Math.floor(noise(j + k * 18 + side * 99) * 4)], .5 + noise(j + k) * .3));
+                            }
+                            glow((mx + nx) / 2, (at0(.5) + ab0(.5)) / 2, 120 * depths[k], a, .2);
+                        }
+                    }
+                }
+                // Far wall: the apse, its rose window and the floor.
+                const back = nave(.36);
+                g.beginPath(); arch(back); g.closePath(); g.fillStyle = '#120a10'; g.fill();
+                glow(1020, 200, 320, a, .45);
+                transformed(1020, 196, 0, 1, () => {
+                    ellipse(0, 0, 128, 128, '#2a0d14');
+                    for (let ring = 0; ring < 3; ring++) {
+                        const r0 = [30, 62, 98][ring], r1 = [58, 94, 122][ring], n = [8, 16, 24][ring];
+                        for (let i = 0; i < n; i++) {
+                            const u0 = i / n * TAU + .04, u1 = (i + 1) / n * TAU - .04;
+                            path([[Math.cos(u0) * r0, Math.sin(u0) * r0], [Math.cos(u0) * r1, Math.sin(u0) * r1], [Math.cos(u1) * r1, Math.sin(u1) * r1], [Math.cos(u1) * r0, Math.sin(u1) * r0]],
+                                [a, b, c, '#ff6a4a', '#7b2140'][(i + ring * 2) % 5]);
+                        }
+                        ellipse(0, 0, r1 + 3, r1 + 3, null, steel, 4);
+                    }
+                    ellipse(0, 0, 26, 26, '#fff0d0'); star(0, 0, 22, a, 0, 8);
+                });
+                const floor = g.createLinearGradient(0, 610, 0, 900);
+                floor.addColorStop(0, '#2b0f16'); floor.addColorStop(1, '#07060a');
+                rect(0, 612, 1440, 288, floor);
+                for (let i = -14; i <= 14; i++) line([[V[0] + i * 26, 612], [V[0] + i * 150, 900]], '#9fbad018', 1.5);
+                for (let j = 0; j < 9; j++) { const y = 612 + 288 * (j / 9) ** 1.8; line([[0, y], [1440, y]], '#9fbad014', 1.5); }
+                glow(1020, 660, 380, a, .28);
+                for (const [x] of pipes) rect(x - 5, 640, 10, 150, rgba(a, .07));
+            }
+            function ribs0() {
+                // The near ribs frame the organ, in front of everything but the columns.
+                for (let k = 2; k >= 0; k--) {
+                    const n = nave(depths[k]);
+                    g.beginPath(); arch(n); g.strokeStyle = '#08070b'; g.lineWidth = 34 * depths[k]; g.stroke();
+                    g.beginPath(); arch(n); g.strokeStyle = k % 2 ? '#3d3f4c' : steel; g.lineWidth = 18 * depths[k]; g.stroke();
+                    g.beginPath(); arch(n, 6 * depths[k]); g.strokeStyle = rgba(a, .45); g.lineWidth = 2; g.stroke();
+                    for (const x of [n.l, n.r]) for (let y = n.spring; y < n.floor; y += 26 * depths[k]) ellipse(x, y, 2.4 * depths[k], 2.4 * depths[k], '#8e93a2');
+                }
+            }
+            function organ() {
+                // Case, pipes with mouths, and a three-manual console.
+                path([[680, 560], [1360, 560], [1380, 652], [660, 652]], '#1a1014', '#6e5a4a', 3);
                 for (let i = 0; i < 12; i++) {
-                    const angle = i * TAU / 12, next = angle + TAU / 12;
-                    path([[0, 0], [Math.cos(angle) * 146, Math.sin(angle) * 146],
-                        [Math.cos(next) * 146, Math.sin(next) * 146]], rgba(i % 3 ? a : c, .18 + bass * .16), '#84705c', 3);
+                    const x = 690 + i * 56;
+                    path([[x, 572], [x + 40, 572], [x + 40, 640], [x, 640]], '#24151a', '#4a3a36', 2);
+                    path([[x + 6, 600], [x + 20, 578], [x + 34, 600], [x + 34, 634], [x + 6, 634]], rgba(a, .2));
                 }
-                ellipse(0, 0, 150, 150, null, b, 7); ellipse(0, 0, 115, 115, null, '#61534e', 3);
-                ellipse(0, 0, 36, 36, '#171923', b, 4);
-                star(0, 0, 24 + bass * 4, c, -t * .035, 4);
+                for (const [x, h] of pipes) {
+                    const top = 560 - h;
+                    const metal = g.createLinearGradient(x - 8, 0, x + 8, 0);
+                    metal.addColorStop(0, '#2b2c36'); metal.addColorStop(.35, '#b9bdc9'); metal.addColorStop(.55, '#6b6f7e'); metal.addColorStop(1, '#1d1d26');
+                    rect(x - 8, top, 16, h, metal);
+                    ellipse(x, top, 8, 3, '#0d0c12', '#9ea3b0', 1.5);
+                    path([[x - 6, 520], [x + 6, 520], [x + 4, 532], [x - 4, 532]], '#120a0f');
+                    rect(x - 8, top + 30, 16, 2, '#d7b57855');
+                }
+                path([[900, 600], [1140, 600], [1160, 660], [880, 660]], '#120b10', b, 2);
+                for (let r = 0; r < 3; r++) {
+                    const y = 608 + r * 15;
+                    rect(910 + r * 4, y, 220 - r * 8, 9, '#e9e3d4');
+                    for (let k = 0; k < 30; k++) if (![2, 6].includes(k % 7)) rect(914 + r * 4 + k * 7.2, y, 3.6, 5.5, '#0c0a10');
+                }
+            }
+            const back = layer('ultrachurch', 1440, 900, nave0);
+            if (back) g.drawImage(back, 0, 0); else nave0();
+            // Gears behind the organ turn faster when the low end comes in.
+            const spin = t * (.12 + bass * .25);
+            for (const [x, y, r, dir] of [[760, 360, 120, 1], [1280, 360, 120, -1], [1020, 420, 80, -1]]) {
+                const teeth = 18, pts = [];
+                for (let i = 0; i < teeth * 4; i++) {
+                    const u = i / (teeth * 4) * TAU + spin * dir, rr = i % 4 < 2 ? r : r * .86;
+                    pts.push([x + Math.cos(u) * rr, y + Math.sin(u) * rr]);
+                }
+                path(pts, '#24222c', '#4d4b58', 3);
+                ellipse(x, y, r * .62, r * .62, '#160f15', '#4d4b58', 3);
+                for (let i = 0; i < 6; i++) {
+                    const u = i / 6 * TAU + spin * dir;
+                    line([[x, y], [x + Math.cos(u) * r * .6, y + Math.sin(u) * r * .6]], '#3c3a46', 9);
+                }
+                ellipse(x, y, r * .16, r * .16, '#3c3a46', rgba(a, .6), 3);
+            }
+            const front = layer('ultrachurch-organ', 1440, 900, organ);
+            if (front) g.drawImage(front, 0, 0); else organ();
+            g.save(); g.globalCompositeOperation = 'lighter';
+            // God rays fall from the rose; each chord swells them.
+            const chord = Math.floor(at / 1.9), hit = Math.exp(-(at % 1.9) * 2.2);
+            glow(1020, 196, 200 + bass * 80, a, .35 + bass * .35);
+            glow(1020, 430, 460, a, .12 + bass * .16);
+            for (let i = 0; i < 7; i++) {
+                const spread = (i - 3) * .17 + Math.sin(t * .2 + i) * .02, len = 820;
+                const ray = g.createLinearGradient(1020, 196, 1020 + Math.sin(spread) * len, 196 + Math.cos(spread) * len);
+                const pow = (.12 + .2 * bass + .25 * hit * (noise(chord + i) > .4 ? 1 : .3)) * (1 - Math.abs(i - 3) * .12);
+                ray.addColorStop(0, rgba(i % 2 ? b : a, pow)); ray.addColorStop(1, rgba(a, 0));
+                const w = .05 + noise(i + 5) * .04;
+                path([[1020, 196], [1020 + Math.sin(spread - w) * len, 196 + Math.cos(spread - w) * len], [1020 + Math.sin(spread + w) * len, 196 + Math.cos(spread + w) * len]], ray);
+            }
+            // Pipe mouths: the chord's ranks blaze, the rest breathe with the treble.
+            pipes.forEach(([x, h], i) => {
+                const lit = noise(chord * 31 + Math.floor(i / 3)) > .5 ? hit * (.4 + bass * .8) : 0;
+                const pow = .12 + air * .25 + lit;
+                rect(x - 5, 521, 10, 10, rgba('#ff5a3c', Math.min(1, pow)));
+                glow(x, 526, 18 + 30 * lit, a, Math.min(.9, pow * .6));
+                if (lit > .3) rect(x - 2, 560 - h + 6, 4, h - 46, rgba(a, lit * .25));
             });
-            // Rank upon rank of organ pipes: alternating mouths open with treble.
-            for (let side = 0; side < 2; side++) for (let i = 0; i < 9; i++) {
-                const x = (side ? 1200 : 620) + i * 19, y = 210 + Math.abs(i - 4) * 32;
-                gradient(x, y, 14, 610 - y, '#68626c', '#343442', true);
-                rect(x + 3, y + 8, 8, 610 - y - 16, '#9a8d813b');
-                rect(x + 2, y + 39, 10, 5 + air * 8, rgba(b, .3 + air * .4));
-                ellipse(x + 7, y, 7, 3, '#181b25', '#80756d');
+            // Red fog rolls across the arena floor.
+            for (let i = 0; i < 8; i++) {
+                const x = ((noise(i) * 1900 + t * (18 + i * 5)) % 1900) - 230, y = 650 + noise(i + 3) * 160;
+                transformed(x, y, 0, 1, () => { g.scale(1, .22); glow(0, 0, 260 + noise(i + 7) * 160, a, .16 + bass * .14); });
             }
-            path([[845, 435], [1040, 388], [1240, 435], [1170, 662], [905, 662]], '#1d202b', '#746253', 3);
-            for (let i = 0; i < 3; i++) {
-                const y = 493 + i * 31;
-                path([[928, y], [1149, y], [1160, y + 23], [917, y + 23]], '#b8b5ae');
-                for (let key = 0; key < 18; key++) {
-                    const x = 928 + key * 12;
-                    line([[x, y], [x - 9, y + 21]], '#34333b', 1);
-                    if (![2, 6].includes(key % 7)) rect(x + 4, y, 6, 13, '#171a24');
-                }
+            for (let i = 0; i < 34; i++) {
+                const p = (noise(i) + t * (.05 + noise(i + 1) * .08)) % 1;
+                const x = 660 + noise(i + 2) * 760 + Math.sin(t + i) * 12, y = 860 - p * 760;
+                rect(x, y, 2, 2 + air * 5, rgba(i % 3 ? a : b, .6 * Math.sin(p * Math.PI)));
             }
-            for (let i = 0; i < 6; i++) {
-                const x = 874 + i * 63, lit = .18 + bass * (.15 + noise(i) * .4);
-                rect(x, 447, 14, 8, rgba(a, lit));
+            g.restore();
+            const arches = layer('ultrachurch-ribs', 1440, 900, ribs0);
+            if (arches) g.drawImage(arches, 0, 0); else ribs0();
+            // Two hoop chandeliers on long chains, candles flickering.
+            for (const [cx, len, ph] of [[790, 150, 0], [1250, 150, 1.7]]) {
+                const sway = .03 * Math.sin(t * .7 + ph);
+                transformed(cx, 0, sway, 1, () => {
+                    line([[0, 0], [0, len]], '#2a2a33', 3);
+                    for (const sd of [-1, 1]) line([[0, len], [sd * 70, len + 40]], '#2a2a33', 2);
+                    ellipse(0, len + 40, 74, 13, null, '#0a090d', 7); ellipse(0, len + 40, 74, 13, null, '#8a7a5c', 2);
+                    for (let i = 0; i < 9; i++) {
+                        const u = i / 9 * TAU, x = Math.cos(u) * 70, y = len + 40 + Math.sin(u) * 12;
+                        rect(x - 2, y - 14, 4, 14, '#e8dcc4');
+                        const f = .7 + .3 * Math.sin(t * 11 + i * 2.3) + bass * .4;
+                        ellipse(x, y - 18, 2.5, 5 * f, '#ffcf7a');
+                    }
+                });
+                g.save(); g.globalCompositeOperation = 'lighter';
+                glow(cx + Math.sin(sway) * -(len + 40), len + 26, 110 + bass * 50, b, .16 + bass * .12);
+                g.restore();
             }
-            // Three suspended slabs and their reflections on the wire floor.
-            perspective('#9fbad0', 680);
-            for (let i = 0; i < 3; i++) {
-                const x = 740 + i * 260, y = 714 + (i % 2) * 45;
-                path([[x - 90, y], [x + 70, y - 23], [x + 120, y + 13], [x - 40, y + 40]], '#3b3844', '#7a6e69', 2);
-                path([[x - 40, y + 40], [x + 120, y + 13], [x + 120, y + 32], [x - 40, y + 59]], '#181c29');
-                line([[x - 85, y + 4], [x + 68, y - 18]], rgba(a, .4 + bass * .4), 4);
+            // A riveted plate on chains, lettered with an LED grid of my own.
+            const font = {
+                U: ['10001', '10001', '10001', '10001', '10001', '10001', '01110'],
+                L: ['10000', '10000', '10000', '10000', '10000', '10000', '11111'],
+                T: ['11111', '00100', '00100', '00100', '00100', '00100', '00100'],
+                R: ['11110', '10001', '10001', '11110', '10100', '10010', '10001'],
+                A: ['01110', '10001', '10001', '11111', '10001', '10001', '10001'],
+                C: ['01111', '10000', '10000', '10000', '10000', '10000', '01111'],
+                H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001']
+            };
+            const word = 'ULTRACHURCH', cell = 6.4, sw = word.length * 6 * cell + 30, sx = 1020 - sw / 2, sy = 448;
+            for (const x of [sx + 30, sx + sw - 30]) line([[x, 330], [x, sy]], '#2c2b34', 3);
+            rect(sx + 6, sy + 8, sw, 7 * cell + 28, '#00000088');
+            rect(sx, sy, sw, 7 * cell + 28, '#120d12'); g.strokeStyle = '#6a6470'; g.lineWidth = 3; g.strokeRect(sx, sy, sw, 7 * cell + 28);
+            for (const [x, y] of [[sx + 8, sy + 8], [sx + sw - 8, sy + 8], [sx + 8, sy + 7 * cell + 20], [sx + sw - 8, sy + 7 * cell + 20]]) ellipse(x, y, 3, 3, '#8e93a2');
+            const scan = (at * 3) % (word.length + 4);
+            [...word].forEach((ch, k) => {
+                const near = Math.max(0, 1 - Math.abs(scan - k) / 2);
+                font[ch].forEach((row, y) => [...row].forEach((on, x) => {
+                    const px = sx + 15 + k * 6 * cell + x * cell, py = sy + 14 + y * cell;
+                    rect(px, py, cell - 1.4, cell - 1.4, on === '1' ? rgba(near > .1 ? '#ffb08a' : '#ff5a44', .78 + .22 * near + bass * .2) : '#2a1418');
+                }));
+            });
+            g.save(); g.globalCompositeOperation = 'lighter';
+            glow(1020, sy + 36, 240, a, .1 + bass * .25);
+            g.restore();
+            // Foreground steel columns frame the arena.
+            for (const x of [628, 1408]) {
+                gradient(x - 34, 0, 68, 900, '#121117', '#4a4c58', true);
+                rect(x - 34, 0, 6, 900, '#070609');
+                for (let y = 20; y < 900; y += 60) { rect(x - 38, y, 76, 8, '#26252e'); ellipse(x - 20, y + 4, 2.5, 2.5, '#9aa0ae'); ellipse(x + 20, y + 4, 2.5, 2.5, '#9aa0ae'); }
+                rect(x + 26, 0, 3, 900, rgba(a, .4 + bass * .3));
             }
-            for (let i = 0; i < 24; i++) {
-                const x = 610 + noise(i + 10) * 800, y = 780 - (noise(i) * 720 + t * (14 + air * 13)) % 720;
-                rect(x, y, 2, 5 + air * 6, rgba(i % 3 ? b : a, .28 + air * .2));
-            }
-            text('ULTRACHURCH', 1040, 865, 21, rgba(b, .5), 'Georgia', 'center');
         },
         lanewar() {
             const ink = '#211729', red = '#fb5141', stone = '#a18272';
