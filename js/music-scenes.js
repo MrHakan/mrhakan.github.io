@@ -4139,8 +4139,8 @@
             ellipse(1380, 66, 30, 22, null, rgba('#fff4d0', .45), 2);
         },
         karaoke() {
-            // Room 07 of a Kabukicho karaoke box, a little after midnight. An office
-            // worker in rolled shirtsleeves gives the ballad everything he has left.
+            // Karaoke Kan in Kamurocho, a little after midnight: Kiryu, the ballad and
+            // everything he has left.
             const ink = '#0d0912', neon = '#ff2440', cyan = '#58dcff', beat = 0.8;
             function curve(fill, start, ...segments) {
                 g.beginPath(); g.moveTo(...start);
@@ -4196,7 +4196,7 @@
                     ellipse(x, y - 30 * d, 22 * d, 8 * d, ['#1a1324', '#311a33', '#4a1f2d', '#20263a'][i % 4]);
                     rect(x - 1, y - 30 * d, 2, 26 * d, '#0a0710'); rect(x - 7 * d, y - 26 * d, 14 * d, 28 * d, '#0a0710');
                 }
-                // Kabukicho Ichibangai: a red arch of light bulbs over the street.
+                // The Kamurocho gate: a red arch of light bulbs over Tenkaichi Street.
                 const gx = vx, gy = vy - 62;
                 transformed(gx, gy, 0, .8, () => {
                 for (const s of [-1, 1]) {
@@ -4209,7 +4209,7 @@
                     const u = i / 26, x = -150 + 300 * u, y = -6 - 86 * u * (1 - u) * 2 + 14;
                     ellipse(x, y - 9, 2.4, 2.4, '#ffe0c0'); ellipse(x, y + 30, 2.4, 2.4, '#ffe0c0');
                 }
-                const name = '歌舞伎町一番街';
+                const name = '神室町天下一通り';
                 for (let i = 0; i < name.length; i++) {
                     const u = (i + .5) / name.length, x = -120 + 240 * u, y = 16 - 70 * u * (1 - u) * 2 + 12;
                     transformed(x, y, (u - .5) * .5, 1, () => text(name[i], 0, 9, 25, '#fff1e4', 'Arial', 'center'));
@@ -4254,10 +4254,9 @@
                 }
                 gradient(300, 670, 1140, 110, '#8a1a2d', '#21050d');
                 rect(300, 670, 1140, 4, '#ff7c8a88');
-                // A navy suit jacket dropped over the back of the sofa.
-                curve('#1c2440', [592, 530], [700, 512, 760, 534], [742, 640], [710, 700, 640, 700], [600, 660, 586, 600]);
-                curve('#2c3760', [612, 532], [700, 520, 735, 540], [700, 600], [650, 560, 612, 560]);
-                line([[652, 540], [676, 650]], '#0e1226', 3);
+                // The house sign: Karaoke Kan.
+                box(600, 34, 168, 54, 6, '#b3122a', '#ffd9a0', 3);
+                text('カラオケ館', 684, 70, 26, '#fff4e0', 'Arial', 'center');
                 // Mirror ball on its drop rod.
                 rect(908, 0, 4, 52, '#2a2330');
                 ellipse(910, 82, 30, 30, '#6d6a80');
@@ -4358,88 +4357,100 @@
             g.save(); g.globalCompositeOperation = 'lighter';
             flare(816, 400, 300, 80, cyan, .12 + .15 * bass);
             g.restore();
-            // The singer. Eyes shut, glasses fogging, one fist up for the chorus.
+            // Kiryu. Grey suit, open red shirt, slicked-back hair, eyes shut, one fist up for the chorus.
             const sway = Math.sin(t * TAU / (beat * 4)), push = Math.max(0, Math.sin(at * Math.PI / beat)) * bass;
             transformed(1150 + 10 * sway, 352 - 8 * bass, .035 * sway, 1, () => {
-                const skin = '#e2a27c', shade = '#9a5a49', hair = '#151018', white = '#eef2fa';
-                const shirt = g.createLinearGradient(-130, 0, 130, 0);
-                shirt.addColorStop(0, '#d9f2ff'); shirt.addColorStop(.35, '#c7cbe0'); shirt.addColorStop(.72, '#7f7592'); shirt.addColorStop(1, '#ff7f8a');
+                const skin = '#d99a74', shade = '#8f5440', hair = '#21150f', hairLit = '#6a4630';
+                const suit = '#9a9ca3', suitDark = '#5d5f68', red = '#8e1426', redDark = '#4e0a15';
+                const jacket = g.createLinearGradient(-130, 0, 130, 0);
+                jacket.addColorStop(0, '#c9d6e4'); jacket.addColorStop(.3, '#a3a5ad'); jacket.addColorStop(.75, '#6e6f78'); jacket.addColorStop(1, '#c98a92');
+                const sleeve = (pts, w) => { limb(pts, ink, suit, w); line(pts, '#ffffff22', w * .3); };
                 // Fist arm (behind the torso at the shoulder).
                 const fy = -20 - 40 * push - 14 * bass, fx = 196 + 6 * sway;
-                limb([[96, 46], [172, 150]], ink, '#e6e9f4', 50);
-                rect(150, 128, 0, 0, ink);
-                limb([[164, 140], [fx, fy + 30]], ink, skin, 38);
-                limb([[160, 132], [178, 152]], ink, '#c5c9db', 56);
+                sleeve([[100, 46], [176, 150]], 56);
+                limb([[166, 140], [fx, fy + 30]], ink, suit, 44);
+                limb([[fx - 8, fy + 52], [fx - 2, fy + 36]], ink, red, 40);
                 transformed(fx, fy, .2, 1, () => {
-                    ellipse(0, 0, 30, 34, skin, ink, 4);
-                    for (let j = 0; j < 4; j++) line([[-24, -18 + j * 11], [-6, -20 + j * 11]], shade, 3);
-                    ellipse(18, -2, 10, 16, '#f1b893'); line([[22, -20], [26, 18]], '#ff8a90', 3);
+                    ellipse(0, 0, 32, 36, skin, ink, 4);
+                    for (let j = 0; j < 4; j++) line([[-26, -18 + j * 11], [-6, -20 + j * 11]], shade, 3);
+                    ellipse(18, -2, 10, 16, '#ecb08b'); line([[22, -20], [26, 18]], '#ff8a90', 3);
                 });
-                // Torso.
-                curve(shirt, [-30, -8], [-100, 16], [-126, 40, -128, 90], [-122, 300], [-112, 540], [118, 540], [126, 300], [130, 90, 104, 16], [30, -8]);
-                for (const [x, y, x2, y2] of [[-60, 120, -40, 260], [40, 160, 66, 320], [-20, 300, 10, 420]]) line([[x, y], [x2, y2]], '#5c5570aa', 3);
-                line([[120, 60], [126, 300], [119, 540]], '#ff6a7a', 4);
-                // Neck, open collar and a loosened tie.
-                curve(skin, [-26, -50], [26, -50], [30, 4], [0, 26], [-30, 4]);
-                curve(shade, [-26, -50], [26, -50], [24, -24], [0, -18], [-24, -24]);
-                curve(white, [-34, -10], [-6, 34], [-30, 54], [-52, 10]);
-                curve(white, [34, -10], [8, 34], [30, 54], [52, 10]);
-                const tie = g.createLinearGradient(-20, 30, 20, 330);
-                tie.addColorStop(0, '#c8173a'); tie.addColorStop(1, '#6a0b20');
-                transformed(-2, 40, .08 + .05 * sway, 1, () => {
-                    curve(tie, [-12, -10], [12, -10], [8, 14], [-8, 14]);
-                    curve(tie, [-8, 12], [8, 12], [26, 250], [4, 282], [-14, 250]);
-                    g.save(); g.clip();
-                    for (let j = 0; j < 12; j++) line([[-30, 20 + j * 24], [30, -6 + j * 24]], '#1d2350', 5);
-                    g.restore();
-                    line([[-6, 16], [-10, 240]], '#ff8fa055', 2);
-                });
+                // Torso: the grey suit jacket, worn open over the red shirt.
+                curve(jacket, [-34, -10], [-112, 14], [-140, 40, -142, 96], [-136, 300], [-126, 540], [132, 540], [140, 300], [144, 96, 116, 14], [34, -10]);
+                curve(red, [-38, -12], [38, -12], [14, 262], [0, 272], [-14, 262]);
+                const fold = g.createLinearGradient(-30, 0, 30, 0);
+                fold.addColorStop(0, '#b3203a'); fold.addColorStop(1, redDark);
+                curve(fold, [-26, 40], [26, 40], [8, 250], [-8, 250]);
+                // The open collar: no tie, top buttons undone, chest showing.
+                curve(skin, [-24, -14], [24, -14], [4, 52], [-4, 52]);
+                curve(shade, [-12, 8], [12, 8], [2, 44], [-2, 44]);
+                curve(red, [-36, -14], [-6, 40], [-44, 64], [-70, 8]);
+                curve(red, [36, -14], [6, 40], [44, 64], [70, 8]);
+                line([[-36, -14], [-6, 40]], redDark, 3); line([[36, -14], [6, 40]], redDark, 3);
+                for (const y of [96, 164, 230]) ellipse(0, y, 3.5, 3.5, '#2a0810');
+                // Wide notched lapels, then the jacket's front edges and its one button.
+                for (const s of [-1, 1]) {
+                    path([[s * 38, -12], [s * 74, 12], [s * 92, 44], [s * 62, 52], [s * 78, 70], [s * 14, 270], [s * 8, 262], [s * 40, 120]], s < 0 ? '#b8bac2' : '#83858e', ink, 3);
+                    line([[s * 62, 52], [s * 40, 120]], suitDark, 2);
+                    line([[s * 14, 270], [s * 26, 540]], suitDark, 4);
+                }
+                ellipse(-8, 300, 7, 7, '#3d3e45', ink, 2);
+                line([[-86, 330], [-40, 326]], suitDark, 3); line([[56, 330], [104, 326]], suitDark, 3);
+                for (const [x, y, x2, y2] of [[-90, 140, -76, 280], [80, 170, 96, 320], [-60, 380, -50, 500]]) line([[x, y], [x2, y2]], '#4d4f58aa', 3);
+                line([[132, 60], [140, 300], [132, 540]], '#ff6a7a', 4);
+                // Thick neck.
+                curve(skin, [-30, -56], [30, -56], [34, -4], [0, 14], [-34, -4]);
+                curve(shade, [-30, -56], [30, -56], [28, -28], [0, -20], [-28, -28]);
                 // Head on a slower pivot than the body: tilted back into the high note.
-                transformed(-2, -100, -.1 - .05 * bass + .03 * Math.sin(t * 1.3), 1, () => {
-                    for (const s of [-1, 1]) ellipse(s * 56, 4, 12, 20, s < 0 ? '#c88a6e' : skin, ink, 3);
-                    curve(skin, [-54, -40], [-58, 24], [-44, 70, -12, 86, 0, 86], [14, 86, 44, 70, 56, 24], [54, -40], [0, -72]);
-                    curve('#8fd6ff33', [-54, -30], [-56, 30], [-40, 66, -16, 82, -20, 80], [-44, 40], [-40, -20]);
-                    curve('#ff6a7a55', [44, -20], [54, 24], [44, 66, 20, 82, 26, 76], [48, 40]);
-                    ellipse(-30, 30, 12, 7, '#ff8f8f44'); ellipse(30, 30, 12, 7, '#ff8f8f44');
-                    // Brows knitted upward, eyes squeezed shut.
+                transformed(-2, -104, -.1 - .05 * bass + .03 * Math.sin(t * 1.3), 1, () => {
+                    for (const s of [-1, 1]) ellipse(s * 58, 6, 11, 19, s < 0 ? '#c0846a' : skin, ink, 3);
+                    // A square, heavy jaw.
+                    curve(skin, [-56, -44], [-60, 30], [-58, 66, -36, 90, 0, 92], [36, 90, 58, 66, 60, 30], [56, -44], [0, -76]);
+                    curve('#8fd6ff2a', [-56, -30], [-58, 34], [-50, 70, -24, 88, -26, 84], [-46, 42], [-42, -20]);
+                    curve('#ff6a7a55', [46, -20], [58, 30], [52, 70, 26, 88, 30, 82], [50, 40]);
+                    line([[-52, 50], [-34, 80]], '#00000022', 4); line([[52, 50], [34, 80]], '#00000022', 4);
+                    // Heavy brows knotted in the middle, eyes squeezed shut.
                     for (const s of [-1, 1]) {
-                        line([[s * 42, -18], [s * 26, -24], [s * 10, -34]], hair, 7);
-                        g.beginPath(); g.arc(s * 24, -2, 11, .2 * Math.PI, .8 * Math.PI); g.strokeStyle = ink; g.lineWidth = 3.5; g.stroke();
-                        line([[s * 36, -6], [s * 40, -10]], shade, 2); line([[s * 36, 2], [s * 41, 2]], shade, 2);
+                        curve(hair, [s * 48, -16], [s * 28, -28, s * 10, -34], [s * 6, -28], [s * 26, -20, s * 46, -10]);
+                        g.beginPath(); g.arc(s * 25, -2, 12, .15 * Math.PI, .85 * Math.PI); g.strokeStyle = ink; g.lineWidth = 4; g.stroke();
+                        line([[s * 38, -4], [s * 44, -8]], shade, 2); line([[s * 38, 4], [s * 44, 5]], shade, 2);
+                        line([[s * 16, 10], [s * 34, 12]], '#7a443255', 2);
                     }
-                    line([[-4, -26], [-2, -16]], shade, 2); line([[4, -26], [2, -16]], shade, 2);
-                    // Black frames with a cyan TV glint.
-                    for (const s of [-1, 1]) {
-                        box(s * 24 - 19, -16, 38, 28, 8, '#bfe8ff1c', ink, 4);
-                        line([[s * 24 - 12, -10], [s * 24 - 2, -14]], '#d8f6ff', 2);
-                    }
-                    line([[-5, -6], [5, -6]], ink, 4); line([[-43, -8], [-56, -4]], ink, 4); line([[43, -8], [56, -4]], ink, 4);
-                    curve(shade, [-2, 0], [-12, 30], [0, 36], [10, 30]);
+                    line([[-4, -30], [-2, -18]], shade, 2.5); line([[4, -30], [2, -18]], shade, 2.5);
+                    // A strong nose and the cheekbone shadows.
+                    curve(shade, [-4, -6], [-14, 32], [0, 38], [12, 32], [4, -6]);
+                    line([[-40, 26], [-30, 40]], '#7a443266', 3); line([[40, 26], [30, 40]], '#7a443266', 3);
                     // Mouth open on the note; wider with the low end.
                     const open = 12 + 7 * bass + 5 * air + 3 * Math.sin(t * 6);
-                    ellipse(0, 54, 19, open, '#3a0d16', ink, 3);
-                    rect(-13, 54 - open + 3, 26, 5, '#fff7ee');
-                    ellipse(0, 54 + open * .55, 10, open * .35, '#d55a6a');
-                    line([[-20, 48], [-26, 44]], shade, 2); line([[20, 48], [26, 44]], shade, 2);
-                    // Side-parted hair, greying at the temples, one lock loose.
-                    curve(hair, [-60, 4], [-66, -60, -30, -96, 8, -94], [50, -94, 70, -60, 60, 2], [52, -30], [30, -58, -10, -60, -24, -52], [-46, -40], [-52, -6]);
-                    curve('#8e8a9a', [-60, 2], [-62, -24], [-52, -34], [-50, -6]);
-                    curve('#8e8a9a', [60, 0], [62, -26], [54, -34], [52, -6]);
-                    line([[-18, -90], [-24, -54]], '#3a2f48', 3);
-                    line([[0, -88], [40, -70], [58, -40]], '#ff6a7a99', 3);
-                    const lock = 6 * Math.sin(t * 2.3) + 8 * air;
-                    g.beginPath(); g.moveTo(-20, -56); g.bezierCurveTo(-34, -40, -30 + lock, -24, -40 + lock, -14);
-                    g.strokeStyle = hair; g.lineWidth = 6; g.stroke();
+                    ellipse(0, 60, 20, open, '#3a0d16', ink, 3);
+                    rect(-14, 60 - open + 3, 28, 5, '#fff7ee');
+                    ellipse(0, 60 + open * .55, 11, open * .35, '#d55a6a');
+                    line([[-22, 54], [-28, 50]], shade, 2); line([[22, 54], [28, 50]], shade, 2);
+                    // Slicked-back hair: combed straight back, short at the sides, two loose strands.
+                    curve(hair, [-60, -6], [-64, -66, -32, -108, 6, -108], [46, -108, 68, -70, 60, -6], [54, -34], [40, -50, 10, -56, -12, -54], [-40, -50, -54, -34]);
+                    for (let i = 0; i < 9; i++) {
+                        const x = -44 + i * 11;
+                        g.beginPath(); g.moveTo(x * .9, -50 - Math.abs(x) * .1);
+                        g.quadraticCurveTo(x * 1.02, -88, x * 1.12, -104 + Math.abs(x) * .3);
+                        g.strokeStyle = i % 2 ? hairLit : '#3e281b'; g.lineWidth = 2.5; g.stroke();
+                    }
+                    line([[-58, -6], [-56, -40]], '#3e281b', 4); line([[58, -6], [56, -40]], '#3e281b', 4);
+                    const lock = 5 * Math.sin(t * 2.3) + 7 * air;
+                    for (const [x0, dx] of [[8, 0], [16, 6]]) {
+                        g.beginPath(); g.moveTo(x0, -54); g.bezierCurveTo(x0 + 6, -44, x0 + dx + lock, -34, x0 + dx + 2 + lock, -22);
+                        g.strokeStyle = hair; g.lineWidth = 3.5; g.stroke();
+                    }
+                    line([[0, -104], [40, -86], [58, -50]], '#ff6a7a88', 3);
                     // Sweat, catching the screen light.
-                    transformed(48, -36 + (t * 9 % 24), 0, 1, () => {
+                    transformed(50, -36 + (t * 9 % 24), 0, 1, () => {
                         path([[0, -8], [5, 2], [0, 7], [-5, 2]], '#bfefff', '#ffffff', 1.5);
                     });
                 });
                 // Mic arm crosses in front: elbow low, grip under the chin.
                 const hand = [-66 + 4 * sway, 6 - 6 * bass];
-                limb([[-100, 46], [-150, 168]], ink, '#e8ecf6', 52);
-                limb([[-146, 158], [hand[0] - 6, hand[1] + 24]], ink, skin, 38);
-                limb([[-140, 146], [-156, 176]], ink, '#c5c9db', 58);
+                sleeve([[-104, 46], [-156, 168]], 58);
+                limb([[-150, 158], [hand[0] - 6, hand[1] + 24]], ink, suit, 44);
+                limb([[hand[0] - 30, hand[1] + 62], [hand[0] - 16, hand[1] + 44]], ink, red, 40);
                 transformed(hand[0], hand[1], -.62, 1, () => {
                     g.beginPath(); g.moveTo(0, 40); g.bezierCurveTo(10, 150, -60, 200, -40, 320);
                     g.strokeStyle = '#08060c'; g.lineWidth = 5; g.stroke();
@@ -4450,9 +4461,9 @@
                     g.save(); g.beginPath(); g.ellipse(0, -60, 22, 26, 0, 0, TAU); g.clip();
                     for (let i = -6; i <= 6; i++) for (const s of [-1, 1]) line([[-24, -60 + i * 6 - 16 * s], [24, -60 + i * 6 + 16 * s]], '#c6c2da66', 1.2);
                     glow(-8, -70, 22, cyan, .7); g.restore();
-                    ellipse(0, 10, 26, 30, skin, ink, 4);
-                    for (let j = 0; j < 4; j++) line([[-22, -6 + j * 10], [6, -8 + j * 10]], shade, 3);
-                    ellipse(14, -10, 9, 13, '#f1b893');
+                    ellipse(0, 10, 28, 32, skin, ink, 4);
+                    for (let j = 0; j < 4; j++) line([[-24, -6 + j * 10], [6, -8 + j * 10]], shade, 3);
+                    ellipse(14, -10, 9, 13, '#ecb08b');
                 });
             });
             // Foreground table: beer, a tambourine and the song catalogue.
