@@ -9,7 +9,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = process.cwd();
-const SHOTS = process.env.TMPDIR || '/tmp';
+// .ci-shots is uploaded by games-ci.yml, so a failed run keeps what the page looked like
+const SHOTS = process.env.SHOT_DIR || path.join(ROOT, '.ci-shots');
+fs.mkdirSync(SHOTS, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg' };
 const server = http.createServer((req, res) => {
     let f = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
@@ -42,8 +44,25 @@ async function openGame(page, { navigate = true } = {}) {
     const iframe = win.locator('iframe.framed-game');
     await iframe.waitFor();
     const frame = await (await iframe.elementHandle()).contentFrame();
-    await frame.waitForFunction(() => window.LTG_ENGINE && document.readyState === 'complete');
+    await frame.waitForFunction(() => window.LTG_ENGINE && document.readyState === 'complete')
+        .catch(async e => { await notReady(page, frame); throw e; });
     return { win, frame, iframe };
+}
+// CI once timed out here right after the reload (30 s, never locally): say what the
+// game window and its iframe were doing, and keep a screenshot, so the log has the cause
+async function notReady(page, frame) {
+    const shot = path.join(SHOTS, 'ltg-not-ready.png');
+    await page.screenshot({ path: shot }).catch(() => {});
+    const desk = await page.evaluate(() => [...document.querySelectorAll('.framed-learntoglide-window')].map(w => {
+        const f = w.querySelector('iframe.framed-game'), d = f && f.contentDocument;
+        return { shown: w.style.display, iframe: !!f, src: f && f.getAttribute('src'), connected: !!(f && f.isConnected),
+            doc: d && { url: d.URL, state: d.readyState, engine: !!f.contentWindow.LTG_ENGINE } };
+    })).catch(e => 'page: ' + e.message);
+    const inside = frame.isDetached() ? 'detached' : await frame.evaluate(() => ({ url: location.href, state: document.readyState,
+        engine: !!window.LTG_ENGINE, sw: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
+        pending: performance.getEntriesByType('resource').filter(r => !r.responseEnd).map(r => r.name),
+        scripts: [...document.scripts].map(x => x.src.split('/').pop()) })).catch(e => 'frame: ' + e.message);
+    console.log('  not ready: ' + JSON.stringify({ windows: desk, frame: inside, frames: page.frames().map(f => f.url()) }) + '\n  screenshot: ' + shot);
 }
 const E = (frame, fn, arg) => frame.evaluate(fn, arg);
 
