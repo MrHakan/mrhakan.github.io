@@ -553,7 +553,7 @@ body {
     letter-spacing: 0.14em;
 }
 
-.music-stage-word { display: inline-block; margin-right: 0.14em; }
+.music-stage-word { display: inline-block; margin-right: 0.14em; white-space: nowrap; }
 .music-stage-word:last-child { margin-right: 0; }
 
 .music-stage-description {
