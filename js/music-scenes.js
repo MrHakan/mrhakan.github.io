@@ -1846,23 +1846,183 @@
             }
         },
         sun() {
-            rect(0, 0, 1440, 900, '#4c1820');
-            const x = 1050, y = 335, rise = Math.sin(t * 0.15) * 8;
-            for (let i = 0; i < 22; i++) {
-                const angle = i / 22 * TAU;
-                path([[x, y], [x + Math.cos(angle) * 1150, y + Math.sin(angle) * 1150], [x + Math.cos(angle + 0.085) * 1150, y + Math.sin(angle + 0.085) * 1150]], i % 2 ? '#b53031' : '#f4b34b33');
-            }
-            ellipse(x, y + rise, 121 + bass * 4, 121 + bass * 4, '#ffcf76');
-            ellipse(x, y + rise, 102, 102, '#f4774b');
-            mountain(650, '#75252a', 110, 16); mountain(760, '#391922', 80, 23);
-            transformed(1050, 635, -0.04, 1, () => {
-                path([[-280, -52], [280, -52], [245, 52], [-260, 52]], '#f7c879');
-                text('RED SUN', 0, 16, 67, '#74262b', 'Impact', 'center');
+            const ink = '#421525', wine = '#88152a', red = '#db211d', paper = '#fff0be';
+            g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
+            // The first ten seconds pull the disc into register with the print.
+            const dawn = 1 - Math.min(1, at / 10), y = 279 + 137 * dawn ** 2 + 11 * Math.cos(.52 * t);
+            const chorus = Math.max(0, Math.min(1, (at - 116) / 2, (148 - at) / 3));
+            gradient(0, 0, 1440, 580, '#ef8636', b);
+            transformed(979, y, t * .046, 1, () => {
+                for (let j = 0; j < 27; j++) transformed(0, 0, j * TAU / 27, 1, () => {
+                    path([[0,0],[1160,-39],[1160,87 + bass * 42]], c);
+                    path([[0,0],[1160,-64],[1160,-43]], b);
+                    path([[164,0],[1160,13],[1160,36]], '#fffbd2');
+                });
             });
-            for (let i = 0; i < 5; i++) {
-                const x0 = 630 + i * 164; line([[x0, 750], [x0, 485]], '#461d24', 4);
-                path([[x0, 488], [x0 + 84, 500 + Math.sin(t * 0.8 + i) * 8], [x0 + 79, 555], [x0, 545]], '#ce3b36');
+            glow(979, y, 413 + bass * 140, paper, .42 + bass * .44);
+            function disc() {
+                ellipse(226,226,216,216,paper,red,4);
+                ellipse(226,226,206,206,red); g.clip();
+                gradient(20,20,412,412,'#bd0f26',a);
+                for (let j = 0; j < 38; j++) {
+                    const v = 194 + j * 6.5;
+                    rect(0,v,451,1 + 4 * (j/38)**3,'#ff962963');
+                }
+                for (let i = 0; i < 950; i++) rect(noise(i)*452,noise(i+11)*452,noise(i+9)**4*32+1,2,'#ffce632c');
             }
+            const solar = layer('sun-disc', 452, 452, disc);
+            transformed(979,y,0,1 + .055*bass + .05*chorus, () => {
+                if (solar) g.drawImage(solar,-226,-226); else transformed(-226,-226,0,1,disc);
+            });
+            // Flat layers of cloud with long, offset printing-plate tails.
+            for (const [x,v,s] of [[568,151,.84],[1136,307,.66],[613,365,.54],[1352,132,.38]]) {
+                transformed(x + 48 * Math.sin(t*.27 + v),v,0,s,() => {
+                    for (const d of [5,0]) {
+                        const color = d ? '#d66a31' : paper;
+                        path([[-245,d],[137,d-12],[236,d],[-25,d+8]],color);
+                        for (const [u,r] of [[-74,15],[-22,39],[25,22],[77,17]]) ellipse(u,d-6,r*1.56,r,color);
+                        rect(-110,d+16,248,4,color);
+                    }
+                });
+            }
+            function land() {
+                for (let row = 0; row < 4; row++) {
+                    const crest = x => 458 + row*54 + Math.cos(x*.008+row*2.8)*39 + Math.sin(x*.019+row)*13 - Math.abs(x-980)*.12;
+                    const edge = Array.from({length:145}, (_,j) => [j*10,crest(j*10)]);
+                    path([...edge,[1440,900],[0,900]],['#f09037','#d35728','#99272a',ink][row]);
+                    line(edge, row ? b : paper, 5);
+                    for (let j = 0; j < 146; j++) {
+                        const x = j*10, v = crest(x), d = (x-945)*.22 + (row%2 ? 21 : -21);
+                        path([[x,v+4],[x+6,v+4],[x+d,v+91]],rgba(c,.53-row*.08));
+                    }
+                    for (let j = 0; j < 4; j++) line(edge.map(([x,v]) => [x,v+17+j*13]),'#74142966',2);
+                }
+                for (let i = 0; i < 510; i++) {
+                    const x = noise(i) * 1440, v = 630 + 160*noise(i+23) + 38*Math.sin(x*.008);
+                    ellipse(x,v,6,6,b); ellipse(x,v,3,3,ink);
+                }
+            }
+            const field = layer('sun-fields',1440,620,() => { g.translate(0,-280); land(); });
+            if (field) g.drawImage(field,0,280); else land();
+            // The crease and the free edge travel at different speeds. A second colour
+            // plate follows the cloth to make the shadow turn with each fold.
+            function flag(x, foot, scale, angle) {
+                transformed(x,foot,angle,scale,() => {
+                    rect(-6,-361,12,403,ink); rect(-5,-360,4,389,b);
+                    ellipse(0,-369,10,13,b,ink,4);
+                    const wave = t*3.8 + x;
+                    const edge = Array.from({length:33}, (_,j) => {
+                        const p = j/32, phase = p*7-wave;
+                        return [p*208 + 9*Math.sin(phase)*p,-349 + p*(Math.sin(phase)*(23 + air*16)-18)];
+                    });
+                    const hem = edge.map(([u,v],j) => [u-18*j/32,v+122-18*Math.sin(j/6)*j/32]);
+                    const cloth = g.createLinearGradient(0, 0, 212, 0);
+                    for (let j = 0; j <= 12; j++) {
+                        const shade = Math.cos(j * 7 / 12 - wave);
+                        cloth.addColorStop(j / 12, rgba(shade < 0 ? ink : a, Math.abs(shade) * .72));
+                    }
+                    path([...edge,...hem.slice().reverse()],red,wine,4);
+                    g.fillStyle = cloth; g.fill();
+                    line(edge,c,4); line(hem.map(([u,v]) => [u,v-8]),'#ff8841',3);
+                    path([[3,-341],[67,-322+12*Math.sin(wave)],[3,-332]],'#ffac5b');
+                });
+            }
+            for (const params of [[401,633,.81,-.14],[807,605,.44,-.08],[1074,584,.42,.05],[1192,599,.64,.06],[696,629,.7,-.13],[537,665,1.19,-.13],[1265,631,1.08,.05]]) flag(...params);
+            // Each seed head is engraved just once, including both rings of petals.
+            function flower() {
+                for (let row = 0; row < 2; row++) for (let i = 0; i < 19; i++) {
+                    transformed(110,110,(i+row*.5)*TAU/19,1,() => {
+                        const len = 85+noise(i+row*20)*20-row*12;
+                        g.beginPath(); g.moveTo(0,-32); g.quadraticCurveTo(-27,-68,3,-len);
+                        g.quadraticCurveTo(25,-64,0,-32); g.fillStyle = row ? b : '#ee7c1b'; g.fill();
+                        g.lineWidth = 2; g.strokeStyle = ink; g.stroke();
+                        path([[0,-44],[2,-len+6],[7,-65]],row ? paper : b);
+                        path([[-5,-45],[-9,-70],[1,-49]],'#d6511a');
+                    });
+                }
+                ellipse(110,110,48,48,ink,'#ea711c',6);
+                for (let i = 1; i < 243; i++) {
+                    const r = Math.sqrt(i)*2.9, theta = i*2.4;
+                    ellipse(110+Math.cos(theta)*r,110+Math.sin(theta)*r,1.9,2.4,i%3 ? '#ab4821' : b);
+                }
+            }
+            const head = layer('sun-flower',220,220,flower);
+            function bloom(x, v, s, live = true) {
+                const breeze = .16*Math.sin((live ? t*1.8 : 0)+x*.013) + (live ? air*.17 : 0);
+                transformed(x,v+196*s,breeze,s,() => {
+                    rect(-7,-201,14,264,ink); rect(-4,-201,3,252,'#b4431f');
+                    for (const dir of [-1,1]) {
+                        const h = dir === 1 ? -68 : -26;
+                        path([[0,h],[dir*31,h-47],[dir*95,h-64],[dir*121,h-56],[dir*74,h-7],[dir*22,h+12]],ink,wine,3);
+                        path([[0,h],[dir*46,h-28],[dir*108,h-55],[dir*67,h-27]],'#c94b22');
+                    }
+                    transformed(0,-196,live ? .25*Math.sin(t+x)+bass*.12 : 0,live ? 1+bass*.06 : 1,() => {
+                        g.scale(.83+.15*Math.sin(x),1);
+                        if (head) g.drawImage(head,-110,-110); else transformed(-110,-110,0,1,flower);
+                    });
+                });
+            }
+            function rowOfFlowers(row) {
+                const step = [52,86,142][row];
+                for (let i = 0; i < 1500/step; i++) {
+                    const x = i*step+24*noise(i+7);
+                    bloom(x,634 + row*87 + 68*Math.sin(x*.005+row) + 53*noise(i+5),.31+row*.22+noise(i)*.13,row === 2);
+                }
+            }
+            const beds = layer('sun-beds',1500,390,() => {
+                g.translate(30,-510); rowOfFlowers(0); rowOfFlowers(1);
+            });
+            if (beds) g.drawImage(beds, -30 + 14*Math.sin(t*1.8) + 12*air, 510);
+            else { rowOfFlowers(0); rowOfFlowers(1); }
+            rowOfFlowers(2);
+            // A folded ribbon and hand-set block caps with a three-colour offset.
+            transformed(973,596,-.069,1 + bass*.034,() => {
+                for (const s of [-1,1]) {
+                    const lift = Math.sin(t*3+s)*21;
+                    path([[s*192,-46],[s*379,-71+lift],[s*335,6+lift],[s*393,76+lift],[s*173,103]],red,ink,8);
+                    path([[s*173,103],[s*263,70],[s*176,39]],ink);
+                    line([[s*277,72],[s*372,66+lift]],b,5);
+                }
+                const lettering = layer('sun-type',560,160,() => transformed(280,80,0,1,print));
+                if (lettering) g.drawImage(lettering,-280,-80); else print();
+            });
+            function print() {
+                path([[-269,-76],[270,-76],[263,70],[-263,70]],wine,ink,9);
+                rect(-260,-70,520,6,b); rect(-257,56,514,5,b);
+                const glyphs = {
+                    R: [[0,100],[0,0],[53,0],[66,13],[66,50],[55,59],[70,100],[43,100],[31,65],[24,65],[24,100]],
+                    E: [[0,0],[61,0],[61,21],[24,21],[24,39],[54,39],[54,59],[24,59],[24,79],[63,79],[63,100],[0,100]],
+                    D: [[0,0],[48,0],[66,15],[66,85],[48,100],[0,100]],
+                    S: [[0,13],[13,0],[64,0],[64,21],[24,21],[24,37],[54,40],[66,52],[66,87],[54,100],[0,100],[0,79],[42,79],[42,62],[12,59],[0,47]],
+                    U: [[0,0],[24,0],[24,78],[42,78],[42,0],[66,0],[66,87],[53,100],[13,100],[0,87]],
+                    N: [[0,100],[0,0],[25,0],[45,51],[43,0],[66,0],[66,100],[43,100],[21,47],[23,100]]
+                };
+                for (const d of [8,4,0]) for (const [i,ch] of [...'RED SUN'].entries()) {
+                    if (ch === ' ') continue;
+                    const x = -231 + 75*i - (i>3 ? 55 : 0);
+                    transformed(x+d,-56+d,0,1,() => {
+                        path(glyphs[ch],d === 8 ? ink : d ? '#e97129' : paper);
+                        if (ch === 'R' || ch === 'D') rect(24,21,18,ch === 'R' ? 22 : 58,wine);
+                    });
+                }
+            }
+            bloom(569,747,1.35); bloom(1361,759,1.32); bloom(815,855,1.06); bloom(1125,862,1.14);
+            for (let i = 0; i < 36; i++) {
+                const x = (noise(i)*1570+t*(74+105*noise(i+1)))%1570-65;
+                const v = 752 - x*.39 + noise(i+4)*322 + 37*Math.sin(i+t*1.7);
+                if (v > 487 && v < 706 && Math.abs(x-973)<262) continue;
+                transformed(x,v,t*3+i,.5+air+chorus,() => path([[-16,0],[0,-5],[15,0],[-3,4]],i%2 ? b : paper));
+            }
+            const screen = layer('sun-print',240,240,() => {
+                for (let j = 0; j < 60; j++) for (let k = 0; k < 30; k++) ellipse(2+k*8+j%2*4,2+j*4,1.35,1.35,ink);
+                for (let j = 0; j < 3800; j++) rect(noise(j)*240,noise(j+72)*240,1+noise(j+9)**6*7,1.8,j%2 ? ink : paper);
+            });
+            if (screen) {
+                g.save(); g.globalAlpha = .19;
+                for (let u = 0; u < 1440; u += 240) for (let v = 0; v < 900; v += 240) g.drawImage(screen,u,v);
+                g.restore();
+            }
+            gradient(0,0,674,900,'#390f24d9','#46182200',true);
         },
         eastern() {
             gradient(0, 0, 1440, 900, '#24434c', '#0c252e');
