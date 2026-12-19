@@ -337,20 +337,6 @@ jobs:
                   kill -0 "$site_pid"
                   SITE_URL=http://localhost:8097/index.html node .github/scripts/browser-mobile.mjs
 
-            # the same, as an iPhone in Safari's engine: most phones that
-            # visit are iPhones, and webkit is not chromium. In the lightest
-            # lane, so the slowest one does not grow
-            - name: Open it all on an iphone (webkit)
-              if: matrix.group == 'worlds'
-              run: |
-                  npx playwright install --with-deps webkit
-                  python3 -m http.server 8106 &
-                  site_pid=$!
-                  trap 'kill "$site_pid" 2>/dev/null || true' EXIT
-                  sleep 2
-                  kill -0 "$site_pid"
-                  BROWSER=webkit SITE_URL=http://localhost:8106/index.html node .github/scripts/browser-mobile.mjs
-
             # and the RPG, which is all DOM and two canvases: roll a
             # character, sail, fight, forge and put a line in the water
             - name: Play echoes of the tide
@@ -557,6 +543,27 @@ jobs:
             - name: Play chainz
               if: matrix.group == 'worlds'
               run: node .github/scripts/browser-chainz.mjs
+
+            # the phone suite again, as an iPhone in Safari's engine: most
+            # phones that visit are iPhones, and webkit is not chromium.
+            # playwright 1.49's webkit is built against ubuntu 24.04's
+            # libraries (libicu74, libvpx9, libx264-164), which ubuntu-latest
+            # no longer ships, so it runs in playwright's own 24.04 image of
+            # the same version (webkit and its deps inside, the site served
+            # from here). Last in the lightest lane, so it holds up no other
+            # check and the slowest lane does not grow
+            - name: Open it all on an iphone (webkit)
+              if: matrix.group == 'worlds'
+              run: |
+                  python3 -m http.server 8106 &
+                  site_pid=$!
+                  trap 'kill "$site_pid" 2>/dev/null || true' EXIT
+                  sleep 2
+                  kill -0 "$site_pid"
+                  mkdir -p .ci-shots
+                  docker run --rm --network host --ipc host --user "$(id -u):$(id -g)" -e HOME=/tmp \
+                      -v "$PWD:/site" -w /site -e BROWSER=webkit -e SITE_URL=http://localhost:8106/index.html \
+                      mcr.microsoft.com/playwright:v1.49.1-noble node .github/scripts/browser-mobile.mjs
 
             - name: Keep the screenshots
               if: always()
