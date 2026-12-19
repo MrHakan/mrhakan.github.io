@@ -909,17 +909,19 @@
                 shape(ink, 0, [477,790], [527,683,696,665], [544,707,477,790]);
                 shape(ink, 0, [703,708], [880,719,916,829], [837,740,703,708]);
                 shape(ink, 0, [996,663], [1045,585,1166,559], [1099,580,996,663]);
-                transformed(599, 623, -.145, .92, masthead);
-                // Two lengths of twisted gold cord disappearing behind the fist.
+                transformed(650, 642, -.138, .85, masthead);
+                // Keep the braid continuous through the bends; each gold twist
+                // comes over its neighbour and catches light only on the crown.
                 for (const side of [-1, 1]) {
-                    const x = 994 + side * 126;
-                    ellipse(x,555,31,35,ink); ellipse(x,555,23,27,steel); ellipse(x,557,18,22,ink);
-                    for (let i = 0; i < 31; i++) {
-                        const u = i / 30, px = x + side * (12 * u - 70 * u * u), py = 557 + i * 12;
-                        transformed(px, py, .6 + side * .31 * u, 1, () => {
-                            ellipse(-2,4,15,9,ink,ink,5);
-                            ellipse(0,0,15,9,'#bc5a18',ink,3);
-                            ellipse(-2,-2,12,6,gold); ellipse(-6,-4,5,2,'#fff9ab');
+                    const x = side < 0 ? 914 : 1098;
+                    ellipse(x,566,31,35,ink); ellipse(x,566,23,27,steel); ellipse(x,568,18,22,ink);
+                    for (let i = 0; i < 28; i++) {
+                        const u = i / 27, px = x + side * (28 * u - 76 * u * u), py = 566 + i * 13;
+                        transformed(px, py, side * (.4 * u - .09), 1, () => {
+                            shape('#bf5518', 4, [-14,0], [-13,-21,13,-7,15,1], [20,18,-4,18,-14,0]);
+                            shape(gold, 0, [-13,0], [-11,-12,1,-9,10,-1], [15,5,9,9], [2,2,-6,1,-12,4]);
+                            shape('#fff6aa', 0, [-8,-1], [-4,-12,11,0,10,3], [1,-3,-8,-1]);
+                            shape(ink, 0, [-11,5], [0,2,11,12], [0,8,-11,5]);
                         });
                     }
                 }
@@ -928,7 +930,7 @@
 
             function grip() {
                 // The microphone is pitched back towards the mouth, not straight up.
-                transformed(1161, 493, -.275, 1, () => {
+                transformed(1161, 479, -.19, 1, () => {
                     path([[-38,40],[38,40],[27,401],[-26,401]], shade, ink, 9);
                     path([[-6,61],[32,53],[23,394],[2,395]], steel);
                     line([[21,70],[17,185]],light,7);
@@ -947,19 +949,23 @@
                     g.restore(); ellipse(0,0,74,74,null,ink,5);
                 });
                 // Thumb behind the shaft, fingers locking across it in the foreground.
-                shape(shade, 9, [1178,618], [1150,585,1112,610], [1061,665], [1056,729], [1121,835], [1305,898], [1431,830], [1374,659], [1305,584]);
-                path([[1067,685],[1108,627],[1136,617],[1113,664],[1110,738],[1067,711]],steel,ink,4);
-                path([[1118,627],[1080,685],[1094,677]],light);
-                shape(steel, 9, [1237,620], [1301,578,1339,602], [1386,631], [1490,680], [1500,965], [1306,958], [1219,834]);
+                shape(shade, 9, [1176,605], [1109,568,1065,601], [1012,643], [1000,728], [1091,825], [1305,898], [1431,830], [1374,659], [1305,584]);
+                path([[1014,651],[1068,600],[1126,588],[1104,646],[1068,681],[1008,711]],steel,ink,5);
+                path([[1016,660],[1067,610],[1105,598],[1069,622],[1030,672]],light);
+                path([[1008,714],[1066,673],[1088,738],[1120,772],[1143,835],[1068,793]],steel,ink,5);
+                path([[1009,717],[1053,692],[1033,727],[1067,784]],shade);
+                rivet(1050,722,11);
+                shape(steel, 9, [1211,610], [1275,542,1340,592], [1386,631], [1490,680], [1500,965], [1285,958], [1179,832]);
                 shape(shade, 0, [1324,605], [1432,706,1363,872], [1475,950], [1472,677]);
                 shape(ink, 0, [1324,605], [1416,667,1373,835], [1383,663,1324,605]);
                 for (let i = 3; i >= 0; i--) {
-                    transformed(1264 + i * 12, 618 + i * 63, -.22 + i * .035, 1 - i * .044, () => {
-                        shape(steel, 8, [-137,-20], [-102,-35], [-3,-39], [26,-36,33,-16], [37,10],
-                            [35,33,5,38], [-115,33], [-142,16]);
-                        path([[-133,-16],[-104,-29],[-20,-31],[-39,-20],[-45,18],[-27,32],[-110,28],[-136,13]],shade);
-                        line([[-90,-28],[-60,-30],[-35,-30]],steel,4);
-                        shape(null, 4, [-85,-30], [-107,-11,-93,28]);
+                    transformed(1223 + i * 12, 596 + i * 66, -.22 + i * .035, 1 - i * .038, () => {
+                        shape(steel, 8, [-148,-20], [-102,-35], [-3,-39], [26,-36,33,-16], [37,10],
+                            [35,33,5,38], [-121,33], [-151,16]);
+                        path([[-144,-16],[-104,-29],[-36,-32],[-46,-12],[-42,18],[-27,32],[-117,28],[-145,13]],shade);
+                        path([[-139,-11],[-103,-27],[-42,-30],[-67,-21],[-105,-17],[-134,6]],light);
+                        path([[-118,23],[-55,17],[-33,30],[-107,29]],ink);
+                        shape(null, 4, [-96,-33], [-118,-11,-104,28]);
                         shape(ink, 0, [-10,-37], [-51,-21,-22,34], [-44,-1,-10,-37]);
                         path([[-24,-16],[-8,-32],[15,-29],[23,-17],[8,-23]],light);
                         rivet(1,1,13);
@@ -967,13 +973,74 @@
                 }
                 for (let i = 0; i < 3; i++) rivet(1370 + 10 * i, 668 + 62 * i, 8);
             }
-            const bob = 2 * live * Math.sin(t * 1.9) - 12 * kick;
+            function glint(x, y, size, angle) {
+                transformed(x, y, angle, size, () => {
+                    path([[-1,0],[-.15,-.12],[0,-1.2],[.15,-.12],[1,0],[.15,.12],[0,1.2],[-.15,.12]], '#fffed8');
+                });
+            }
+            function sparkle(x, y) {
+                const pulse = Math.max(0, Math.sin(t * 3.2 + x)) ** 6;
+                glint(x, y, 3 + (8 * live + fizz * 26) * pulse, .22);
+            }
+            const bob = 2 * live * Math.sin(t * 1.9) - 11 * kick;
             g.save(); g.translate(-4 * kick, bob);
-            cel('mic', 1030, 395, 430, 550, grip); g.restore();
-            for (const [x,y] of [[962,270],[1116,304]]) star(x,y,3 + kick * 15, '#fffad8',.18,4);
-            for (const [x,y] of [[878,586],[886,745],[1097,191],[1200,450+bob],[1271,603+bob]]) {
-                const size = 4 + (6 + fizz * 21) * Math.max(0, Math.sin(t * 3.2 + x)) ** 6;
-                star(x,y,size,light,.22,4);
+            cel('mic', 980, 390, 480, 550, grip);
+            sparkle(1177,427); sparkle(1220,588); sparkle(1052,718);
+            g.restore();
+            for (const [x,y] of [[962,270],[1116,304]]) glint(x,y,3 + kick * 18, .18);
+            sparkle(914,577); sparkle(921,749); sparkle(1121,195);
+            path([[1083,199],[1113,173],[1148,188],[1115,186]], rgba('#ffffeb', .65 * kick));
+            // Song cues are seekable: no accumulated state or timers between frames.
+            if (at > 74.5 && at < 78.5) {
+                const enter = Math.min(1, (at - 74.5) / .31), exit = Math.min(1, (78.5 - at) / .22);
+                const pop = (1 + (enter - 1) ** 2 * (2.6 * enter - 1)) * exit * exit;
+                transformed(762, 193, -.083, pop, () => {
+                    shape('#ff5235', 7, [-129,-33], [123,-61], [142,62], [108,69], [126,108],
+                        [53,75], [-118,83]);
+                    shape('#fff7d7', 7, [-139,-69], [128,-78], [132,50], [93,54],
+                        [105,136,157,192], [75,145,54,56], [-134,64]);
+                    g.transform(1,0,-.09,1,0,0);
+                    g.textAlign = 'center'; g.font = '700 30px Impact, Arial'; g.fillStyle = ink;
+                    g.fillText('JUST REMEMBER:', -6, -30, 225);
+                    g.font = '700 63px Impact, Arial'; g.fillText('ALL CAPS', -2, 37, 222);
+                    g.fillStyle = '#ed432b'; g.fillText('ALL CAPS', -5, 33, 222);
+                    path([[-139,-10],[-192,-46],[-165,-46],[-202,-83],[-150,-53],[-174,-50]], gold, ink, 4);
+                });
+            }
+            // Orthographic dice. Project the three local axes; each visible face
+            // supplies its own basis for the pips, even as it rolls edge-on.
+            function die(turn, tilt, red) {
+                const cos = Math.cos(turn), sin = Math.sin(turn), up = Math.sin(tilt), down = Math.cos(tilt);
+                const axes = [[cos,sin*up,-sin*down], [0,down,up], [sin,-cos*up,cos*down]];
+                const colors = red ? ['#b82142','#ff9880','#ff473a'] : ['#e4b478','#fffde7','#ffe59f'];
+                for (let i = 0; i < 3; i++) {
+                    const n = axes[i], u = axes[(i + 1) % 3], v = axes[(i + 2) % 3];
+                    if (Math.abs(n[2]) < .001) continue;
+                    const side = Math.sign(n[2]), face = side > 0 ? i + 1 : 6 - i;
+                    const corners = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y]) =>
+                        [0,1].map(j => 38 * (n[j] * side + x * u[j] + y * v[j])));
+                    path(corners, colors[i], ink, 5);
+                    g.save(); g.transform(u[0], u[1], v[0], v[1], side * n[0] * 38, side * n[1] * 38);
+                    const pip = (x,y) => ellipse(x, y, face === 1 ? 11 : 6.8, face === 1 ? 11 : 6.8, red ? '#fff7d7' : ink);
+                    if (face % 2) pip(0,0);
+                    for (const s of [-19,19]) {
+                        if (face > 1) pip(s,s);
+                        if (face > 3) pip(s,-s);
+                        if (face === 6) pip(s,0);
+                    }
+                    g.restore();
+                }
+            }
+            if (at > 92.5 && at < 96) for (const red of [0, 1]) {
+                const u = (at - 92.5 - red * .14) / (3.5 - red * .14);
+                if (u <= 0) continue;
+                const arc = 4 * u * (1 - u), spread = Math.sin(Math.PI * u) ** .62;
+                const x = 1040 - (337 - red * 114) * spread;
+                const y = 651 - (430 + red * 66) * arc;
+                const spin = u * TAU * (red ? -1 : 1);
+                transformed(x, y, spin, 1.04 * Math.min(1, arc * 1.85), () => {
+                    die(spin * 1.4 + .4, .55 + .41 * Math.sin(spin * 2), red);
+                });
             }
             // A small, fixed screen keeps the paper grain still as the cels move.
             const paper = layer('villain:paper', 240, 240, () => {
