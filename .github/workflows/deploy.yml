@@ -20,12 +20,40 @@ concurrency:
     cancel-in-progress: false
 
 jobs:
+    # A merge whose exact tree already passed games-ci on its pull request
+    # has nothing new to verify; tested-tree.mjs finds that run (or not).
+    tested:
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+            actions: read
+        outputs:
+            run: ${{ steps.find.outputs.run }}
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v5
+              with:
+                  fetch-depth: 2
+                  sparse-checkout: .github/scripts/tested-tree.mjs
+                  sparse-checkout-cone-mode: false
+
+            - name: Find the pull request run that passed this tree
+              id: find
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: node .github/scripts/tested-tree.mjs >> "$GITHUB_OUTPUT"
+
+    # runs unless that run was found; a failed lookup verifies in full
     verify:
+        needs: tested
+        if: ${{ !cancelled() && needs.tested.outputs.run == '' }}
         uses: ./.github/workflows/games-ci.yml
 
     build:
         runs-on: ubuntu-latest
-        needs: verify
+        needs: [tested, verify]
+        if: ${{ !cancelled() && (needs.verify.result == 'success' || (needs.verify.result == 'skipped' && needs.tested.outputs.run != '')) }}
         steps:
             - name: Checkout
               uses: actions/checkout@v5

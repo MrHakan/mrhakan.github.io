@@ -219,6 +219,21 @@ jobs:
             - name: Check the trophy room and the manifest
               run: node .github/scripts/check-trophies.mjs
 
+            # a pull request run tests the merge GitHub would make; keep that
+            # merge's tree so deploy.yml can skip a second run of the same tree
+            # (tested-tree.mjs). The deploy still checks this run passed.
+            - name: Record the tested tree
+              if: github.event_name == 'pull_request'
+              run: git rev-parse 'HEAD^{tree}' > tested-tree.txt
+
+            - name: Keep the tested tree
+              if: github.event_name == 'pull_request'
+              uses: actions/upload-artifact@v6
+              with:
+                  name: tested-tree
+                  path: tested-tree.txt
+                  retention-days: 7
+
     # Three sequential lanes, balanced from successful Actions step timings.
     # Keep one Node runner + three browser runners, not a runner per game.
     browser:
