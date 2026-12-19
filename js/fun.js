@@ -127,7 +127,7 @@ const ACHIEVEMENTS = {
     hearts_win: { icon: 'heart', name: 'less is more', desc: 'won a game of hearts 98' },
     hearts_moon: { icon: 'heart', name: 'on second thought', desc: 'shot the moon in hearts 98' },
     hearts_online: { icon: 'heart', name: 'return to sender', desc: 'won hearts 98 online' },
-    skifree_yeti: { icon: 'ice', name: 'lunch break', desc: 'met the yeti in skifree 98' },
+    slopez_buried: { icon: 'ice', name: 'snowed under', desc: 'got buried by the avalanche in slopez 98' },
     jezzball_level5: { icon: 'bubbles', name: 'room divider', desc: 'reached level 5 in jezzball 98' },
     bombz_win: { icon: 'bomb', name: 'short fuse', desc: 'won a match in bombz 98' },
     bombz_online: { icon: 'bomb', name: 'there goes the lobby', desc: 'won bombz 98 online' },

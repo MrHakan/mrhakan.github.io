@@ -198,8 +198,8 @@ jobs:
               run: node .github/scripts/check-spider.mjs
             - name: Check hearts
               run: node .github/scripts/check-hearts.mjs
-            - name: Check skifree
-              run: node .github/scripts/check-skifree.mjs
+            - name: Check slopez
+              run: node .github/scripts/check-slopez.mjs
             - name: Check jezzball
               run: node .github/scripts/check-jezzball.mjs
             - name: Check bombz
@@ -520,9 +520,9 @@ jobs:
             - name: Open hearts
               if: matrix.group == 'arena'
               run: node .github/scripts/browser-hearts.mjs
-            - name: Open skifree
+            - name: Open slopez
               if: matrix.group == 'arena'
-              run: node .github/scripts/browser-skifree.mjs
+              run: node .github/scripts/browser-slopez.mjs
             - name: Open jezzball
               if: matrix.group == 'worlds'
               run: node .github/scripts/browser-jezzball.mjs

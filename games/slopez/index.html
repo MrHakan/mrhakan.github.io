@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#008080">
-<title>skifree 98</title>
-<meta name="description" content="Ski down the mountain, dodge the trees and see how far you get before the yeti catches up.">
-<meta property="og:title" content="skifree 98">
-<meta property="og:description" content="Ski down the mountain, dodge the trees and see how far you get before the yeti catches up.">
-<link rel="canonical" href="https://mrhakan.github.io/games/skifree/">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23fff'/%3E%3Cpath d='M7 1h3v2H7zM6 4h5v5H6zM4 13l9-3v1l-9 3z' fill='%231830c8'/%3E%3Cpath d='M7 1h3v1H7z' fill='%23e01818'/%3E%3C/svg%3E">
+<title>slopez 98</title>
+<meta name="description" content="Ski down an endless mountain, dodge the pines and snowmen, and stay ahead of the avalanche that starts at 1500 m.">
+<meta property="og:title" content="slopez 98">
+<meta property="og:description" content="Ski down an endless mountain, dodge the pines and snowmen, and stay ahead of the avalanche that starts at 1500 m.">
+<link rel="canonical" href="https://mrhakan.github.io/games/slopez/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23f3f7fd'/%3E%3Cpath d='M6 1h4v3H6z' fill='%236c34c4'/%3E%3Cpath d='M6 3h4v1H6z' fill='%2338d0e0'/%3E%3Cpath d='M5 5h6v5H5z' fill='%23ff6a1f'/%3E%3Cpath d='M5 5h6v1H5z' fill='%23e8327a'/%3E%3Cpath d='M2 14l11-3v2L2 16z' fill='%2318a8b8'/%3E%3C/svg%3E">
 <script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embedded = 'true';</script>
 <style>
 *{box-sizing:border-box}
@@ -32,7 +32,7 @@ main{max-width:900px;margin:0 auto;background:#c0c0c0;border:2px outset #fff;box
 .field b{font:bold 15px 'Courier New',monospace}
 .field.warn{background:#ffe0e0}
 .field.warn b{color:#c00000}
-.stage{position:relative;margin:0 6px;background:#fff;border:2px inset #fff;height:clamp(240px,calc(100svh - 196px),640px);min-height:0;overflow:hidden}
+.stage{position:relative;margin:0 6px;background:#f3f7fd;border:2px inset #fff;height:clamp(240px,calc(100svh - 196px),640px);min-height:0;overflow:hidden}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline:none}
 .overlay{position:absolute;inset:0;display:flex;padding:8px;background:rgba(0,0,40,.35);overflow:auto}
 .overlay[hidden]{display:none}
@@ -64,7 +64,7 @@ html[data-embedded] .stage{flex:1 1 0;height:auto;min-height:150px}
 </head>
 <body>
 <main>
-<header class="titlebar"><h1>skifree 98</h1></header>
+<header class="titlebar"><h1>slopez 98</h1></header>
 <nav class="menubar" aria-label="game navigation"><a href="../../">&larr; back to the desktop</a><span>offline · no account · records stay in this browser</span></nav>
 <div class="hud" aria-label="run figures">
   <div class="field"><span>dist</span><b id="dist">0m</b></div>
@@ -73,11 +73,11 @@ html[data-embedded] .stage{flex:1 1 0;height:auto;min-height:150px}
   <div class="field"><span>style</span><b id="style">0</b></div>
 </div>
 <div class="stage" id="stage">
-  <canvas id="slope" width="640" height="480" tabindex="-1" role="img" aria-label="the slope: a skier, trees, rocks, ramps and flags, seen from above"></canvas>
+  <canvas id="slope" width="640" height="480" tabindex="-1" role="img" aria-label="the slope: a skier, pines, rocks, snowmen, kickers and flags, seen from above"></canvas>
   <div class="overlay" id="overlay"></div>
 </div>
 <div class="controls">
-  <button type="button" id="btn-fast" aria-pressed="false" title="fast mode (f)">fast</button>
+  <button type="button" id="btn-fast" aria-pressed="false" title="speed boost (f)">boost</button>
   <button type="button" data-trick="1" title="spread eagle, in the air (1)">spread</button>
   <button type="button" data-trick="2" title="backflip, in the air (2)">flip</button>
   <button type="button" data-trick="3" title="helicopter, in the air (3)">heli</button>
@@ -86,8 +86,8 @@ html[data-embedded] .stage{flex:1 1 0;height:auto;min-height:150px}
 </div>
 <div class="statusbar"><span id="status" role="status" aria-live="polite">waxing the skis...</span><span id="best">best: 0m</span></div>
 </main>
-<script id="skifree-sim">
-// skifree 98 - the rules. No DOM, no clock, no Math.random: a fixed 60 Hz tick
+<script id="slopez-sim">
+// slopez 98 - the rules. No DOM, no clock, no Math.random: a fixed 60 Hz tick
 // and a slope built chunk by chunk from hash(seed, cx, cy), so the same seed is
 // the same mountain whichever way you ski it, and Node can test all of it.
 (function (root) {
@@ -100,9 +100,15 @@ const HEAD = Math.PI / 8;              // one turn: 22.5 degrees, four a side
 const VMAX = 3.6, VFAST = 5.4;         // top speed straight down, units a tick
 const ACC = 0.035, ACC_FAST = 0.055, DRAG = 0.09;
 const GRAV = 0.08;
-const YETI_AT = 2000 * M;
-const YETI_V = 4.6, YETI_STEP = 0.15, YETI_CAP = 5.2, YETI_ACC = 0.06, CATCH_R = 12;
-const EAT_TICKS = 210;
+// the avalanche: a wall of snow the width of the mountain. Its speed follows
+// the skier's downhill speed (a slower skier, a slower wall), plus a surge
+// that builds the longer it runs, so a boosted clean line opens a gap for a
+// while and then the snow wins anyway. Out of sight it never falls behind.
+const AV_AT = 1500 * M;                // it lets go once you pass this line
+const AV_GAP = 220;                    // and starts this far above you, off screen
+const AV_BASE = 1.6, AV_FOLLOW = 0.62, AV_MIN = 2.0, AV_SURGE = 1.2, AV_RAMP = 2400;
+const AV_ACC = 0.06, AV_FAR = 600, CATCH_Z = 10;
+const BURY_TICKS = 200;
 const SLALOM = { x: -480, y0: 40 * M, gates: 20, gap: 30 * M, half: 30, sway: 60, lane: 220 };
 SLALOM.y1 = SLALOM.y0 + (SLALOM.gates + 1) * SLALOM.gap;
 const FREE = { x0: 300, x1: 700, y0: 40 * M, y1: 700 * M };
@@ -115,9 +121,10 @@ const TYPES = {
     deadtree: { hw: 3, hh: 3, top: 26, crash: 50 },
     stump: { hw: 5, hh: 4, top: 6, crash: 40 },
     rock: { hw: 6, hh: 4, top: 6, crash: 40 },
+    snowman: { hw: 5, hh: 4, top: 22, crash: 45 },
     mogul: { hw: 8, hh: 4, top: 0 },
     ramp: { hw: 10, hh: 5, top: 0 },
-    dog: { hw: 6, hh: 3, top: 8, crash: 30 },
+    sled: { hw: 7, hh: 3, top: 8, crash: 30 },
     skier: { hw: 4, hh: 3, top: 16, crash: 45 },
     flag: null, banner: null, sign: null
 };
@@ -166,7 +173,7 @@ function courses(out, cx, cy) {
     const put = (id, type, x, y, extra) => { if (inChunk(x, y, x0, y0)) out.push(make(id, type, x, y, extra)); };
     put('sign-l', 'sign', -70, -60, { text: '\u2190 slalom' });
     put('sign-r', 'sign', 70, -60, { text: 'freestyle \u2192' });
-    put('sign-y', 'sign', 0, YETI_AT - 300, { text: 'yeti country' });
+    put('sign-a', 'sign', 0, AV_AT - 300, { text: 'avalanche risk: high' });
     if (x0 + CHUNK > SLALOM.x - 200 && x0 < SLALOM.x + 200 && y0 + CHUNK > SLALOM.y0 - 10 && y0 < SLALOM.y1 + 10) {
         put('sl-start', 'banner', SLALOM.x, SLALOM.y0, { text: 'slalom start', w: 180 });
         put('sl-end', 'banner', SLALOM.x, SLALOM.y1, { text: 'finish', w: 180 });
@@ -184,7 +191,7 @@ function courses(out, cx, cy) {
         }
     }
 }
-const OPEN = [['tree', 34], ['bigtree', 12], ['deadtree', 6], ['stump', 10], ['rock', 12], ['mogul', 12], ['ramp', 5], ['dog', 4], ['skier', 5]];
+const OPEN = [['tree', 32], ['bigtree', 12], ['deadtree', 6], ['stump', 10], ['rock', 12], ['snowman', 4], ['mogul', 12], ['ramp', 5], ['sled', 4], ['skier', 5]];
 const FREESTYLE = [['ramp', 38], ['mogul', 56], ['rock', 3], ['stump', 3]];
 function pick(table, roll) {
     let sum = 0;
@@ -212,7 +219,7 @@ function chunk(seed, cx, cy, empty) {
         for (let j = 0; j < out.length && !near; j++) near = Math.abs(out[j].x - x) < 26 && Math.abs(out[j].y - y) < 22;
         if (near) continue;
         const id = cx + ':' + cy + ':' + i;
-        if (type === 'dog') out.push(make(id, type, x, y, { vx: extra < 0.5 ? -0.5 : 0.5, bark: 0 }));
+        if (type === 'sled') out.push(make(id, type, x, y, { vx: extra < 0.5 ? -0.7 : 0.7, spin: 0 }));
         else if (type === 'skier') out.push(make(id, type, x, y, { vy: 1.5 + extra * 1.1, phase: Math.floor(extra * 240), down: 0, d: 1, look: extra < 0.5 ? 1 : 2, gone: false }));
         else out.push(make(id, type, x, y));
     }
@@ -226,9 +233,9 @@ function create(seed, opts) {
         x: 0, y: 0, prevY: 0, z: 0, vz: 0, v: 0, d: 0, lean: 1, fast: false,
         mode: 'ski', timer: 0, ignore: null, maxY: 0,
         air: { t: 0, cur: 0, ct: 0, done: [], free: false, small: false },
-        style: 0, crashes: 0, jumps: 0, tricks: 0, eatT: 0,
+        style: 0, crashes: 0, jumps: 0, tricks: 0, buryT: 0,
         slalom: { state: 'none', t0: 0, next: 0, missed: 0, time: 0 },
-        yeti: null, events: [],
+        av: null, events: [],
         chunks: new Map(), loaded: [], ccx: NaN, ccy: NaN
     };
     loadChunks(s);
@@ -311,7 +318,7 @@ function crash(s, o, ticks) {
     s.air.cur = 0; s.crashes++;
     if (o) {
         s.ignore = o.id;
-        if (o.type === 'dog') o.bark = 40;
+        if (o.type === 'sled') o.spin = 48;
         if (o.type === 'skier') o.down = 70;
     }
     ev(s, 'crash', { what: o ? o.type : 'landing' });
@@ -366,10 +373,11 @@ function movers(s) {
         const objs = s.loaded[c];
         for (let i = 0; i < objs.length; i++) {
             const o = objs[i];
-            if (o.type === 'dog') {
-                if (o.bark > 0) { o.bark--; continue; }
+            if (o.type === 'sled') {
+                // a kid on a sled, sliding back and forth across the fall line
+                if (o.spin > 0) { o.spin--; continue; }
                 o.x += o.vx;
-                if (Math.abs(o.x - o.hx) > 50) o.vx = -o.vx;
+                if (Math.abs(o.x - o.hx) > 60) o.vx = -o.vx;
             } else if (o.type === 'skier' && !o.gone) {
                 if (o.down > 0) { o.down--; continue; }
                 const ph = (s.tick + o.phase) / 40, cs = Math.cos(ph);
@@ -409,35 +417,38 @@ function slalom(s) {
     }
 }
 
-// ---------- the yeti ----------
-function yetiTop(maxY) { return Math.min(YETI_CAP, YETI_V + YETI_STEP * Math.floor(Math.max(0, maxY - YETI_AT) / (1000 * M))); }
-function spawnYeti(s, dx, dy) {
-    s.yeti = { x: s.x + dx, y: s.y + dy, v: 0, t: 0, mode: 'chase', face: dx > 0 ? -1 : 1 };
-    ev(s, 'yeti');
-    return s.yeti;
+// ---------- the avalanche ----------
+// the speed the snow wants this tick: it follows how fast the skier is going
+// downhill (pvy, units a tick), gets a surge that builds with its age, never
+// drops below a crawl, and catches up hard once it is out of sight
+function avWant(av, pvy, gap) {
+    let want = AV_BASE + AV_FOLLOW * Math.max(0, pvy) + AV_SURGE * Math.min(1, av.t / AV_RAMP);
+    if (want < AV_MIN) want = AV_MIN;
+    if (gap > AV_FAR) want = Math.max(want, VFAST + 0.6);
+    return want;
 }
-// one tick of the chase, pure pursuit: returns the gap that is left
-function yetiStep(yt, tx, ty, top) {
-    const dx = tx - yt.x, dy = ty - yt.y, gap = Math.hypot(dx, dy);
-    if (gap < 1e-6) return 0;
-    const want = gap > 600 ? top * 1.5 : top;         // out of sight it closes in
-    yt.v = yt.v < want ? Math.min(want, yt.v + YETI_ACC) : want;
-    const step = Math.min(yt.v, gap);
-    yt.x += dx / gap * step; yt.y += dy / gap * step;
-    yt.face = dx < 0 ? -1 : 1;
-    yt.t++;
-    return gap - step;
+function spawnAvalanche(s, gap) {
+    s.av = { y: s.y - gap, v: AV_MIN, t: 0, mode: 'roll' };
+    ev(s, 'avalanche');
+    return s.av;
 }
-function yeti(s) {
-    if (!s.yeti) {
-        if (s.y >= YETI_AT) spawnYeti(s, (hash(s.seed, 7, 7) & 1 ? 1 : -1) * 260, -200);
+// one tick of the snow front; returns the gap to the skier's feet
+function avStep(av, pvy, sy) {
+    const want = avWant(av, pvy, sy - av.y);
+    av.v = av.v < want ? Math.min(want, av.v + AV_ACC) : Math.max(want, av.v - AV_ACC);
+    av.y += av.v;
+    av.t++;
+    return sy - av.y;
+}
+function avalanche(s) {
+    if (!s.av) {
+        if (s.y >= AV_AT) spawnAvalanche(s, AV_GAP);
         return;
     }
-    const yt = s.yeti;
-    const gap = yetiStep(yt, s.x, s.y - 2, yetiTop(s.maxY));
-    if (gap < CATCH_R && s.z < 10) {
-        s.mode = 'eaten'; s.v = 0; s.z = 0; s.eatT = 0; s.air.cur = 0;
-        yt.mode = 'eat'; yt.x = s.x; yt.y = s.y + 1;
+    const gap = avStep(s.av, s.y - s.prevY, s.y);
+    if (gap <= 2 && s.z < CATCH_Z) {
+        s.mode = 'buried'; s.v = 0; s.z = 0; s.vz = 0; s.buryT = 0; s.air.cur = 0;
+        s.av.mode = 'over';
         ev(s, 'caught');
     }
 }
@@ -447,10 +458,11 @@ function tick(s) {
     s.events.length = 0;
     if (s.phase !== 'play') return;
     s.tick++;
-    if (s.mode === 'eaten') {
-        s.eatT++;
-        if (s.yeti) s.yeti.t++;
-        if (s.eatT >= EAT_TICKS) { s.phase = 'over'; ev(s, 'over'); }
+    if (s.mode === 'buried') {
+        // the wall rolls on down the hill and leaves a mound behind
+        s.buryT++;
+        if (s.av) { s.av.y += s.av.v; s.av.t++; }
+        if (s.buryT >= BURY_TICKS) { s.phase = 'over'; ev(s, 'over'); }
         return;
     }
     s.prevY = s.y;
@@ -479,31 +491,32 @@ function tick(s) {
     movers(s);
     collide(s);
     slalom(s);
-    yeti(s);
+    avalanche(s);
 }
 
 const metres = y => Math.max(0, Math.floor(y / M));
 const kmh = v => Math.round(v * 60 / M * 3.6);
 
 const api = {
-    DT, M, CHUNK, HEAD, VMAX, VFAST, GRAV, YETI_AT, YETI_V, YETI_CAP, CATCH_R, EAT_TICKS, SLALOM, FREE, TYPES, TRICKS, MISS_PENALTY,
+    DT, M, CHUNK, HEAD, VMAX, VFAST, GRAV, AV_AT, AV_GAP, AV_BASE, AV_FOLLOW, AV_MIN, AV_SURGE, AV_RAMP, AV_FAR, CATCH_Z, BURY_TICKS,
+    SLALOM, FREE, TYPES, TRICKS, MISS_PENALTY,
     hash, rng, chunk, zoneAt, gateX, gateY, create, tick, turn, straight, brake, aim, headingFrom, setFast, trick,
-    topSpeed, scoreJump, hits, yetiTop, yetiStep, spawnYeti, inFree, metres, kmh
+    topSpeed, scoreJump, hits, avWant, avStep, spawnAvalanche, inFree, metres, kmh
 };
-root.SkiFreeSim = api;
+root.SlopezSim = api;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
-// skifree 98 - the page: pixel art drawn from strings once, the camera,
+// slopez 98 - the page: pixel art drawn from strings once, the camera,
 // keys / mouse / touch, sounds, records and the overlays. The rules are in
 // the script above.
 (function () {
 'use strict';
-const S = window.SkiFreeSim;
+const S = window.SlopezSim;
 const $ = id => document.getElementById(id);
 const canvas = $('slope'), ctx = canvas.getContext('2d');
 const stage = $('stage'), overlay = $('overlay');
-const KEY = 'mrhakan98-skifree-';
+const KEY = 'mrhakan98-slopez-';
 const TEST = new URLSearchParams(location.search).get('test') === '1';
 
 // ---------- records (storage may be blocked) ----------
@@ -511,7 +524,7 @@ function loadJson(name, fallback) {
     try { const v = JSON.parse(localStorage.getItem(KEY + name) || 'null'); return v && typeof v === 'object' ? Object.assign(fallback, v) : fallback; } catch (_) { return fallback; }
 }
 function saveJson(name, v) { try { localStorage.setItem(KEY + name, JSON.stringify(v)); } catch (_) { /* records are optional */ } }
-const stats = loadJson('stats', { bestDist: 0, bestTime: 0, bestStyle: 0, bestSlalom: 0, runs: 0, meals: 0 });
+const stats = loadJson('stats', { bestDist: 0, bestTime: 0, bestStyle: 0, bestSlalom: 0, runs: 0, buried: 0 });
 const prefs = loadJson('prefs', { fast: false });
 // achievements live on the desktop around this frame; alone, there are none
 function achieve(id) { try { if (window.parent !== window && window.parent.unlockAchievement) window.parent.unlockAchievement(id); } catch (e) { /* no desktop */ } }
@@ -533,10 +546,15 @@ function beep(freq, dur, type, vol, slide) {
 }
 
 // ---------- pixel art: strings in, little canvases out ----------
+// a cold palette: navy outlines, a purple helmet with mirrored goggles, an
+// orange jacket with a magenta scarf, teal skis and snow-loaded pines
+const SNOW = '#f3f7fd';
 const PAL = {
-    K: '#000000', W: '#ffffff', w: '#dfe4ee', g: '#9a9aa6', d: '#55555f', R: '#e01818', r: '#8c1010',
-    B: '#1838c8', b: '#10186c', S: '#f4c48c', G: '#18a028', H: '#0a6414', N: '#9a6224', n: '#5a3510',
-    Y: '#f0d000', O: '#f08000', P: '#ff7a9a', x: '#202028'
+    K: '#1b2140', W: '#ffffff', w: '#d4e0ef', g: '#a3b0c4', d: '#5d6884',
+    V: '#6c34c4', v: '#3e1d7a', L: '#38d0e0', Y: '#ffd23a', O: '#ff6a1f', o: '#c24410',
+    M: '#e8327a', x: '#2a2f48', S: '#f2c09a', T: '#1f8a78', t: '#10524c',
+    N: '#8a5a32', n: '#553519', R: '#e0303a', B: '#2850d8', b: '#18307a',
+    C: '#7ad0ff', Z: '#18a8b8', G: '#4cc070'
 };
 function paint(rows, swap, flip) {
     const h = rows.length, w = rows[0].length;
@@ -551,243 +569,212 @@ function paint(rows, swap, flip) {
     return c;
 }
 const rot90 = rows => { const h = rows.length, w = rows[0].length, out = []; for (let x = 0; x < w; x++) { let line = ''; for (let y = h - 1; y >= 0; y--) line += rows[y][x]; out.push(line); } return out; };
+// a pine as tiers of branches, each with a load of snow on top
+function pineArt(w, tiers) {
+    const mid = (w - 1) >> 1, rows = [];
+    const line = fn => { let l = ''; for (let x = 0; x < w; x++) l += fn(x - mid); return l; };
+    rows.push(line(dx => (dx === 0 ? 'W' : '.')));
+    for (let k = 0; k < tiers; k++) {
+        for (let r = 0; r < 4; r++) {
+            const hw = Math.min(mid, k + 1 + r - (r === 0 ? 1 : 0));
+            rows.push(line(dx => {
+                if (Math.abs(dx) > hw) return '.';
+                if (r === 0) return dx > hw - 2 && hw > 1 ? 'w' : 'W';
+                if (r === 1 && Math.abs(dx) === hw) return 'W';
+                return dx > hw / 3 ? 't' : 'T';
+            }));
+        }
+    }
+    const trunk = Math.max(2, tiers - 1);
+    for (let i = 0; i < trunk; i++) rows.push(line(dx => (dx === 0 || dx === -1 ? 'N' : dx === 1 ? 'n' : '.')));
+    rows.push(line(dx => (Math.abs(dx) <= 3 ? 'w' : '.')));
+    return rows;
+}
 const ART = {
     front: [
-        '...KKK...',
-        '..KRRRK..',
-        '..KSSSK..',
-        '...SSS...',
-        '..BBBBB..',
-        '.SBBBBBS.',
-        'K.BBBBB.K',
-        'K.BBBBB.K',
-        'K..bbb..K',
-        'K..b.b..K',
-        'K..b.b..K',
-        '...x.x...'],
+        '...KKKKK...',
+        '..KVVVVVK..',
+        '..KVVVVVK..',
+        '..KLLYLLK..',
+        '...KSSSK...',
+        '..MMMMMMM..',
+        '.OOOOOOOOO.',
+        'MOOoOOOoOOM',
+        'd.OOOOOOO.d',
+        'd.OYYYYYO.d',
+        'd..xxxxx..d',
+        'd..xx.xx..d',
+        '...xx.xx...'],
     three: [
-        '...KKK...',
-        '..KRRRK..',
-        '..KSSSSK.',
-        '...SSS...',
-        '..BBBB...',
-        '.SBBBBBS.',
-        'K.BBBB..K',
-        'K.BBBB..K',
-        '.K.bbb..K',
-        '.K.b.b...',
-        '...b.b...',
-        '...x.x...'],
+        '...KKKKK...',
+        '..KVVVVVVK.',
+        '..KVVVVVVK.',
+        '..KVLLYLLK.',
+        '...KSSSSK..',
+        '..MMMMMM...',
+        '..OOOOOOO..',
+        '.MOOoOOOOM.',
+        '.d.OOOOO..d',
+        '.d.OYYYO..d',
+        '.d.xxxxx...',
+        '...xx.xx...',
+        '...xx..xx..'],
     side: [
-        '..KKK....',
-        '.KRRRK...',
-        '.KSSSSK..',
-        '..SSSK...',
-        '..BBB....',
-        '.BBBBS...',
-        '.BBBB.K..',
-        '.BBBB..K.',
-        '..bbb...K',
-        '..bb.b...',
-        '..b..b...',
-        '..x..x...'],
+        '..KKKKK....',
+        '.KVVVVVK...',
+        '.KVVVVVVK..',
+        '.KVVVLLLK..',
+        '..KSSSSK...',
+        '..MMMMM....',
+        '.oOOOOOO...',
+        '.ooOOOOOM..',
+        '.ooOOOO..d.',
+        '..OYYYO...d',
+        '..xxxxx....',
+        '..xx..xx...',
+        '..xx...xx..'],
     spread: [
-        '...KKK...',
-        '..KRRRK..',
-        'S.KSSSK.S',
-        '.S.SSS.S.',
-        '..BBBBB..',
-        '..BBBBB..',
-        '..BBBBB..',
-        '..bbbbb..',
-        '.bb...bb.',
-        'bb.....bb',
-        'x.......x',
-        '.........'],
+        '...KKKKK...',
+        '..KVVVVVK..',
+        'M.KVVVVVK.M',
+        '.MKLLYLLKM.',
+        '..OKSSSKO..',
+        '...MMMMM...',
+        '...OOOOO...',
+        '...OOoOO...',
+        '...OYYYO...',
+        '..xxx.xxx..',
+        '.xx.....xx.',
+        'xx.......xx',
+        '...........'],
     grab: [
-        '.........',
-        '.........',
-        '..KKK....',
-        '.KRRRK...',
-        '.KSSSSK..',
-        '..SSS....',
-        '.BBBBB...',
-        'BBBBBBB..',
-        '.bbbbbS..',
-        '..bb.b...',
-        '..x..x...',
-        '.........'],
-    tree: [
-        '.....G.....',
-        '....GGG....',
-        '...GGHGG...',
-        '..GGGGGHG..',
-        '....GGG....',
-        '...GGGHG...',
-        '..GGHGGGG..',
-        '.GGGGGGHGG.',
-        '...GGGGG...',
-        '..GGGGGHG..',
-        '.GGHGGGGGG.',
-        'GGGGGGGHGGG',
-        '.HHHHHHHHH.',
-        '.....N.....',
-        '.....n.....'],
-    bigtree: [
-        '.......G.......',
-        '......GGG......',
-        '.....GGHGG.....',
-        '....GGGGGHG....',
-        '...GGHGGGGGG...',
-        '.....GGGGG.....',
-        '....GGGGHGG....',
-        '...GGHGGGGGG...',
-        '..GGGGGGGHGGG..',
-        '.GGGHGGGGGGGGG.',
-        '....GGGGGGG....',
-        '...GGGGHGGGG...',
-        '..GGHGGGGGGHG..',
-        '.GGGGGGGHGGGGG.',
-        'GGGHGGGGGGGGHGG',
-        '.....GGGGG.....',
-        '...GGGGGGHGG...',
-        '.GGGHGGGGGGGGG.',
-        'GGGGGGGGHGGGGGG',
-        '.HHHHHHHHHHHHH.',
-        '......NNn......',
-        '......NNn......',
-        '......NNn......'],
+        '...........',
+        '...........',
+        '..KKKKK....',
+        '.KVVVVVK...',
+        '.KVVVLLLK..',
+        '..KSSSSK...',
+        '.MMMMMM....',
+        'OOOOOOOO...',
+        '.OOoOOOOO..',
+        '..OYYYOOM..',
+        '..xxxxxx...',
+        '..xx..xx...',
+        '...........'],
+    tree: pineArt(11, 3),
+    bigtree: pineArt(15, 4),
+    // a bare birch, grey bark with dark marks
     deadtree: [
-        '..n.....n..',
-        '...n...n...',
-        'n...n.n..n.',
-        '.n..NNn.n..',
-        '..n.NNnn...',
-        '...nNNn....',
-        '....NNn..n.',
-        'n...NNn.n..',
-        '.n..NNnn...',
-        '..nnNNn....',
-        '....NNn....',
-        '....NNn....',
-        '...wNNnw...'],
+        '..n...n..',
+        '...n.n...',
+        '.n..g..n.',
+        '..n.gdn..',
+        '...ngg...',
+        '....gd.n.',
+        '.n..ggn..',
+        '..nngd...',
+        '....gg...',
+        '....dg...',
+        '....gg...',
+        '....gd...',
+        '...wggw..'],
     stump: [
-        '..nnnnnn..',
-        '.NnNNNNnN.',
-        '.NNNnNNNN.',
-        '.NnNNNNnN.',
+        '..WWWWWW..',
+        '.NWSSSSWN.',
+        '.NnSnnSnN.',
+        '.NNnNNnNN.',
         'wwwwwwwwww'],
     rock: [
-        '...dddd.....',
-        '..dgggggd...',
-        '.dggWgggggd.',
-        'dgggggggggdd',
+        '....WWWW....',
+        '..WWWWWWWd..',
+        '.dgWWggggdd.',
+        'dggggggdgddd',
         'wwwwwwwwwwww'],
+    snowman: [
+        '...KKK...',
+        '...KKK...',
+        '..KKKKK..',
+        '..wWWWw..',
+        '..WKWKW..',
+        '..wWOOw..',
+        '...wWw...',
+        '.d.MMM.d.',
+        '..dWWWd..',
+        '.wWWKWWw.',
+        '.WWWWWWW.',
+        '.wWWKWWw.',
+        '..wWWWw..',
+        '..wwwww..'],
     mogul: [
-        '....wwwwwww.....',
-        '..wwWWWWWWWgg...',
-        '.wWWWWWWWWWWggg.',
-        'wggggggggggggggw'],
+        '.....wwwwww.....',
+        '...wWWWWWWWww...',
+        '.wWWWWWWWWWWWww.',
+        'wwwwwwwwwwwwwwww'],
+    // a kicker: packed snow on a hazard-striped lip
     ramp: [
-        '....wwwwwwwwwwwww....',
-        '...wWWWWWWWWWWWWWw...',
-        '..wWWWWWWWWWWWWWWWw..',
-        '.wWWWWWWWWWWWWWWWWWw.',
-        'OOOOOOOOOOOOOOOOOOOOO',
-        'nNNNNNNNNNNNNNNNNNNNn',
-        'nnnnnnnnnnnnnnnnnnnnn'],
-    dogA: [
-        '.........nn.',
-        'n........NNK',
-        '.NNNNNNNNNN.',
-        '.NNNNNNNNN..',
-        '.N.N...N.N..',
-        '.N.N...N.N..'],
-    dogB: [
-        '.........nn.',
-        '.n.......NNK',
-        '.NNNNNNNNNN.',
-        '.NNNNNNNNN..',
-        '..N.N.N.N...',
-        '..N.N.N.N...'],
-    yeti: {
-        // a big lad, put together from parts: head, body with arms, legs
-        head: [
-            '........KKKKKK........',
-            '.......KWWWWWWK.......',
-            '......KWWWWWWWWK......',
-            '......KWKKWWKKWK......',
-            '......KWWWWWWWWK......',
-            '......KWWKKKKWWK......',
-            '......KWWWWWWWWK......',
-            '.......KWWWWWWK.......'],
-        open: [
-            '........KKKKKK........',
-            '.......KWWWWWWK.......',
-            '......KWWWWWWWWK......',
-            '......KWKKWWKKWK......',
-            '......KWWWWWWWWK......',
-            '......KWKKKKKKWK......',
-            '......KWKRRRRKWK......',
-            '.......KKKKKKKK.......'],
-        down: [
-            '....KKKKWWWWWWKKKK....',
-            '...KWWWWWWWWWWWWWWK...',
-            '..KWWWWWWWWWWWWWWWWK..',
-            '.KWWWKWWWWWWWWWWKWWWK.',
-            '.KWWK.KWWWWWWWWK.KWWK.',
-            '.KWWK.KWWWWWWWWK.KWWK.',
-            '.KWWK.KWWWWWWWWK.KWWK.',
-            '..KWWKKWWWWWWWWKKWWK..',
-            '..KKK.KWWWWWWWWK.KKK..',
-            '......KWWWWWWWWK......',
-            '......KWWWKKWWWK......'],
-        up: [
-            '..KWWKKKWWWWWWKKKWWK..',
-            '...KWWWWWWWWWWWWWWK...',
-            '....KWWWWWWWWWWWWK....',
-            '......KWWWWWWWWK......',
-            '......KWWWWWWWWK......',
-            '......KWWWWWWWWK......',
-            '......KWWWWWWWWK......',
-            '......KWWWWWWWWK......',
-            '......KWWWWWWWWK......',
-            '......KWWWWWWWWK......',
-            '......KWWWKKWWWK......'],
-        arms: [
-            '.KKK..............KKK.',
-            '.KWK..............KWK.',
-            '.KWWK............KWWK.',
-            '..KWK............KWK..',
-            '..KWWK..........KWWK..',
-            '...KWK..........KWK...',
-            '...KWWK........KWWK...',
-            '....KWK........KWK....'],
-        legsA: [
-            '.....KWWWK..KWWWK.....',
-            '.....KWWWK..KWWWK.....',
-            '....KWWWK....KWWWK....',
-            '....KWWWK....KWWWK....',
-            '...KWWWWK....KWWWWK...',
-            '...KKKKKK....KKKKKK...'],
-        legsB: [
-            '.....KWWWK..KWWWK.....',
-            '....KWWWK....KWWK.....',
-            '...KWWWK.....KWWK.....',
-            '..KWWWWK.....KWWWK....',
-            '..KKKKKK.....KWWWK....',
-            '.............KKKKK....']
-    }
+        '.....CCCCCCCCCCC.....',
+        '....CWWWWWWWWWWWC....',
+        '...CWWWWWWWWWWWWWC...',
+        '..CWWWWWWWWWWWWWWWC..',
+        '.VVVVVVVVVVVVVVVVVVV.',
+        '.vYvYvYvYvYvYvYvYvYv.',
+        '..vvvvvvvvvvvvvvvvv..'],
+    // a kid on a red sled, sliding across the hill
+    sledA: [
+        '.....VV.......',
+        '....VVVV......',
+        '....KSSK......',
+        '...MMMMMM.....',
+        '..CCCCCCCC....',
+        'RRRRRRRRRRRRR.',
+        '.d.........dR.',
+        'ddddddddddddd.'],
+    sledB: [
+        '.....VV.......',
+        '....VVVV......',
+        '....KSSK......',
+        '..MMMMMMM.....',
+        '.M.CCCCCCC....',
+        'RRRRRRRRRRRRR.',
+        '.d.........dR.',
+        'ddddddddddddd.'],
+    ball: [
+        '...ggg...',
+        '.ggWWWgg.',
+        '.gWWWWWwg',
+        'gWWWWWWwd',
+        'gWWWWWwwd',
+        'gWWWWwWwd',
+        '.gWwwwwd.',
+        '.gdwwwdd.',
+        '...ddd...'],
+    pebble: [
+        '.ggg.',
+        'gWWwd',
+        'gWwwd',
+        'gwwwd',
+        '.ddd.'],
+    mound: [
+        '..........gggggggg..........',
+        '.......gggWWWWWWWWggg.......',
+        '.....ggWWWWWWWWWWWWWwgg.....',
+        '....gWWWWWWWWWWWWWWWWwwg....',
+        '...gWWWWWWWWWWWWWWWWWWwwg...',
+        '..gWWWWWWWWWWWWWWWWWWWWwwg..',
+        '.gWWWWWWWWWWWWWWWWWWWWWWwwg.',
+        'gWWWWWWWWWWWWWWWWWWWWWWWWwwg',
+        'gwwwwwwwwwwwwwwwwwwwwwwwwwwg',
+        '.gggggggggggggggggggggggggg.']
 };
 // the skier and two kinds of local, every heading drawn once with its skis
-const LOOKS = [null, { R: 'G', B: 'O', b: 'n' }, { R: 'Y', B: 'G', b: 'b' }];
+const LOOKS = [null, { V: 'T', v: 't', O: 'C', o: 'B', M: 'Y' }, { V: 'Y', v: 'o', O: 'G', o: 't', M: 'R' }];
 const SK = { w: 24, h: 22, fx: 12, fy: 17 };    // the feet sit at (fx, fy)
 function skis(g, a, spread) {
-    g.fillStyle = PAL.x;
+    g.fillStyle = PAL.Z;
     for (const side of [-1, 1]) {
         const b = spread ? a + side * 0.7 : a;
         const dx = Math.sin(b), dy = Math.cos(b) * 0.6, ox = Math.cos(a) * 2 * side, oy = Math.sin(a) * 0.5 * side;
-        for (let t = -5; t <= 7; t++) g.fillRect(Math.round(SK.fx + ox + t * dx - 0.5), Math.round(SK.fy + oy + t * dy - 0.5), 1, 1);
+        for (let t = -6; t <= 7; t++) g.fillRect(Math.round(SK.fx + ox + t * dx - 0.5), Math.round(SK.fy + oy + t * dy - 0.5), 1, 1);
     }
 }
 function composite(body, swap, flip, a, spread) {
@@ -812,25 +799,19 @@ function buildSprites() {
         // down in the snow: the body on its side and the skis crossed
         const c = document.createElement('canvas'); c.width = SK.w; c.height = SK.h;
         const g = c.getContext('2d');
-        g.fillStyle = PAL.x;
+        g.fillStyle = PAL.Z;
         for (let t = -6; t <= 6; t++) { g.fillRect(SK.fx + t, SK.fy - 2 + Math.round(t * 0.4), 1, 1); g.fillRect(SK.fx + t, SK.fy - 2 - Math.round(t * 0.4), 1, 1); }
         const lying = paint(rot90(ART.front), swap, false);
         g.drawImage(lying, SK.fx - 6, SK.fy - lying.height + 2);
         set.crash = c;
         SPR['skier' + look] = set;
     }
-    for (const k of ['tree', 'bigtree', 'deadtree', 'stump', 'rock', 'mogul', 'ramp', 'dogA', 'dogB']) SPR[k] = paint(ART[k]);
-    for (const k of ['dogA', 'dogB']) SPR[k + 'L'] = paint(ART[k], null, true);
-    const Y = ART.yeti;
-    // arms up: the arm strings laid over the head rows
-    const overlay = (base, top) => base.map((row, i) => top[i] ? [...row].map((ch, j) => top[i][j] !== '.' ? top[i][j] : ch).join('') : row);
-    const yetiArt = {
-        yetiA: [...Y.head, ...Y.down, ...Y.legsA],
-        yetiB: [...Y.head, ...Y.down, ...Y.legsB],
-        yetiUp: [...overlay(Y.head, Y.arms), ...Y.up, ...Y.legsA],
-        yetiChomp: [...overlay(Y.open, Y.arms), ...Y.up, ...Y.legsA]
-    };
-    for (const k in yetiArt) { SPR[k] = paint(yetiArt[k]); SPR[k + 'L'] = paint(yetiArt[k], null, true); }
+    for (const k of ['tree', 'bigtree', 'deadtree', 'stump', 'rock', 'snowman', 'mogul', 'ramp', 'sledA', 'sledB', 'mound']) SPR[k] = paint(ART[k]);
+    for (const k of ['sledA', 'sledB']) SPR[k + 'L'] = paint(ART[k], null, true);
+    // snowballs in four turns each, so they tumble
+    SPR.ball = []; SPR.pebble = [];
+    let b = ART.ball, p = ART.pebble;
+    for (let i = 0; i < 4; i++) { SPR.ball.push(paint(b)); SPR.pebble.push(paint(p)); b = rot90(b); p = rot90(p); }
 }
 
 // ---------- state ----------
@@ -872,7 +853,7 @@ function trailPush(x, y, a) {
     trail[trailHead * 3] = x; trail[trailHead * 3 + 1] = y; trail[trailHead * 3 + 2] = a;
     trailHead = (trailHead + 1) % TRAIL; if (trailN < TRAIL) trailN++;
 }
-const vis = [], SKIER_REF = { type: '@skier', y: 0 }, YETI_REF = { type: '@yeti', y: 0 };
+const vis = [], SKIER_REF = { type: '@skier', y: 0 };
 const byY = (a, b) => a.y - b.y;
 function blit(img, x, y) { ctx.drawImage(img, Math.round(x - img.width / 2), Math.round(y - img.height + 1)); }
 function label(text, x, y, size) {
@@ -882,7 +863,7 @@ function label(text, x, y, size) {
 const HELI = [0, 1, 2, 3, 4, 3, 2, 1, 0, -1, -2, -3, -4, -3, -2, -1];
 function drawSkier(set, x, y, z, d, s) {
     const yy = Math.round(y - z), xx = Math.round(x);
-    if (z > 0.5) { ctx.fillStyle = 'rgba(80,90,120,.28)'; ctx.fillRect(xx - 5, Math.round(y) - 1, 11, 3); }
+    if (z > 0.5) { ctx.fillStyle = 'rgba(60,80,140,.25)'; ctx.fillRect(xx - 5, Math.round(y) - 1, 11, 3); }
     let img = set.head[d + 4];
     if (s && s.mode === 'crash') img = set.crash;
     else if (s && s.mode === 'air' && s.air.cur) {
@@ -905,54 +886,103 @@ function drawFlag(o) {
     const x = Math.round(o.x), y = Math.round(o.y);
     ctx.fillStyle = PAL.d; ctx.fillRect(x, y - 14, 1, 15);
     ctx.fillStyle = PAL[o.color];
-    for (let i = 0; i < 4; i++) ctx.fillRect(o.side > 0 ? x + 1 : x - 6 + i, y - 14 + i, 6 - i, 1);
+    // square panels, not pennants
+    ctx.fillRect(o.side > 0 ? x + 1 : x - 6, y - 14, 6, 5);
+    ctx.fillStyle = 'rgba(255,255,255,.45)'; ctx.fillRect(o.side > 0 ? x + 1 : x - 6, y - 14, 6, 1);
 }
 function drawBanner(o) {
     const x0 = Math.round(o.x - o.w / 2), x1 = Math.round(o.x + o.w / 2), y = Math.round(o.y);
-    ctx.fillStyle = 'rgba(90,100,140,.25)'; ctx.fillRect(x0, y, x1 - x0, 1);
+    ctx.fillStyle = 'rgba(60,80,140,.22)'; ctx.fillRect(x0, y, x1 - x0, 1);
     ctx.fillStyle = PAL.d; ctx.fillRect(x0, y - 26, 1, 27); ctx.fillRect(x1, y - 26, 1, 27);
-    ctx.fillStyle = PAL.b; ctx.fillRect(x0, y - 25, x1 - x0, 1);
+    ctx.fillStyle = PAL.v; ctx.fillRect(x0, y - 25, x1 - x0, 1);
     const bw = Math.min(90, o.w - 10);
-    ctx.fillStyle = PAL.R; ctx.fillRect(Math.round(o.x - bw / 2), y - 30, bw, 11);
+    ctx.fillStyle = PAL.V; ctx.fillRect(Math.round(o.x - bw / 2), y - 30, bw, 11);
+    ctx.fillStyle = PAL.Y; ctx.fillRect(Math.round(o.x - bw / 2), y - 20, bw, 1);
     ctx.fillStyle = '#fff'; label(o.text, Math.round(o.x), y - 24, 8);
 }
 function drawSign(o) {
     const x = Math.round(o.x), y = Math.round(o.y);
     ctx.font = 'bold 7px Tahoma, Verdana, sans-serif';
     const w = Math.ceil(ctx.measureText(o.text).width) + 8;
-    ctx.fillStyle = PAL.n; ctx.fillRect(x, y - 10, 2, 11); ctx.fillRect(x + 1 - Math.round(w / 2), y - 22, w, 12);
-    ctx.fillStyle = PAL.Y; ctx.fillRect(x + 2 - Math.round(w / 2), y - 21, w - 2, 10);
+    ctx.fillStyle = PAL.d; ctx.fillRect(x, y - 10, 2, 11); ctx.fillRect(x + 1 - Math.round(w / 2), y - 22, w, 12);
+    ctx.fillStyle = o.id === 'sign-a' ? PAL.O : PAL.Y; ctx.fillRect(x + 2 - Math.round(w / 2), y - 21, w - 2, 10);
     ctx.fillStyle = '#000'; label(o.text, x + 1, y - 16);
 }
-function drawYeti(s) {
-    const yt = s.yeti, x = Math.round(yt.x), y = Math.round(yt.y);
-    if (yt.mode !== 'eat') {
-        const f = (yt.t >> 3) & 1, left = yt.face < 0;
-        blit(f ? (left ? SPR.yetiBL : SPR.yetiB) : (left ? SPR.yetiAL : SPR.yetiA), x, y);
+// the snow wall: a dense lumpy front, a powder cloud behind it and snowballs
+// bouncing ahead of it. Everything is worked out from the tick, so drawing it
+// allocates nothing.
+function lump(x, t) { return 5 + 3 * Math.sin(x * 0.11 + t * 0.07) + 2 * Math.sin(x * 0.29 - t * 0.13); }
+function drawAvalanche(s) {
+    const av = s.av, t = av.t, fy = Math.round(av.y);
+    if (fy < camY - 12) {
+        // still up the hill: a warning strip at the top of the view
+        const m = Math.max(0, Math.round((s.y - av.y) / S.M));
+        ctx.fillStyle = (t >> 4) & 1 ? PAL.O : PAL.R;
+        ctx.fillRect(camX, camY, Math.ceil(vw), 2);
+        ctx.fillStyle = 'rgba(27,33,64,.75)'; ctx.fillRect(Math.round(camX + vw / 2 - 44), camY + 3, 88, 11);
+        ctx.fillStyle = '#fff'; label('avalanche ' + m + 'm up', Math.round(camX + vw / 2), camY + 9, 7);
         return;
     }
-    // the classic lunch: grab, hold up, chomp, chomp, a little dance
-    const t = s.eatT, img = SPR.skier0.head[4], top = SK.fy - 11, mouth = y - 18;
-    if (t < 30) {
-        blit(SPR.yetiUp, x, y);
-        ctx.drawImage(img, x - SK.fx, y - 21 - SK.fy - Math.min(6, t >> 2));
-    } else if (t < 120) {
-        const open = ((t - 30) >> 3) & 1;
-        blit(open ? SPR.yetiChomp : SPR.yetiUp, x, y);
-        // in he goes, feet first
-        const rows = 12 - Math.floor((t - 30) / 90 * 13);
-        if (rows > 0) ctx.drawImage(img, 0, top, SK.w, rows, x - SK.fx, mouth - rows, SK.w, rows);
-    } else {
-        const f = ((t - 120) >> 3) & 1;
-        blit(f ? SPR.yetiUp : (((t - 120) >> 4) & 1 ? SPR.yetiBL : SPR.yetiB), x, y - (f ? 3 : 0));
-        if (t > 140 && t < 185) { ctx.fillStyle = '#000'; label('burp', x + 20, y - 26, 8); }
+    const L = camX - 4, R = camX + Math.ceil(vw) + 4, body = 60;
+    // powder cloud: fading bands above the wall
+    const cloudTop = Math.max(camY, fy - body - 90);
+    if (cloudTop < fy - body) {
+        ctx.fillStyle = 'rgba(232,240,250,.55)'; ctx.fillRect(L, cloudTop, R - L, fy - body - cloudTop);
+        ctx.fillStyle = 'rgba(232,240,250,.5)'; ctx.fillRect(L, Math.max(camY, fy - body - 30), R - L, Math.min(30, fy - body - camY));
     }
+    // the wall itself
+    const top = Math.max(camY, fy - body);
+    ctx.fillStyle = '#cfdbea'; ctx.fillRect(L, top, R - L, fy - top);
+    for (let x = L - (L & 3); x < R; x += 4) {
+        const h = Math.round(lump(x, t)), h2 = Math.round(lump(x * 1.7 + 40, t * 1.3));
+        if (fy - 30 - h2 > top) { ctx.fillStyle = '#e4ecf6'; ctx.fillRect(x, fy - 30 - h2, 4, 6); }
+        ctx.fillStyle = '#a9bcd6'; ctx.fillRect(x, fy - 10, 4, h + 10);
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(x, fy - 16 + Math.round(h / 2), 4, 3);
+        ctx.fillStyle = '#7d93b8'; ctx.fillRect(x, fy + h, 4, 2);
+        if (((x >> 2) + (t >> 3)) % 7 === 0) { ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 1, Math.max(top, fy - body + 6 + ((x * 13 + t) % 40)), 2, 2); }
+    }
+    // tumbling snowballs, a step ahead of the front
+    for (let i = 0; i < 12; i++) {
+        const span = R - L + 40, speed = 0.4 + (i % 4) * 0.25;
+        const bx = L - 20 + ((i * 97 + Math.floor(t * speed * (i % 2 ? 1 : -1)) % span) + span) % span;
+        const hop = Math.abs(Math.sin(t * 0.12 + i * 1.7));
+        const by = fy + 6 + (i % 3) * 3 - Math.round(hop * 9);
+        const imgs = i % 3 ? SPR.pebble : SPR.ball;
+        blit(imgs[((t >> 2) + i) & 3], bx, by);
+    }
+}
+// caught: the wall rolls over, the skier tumbles under it, a mound settles,
+// one ski sticks out and a glove waves for help
+function drawBury(s) {
+    const t = s.buryT, x = Math.round(s.x), y = Math.round(s.y);
+    if (t < 30) {
+        ctx.save();
+        ctx.translate(x, y - 6 - Math.round(Math.sin(t / 30 * Math.PI) * 8));
+        ctx.rotate(t * 0.4);
+        ctx.drawImage(SPR.skier0.crash, -SK.fx, -12);
+        ctx.restore();
+        return;
+    }
+    const mh = SPR.mound.height, rows = Math.min(mh, 1 + Math.floor((t - 30) / 5));
+    // the snow the wall dropped on its way past
+    blit(SPR.pebble[1], x - 22, y + 3); blit(SPR.ball[2], x + 21, y + 1); blit(SPR.pebble[3], x + 12, y + 8);
+    ctx.drawImage(SPR.mound, 0, mh - rows, SPR.mound.width, rows, x - 14, y + 2 - rows, SPR.mound.width, rows);
+    // a ski poking out at an angle, wobbling as it settles
+    const wob = t < 90 ? Math.round(Math.sin(t * 0.5) * 1.5) : 0, base = y + 2 - rows;
+    ctx.fillStyle = PAL.Z;
+    for (let i = 0; i < 14; i++) ctx.fillRect(x + 5 + Math.round(i * 0.45) + (i > 8 ? wob : 0), base + 2 - i, 2, 1);
+    if (t > 110) {
+        const up = Math.min(6, (t - 110) >> 2), side = ((t - 110) >> 3) & 1 ? 1 : -1;
+        ctx.fillStyle = PAL.O; ctx.fillRect(x - 6, base + 1 - up, 2, up + 1);
+        ctx.fillStyle = PAL.M; ctx.fillRect(x - 7 + (up >= 6 ? side : 0), base - 2 - up, 4, 3);
+    }
+    if (t > 140 && t < 190) { ctx.fillStyle = PAL.K; label('brr', x + 18, base - 12, 8); }
 }
 function draw() {
     if (!SPR.skier0) return;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.imageSmoothingEnabled = false;
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = SNOW; ctx.fillRect(0, 0, canvas.width, canvas.height);
     const s = state;
     camX = Math.round(s ? s.x : 0) - Math.round(vw / 2); camY = Math.round(s ? s.y : 0) - Math.round(vh * SKIER_Y);
     ctx.setTransform(unit, 0, 0, unit, -camX * unit, -camY * unit);
@@ -980,21 +1010,24 @@ function draw() {
         }
     }
     SKIER_REF.y = s.y; vis.push(SKIER_REF);
-    if (s.yeti) { YETI_REF.y = s.yeti.y; vis.push(YETI_REF); }
     vis.sort(byY);
     const tk = s.tick;
     for (let i = 0; i < vis.length; i++) {
         const o = vis[i];
         switch (o.type) {
-            case '@skier': if (s.mode !== 'eaten') drawSkier(SPR.skier0, s.x, s.y, s.z, s.d, s); break;
-            case '@yeti': drawYeti(s); break;
+            case '@skier': if (s.mode === 'buried') drawBury(s); else drawSkier(SPR.skier0, s.x, s.y, s.z, s.d, s); break;
             case 'flag': drawFlag(o); break;
             case 'banner': drawBanner(o); break;
             case 'sign': drawSign(o); break;
-            case 'dog': {
-                const f = o.bark > 0 ? 0 : (tk >> 3) & 1;
-                blit(o.vx < 0 ? (f ? SPR.dogBL : SPR.dogAL) : (f ? SPR.dogB : SPR.dogA), o.x, o.y);
-                if (o.bark > 0) { ctx.fillStyle = '#000'; label('woof', Math.round(o.x), Math.round(o.y) - 11); }
+            case 'sled': {
+                if (o.spin > 0) {
+                    ctx.save(); ctx.translate(Math.round(o.x), Math.round(o.y) - 4); ctx.rotate(o.spin * 0.3);
+                    ctx.drawImage(SPR.sledA, -7, -4); ctx.restore();
+                    ctx.fillStyle = PAL.K; label('hey!', Math.round(o.x), Math.round(o.y) - 14);
+                    break;
+                }
+                const f = (tk >> 3) & 1;
+                blit(o.vx < 0 ? (f ? SPR.sledBL : SPR.sledAL) : (f ? SPR.sledB : SPR.sledA), o.x, o.y);
                 break;
             }
             case 'skier': {
@@ -1005,6 +1038,7 @@ function draw() {
             default: if (SPR[o.type]) blit(SPR[o.type], o.x, o.y + 1);
         }
     }
+    if (s.av) drawAvalanche(s);
 }
 
 // ---------- the hud ----------
@@ -1020,10 +1054,11 @@ function updateHud() {
     if (!s) return;
     setText('dist', 'dist', S.metres(s.y) + 'm');
     setText('time', 'time', clock(s.tick));
-    setText('speed', 'speed', S.kmh(s.mode === 'ski' || s.mode === 'air' ? s.v : 0) + (s.fast ? 'f' : ''));
+    setText('speed', 'speed', S.kmh(s.mode === 'ski' || s.mode === 'air' ? s.v : 0) + (s.fast ? 'b' : ''));
     setText('style', 'style', String(s.style));
-    const warn = !!s.yeti && s.mode !== 'eaten';
+    const warn = !!s.av && s.mode !== 'buried';
     if (warn !== warned) { warned = warn; $('speed-field').classList.toggle('warn', warn); }
+    if (warn && s.tick % 30 === 0) setStatus('avalanche ' + Math.max(0, Math.round((s.y - s.av.y) / S.M)) + 'm behind. ' + (s.fast ? 'keep the line clean.' : 'boost (f) would help.'));
 }
 let status = '';
 function setStatus(t) { if (t !== status) { status = t; $('status').textContent = t; } }
@@ -1044,13 +1079,13 @@ function record(final) {
     if (time > stats.bestTime) { stats.bestTime = time; changed = true; }
     if (s.style > stats.bestStyle) { stats.bestStyle = s.style; changed = true; }
     if (s.slalom.state === 'done' && (!stats.bestSlalom || s.slalom.time < stats.bestSlalom)) { stats.bestSlalom = s.slalom.time; changed = true; }
-    if (final) { stats.runs++; if (s.mode === 'eaten') stats.meals++; changed = true; }
+    if (final) { stats.runs++; if (s.mode === 'buried') stats.buried++; changed = true; }
     if (changed) { saveJson('stats', stats); showBest(); }
 }
 
 // ---------- events from the rules ----------
 const TRICK_WORD = ['', 'spread eagle', 'backflip', 'helicopter', 'ski grab'];
-const OUCH = { tree: 'a tree', bigtree: 'a big tree', deadtree: 'a dead tree', stump: 'a stump', rock: 'a rock' };
+const OUCH = { tree: 'a pine', bigtree: 'a big pine', deadtree: 'a birch', stump: 'a stump', rock: 'a rock', snowman: 'somebody\'s snowman' };
 function drain() {
     const ev = state.events;
     for (let i = 0; i < ev.length; i++) {
@@ -1058,7 +1093,7 @@ function drain() {
         switch (e.k) {
             case 'crash':
                 beep(120, 0.18, 'sawtooth', 0.05, 60);
-                setStatus(e.what === 'landing' ? 'landed on my head. the trick was not finished.' : e.what === 'dog' ? 'tripped over a dog. it seems fine with it.' : e.what === 'skier' ? 'took out a local. we are both fine. probably.' : 'met ' + (OUCH[e.what] || 'something') + '. ow.');
+                setStatus(e.what === 'landing' ? 'landed on my head. the trick was not finished.' : e.what === 'sled' ? 'took out a sledder. they said hey. fair.' : e.what === 'skier' ? 'took out a local. we are both fine. probably.' : 'met ' + (OUCH[e.what] || 'something') + '. ow.');
                 break;
             case 'jump': beep(e.small ? 520 : 440, 0.08, 'triangle', 0.04, e.small ? 700 : 880); break;
             case 'trick': beep(990, 0.05, 'square', 0.03); setStatus(TRICK_WORD[e.k] + '!'); break;
@@ -1071,11 +1106,11 @@ function drain() {
                 else if (e.what === 'finish') { setStatus('slalom done in ' + e.time.toFixed(2) + 's' + (e.missed ? ', ' + e.missed + ' gates missed' : '') + '.'); beep(1320, 0.2, 'square', 0.04); record(false); }
                 else setStatus('left the slalom course. the clock gave up on me.');
                 break;
-            case 'yeti': setStatus('something large is coming down the hill. press f.'); beep(90, 0.5, 'sawtooth', 0.06, 70); break;
+            case 'avalanche': setStatus('a rumble from up the hill. that is the whole slope letting go. boost (f).'); beep(70, 0.8, 'sawtooth', 0.06, 45); break;
             case 'caught':
-                setStatus('the yeti caught me.');
-                beep(200, 0.3, 'sawtooth', 0.06, 80);
-                achieve('skifree_yeti');
+                setStatus('the snow caught up.');
+                beep(260, 0.5, 'sawtooth', 0.06, 40);
+                achieve('slopez_buried');
                 record(false);
                 break;
             case 'over': record(true); showOver(); break;
@@ -1089,7 +1124,8 @@ function step() {
     applyAim();
     S.tick(state);
     if (state.mode === 'ski' && state.v > 0.3 && (++trailTick & 1)) trailPush(state.x, state.y, state.d * S.HEAD);
-    if (state.mode === 'eaten' && state.eatT > 30 && state.eatT < 120 && (state.eatT - 30) % 16 === 0) beep(160, 0.06, 'square', 0.05);
+    if (state.av && state.mode !== 'buried' && state.av.t % 40 === 0) beep(55 + Math.min(40, state.av.v * 6), 0.3, 'sawtooth', 0.025);
+    if (state.mode === 'buried' && state.buryT > 110 && state.buryT < 170 && (state.buryT - 110) % 16 === 0) beep(700, 0.05, 'triangle', 0.03);
     if (state.events.length) drain();
 }
 function frame(t) {
@@ -1150,7 +1186,7 @@ function toggleFast() {
     prefs.fast = S.setFast(state, !state.fast);
     saveJson('prefs', prefs);
     syncFast();
-    setStatus(state.fast ? 'fast mode. the yeti hates this.' : 'back to cruising.');
+    setStatus(state.fast ? 'boost on. wax does what wax does.' : 'boost off. back to cruising.');
 }
 function syncFast() { $('btn-fast').setAttribute('aria-pressed', String(!!(state && state.fast))); }
 function doTrick(k) { if (playing() && S.trick(state, k)) beep(740, 0.04, 'square', 0.025); }
@@ -1204,20 +1240,20 @@ function panel(title, html, buttons) {
 function hideOverlay() { overlay.hidden = true; overlay.innerHTML = ''; try { canvas.focus({ preventScroll: true }); } catch (_) { /* fine */ } }
 function showTitle() {
     mode = 'title';
-    panel('skifree 98', '<h2>skifree 98</h2>' +
-        '<p>an endless mountain, a pair of skis, and something large and hungry that lives at 2000 m.</p>' +
+    panel('slopez 98', '<h2>slopez 98</h2>' +
+        '<p>an endless mountain, a pair of teal skis, and at 1500 m a slope that has had enough of all of us.</p>' +
         '<ul><li><kbd>\u2190</kbd> <kbd>\u2192</kbd> turn, <kbd>\u2193</kbd> straight down, <kbd>\u2191</kbd> stop</li>' +
         '<li>mouse: point where to go. phone: drag from the skier</li>' +
-        '<li><kbd>f</kbd> fast mode. ramps and moguls throw you in the air, where <kbd>1</kbd>-<kbd>4</kbd> are tricks. land one half done and you land on your head</li>' +
+        '<li><kbd>f</kbd> speed boost. kickers and moguls throw you in the air, where <kbd>1</kbd>-<kbd>4</kbd> are tricks. land one half done and you land on your head</li>' +
         '<li>slalom to the left, freestyle area (double style) to the right</li></ul>' +
-        '<p>if the yeti shows up: fast mode, straight line, no trees. that is all the advice I have.</p>',
+        '<p>past 1500 m the snow comes down behind you and keeps pace with you. a boost and a clean line buy some time. only some.</p>',
         [['start skiing', () => newGame()]]);
 }
 function pause() {
     if (!state || mode !== 'play' || paused) return;
     paused = true;
     record(false);
-    panel('paused', '<h2>paused</h2><p>the mountain waits. so does the yeti, presumably.</p>', [['new run', () => { record(true); newGame(); }], ['resume', resume]]);
+    panel('paused', '<h2>paused</h2><p>the mountain waits. the snow too, for once.</p>', [['new run', () => { record(true); newGame(); }], ['resume', resume]]);
 }
 function resume() { if (!paused) return; paused = false; last = performance.now(); hideOverlay(); }
 function showOver() {
@@ -1225,7 +1261,7 @@ function showOver() {
     mode = 'over';
     const rows = [['distance', S.metres(s.maxY) + 'm'], ['time', clock(s.tick)], ['style', s.style], ['jumps', s.jumps], ['crashes', s.crashes],
         ['slalom', s.slalom.state === 'done' ? s.slalom.time.toFixed(2) + 's' : s.slalom.state === 'none' ? 'skipped' : 'not finished']];
-    panel('lunch', '<h2>the yeti says thanks</h2><p>caught at ' + S.metres(s.y) + 'm after ' + clock(s.tick) + '.' + (newBest ? ' a new record, which I will not be needing.' : '') + '</p>' +
+    panel('buried', '<h2>snowed under</h2><p>buried at ' + S.metres(s.y) + 'm after ' + clock(s.tick) + '. somebody will find me in spring.' + (newBest ? ' a new record, at least.' : '') + '</p>' +
         '<table>' + rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>',
         [['same slope', () => newGame(runSeed)], ['ski again', () => newGame()]]);
 }
@@ -1246,18 +1282,18 @@ const hook = {
 if (TEST) Object.assign(hook, {
     newGame(seed, opts) { newGame(seed, opts); },
     setTimeScale(x) { x = Number(x); timeScale = Number.isFinite(x) ? Math.max(0, Math.min(50, x)) : 1; },
-    // put the skier on the yeti line, stopped, with the yeti right behind
-    forceYeti(gap) {
+    // put the skier past the avalanche line, stopped, with the snow right behind
+    forceAvalanche(gap) {
         if (!state || mode !== 'play') return false;
         const s = state;
-        s.y = s.prevY = S.YETI_AT + 50; s.maxY = Math.max(s.maxY, s.y); s.v = 0; s.d = 4; s.mode = 'ski'; s.z = 0;
+        s.y = s.prevY = S.AV_AT + 50; s.maxY = Math.max(s.maxY, s.y); s.v = 0; s.d = 4; s.mode = 'ski'; s.z = 0;
         s.events.length = 0;
-        S.spawnYeti(s, 0, -(gap || 40));
+        S.spawnAvalanche(s, gap || 40);
         drain();
         return true;
     }
 });
-window.SKIFREE_ENGINE = hook;
+window.SLOPEZ_ENGINE = hook;
 })();
 </script>
 </body>

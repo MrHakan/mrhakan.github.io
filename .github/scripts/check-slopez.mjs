@@ -1,9 +1,10 @@
-// check-skifree.mjs - skifree 98 without a browser: the page the desktop
-// frames, and the rules pulled out of it (the <script id="skifree-sim"> block,
+// check-slopez.mjs - slopez 98 without a browser: the page the desktop
+// frames, and the rules pulled out of it (the <script id="slopez-sim"> block,
 // which touches no DOM) and run in Node. The slope is a pure function of the
-// seed, collisions do what the sprites suggest, the yeti shows up at 2000 m
-// and outruns everyone except a skier in fast mode on a clean line, and the
-// style points add up. Then a few hundred seeded runs by a little bot.
+// seed, collisions do what the sprites suggest, the avalanche lets go at
+// 1500 m, keeps pace with the skier and can only be outrun for a while on a
+// boosted clean line, and the style points add up. Then a hundred seeded runs
+// by a little bot.
 import fs from 'node:fs';
 import path from 'node:path';
 import { createTestScope, loadGameScript } from './game-test-context.mjs';
@@ -16,36 +17,36 @@ function ok(cond, what, detail) {
 }
 
 // ---------- the page ----------
-const page = path.join(ROOT, 'games/skifree/index.html');
-ok(fs.existsSync(page), 'games/skifree/index.html exists');
+const page = path.join(ROOT, 'games/slopez/index.html');
+ok(fs.existsSync(page), 'games/slopez/index.html exists');
 const html = fs.existsSync(page) ? fs.readFileSync(page, 'utf8') : '';
 ok(/^<!doctype html>/i.test(html) && /<\/html>\s*$/.test(html), 'and is a whole html page');
-ok((html.match(/<title>([^<]*)<\/title>/) || [])[1] === 'skifree 98', 'titled skifree 98');
+ok((html.match(/<title>([^<]*)<\/title>/) || [])[1] === 'slopez 98', 'titled slopez 98');
 ok(((html.match(/<meta name="description" content="([^"]*)">/) || [])[1] || '').length > 40, 'with a real description');
 ok(/get\('embed'\) === '1'/.test(html) && /dataset\.embedded/.test(html), 'and it marks itself embedded under ?embed=1');
 ok(/html\{overflow-x:clip\}/.test(html), 'nothing sticks out sideways on a phone');
 ok(/touch-action:none/.test(html) && /pointerdown/.test(html) && !/touchstart|mousedown/.test(html), 'the slope takes pointer events and no touch/mouse ones');
 ok(/addEventListener\('message'/.test(html) && /e\.origin === location\.origin/.test(html) && /game-pause/.test(html), 'it pauses on the desktop\'s game-pause message, same origin only');
 ok(/visibilitychange/.test(html) && /addEventListener\('blur'/.test(html), 'and when the tab hides or loses focus');
-ok(/unlockAchievement\(id\)/.test(html) && /achieve\('skifree_yeti'\)/.test(html), 'a catch reports skifree_yeti to the desktop');
+ok(/unlockAchievement\(id\)/.test(html) && /achieve\('slopez_buried'\)/.test(html), 'a burial reports slopez_buried to the desktop');
 ok(/'sound-enabled'\) !== 'false'/.test(html), 'and it listens to the desktop sound switch');
-ok(/'mrhakan98-skifree-'/.test(html) && /loadJson\('stats'/.test(html) && /loadJson\('prefs'/.test(html), 'records live under the mrhakan98-skifree-* keys the backup knows');
+ok(/'mrhakan98-slopez-'/.test(html) && /loadJson\('stats'/.test(html) && /loadJson\('prefs'/.test(html), 'records live under the mrhakan98-slopez-* keys the backup knows');
 ok(/if \(TEST\) Object\.assign\(hook/.test(html), 'the cheats in the test hook only exist under ?test=1');
 ok(!/<script[^>]+src=/.test(html) && !/<link[^>]+stylesheet/.test(html), 'one file: no extra scripts or stylesheets to precache');
 ok(!/\bhttps?:\/\/(?!www\.w3\.org|mrhakan\.github\.io)/.test(html), 'and nothing from anywhere else');
 const classics = fs.readFileSync(path.join(ROOT, 'games/classics.js'), 'utf8');
-ok(classics.includes("skifree: { key: 'skifree', title: 'skifree 98'") && classics.includes("src: 'games/skifree/'"), 'games/classics.js frames it');
+ok(classics.includes("slopez: { key: 'slopez', title: 'slopez 98'") && classics.includes("src: 'games/slopez/'"), 'games/classics.js frames it');
 const sw = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
-ok(sw.includes("'/games/skifree/'") && sw.includes("'/games/skifree/?embed=1'"), 'sw.js precaches the page both ways');
+ok(sw.includes("'/games/slopez/'") && sw.includes("'/games/slopez/?embed=1'"), 'sw.js precaches the page both ways');
 
 // ---------- the rules ----------
-const simSrc = (html.match(/<script id="skifree-sim">([\s\S]*?)<\/script>/) || [])[1] || '';
-ok(simSrc.length > 1000, 'the page carries its rules in <script id="skifree-sim">');
+const simSrc = (html.match(/<script id="slopez-sim">([\s\S]*?)<\/script>/) || [])[1] || '';
+ok(simSrc.length > 1000, 'the page carries its rules in <script id="slopez-sim">');
 ok(!/Math\.random|Date\.now|performance\.now|document\.|window\./.test(simSrc.replace(/\/\/.*$/gm, '')), 'the rules use no Math.random, clock or DOM');
 const scope = createTestScope();
-loadGameScript(simSrc, scope, 'skifree-sim');
-const S = scope.SkiFreeSim;
-ok(S && typeof S.create === 'function' && typeof S.tick === 'function', 'and they load in Node as SkiFreeSim');
+loadGameScript(simSrc, scope, 'slopez-sim');
+const S = scope.SlopezSim;
+ok(S && typeof S.create === 'function' && typeof S.tick === 'function', 'and they load in Node as SlopezSim');
 if (!S) { console.log(checks + ' checks, ' + (failures + 1) + ' FAILED'); process.exit(1); }
 
 const run = (s, n, each) => { for (let i = 0; i < n && s.phase === 'play'; i++) { if (each) each(s, i); S.tick(s); } return s; };
@@ -75,14 +76,14 @@ const collected = s => { const ev = []; return () => { for (const e of s.events)
     let match = 0, compared = 0;
     for (const [k, c] of a.chunks) if (b.chunks.has(k)) {
         compared++;
-        const fresh = (src, key) => { const [cx, cy] = key.split(',').map(Number); return sig(S.chunk(77, cx, cy).filter(o => o.type !== 'dog' && o.type !== 'skier')); };
-        if (sig(c.filter(o => o.type !== 'dog' && o.type !== 'skier')) === fresh(null, k) && sig(b.chunks.get(k).filter(o => o.type !== 'dog' && o.type !== 'skier')) === fresh(null, k)) match++;
+        const fresh = (src, key) => { const [cx, cy] = key.split(',').map(Number); return sig(S.chunk(77, cx, cy).filter(o => o.type !== 'sled' && o.type !== 'skier')); };
+        if (sig(c.filter(o => o.type !== 'sled' && o.type !== 'skier')) === fresh(null, k) && sig(b.chunks.get(k).filter(o => o.type !== 'sled' && o.type !== 'skier')) === fresh(null, k)) match++;
     }
     ok(compared > 5 && match === compared, 'whichever way you ski, the still things stand where the seed put them', { compared, match });
 
     const types = new Set();
     for (let cy = -1; cy < 60; cy++) for (let cx = -5; cx <= 5; cx++) for (const o of S.chunk(9, cx, cy)) types.add(o.type);
-    for (const t of ['tree', 'bigtree', 'deadtree', 'stump', 'rock', 'mogul', 'ramp', 'dog', 'skier', 'flag', 'banner', 'sign']) ok(types.has(t), 'the mountain has ' + t + 's');
+    for (const t of ['tree', 'bigtree', 'deadtree', 'stump', 'rock', 'snowman', 'mogul', 'ramp', 'sled', 'skier', 'flag', 'banner', 'sign']) ok(types.has(t), 'the mountain has ' + t + 's');
 
     // the start is clear, the slalom lane only has gates, the freestyle area is ramps and moguls
     let startClear = true, laneClear = true, freeOk = 0, freeAll = 0, gates = 0;
@@ -106,7 +107,7 @@ const collected = s => { const ev = []; return () => { for (const e of s.events)
     // two full runs from the same seed with the same inputs are identical
     const inputs = (s, i) => { if (i % 97 === 0) S.turn(s, (i / 97) % 3 === 0 ? -1 : 1); if (i % 151 === 0) S.straight(s); if (i === 300) S.setFast(s, true); if (i % 40 === 5) S.trick(s, 1 + (i % 4)); };
     const r1 = run(S.create(2024), 4000, inputs), r2 = run(S.create(2024), 4000, inputs);
-    const pick = s => [s.x, s.y, s.v, s.d, s.mode, s.style, s.crashes, s.jumps, s.tricks, s.tick, s.yeti && [s.yeti.x, s.yeti.y]];
+    const pick = s => [s.x, s.y, s.v, s.d, s.mode, s.style, s.crashes, s.jumps, s.tricks, s.tick, s.av && [s.av.y, s.av.v]];
     ok(JSON.stringify(pick(r1)) === JSON.stringify(pick(r2)), 'the same seed and inputs make the same run', [pick(r1), pick(r2)]);
 }
 
@@ -148,7 +149,7 @@ const collected = s => { const ev = []; return () => { for (const e of s.events)
     const put = (s, o) => place(s, Object.assign({ id: 'x' + (++placed), hx: o.x, hy: o.y }, o));
     const at = (type, y, extra) => { const s = S.create(1, { empty: true }); S.aim(s, 0); const o = put(s, Object.assign({ type, x: 0, y }, extra)); return { s, o }; };
 
-    for (const t of ['tree', 'bigtree', 'deadtree', 'stump', 'rock']) {
+    for (const t of ['tree', 'bigtree', 'deadtree', 'stump', 'rock', 'snowman']) {
         const { s } = at(t, 80);
         const ev = collected(s); run(s, 200, () => ev());
         ok(s.crashes === 1 && ev().some(e => e.k === 'crash' && e.what === t), 'skiing into a ' + t + ' is a crash', s.crashes);
@@ -168,10 +169,14 @@ const collected = s => { const ev = []; return () => { for (const e of s.events)
         ok(s.crashes === 0, 'a tree 14 units to the side is a near miss');
     }
     {
-        const { s, o } = at('dog', 120);
-        o.vx = 0;
-        run(s, 200);
-        ok(s.crashes === 1, 'dogs trip you up');
+        const { s, o } = at('sled', 120, { vx: 0, spin: 0 });
+        let spun = 0;
+        run(s, 200, () => { spun = Math.max(spun, o.spin); });
+        ok(s.crashes === 1 && spun > 0, 'a sledder trips you up and spins out');
+        const t = at('sled', 120, { vx: 0.7, spin: 0 }), xs = [];
+        t.s.y = -400; t.s.prevY = -400; t.s.mode = 'crash'; t.s.timer = 1e9;
+        run(t.s, 400, () => xs.push(t.o.x));
+        ok(Math.max(...xs) - Math.min(...xs) > 100 && Math.max(...xs) - Math.min(...xs) <= 122, 'and slides back and forth across the hill', [Math.min(...xs), Math.max(...xs)]);
     }
     {
         const { s, o } = at('skier', 120, { vy: 0, phase: 0, down: 0, d: 0, look: 1 });
@@ -266,69 +271,86 @@ const collected = s => { const ev = []; return () => { for (const e of s.events)
     ok(off.slalom.state === 'dnf', 'skiing out of the lane ends the slalom', off.slalom.state);
 }
 
-// the yeti
+// the avalanche
 {
-    ok(S.YETI_AT === 2000 * S.M, 'the yeti line is 2000 m');
+    ok(S.AV_AT === 1500 * S.M, 'the avalanche line is 1500 m');
     const s = S.create(8, { empty: true });
-    s.y = s.prevY = S.YETI_AT - 100; s.v = S.VFAST;
+    s.y = s.prevY = S.AV_AT - 100; s.v = S.VFAST;
     S.aim(s, 0); S.setFast(s, true);
     const ev = collected(s);
     run(s, 10, () => ev());
-    ok(!s.yeti, 'no yeti above 2000 m');
-    run(s, 40, () => ev());
-    ok(s.yeti && ev().filter(e => e.k === 'yeti').length === 1, 'past it, the yeti turns up once');
-    ok(s.yeti && s.yeti.y < s.y && Math.abs(s.yeti.x - s.x) > 200, 'from up the hill and off to the side');
+    ok(!s.av, 'no snow above 1500 m');
+    let first = 0;
+    run(s, 40, () => { ev(); if (s.av && !first) first = s.y - s.av.y; });
+    ok(s.av && ev().filter(e => e.k === 'avalanche').length === 1, 'past it, the slope lets go once');
+    ok(first > 150 && first < 260, 'from up the hill, off the top of the screen', first);
 
-    ok(S.yetiTop(S.YETI_AT) > S.VMAX, 'it is faster than a skier cruising');
-    ok(S.yetiTop(S.YETI_AT) < S.VFAST, 'and slower than one in fast mode');
-    ok(S.yetiTop(S.YETI_AT + 50000 * S.M) <= S.YETI_CAP && S.YETI_CAP < S.VFAST, 'it speeds up the further you get, but never past fast mode');
-
-    // pure pursuit: gap closes by the speed difference once it is running
-    const yt = { x: 0, y: 0, v: S.yetiTop(0), t: 0 };
-    const left = S.yetiStep(yt, 0, 100, S.yetiTop(0));
-    ok(Math.abs(left - (100 - S.yetiTop(0))) < 1e-9 && Math.abs(yt.y - S.yetiTop(0)) < 1e-9, 'one yeti step moves it its speed straight at you');
-    const y2 = { x: 0, y: 0, v: 0, t: 0 };
-    S.yetiStep(y2, 3000, 0, 4);
-    ok(y2.v <= 0.06 + 1e-9, 'it has to get going from a standstill');
-    const y3 = { x: 0, y: 0, v: 6, t: 0 };
-    S.yetiStep(y3, 0, 2000, 4);
-    ok(y3.v === 6 || y3.v === 4 * 1.5, 'and out of sight it runs at one and a half times its speed');
+    // its speed follows the skier's
+    const av = (t) => ({ y: 0, v: 0, t: t || 0, mode: 'roll' });
+    ok(S.avWant(av(), 0, 100) === S.AV_MIN, 'a stopped skier gets the slowest wall', S.avWant(av(), 0, 100));
+    ok(S.avWant(av(), S.VMAX, 100) > S.VMAX, 'it is faster than a skier cruising straight down', S.avWant(av(), S.VMAX, 100));
+    ok(S.avWant(av(), S.VFAST, 100) < S.VFAST, 'and slower than a boosted one, at first', S.avWant(av(), S.VFAST, 100));
+    ok(S.avWant(av(S.AV_RAMP), S.VFAST, 100) > S.VFAST, 'but the surge builds until even a boost is not enough', S.avWant(av(S.AV_RAMP), S.VFAST, 100));
+    ok(S.avWant(av(S.AV_RAMP * 5), S.VFAST, 100) === S.avWant(av(S.AV_RAMP), S.VFAST, 100), 'and stops building after that');
+    ok(S.avWant(av(), 0, S.AV_FAR + 1) > S.VFAST, 'out of sight it closes in faster than anyone skis');
+    const one = av(); one.v = 3;
+    const gap = S.avStep(one, S.VMAX, 100);
+    ok(one.v > 3 && one.v <= 3 + 0.06 + 1e-9 && Math.abs(gap - (100 - one.v)) < 1e-9, 'one step: it speeds up gently and moves its speed downhill', { v: one.v, gap });
+    const slow = av(); slow.v = 5;
+    S.avStep(slow, 0, 100);
+    ok(slow.v < 5 && slow.v >= 5 - 0.06 - 1e-9, 'and slows gently when the skier does', slow.v);
 
     const chase = (fast, d, ticks) => {
         const c = S.create(8, { empty: true });
-        c.y = c.prevY = S.YETI_AT + 10; c.v = fast ? S.VFAST : S.VMAX; S.setFast(c, fast); S.aim(c, d);
-        S.spawnYeti(c, 0, -150);
-        c.yeti.v = S.yetiTop(c.maxY);
-        run(c, ticks, s2 => S.aim(s2, d));
+        c.y = c.prevY = S.AV_AT + 10; c.v = fast ? S.VFAST : S.VMAX; S.setFast(c, fast); S.aim(c, d);
+        S.spawnAvalanche(c, 220);
+        c.av.v = S.avWant(c.av, c.v * Math.cos(d * S.HEAD), 220);
+        let most = 0;
+        run(c, ticks, s2 => { S.aim(s2, d); if (s2.av) most = Math.max(most, s2.y - s2.av.y); });
+        c.most = most;
         return c;
     };
-    const cruise = chase(false, 0, 1200);
-    ok(cruise.mode === 'eaten' || cruise.phase === 'over', 'cruising straight down, the yeti catches you', { mode: cruise.mode, y: cruise.y });
-    const t = Math.ceil(150 / (S.yetiTop(S.YETI_AT) - S.VMAX));
-    const timed = chase(false, 0, t - 20);
-    ok(timed.mode === 'ski', 'not before the speed difference says so (' + t + ' ticks from 150 behind)');
-    const flee = chase(true, 0, 3600);
-    ok(flee.mode === 'ski' && Math.hypot(flee.yeti.x - flee.x, flee.yeti.y - flee.y) > 150, 'in fast mode on a clean line you stay ahead for a minute', Math.hypot(flee.yeti.x - flee.x, flee.yeti.y - flee.y));
-    const across = chase(true, 2, 1200);
-    ok(across.mode === 'eaten' || across.phase === 'over', 'fast but zig-zagging across the slope, it gets you');
+    const cruise = chase(false, 0, 3000);
+    ok(cruise.mode === 'buried' || cruise.phase === 'over', 'cruising straight down, the snow buries you', { mode: cruise.mode, y: cruise.y });
+    const early = chase(false, 0, 300);
+    ok(early.mode === 'ski', 'but not in the first five seconds from 22 m');
+    const boost = chase(true, 0, 900);
+    ok(boost.mode === 'ski' && boost.y - boost.av.y > 300, 'boosted on a clean line you pull away for a while', boost.y - boost.av.y);
+    const long = chase(true, 0, 60 * 60);
+    ok(long.mode === 'buried' || long.phase === 'over', 'but within a minute it gets you anyway', { mode: long.mode, most: long.most });
+    ok(long.most < S.AV_FAR, 'and it never falls out of sight doing so', long.most);
+    const across = chase(true, 2, 900);
+    ok(across.mode === 'buried' || across.phase === 'over', 'boosted but zig-zagging across, it gets you much sooner');
 
-    // caught: the eat animation plays out, then the run is over
+    // a crash in front of it costs a lot of ground
+    const c = S.create(8, { empty: true });
+    c.y = c.prevY = S.AV_AT + 10; c.v = S.VFAST; S.setFast(c, true);
+    S.spawnAvalanche(c, 220);
+    run(c, 120, s2 => S.aim(s2, 0));
+    const before = c.y - c.av.y;
+    c.mode = 'crash'; c.timer = 50;
+    run(c, 50);
+    ok(c.y - c.av.y < before - 80, 'a crash lets it close a long way', [before, c.y - c.av.y]);
+
+    // caught: buried, the wall rolls on, then the run is over
     const e = S.create(8, { empty: true });
-    e.y = e.prevY = S.YETI_AT + 50; S.brake(e); e.d = 4;
-    S.spawnYeti(e, 0, -30);
+    e.y = e.prevY = S.AV_AT + 50; S.brake(e); e.d = 4;
+    S.spawnAvalanche(e, 30);
     const evs = collected(e);
     run(e, 120, () => evs());
-    ok(e.mode === 'eaten' && evs().filter(x => x.k === 'caught').length === 1, 'a yeti 30 behind a standing skier catches him, once');
-    ok(e.phase === 'play' && e.yeti.mode === 'eat', 'and the lunch is shown before anything else');
-    const y0 = e.y; S.turn(e, -1); S.straight(e);
-    ok(e.y === y0 && e.d === 4, 'an eaten skier does not steer');
-    run(e, S.EAT_TICKS, () => evs());
+    ok(e.mode === 'buried' && evs().filter(x => x.k === 'caught').length === 1, 'snow 30 behind a standing skier buries him, once');
+    ok(e.phase === 'play' && e.av.mode === 'over', 'and the burial is shown before anything else');
+    const y0 = e.y, ay = e.av.y; S.turn(e, -1); S.straight(e);
+    ok(e.y === y0 && e.d === 4, 'a buried skier does not steer');
+    run(e, 10);
+    ok(e.av.y > ay + 10, 'the wall rolls on down the hill past the mound');
+    run(e, S.BURY_TICKS, () => evs());
     ok(e.phase === 'over' && evs().some(x => x.k === 'over'), 'then the run is over', e.phase);
     const air = S.create(8, { empty: true });
-    air.y = air.prevY = S.YETI_AT + 50; air.mode = 'air'; air.z = 30; air.vz = 0; air.v = 0;
-    S.spawnYeti(air, 0, -5);
+    air.y = air.prevY = S.AV_AT + 50; air.mode = 'air'; air.z = 30; air.vz = 0; air.v = 0;
+    S.spawnAvalanche(air, 1);
     S.tick(air);
-    ok(air.mode === 'air', 'high in the air you are out of reach');
+    ok(air.mode === 'air', 'high in the air the snow passes underneath');
 }
 
 // metres and hud maths
@@ -350,7 +372,7 @@ ok(S.kmh(S.VMAX) > 60 && S.kmh(S.VMAX) < 90 && S.kmh(S.VFAST) > S.kmh(S.VMAX), '
         if (threat) S.aim(s, threat.x > s.x ? -2 : 2);
         else S.aim(s, Math.max(-1, Math.min(1, Math.round(-s.x / 400))));
     };
-    let total = 0, eaten = 0, crashes = 0, jumps = 0, style = 0, slow = 0, bad = 0;
+    let total = 0, buried = 0, crashes = 0, jumps = 0, style = 0, slow = 0, bad = 0;
     const t0 = Date.now();
     const SEEDS = 100;
     for (let seed = 1; seed <= SEEDS; seed++) {
@@ -359,7 +381,7 @@ ok(S.kmh(S.VMAX) > 60 && S.kmh(S.VMAX) < 90 && S.kmh(S.VFAST) > S.kmh(S.VMAX), '
         run(s, 60 * 150, bot);
         if (!Number.isFinite(s.x) || !Number.isFinite(s.y) || s.y < 0 || s.style < 0) bad++;
         total += S.metres(s.maxY); crashes += s.crashes; jumps += s.jumps; style += s.style;
-        if (s.mode === 'eaten' || s.phase === 'over') eaten++;
+        if (s.mode === 'buried' || s.phase === 'over') buried++;
         if (S.metres(s.maxY) < 600) slow++;
     }
     const ms = Date.now() - t0;
@@ -369,9 +391,9 @@ ok(S.kmh(S.VMAX) > 60 && S.kmh(S.VMAX) < 90 && S.kmh(S.VFAST) > S.kmh(S.VMAX), '
     ok(crashes > 0 && crashes / SEEDS < 25, 'it hits something now and then, not constantly', crashes / SEEDS);
     ok(jumps > SEEDS, 'and finds ramps and moguls', jumps);
     ok(style > 0, 'which earn style', style);
-    ok(eaten > 0, 'some runs end in the yeti', eaten);
+    ok(buried > SEEDS / 2, 'most runs end under the avalanche', buried);
     ok(ms < 20000, 'and ' + SEEDS + ' runs take under 20 s (' + ms + ' ms)');
 }
 
-console.log(failures ? failures + ' of ' + checks + ' skifree checks FAILED' : checks + ' skifree checks passed');
+console.log(failures ? failures + ' of ' + checks + ' slopez checks FAILED' : checks + ' slopez checks passed');
 process.exit(failures ? 1 : 0);

@@ -315,7 +315,7 @@ function appActions() {
         freecell: () => openClassic('freecell'),
         spider: () => openClassic('spider'),
         hearts: () => openClassic('hearts'),
-        skifree: () => openClassic('skifree'),
+        slopez: () => openClassic('slopez'),
         jezzball: () => openClassic('jezzball'),
         bombz: () => openClassic('bombz'),
         lobz: () => openClassic('lobz'),

@@ -43,7 +43,7 @@ try {
     // A closing window keeps an empty id="" (so :not([id]) never sees it) for its
     // ~110 ms fade, hence !w.id and a wait, not a count.
     for (const key of ['okey', 'kartz', 'tavla', 'lavatide', 'popz', 'goldclaw', 'pizzashift', 'learntoglide', 'blockroll', 'deepdrill', 'battleship',
-        'freecell', 'spider', 'hearts', 'skifree', 'jezzball', 'bombz', 'lobz', 'bowman', 'linesled', 'chainz']) {
+        'freecell', 'spider', 'hearts', 'slopez', 'jezzball', 'bombz', 'lobz', 'bowman', 'linesled', 'chainz']) {
         const live = () => [...document.querySelectorAll('.app-window')].filter(w => w.id && !w.querySelector('.bj-loading')).length;
         const before = await p.evaluate(live);
         // Record the loading window from inside the page: classics.js may still be

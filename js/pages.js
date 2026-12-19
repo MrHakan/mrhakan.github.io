@@ -252,7 +252,7 @@ const SITE_MAP = [
             ['freecell 98 (four free cells)', "openClassic('freecell')"],
             ['spider solitaire 98 (one to four suits)', "openClassic('spider')"],
             ['hearts 98 (shoot the moon)', "openClassic('hearts')"],
-            ['skifree 98 (mind the yeti)', "openClassic('skifree')"],
+            ['slopez 98 (outrun the avalanche)', "openClassic('slopez')"],
             ['jezzball 98 (wall off the atoms)', "openClassic('jezzball')"],
             ['bombz 98 (last one standing)', "openClassic('bombz')"],
             ['lobz 98 (turn-based artillery)', "openClassic('lobz')"],

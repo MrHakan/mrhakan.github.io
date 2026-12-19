@@ -1,8 +1,8 @@
-// browser-skifree.mjs - skifree 98 played in a real browser: opened from the
+// browser-slopez.mjs - slopez 98 played in a real browser: opened from the
 // start menu into a desktop window, steered with real key presses, the mouse
 // and a finger, a ramp jump with a trick on a real key, pausing from the
-// desktop, and a yeti catch forced through the ?test=1 hook that has to reach
-// the desktop's unlockAchievement. Also the standalone page and a phone.
+// desktop, and an avalanche burial forced through the ?test=1 hook that has
+// to reach the desktop's unlockAchievement. Also the standalone page and a phone.
 // Own server, no outside traffic.
 import { chromium } from 'playwright';
 import http from 'node:http';
@@ -49,24 +49,24 @@ function watch(page) {
     return errors;
 }
 async function gameFrame(page) {
-    const handle = await page.locator('.framed-skifree-window iframe.framed-game').elementHandle({ timeout: 15000 });
+    const handle = await page.locator('.framed-slopez-window iframe.framed-game').elementHandle({ timeout: 15000 });
     const frame = await handle.contentFrame();
-    await frame.waitForFunction(() => window.SKIFREE_ENGINE && document.querySelector('#overlay .primary'));
+    await frame.waitForFunction(() => window.SLOPEZ_ENGINE && document.querySelector('#overlay .primary'));
     return frame;
 }
 async function openGame(page) {
     await page.goto(BASE + '/', { waitUntil: 'load' });
     await page.waitForFunction(() => typeof startMenuAction === 'function');
     await page.evaluate(() => document.getElementById('boot-screen')?.remove());
-    await page.evaluate(() => startMenuAction('skifree'));
-    const win = page.locator('.app-window.framed-skifree-window');
+    await page.evaluate(() => startMenuAction('slopez'));
+    const win = page.locator('.app-window.framed-slopez-window');
     await win.waitFor({ state: 'visible', timeout: 15000 });
     return { win, frame: await gameFrame(page) };
 }
 const E = (frame, fn, arg) => frame.evaluate(fn, arg);
 const st = frame => E(frame, () => {
-    const s = SKIFREE_ENGINE.state, ui = SKIFREE_ENGINE.ui();
-    return s ? { ui, y: s.y, x: s.x, d: s.d, v: s.v, fast: s.fast, mode: s.mode, phase: s.phase, style: s.style, jumps: s.jumps, tricks: s.tricks, yeti: !!s.yeti, crashes: s.crashes } : { ui };
+    const s = SLOPEZ_ENGINE.state, ui = SLOPEZ_ENGINE.ui();
+    return s ? { ui, y: s.y, x: s.x, d: s.d, v: s.v, fast: s.fast, mode: s.mode, phase: s.phase, style: s.style, jumps: s.jumps, tricks: s.tricks, av: !!s.av, crashes: s.crashes } : { ui };
 });
 const noOverflow = page => page.evaluate(() => ({ s: document.documentElement.scrollWidth, c: document.documentElement.clientWidth }));
 
@@ -76,12 +76,12 @@ try {
         const ctx = await context({ viewport: { width: 1280, height: 800 } });
         const page = await ctx.newPage(), errors = watch(page);
         const { win, frame } = await openGame(page);
-        ok(await win.evaluate(w => w.classList.contains('app-window') && (w.querySelector('.app-window-title')?.textContent || '').includes('skifree 98')), 'the start menu opens a skifree 98 window');
+        ok(await win.evaluate(w => w.classList.contains('app-window') && (w.querySelector('.app-window-title')?.textContent || '').includes('slopez 98')), 'the start menu opens a slopez 98 window');
         const src = await win.locator('iframe.framed-game').getAttribute('src');
-        ok(/games\/skifree\/.*embed=1/.test(src || ''), 'it frames games/skifree/ with ?embed=1', src);
+        ok(/games\/slopez\/.*embed=1/.test(src || ''), 'it frames games/slopez/ with ?embed=1', src);
         ok(await E(frame, () => document.documentElement.dataset.embedded === 'true' && getComputedStyle(document.querySelector('.titlebar')).display === 'none'), 'the framed page is embedded and hides its own title bar');
-        ok(/2000 m/.test(await frame.locator('#overlay').textContent()), 'a how-to screen comes first and mentions the yeti line');
-        ok(await E(frame, () => !SKIFREE_ENGINE.newGame && !SKIFREE_ENGINE.forceYeti), 'without ?test=1 the hook has no cheats');
+        ok(/1500 m/.test(await frame.locator('#overlay').textContent()), 'a how-to screen comes first and mentions the avalanche line');
+        ok(await E(frame, () => !SLOPEZ_ENGINE.newGame && !SLOPEZ_ENGINE.forceAvalanche), 'without ?test=1 the hook has no cheats');
 
         await frame.getByRole('button', { name: 'start skiing' }).click();
         let s = await st(frame);
@@ -130,17 +130,17 @@ try {
         ok(s.d === 0 || s.mode !== 'ski', 'straight below it is straight down', s);
         await page.keyboard.press('ArrowDown');
         await page.waitForTimeout(400);
-        await page.screenshot({ path: path.join(SHOTS, 'skifree-desktop.png') });
+        await page.screenshot({ path: path.join(SHOTS, 'slopez-desktop.png') });
 
         // the desktop minimises the window: it pauses
         await win.locator('button[title="minimize"]').click();
-        await frame.waitForFunction(() => SKIFREE_ENGINE.ui().paused, null, { timeout: 5000 }).catch(() => {});
+        await frame.waitForFunction(() => SLOPEZ_ENGINE.ui().paused, null, { timeout: 5000 }).catch(() => {});
         ok((await st(frame)).ui.paused, 'minimising the window pauses the run');
         const held = (await st(frame)).y;
         await page.waitForTimeout(300);
         ok((await st(frame)).y === held, 'and the skier holds still');
         await page.locator('#' + await win.getAttribute('id') + '-tb').click();
-        await page.waitForFunction(() => !document.querySelector('.framed-skifree-window').getAnimations().some(a => a.playState === 'running'));
+        await page.waitForFunction(() => !document.querySelector('.framed-slopez-window').getAnimations().some(a => a.playState === 'running'));
         await frame.locator('#overlay').getByRole('button', { name: 'resume' }).click();
         ok(!(await st(frame)).ui.paused, 'resume picks the run back up');
         await page.keyboard.press('p');
@@ -153,56 +153,62 @@ try {
             window.__achievements = [];
             const real = window.unlockAchievement;
             window.unlockAchievement = function (id) { window.__achievements.push(id); return real.apply(this, arguments); };
-            openClassicNow('skifree', { query: 'test=1' });
+            openClassicNow('slopez', { query: 'test=1' });
         });
         const tf = await gameFrame(page);
-        ok(await E(tf, () => typeof SKIFREE_ENGINE.forceYeti === 'function'), 'with ?test=1 the frame has its test hook');
+        ok(await E(tf, () => typeof SLOPEZ_ENGINE.forceAvalanche === 'function'), 'with ?test=1 the frame has its test hook');
 
         // a ramp right ahead, a real jump and a real trick key in the air
         await E(tf, () => {
-            SKIFREE_ENGINE.newGame(98, { empty: true });
-            SKIFREE_ENGINE.state.loaded[0].push({ id: 'test-ramp', type: 'ramp', x: 0, y: 120, hx: 0, hy: 120 });
+            SLOPEZ_ENGINE.newGame(98, { empty: true });
+            SLOPEZ_ENGINE.state.loaded[0].push({ id: 'test-ramp', type: 'ramp', x: 0, y: 120, hx: 0, hy: 120 });
         });
         await tf.locator('#slope').focus();
-        await tf.waitForFunction(() => SKIFREE_ENGINE.state.mode === 'air', null, { timeout: 8000 }).catch(() => {});
+        await tf.waitForFunction(() => SLOPEZ_ENGINE.state.mode === 'air', null, { timeout: 8000 }).catch(() => {});
         await page.keyboard.press('1');
-        await tf.waitForFunction(() => SKIFREE_ENGINE.state.mode !== 'air', null, { timeout: 8000 }).catch(() => {});
+        await tf.waitForFunction(() => SLOPEZ_ENGINE.state.mode !== 'air', null, { timeout: 8000 }).catch(() => {});
         s = await st(tf);
         ok(s.jumps === 1 && s.tricks === 1 && s.style >= 20 && s.mode === 'ski', 'off the ramp, 1 in the air is a spread eagle that lands for style: ' + s.style, s);
         await page.waitForTimeout(100);
         ok((await tf.locator('#style').textContent()) === String(s.style), 'the style counter shows it');
 
-        // the yeti, forced
-        await E(tf, () => SKIFREE_ENGINE.forceYeti(40));
-        await tf.waitForFunction(() => SKIFREE_ENGINE.state.mode === 'eaten', null, { timeout: 8000 }).catch(() => {});
+        // the avalanche: first seen rolling in, then forced onto a standing skier
+        await E(tf, () => { SLOPEZ_ENGINE.newGame(5, { empty: true }); const s = SLOPEZ_ENGINE.state; s.y = s.prevY = s.maxY = SLOPEZ_ENGINE.sim.AV_AT + 10; s.v = 3; });
+        await tf.waitForFunction(() => SLOPEZ_ENGINE.state.av && SLOPEZ_ENGINE.state.y - SLOPEZ_ENGINE.state.av.y < 90, null, { timeout: 15000 }).catch(() => {});
+        ok(await tf.locator('#speed-field.warn').count() === 1, 'once the snow lets go the speed field turns red');
+        await page.screenshot({ path: path.join(SHOTS, 'slopez-avalanche.png') });
+        await E(tf, () => SLOPEZ_ENGINE.forceAvalanche(40));
+        await tf.waitForFunction(() => SLOPEZ_ENGINE.state.mode === 'buried', null, { timeout: 8000 }).catch(() => {});
         s = await st(tf);
-        ok(s.mode === 'eaten' && s.yeti, 'a yeti 40 units behind a standing skier catches him', s);
-        ok((await page.evaluate(() => window.__achievements)).includes('skifree_yeti'), 'and the catch calls the desktop\'s unlockAchievement(\'skifree_yeti\')', await page.evaluate(() => window.__achievements));
-        await page.waitForTimeout(1000);
-        await page.screenshot({ path: path.join(SHOTS, 'skifree-yeti.png') });
+        ok(s.mode === 'buried' && s.av, 'snow 40 units behind a standing skier buries him', s);
+        ok((await page.evaluate(() => window.__achievements)).includes('slopez_buried'), 'and the burial calls the desktop\'s unlockAchievement(\'slopez_buried\')', await page.evaluate(() => window.__achievements));
+        await page.waitForTimeout(2200);
+        await page.screenshot({ path: path.join(SHOTS, 'slopez-buried.png') });
         await tf.getByRole('button', { name: 'ski again' }).waitFor({ timeout: 8000 });
-        ok(/the yeti says thanks/.test(await tf.locator('#overlay').textContent()) && (await st(tf)).phase === 'over', 'after lunch the run is over');
-        const saved = await E(tf, () => JSON.parse(localStorage.getItem('mrhakan98-skifree-stats')));
-        ok(saved && saved.bestDist >= 2000 && saved.meals === 1 && saved.runs === 1, 'the stats keep the best distance and count the meal', saved);
-        ok(/best: 20\d\dm/.test(await tf.locator('#best').textContent()), 'the status bar shows the best distance', await tf.locator('#best').textContent());
+        ok(/snowed under/.test(await tf.locator('#overlay').textContent()) && (await st(tf)).phase === 'over', 'after the burial the run is over');
+        const saved = await E(tf, () => JSON.parse(localStorage.getItem('mrhakan98-slopez-stats')));
+        ok(saved && saved.bestDist >= 1500 && saved.buried === 1 && saved.runs === 1, 'the stats keep the best distance and count the burial', saved);
+        ok(/best: 1[5-9]\d\dm/.test(await tf.locator('#best').textContent()), 'the status bar shows the best distance', await tf.locator('#best').textContent());
         await tf.getByRole('button', { name: 'ski again' }).click();
         s = await st(tf);
-        ok(s.ui.mode === 'play' && s.y < 20 && !s.yeti, 'ski again starts at the top with no yeti', s);
+        ok(s.ui.mode === 'play' && s.y < 20 && !s.av, 'ski again starts at the top with no avalanche', s);
 
         // the canvas really has a mountain on it
-        await E(tf, () => SKIFREE_ENGINE.newGame(7));
+        await E(tf, () => SLOPEZ_ENGINE.newGame(7));
         await page.waitForTimeout(1500);
         const pixels = await E(tf, () => {
             const c = document.getElementById('slope'), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
-            let snow = 0, green = 0, blue = 0;
+            let snow = 0, pine = 0, jacket = 0, helmet = 0;
             for (let i = 0; i < d.length; i += 4) {
-                if (d[i] > 240 && d[i + 1] > 240 && d[i + 2] > 240) snow++;
-                else if (d[i + 1] > 120 && d[i] < 60 && d[i + 2] < 80) green++;
-                else if (d[i + 2] > 150 && d[i] < 60) blue++;
+                const r = d[i], g = d[i + 1], b = d[i + 2];
+                if (r > 235 && g > 240 && b > 245) snow++;
+                else if (r < 40 && g > 110 && g < 150 && b > 100 && b < 135) pine++;
+                else if (r > 240 && g > 90 && g < 120 && b < 50) jacket++;
+                else if (r > 95 && r < 125 && g < 70 && b > 180) helmet++;
             }
-            return { snow, green, blue };
+            return { snow, pine, jacket, helmet };
         });
-        ok(pixels.snow > 10000 && pixels.green > 20 && pixels.blue > 3, 'the canvas draws snow, trees and a blue jacket', pixels);
+        ok(pixels.snow > 10000 && pixels.pine > 20 && pixels.jacket > 3 && pixels.helmet > 3, 'the canvas draws snow, teal pines, an orange jacket and a purple helmet', pixels);
         const frameErrors = [...await E(frame, () => window.__skErrors).catch(() => []), ...await E(tf, () => window.__skErrors)];
         ok(!errors.length && !frameErrors.length, 'no page or console errors on the desktop', [...errors, ...frameErrors]);
         await ctx.close();
@@ -212,15 +218,15 @@ try {
     {
         const ctx = await context({ viewport: { width: 1280, height: 800 } });
         const page = await ctx.newPage(), errors = watch(page);
-        await page.goto(BASE + '/games/skifree/');
-        await page.waitForFunction(() => window.SKIFREE_ENGINE);
+        await page.goto(BASE + '/games/slopez/');
+        await page.waitForFunction(() => window.SLOPEZ_ENGINE);
         ok(await page.locator('.titlebar').isVisible(), 'the page also works on its own, with its title bar');
         await page.keyboard.press('Enter');
         ok((await st(page)).ui.mode === 'play', 'enter starts a run');
         const fits = await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1);
         ok(fits, 'and the whole window fits 1280x800 without scrolling');
         await page.waitForTimeout(1200);
-        await page.screenshot({ path: path.join(SHOTS, 'skifree-standalone.png') });
+        await page.screenshot({ path: path.join(SHOTS, 'slopez-standalone.png') });
         await page.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, value: true }); document.dispatchEvent(new Event('visibilitychange')); });
         ok((await st(page)).ui.paused, 'a hidden tab pauses');
         await page.keyboard.press('Escape');
@@ -261,7 +267,7 @@ try {
         await tapOn(frame.locator('#btn-fast'));
         ok((await st(frame)).fast, 'the fast button works by touch');
         await page.waitForTimeout(600);
-        await page.screenshot({ path: path.join(SHOTS, 'skifree-phone.png') });
+        await page.screenshot({ path: path.join(SHOTS, 'slopez-phone.png') });
         await tapOn(frame.locator('#btn-pause'));
         ok((await st(frame)).ui.paused, 'the pause button works by touch');
         await tapOn(frame.locator('#overlay').getByRole('button', { name: 'resume' }));
@@ -279,11 +285,11 @@ try {
     {
         const ctx = await context({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 3 });
         const page = await ctx.newPage(), errors = watch(page);
-        await page.goto(BASE + '/games/skifree/');
-        await page.waitForFunction(() => window.SKIFREE_ENGINE);
+        await page.goto(BASE + '/games/slopez/');
+        await page.waitForFunction(() => window.SLOPEZ_ENGINE);
         const m = await page.evaluate(() => ({ sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, sh: document.documentElement.scrollHeight, ih: innerHeight }));
         ok(m.sw <= m.cw + 1 && m.sh <= m.ih + 1, 'standalone at 390x844 fits without scrolling either way', m);
-        await page.screenshot({ path: path.join(SHOTS, 'skifree-phone-standalone.png') });
+        await page.screenshot({ path: path.join(SHOTS, 'slopez-phone-standalone.png') });
         ok(!errors.length, 'no page errors standalone on a phone', errors);
         await ctx.close();
     }
@@ -294,5 +300,5 @@ try {
     await browser.close();
     server.close();
 }
-console.log(fail ? fail + ' of ' + checks + ' skifree browser checks FAILED' : checks + ' skifree browser checks passed');
+console.log(fail ? fail + ' of ' + checks + ' slopez browser checks FAILED' : checks + ' slopez browser checks passed');
 process.exit(fail ? 1 : 0);

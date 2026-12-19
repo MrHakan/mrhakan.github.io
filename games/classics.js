@@ -31,7 +31,7 @@ const FRAMED_CLASSICS = {
     deepdrill: { key: 'deepdrill', title: 'deep drill 98', icon: 'storage', src: 'games/deep-drill/', loading: 'fuelling the drill...' },
     freecell: { key: 'freecell', title: 'freecell 98', icon: 'style', src: 'games/freecell/', loading: 'dealing face up...' },
     spider: { key: 'spider', title: 'spider solitaire 98', icon: 'bug_report', src: 'games/spider/', loading: 'shuffling both decks...' },
-    skifree: { key: 'skifree', title: 'skifree 98', icon: 'ac_unit', src: 'games/skifree/', loading: 'waking the yeti...' },
+    slopez: { key: 'slopez', title: 'slopez 98', icon: 'ac_unit', src: 'games/slopez/', loading: 'packing the snow...' },
     jezzball: { key: 'jezzball', title: 'jezzball 98', icon: 'bolt', src: 'games/jezzball/', loading: 'splitting the room...' },
     linesled: { key: 'linesled', title: 'line sled 98', icon: 'brush', src: 'games/line-sled/', loading: 'sharpening the pencil...' },
     chainz: { key: 'chainz', title: 'chainz 98', icon: 'palette', src: 'games/chainz/', loading: 'counting my marbles...' },
