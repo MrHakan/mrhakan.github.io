@@ -14,6 +14,13 @@
   ],
   "items": [
     {
+      "id": "mrhakan-v10.9",
+      "url": "https://mrhakan.github.io/?app=chainz",
+      "title": "v10.9 — ten more classics",
+      "content_text": "Ten more classics are in the games menu: FreeCell, Spider Solitaire, Hearts, Slopez 98, Splitz 98, Bombz, Lobz, Arrowz 98, Scribblez 98 and Chainz 98. Hearts, Bombz, Lobz and Arrowz play against bots or online. Every one is drawn from scratch: clockwork beetles, cannon crews, hooded archers, a fox on a tea tray and a brass marble cannon. Two new songs are on the player with their own concert sets, and eight of the old sets got redrawn. The shoutbox and the guestbook moved to my own server with a bot check, the online counter is mine too, and every page has its own share card.",
+      "date_published": "2026-12-19T09:00:00.000Z"
+    },
+    {
       "id": "mrhakan-v10.8",
       "url": "https://mrhakan.github.io/?app=bridge3d",
       "title": "v10.8 — bridge3d",

@@ -512,36 +512,35 @@ jobs:
               if: matrix.group == 'desktop'
               run: node .github/scripts/browser-deepdrill.mjs
 
-            # Ten more classics (placeholders until each game lands): the two lighter
-            # lanes take them, arena first since it had the fewest steps.
-            - name: Open freecell
+            # Ten more classics, spread over the lanes by how long each one plays.
+            - name: Play freecell
               if: matrix.group == 'arena'
               run: node .github/scripts/browser-freecell.mjs
-            - name: Open spider solitaire
+            - name: Play spider solitaire
               if: matrix.group == 'arena'
               run: node .github/scripts/browser-spider.mjs
-            - name: Open hearts
+            - name: Play hearts against bots and online
               if: matrix.group == 'arena'
               run: node .github/scripts/browser-hearts.mjs
-            - name: Open slopez
-              if: matrix.group == 'arena'
+            - name: Ski slopez 98
+              if: matrix.group == 'worlds'
               run: node .github/scripts/browser-slopez.mjs
-            - name: Open splitz
+            - name: Play splitz 98
               if: matrix.group == 'worlds'
               run: node .github/scripts/browser-splitz.mjs
-            - name: Open bombz
-              if: matrix.group == 'arena'
+            - name: Play bombz against bots and online
+              if: matrix.group == 'desktop'
               run: node .github/scripts/browser-bombz.mjs
-            - name: Open lobz
+            - name: Play lobz against bots and online
               if: matrix.group == 'worlds'
               run: node .github/scripts/browser-lobz.mjs
-            - name: Open arrowz
+            - name: Play arrowz against a bot and online
               if: matrix.group == 'worlds'
               run: node .github/scripts/browser-arrowz.mjs
-            - name: Open scribblez
-              if: matrix.group == 'arena'
+            - name: Draw and ride a scribblez track
+              if: matrix.group == 'desktop'
               run: node .github/scripts/browser-scribblez.mjs
-            - name: Open chainz
+            - name: Play chainz
               if: matrix.group == 'worlds'
               run: node .github/scripts/browser-chainz.mjs
 
