@@ -413,21 +413,224 @@
             }
         },
         candy() {
-            gradient(0, 0, 1440, 900, '#2b1740', '#10172b');
-            for (let i = 0; i < 14; i++) {
-                const x = 600 + noise(i) * 850, y = 100 + noise(i + 40) * 450 + Math.sin(t + i) * 15;
-                star(x, y, 9 + noise(i + 20) * 21, rgba(i % 2 ? b : a, 0.28), 0, 4);
+            const ink = '#391343', milk = '#fff9ed', cx = 964;
+            const beat = (at + .008) * 164.75 / 60, step = Math.PI * beat;
+            const sway = Math.sin(step + .6), hop = (1 - Math.cos(step * 2)) * 9 + bass * 12;
+            g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
+            g.lineJoin = g.lineCap = 'round';
+            function icing(fill, weight, start, ...curves) {
+                g.beginPath(); g.moveTo(...start);
+                for (const p of curves) {
+                    if (p.length === 2) g.lineTo(...p); else g.quadraticCurveTo(...p);
+                }
+                if (fill) { g.closePath(); g.fillStyle = fill; g.fill(); }
+                if (weight) { g.lineWidth = weight; g.strokeStyle = ink; g.stroke(); }
             }
-            path([[620, 140], [1360, 140], [1300, 570], [680, 570]], '#ed52b414', rgba(a, 0.5), 4);
-            text('DANCE DANCE DANCE', 992, 190, 25, c, 'Arial', 'center');
-            perspective(a, 570, true);
-            [800, 1000, 1200].forEach((x, i) => {
-                glow(x, 585, 90, i % 2 ? b : a, 0.23 + bass * 0.14);
-                dancer(x, 505, 1.4 + bass * 0.04, i % 2 ? b : c, t * 4.8 + i * 0.4, true);
+            function gloss(x, y, r, top, base) {
+                const light = g.createRadialGradient(x - r * .32, y - r * .48, r * .07, x, y, r);
+                light.addColorStop(0, top); light.addColorStop(.86, base); light.addColorStop(1, '#ffbcd9');
+                return light;
+            }
+            function twinkle(x, y, r, color) {
+                transformed(x, y, 0, r / 100, () => {
+                    icing(color, 0, [0,-124], [9,-12,96,0], [9,10,0,124], [-9,10,-96,0], [-9,-12,0,-124]);
+                });
+            }
+            function stage() {
+                gradient(0, 0, 1440, 900, '#271047', '#a92080');
+                glow(cx, 436, 656, a, .88);
+                // A fluted arch of bulbs around the sugar crystal sunburst.
+                for (let i = 0; i < 36; i++) transformed(cx, 463, i * TAU / 36, 1, () => {
+                    path([[0,0],[-24,-501],[29,-501]], i % 2 ? '#ff99ea40' : '#97109336');
+                });
+                for (let i = 0; i < 620; i++) {
+                    const x = 280 + noise(i) * 1170, y = noise(i + 67) * 565, r = 1 + noise(i + 5) ** 5 * 16;
+                    ellipse(x, y, r, r, '#ffd9ed30', '#fff5dd3a', 1);
+                }
+                for (const [r, color, w] of [[491,ink,72],[512,b,7],[486,'#be338d',33],[459,a,13],[459,milk,4]]) {
+                    ellipse(cx, 486, r, r * .93, null, color, w);
+                }
+                for (let i = 0; i <= 44; i++) {
+                    const x = cx + 486 * Math.cos(i * Math.PI / 44), y = 486 - 452 * Math.sin(i * Math.PI / 44);
+                    glow(x, y, 24, c, .75); ellipse(x, y, 8, 8, milk);
+                }
+                for (const [x,y,r] of [[cx,389,156],[701,290,106],[1227,290,106],[562,226,53],[1366,226,53]]) {
+                    glow(x, y, r * 1.6, c, .59);
+                    twinkle(x, y, r, milk); twinkle(x, y, r * .87, '#ffaf49'); twinkle(x, y, r * .73, c);
+                }
+                for (const s of [-1,1]) {
+                    // Twisted striped candy sticks and ranks of gumdrops in the wings.
+                    transformed(cx + s * 424, 338, s * .13, 1, () => {
+                        gradient(-28, -303, 56, 590, '#cf9ade', milk, true);
+                        for (let i = 0; i < 12; i++) {
+                            const y = i * 52 - 284;
+                            path([[-28,y],[28,y-28],[28,y],[ -28,y+28]], '#fb3289');
+                        }
+                        rect(8,-314,9,591,'#ffffff85'); rect(-28,-316,8,584,'#65104677');
+                    });
+                    for (let i = 0; i < 11; i++) {
+                        const x = cx + s * (145 + 37 * i), y = 555 + 20 * Math.cos(i), r = 40 + 49 * noise(i);
+                        ellipse(x, y, r, r, gloss(x, y, r, milk, i % 2 ? '#bc42e8' : '#ff448f'), ink, 3);
+                        ellipse(x - r * .34, y - r * .65, r * .24, r * .10, '#fffa');
+                    }
+                }
+                gradient(0, 565, 1440, 335, '#8d367e', '#230f42');
+                for (const y of [713,681,649]) ellipse(cx, y, 539, 130, '#56134f', y === 681 ? b : a, 7);
+                ellipse(cx, 625, 531, 127, '#ff6cb8', milk, 8);
+                g.save(); g.clip();
+                for (let j = 0; j < 8; j++) {
+                    const y = 499 + 11 * j + 4 * j * j, v = y + 15 + j * 8;
+                    for (let k = -14; k < 14; k++) {
+                        const w = (y - 410) * .47, d = (v - 410) * .47;
+                        path([[cx+k*w,y],[cx+(k+1)*w,y],[cx+(k+1)*d,v],[cx+k*d,v]],
+                            (j + k) % 2 ? '#ffe0d4aa' : '#ac117c44', '#fff1fd86', 2);
+                    }
+                }
+                gradient(423, 494, 1082, 248, '#fff4d7ad', '#fc4eba00');
+                ellipse(cx,625,508,115,null,milk,4); g.restore();
+                for (let i = -19; i <= 19; i++) {
+                    const p = i * .077, x = cx + Math.sin(p) * 533, y = 675 + Math.cos(p) * 127;
+                    glow(x,y,24,a,.83); ellipse(x,y,10,9,i % 2 ? c : milk);
+                }
+            }
+            const house = layer('candy-house', 1440, 900, stage);
+            if (house) g.drawImage(house, 0, 0); else stage();
+            g.save(); g.globalCompositeOperation = 'lighter';
+            for (const s of [-1,1]) for (let i = 0; i < 2; i++) {
+                const x = cx + s * (287 + 136 * i), y = 109 - 87 * i;
+                const end = cx + s * (365 - 467 * i + 119 * Math.sin(t * 1.8)), color = i ? b : c;
+                const light = g.createLinearGradient(0,y,0,644);
+                light.addColorStop(0,rgba(color,.43 + bass * .37)); light.addColorStop(1,rgba(color,.03));
+                path([[x-12,y],[x+12,y],[end+132,644],[end-132,644]],light);
+                glow(x,y,78,b,.68); twinkle(x,y,33 + 32 * air,milk);
+                ellipse(end,644,132,24,rgba(color,.13 + .22 * bass));
+            }
+            for (let i = 0; i < 27; i++) {
+                const pulse = Math.max(0,Math.sin(i + t * 4));
+                twinkle(420 + noise(i) * 1020, 65 + noise(i + 21) * 506, 7 + pulse * (21 + 27 * air), i % 2 ? c : b);
+            }
+            g.restore();
+            for (let i = -1; i <= 1; i++) {
+                const hot = Math.floor(beat) % 3 === i + 1;
+                transformed(cx + i * 181, 132 + Math.abs(i) * 27 - (hot ? bass * 12 : 0), i * .16, hot ? 1.06 : 1, () => {
+                    for (const [y,w,color] of [[7,79,ink],[0,74,milk],[0,64,hot ? '#ff3286' : '#8e2186']]) line([[-52,y],[52,y]],color,w);
+                    text('DANCE',0,19,47,ink,'Impact, Arial','center'); text('DANCE',0,15,47,hot ? milk : c,'Impact, Arial','center');
+                });
+            }
+            // Three vinyl performers: peppermint bob, berry buns and orange sherbet curls.
+            const troupe = [
+                ['#ffdaab','#51ffe4','#146398','#ffe248','#f47c26'],
+                ['#c46a4a','#ff5985','#871959',b,'#1881c6'],
+                ['#ffa679','#ffbc44','#c44136','#d8a3ff','#8536ad']
+            ];
+            function portrait(i) {
+                const [skin, hair, dark, trim] = troupe[i];
+                g.lineCap = g.lineJoin = 'round';
+                if (!i) icing(dark,6,[-82,0],[-97,65,-105,71],[-72,93,0,84],[82,89,102,68],[86,56,82,0]);
+                if (i === 1) for (const s of [-1,1]) {
+                    ellipse(68*s,-46,37,39,gloss(68*s,-46,40,hair,dark),ink,6);
+                    ellipse(68*s-6,-65,14,6,'#ffbfc8');
+                }
+                ellipse(0,-10,86,83,gloss(0,-10,88,hair,dark),ink,6);
+                for (const s of [-1,1]) {
+                    ellipse(73*s,19,15,20,skin,ink,5);
+                    ellipse(79*s,37,7,10,null,c,5);
+                }
+                icing(skin,5,[-72,-10],[-65,-62,0,-61],[65,-61,72,-10],[83,69,0,73],[-83,69,-72,-10]);
+                icing('#a628591f',0,[-71,-6],[-60,51,8,59],[50,61,71,26],[55,76,-9,70],[-81,66,-71,-6]);
+                for (const s of [-1,1]) {
+                    ellipse(s*51,30,14,8,'#ff497296'); ellipse(s*54,28,4,2,'#fff9');
+                    icing(null,5,[s*19,-12],[s*31,-20,s*45,-12]);
+                }
+                icing(ink,3,[-19,33],[0,39,19,32],[14,55,0,55],[-13,55,-19,33]);
+                ellipse(1,48,10,5,'#ff718b');
+                if (i === 2) {
+                    for (let j = 0; j < 5; j++) {
+                        const x = -60 + 30 * j, y = -48 - Math.sin(j * .85) * 17;
+                        ellipse(x,y,29,31,gloss(x,y,32,c,hair),ink,4);
+                    }
+                } else {
+                    icing(hair,5,[-78,24],[-105,-77,-17,-89],[70,-105,84,-23],[84,12,72,23],[63,-22,33,-45],
+                        i ? [8,-4,-45,-16] : [8,-16,-9,-20],[-36,-7,-53,-17],[-60,-3,-78,24]);
+                    icing(dark,0,[-69,-16],[-42,-19,-16,-49],[-30,-25,-44,-21],[-27,-16,-5,-27],[-55,-1,-54,-19]);
+                    icing('#ffffff9c',0,[-66,-47],[-34,-88,14,-78],[-7,-76,-32,-54],[-34,-64]);
+                }
+                icing(null,12,[-68,-54],[-5,-117,66,-57]); g.lineWidth = 7; g.strokeStyle = milk; g.stroke();
+                star(62,-46,20,ink,.25); star(62,-46,15,trim,.25);
+            }
+            function performer(i) {
+                const [, , , trim, shade] = troupe[i], hip = sway * (33 + bass * 12), h = -128 - hop;
+                const head = -sway * 13, y = h - 167;
+                ellipse(0,1,111-hop,18,'#51144766');
+                for (const s of [-1,1]) {
+                    const foot = s * 59, rise = Math.max(0, -s * sway) ** 3 * (28 + 20 * bass);
+                    const leg = [[hip+s*24,h],[s*41+hip*.75,-82-hop*.6],[foot,-31-rise]];
+                    line(leg,ink,48); line(leg,shade,38); line(leg,trim,25);
+                    transformed(foot,-21-rise,s * rise * .006,1,() => {
+                        g.scale(s,1);
+                        icing(milk,6,[-25,14],[-26,-29],[19,-31],[22,-17],[53,-14,47,14],[33,23,-25,18]);
+                        line([[-21,8],[42,8]],shade,8); line([[-15,-19],[15,-19]],trim,10);
+                        line([[14,-10],[23,-14]],ink,4);
+                    });
+                    const wrist = head + s * (104 + Math.cos(step * 2) * 7), lift = i === 1 ? 51 : -7;
+                    const arm = [[head+s*34,y+88],[head+s*107,y+58-lift*.67],[wrist,y-17-lift]];
+                    line(arm,ink,43); line(arm,shade,33); line(arm,trim,23);
+                    transformed(wrist,y-24-lift,s * (.24 + Math.sin(step * 2) * (.5 + air * .23)),1,() => {
+                        g.scale(s,1);
+                        // Finger fan opens and closes at double the hip frequency.
+                        for (const [w,color] of [[16,ink],[8,milk]]) {
+                            for (let j = -1; j <= 1; j++) line([[j*10,-2],[j*(14+4*Math.cos(2*step)),-33+Math.abs(j)*9]],color,w);
+                            line([[-7,3],[-24,-8]],color,w);
+                        }
+                        ellipse(0,1,20,19,milk,ink,4); ellipse(0,-5,17,16,milk);
+                        ellipse(0,3,9,7,'#ff89ac'); line([[-16,22],[17,22]],ink,17); line([[-16,22],[17,22]],c,9);
+                    });
+                }
+                const hem = h + 16;
+                icing(shade,6,[head-39,y+69],[head+39,y+69],[hip+44,h-31],[hip+64,hem],[hip,hem+19,hip-64,hem],[hip-43,h-32]);
+                icing(trim,0,[head-34,y+76],[head+32,y+76],[hip+31,h-31],[hip+40,hem-8],[hip-14,hem+1,hip-53,hem-7],[hip-37,h-34]);
+                line([[hip-39,h-21],[hip+40,h-21]],ink,9);
+                star(hip,h-20,17,c); line([[head-36,y+68],[head,y+102],[head+36,y+68]],milk,10);
+                transformed(head,y,-.115*sway,1,() => {
+                    for (const s of [-1,1]) transformed(s*34,-75,s*.28 - .24*Math.sin(step-.45),1,() => {
+                        ellipse(0,-31,17,44,milk,ink,6); ellipse(0,-31,8,32,'#ff86b3');
+                    });
+                    const face = layer('candy-face'+i,224,200,() => transformed(112,104,0,1,() => portrait(i)));
+                    if (face) g.drawImage(face,-112,-104); else portrait(i);
+                    for (const s of [-1,1]) {
+                        const x = s*32;
+                        if (i === 2) { ellipse(x,9,24,22,'#ffffff38',ink,5); line([[-8,7],[8,7]],ink,5); }
+                        if (Math.cos(beat * Math.PI / 4 + i*2) > .992 || (s > 0 && !i)) icing(null,7,[x-12,12],[x,0,x+12,12]);
+                        else {
+                            ellipse(x+sway*3,8,10,15,ink); ellipse(x+sway*3-3,3,4,5,milk);
+                        }
+                    }
+                });
+            }
+            for (const i of [0,2,1]) transformed(cx+(i-1)*234,i === 1 ? 699 : 642,0,i === 1 ? 1.05 : .85,() => performer(i));
+            for (const s of [-1,1]) transformed(cx+s*459,734-s*34, -.39*s+.07*sway,1,() => {
+                line([[0,0],[0,256]],ink,31); line([[0,0],[0,256]],milk,18);
+                ellipse(0,0,93,93,gloss(0,0,96,milk,s > 0 ? b : c),ink,8);
+                const coil = Array.from({length: 100}, (_, j) => {
+                    const phi = j*.162 + s*t;
+                    return [.81*j*Math.cos(phi),.81*j*Math.sin(phi)];
+                });
+                line(coil,'#c32179',19); line(coil,a,13);
+                icing('#fffb',0,[-74,-24],[-58,-78,5,-77],[-31,-69,-74,-24]);
+                twinkle(-51,-54,24+air*18,milk);
             });
-            for (let i = 0; i < 16; i++) {
-                const x = 630 + noise(i + 9) * 740, y = (noise(i + 3) * 500 + t * 30) % 550;
-                transformed(x, y, t * 0.7 + i, 1, () => rect(-3, -7, 6, 14, i % 2 ? a : b));
+            // Foil twists catch the footlights. Keep the faces and lettering clear.
+            for (let i = 0; i < 72; i++) {
+                const x = 344 + noise(i) * 1150 + 42*Math.sin(t*2+i), y = (noise(i+37)*975+t*(99+97*noise(i+14)))%975-40;
+                if (y > 68 && y < 483 && Math.abs(x-cx) < 332) continue;
+                transformed(x,y,t*2.7+i,.56+noise(i+6)*.86,() => {
+                    const color = [b,c,a,milk][i%4];
+                    if (i%5) rect(-4,-9,8,17*Math.sin(t*6+i),color);
+                    else {
+                        for (const s of [-1,1]) path([[s*7,0],[s*21,-10],[s*18,1],[s*22,11]],color,ink,2);
+                        ellipse(0,0,11,10,gloss(0,0,11,milk,color),ink,2);
+                    }
+                });
             }
         },
         matrix() {
