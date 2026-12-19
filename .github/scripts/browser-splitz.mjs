@@ -191,7 +191,8 @@ try {
         ok((await st(frame)).stage === 4 && (await st(frame)).captured === 480, 'one beam at column 6 claims stage 4 (80% of a 76% target)');
         await frame.getByRole('button', { name: 'next stage' }).click();
         s = await st(frame);
-        ok(s.stage === 5 && s.sparks === 4 && s.shields === 4 && s.time === 200 * 60, 'stage 5: four sparks, a shield back, 200 seconds', s);
+        // the stage clock starts as soon as the stage does, so a slow runner may read it a few frames in
+        ok(s.stage === 5 && s.sparks === 4 && s.shields === 4 && s.time <= 200 * 60 && s.time > 198 * 60, 'stage 5: four sparks, a shield back, 200 seconds', s);
         await page.waitForFunction(() => JSON.parse(localStorage.getItem('achievements') || '{}').splitz_stage5, null, { timeout: 3000 }).catch(() => {});
         ok(await page.evaluate(() => !!JSON.parse(localStorage.getItem('achievements') || '{}').splitz_stage5), 'reaching stage 5 unlocks splitz_stage5 on the desktop');
 
