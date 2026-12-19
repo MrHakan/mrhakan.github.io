@@ -1,0 +1,75 @@
+name: Fill in Playground share cards
+
+# New Playground pages arrive almost daily, usually without an og:image. Until
+# a page has its own card, stage-pages.mjs gives the deployed copy the generic
+# src/og/playground.jpg. This job draws the real card (a screenshot of the page
+# in a Win98 window, see og-cards.mjs), checks it, and commits the jpg plus the
+# page's og:image tags, the way github-data.yml commits data/github.json.
+#
+# No loops, no extra deploys: a push made with GITHUB_TOKEN starts no other
+# workflow, so neither this job nor deploy.yml runs again because of it. The
+# cards go live with the next ordinary push to main. Nothing here gates a deploy.
+
+on:
+    schedule:
+        # after the morning drops, which land around 05:00-06:00 UTC
+        - cron: "37 6 * * *"
+    workflow_dispatch:
+
+permissions:
+    contents: write
+
+concurrency:
+    group: og-cards
+    cancel-in-progress: false
+
+jobs:
+    cards:
+        if: github.ref == 'refs/heads/main'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+
+            - name: Setup Node
+              uses: actions/setup-node@v4
+              with:
+                  node-version: "20"
+
+            - name: Look for pages without a card before installing Chromium
+              id: scan
+              run: |
+                  node --input-type=module -e 'import { targets } from "./.github/scripts/og-cards.mjs"; console.log("missing=" + targets("--missing").length)' >> "$GITHUB_OUTPUT"
+
+            - name: Render the missing cards
+              if: steps.scan.outputs.missing != '0'
+              run: |
+                  # Arial and Arial Black, so the cards look like the ones drawn on a desktop
+                  echo "ttf-mscorefonts-installer msttcorefonts/accepted-mscorefonts-eula select true" | sudo debconf-set-selections
+                  sudo apt-get install -y -qq ttf-mscorefonts-installer > /dev/null || echo "::warning::no ms core fonts, the cards fall back to DejaVu"
+                  npm install --no-save playwright@1.49.1
+                  npx playwright install --with-deps chromium
+                  # a page that cannot be drawn keeps the fallback; the rest still get committed
+                  node .github/scripts/og-cards.mjs --missing || echo "::warning::some share cards could not be drawn, see the log"
+
+            - name: Check what was drawn
+              if: steps.scan.outputs.missing != '0'
+              run: |
+                  node .github/scripts/check-og-cards.mjs
+                  node .github/scripts/check-playground.mjs
+                  node .github/scripts/stage-pages.mjs --check
+
+            - name: Commit the cards and page heads if they changed
+              if: steps.scan.outputs.missing != '0'
+              run: |
+                  git add -- ':(glob)src/og/*.jpg' ':(glob)games/*/index.html' ':(glob)apps/*/index.html'
+                  if git diff --cached --quiet; then
+                      echo "no new cards"
+                      exit 0
+                  fi
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git commit -m "chore(playground): fill in missing share cards"
+                  # a drop may have landed while Chromium was drawing
+                  git push || { git pull --rebase && git push; }

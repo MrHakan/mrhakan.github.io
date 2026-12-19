@@ -13,6 +13,9 @@
 //
 // .git and .github never reach the site either way: upload-pages-artifact
 // leaves them out of the archive itself.
+//
+// A Playground page with no og:image yet is staged with the generic share
+// card (see og-cards.mjs); the file in the repo is not touched.
 // ===================================================================
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -62,10 +65,25 @@ if (arg === '--check') {
 
 const out = path.resolve(ROOT, arg);
 if (out === ROOT || !out.startsWith(ROOT + path.sep)) { console.error('stage inside the repo, not over it: ' + out); process.exit(2); }
+// A new Playground drop can ship before og-cards.yml has drawn its share card.
+// Its staged copy (never the repo file) names the generic card meanwhile. None
+// of this may stop a deploy: on any trouble the page is copied as it is.
+let playground = new Set(), withCard = null, fallbacks = 0;
+try {
+    const og = await import('./og-cards.mjs');
+    playground = new Set(og.pages().map(item => item.file));
+    withCard = og.withCard;
+} catch (e) { console.log('share card fallback skipped: ' + e.message); }
 fs.rmSync(out, { recursive: true, force: true });
 for (const f of kept) {
-    const to = path.join(out, f);
+    const from = path.join(ROOT, f), to = path.join(out, f);
     fs.mkdirSync(path.dirname(to), { recursive: true });
-    fs.copyFileSync(path.join(ROOT, f), to);
+    if (withCard && playground.has(f)) {
+        try {
+            const html = fs.readFileSync(from, 'utf8'), staged = withCard(html);
+            if (staged !== html) { fs.writeFileSync(to, staged); fallbacks++; continue; }
+        } catch (e) { console.log('share card fallback skipped for ' + f + ': ' + e.message); }
+    }
+    fs.copyFileSync(from, to);
 }
-console.log('staged ' + kept.length + ' files, ' + mb(size(kept)) + ' into ' + path.relative(ROOT, out) + '; left out ' + left.length + ' files, ' + mb(size(left)));
+console.log('staged ' + kept.length + ' files, ' + mb(size(kept)) + ' into ' + path.relative(ROOT, out) + '; left out ' + left.length + ' files, ' + mb(size(left)) + (fallbacks ? '; the fallback share card went to ' + fallbacks + ' page' + (fallbacks === 1 ? '' : 's') : ''));
