@@ -10,7 +10,7 @@ const NET_CLASSICS = {
     lavatide: { title: 'lava & tide 98', icon: 'castle', start: 'startLavaTide', loading: 'lighting the temple...' },
     popz: { title: 'popz 98', icon: 'celebration', start: 'startPopz', loading: 'inflating the bubbles...' },
     hearts: { title: 'hearts 98', icon: 'favorite', start: 'startHearts', loading: 'passing the queen...' },
-    bombz: { title: 'bombz 98', icon: 'power_settings_new', start: 'startBombz', loading: 'lighting the fuses...' },
+    bombz: { title: 'bombz 98', icon: 'bug_report', start: 'startBombz', loading: 'lighting the fuses...' },
     lobz: { title: 'lobz 98', icon: 'public', start: 'startLobz', loading: 'piling up the hills...' },
     bowman: { title: 'bowman 98', icon: 'emoji_events', start: 'startBowman', loading: 'checking the wind...' }
 };

@@ -42,7 +42,7 @@
     const SAFE = 9999, WALL_GAP = 150;
     const SPAWNS = [[1, 1], [W - 2, H - 2], [W - 2, 1], [1, H - 2]];
     const LEVELS = ['easy', 'normal', 'hard'];
-    const BOT_NAMES = ['dyna', 'pyro', 'fuse', 'boomer', 'sparky', 'kaboom', 'ember', 'blasto', 'tnt', 'cinder'];
+    const BOT_NAMES = ['tick', 'tock', 'cog', 'sprocket', 'pinion', 'ratchet', 'bezel', 'mainspring', 'click', 'jewel'];
 
     // a small seeded generator, so the same seed is the same arena and the same bot
     function rng(seed) {

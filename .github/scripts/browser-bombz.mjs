@@ -3,7 +3,7 @@
 //
 //   solo   the desktop loads none of it until asked; the start menu and the
 //          address bar open it; a match against a bot from the menu's own
-//          buttons, real keys walking the bomber, a real bomb dropped and run
+//          buttons, real keys walking the beetle, a real bomb dropped and run
 //          from, and the clock turned up to the end of the match
 //   phone  390 by 844 with real touches: the d-pad walks, the red button
 //          drops a bomb, and nothing sticks out sideways
@@ -189,11 +189,11 @@ try {
         const c21 = await p.evaluate(() => BZ_SIM.idx(2, 1));
         const x0 = await state(p, g => g.s.players[0].x);
         const right = await walk(p, 'ArrowRight', c => BZ_SIM.cellOf(BZ_ENGINE.state().s.players[0]) === c, c21);
-        expect(right, 'the right arrow walks the bomber right, into the next cell', x0 + ' -> ' + await state(p, g => g.s.players[0].x));
+        expect(right, 'the right arrow walks the beetle right, into the next cell', x0 + ' -> ' + await state(p, g => g.s.players[0].x));
         await p.keyboard.press('Space');
         await p.waitForFunction(() => BZ_ENGINE.state().s.bombs.length === 1, null, { timeout: 2000 }).catch(() => { });
         const b = await state(p, g => g.s.bombs.map(b => [b.o, b.c].join()).join(';'));
-        expect(b === '0,' + c21, 'space drops a bomb where the bomber stands', b);
+        expect(b === '0,' + c21, 'space drops a bomb where the beetle stands', b);
         // round the corner out of its reach: left, then down
         const c11 = await p.evaluate(() => BZ_SIM.idx(1, 1)), c12 = await p.evaluate(() => BZ_SIM.idx(1, 2));
         await walk(p, 'ArrowLeft', c => BZ_SIM.cellOf(BZ_ENGINE.state().s.players[0]) === c && BZ_ENGINE.state().s.players[0].x <= 180, c11);
@@ -361,13 +361,13 @@ try {
         const art = await p.evaluate(() => document.querySelector('#bz-canvas').toDataURL('image/png'));
         const card = await ctx.newPage();
         await card.setViewportSize({ width: 1200, height: 630 });
-        await card.setContent(`<!doctype html><html><body style="margin:0;width:1200px;height:630px;overflow:hidden;background:#008080;font-family:Tahoma,'MS Sans Serif',sans-serif;position:relative">
+        await card.setContent(`<!doctype html><html><body style="margin:0;width:1200px;height:630px;overflow:hidden;background:#24482e;font-family:Tahoma,'MS Sans Serif',sans-serif;position:relative">
             <img src="${art}" style="position:absolute;left:468px;top:3px;width:720px;height:624px;image-rendering:pixelated;box-shadow:6px 6px 0 rgba(0,0,0,.35)">
             <div style="position:absolute;left:40px;top:150px;width:420px;background:#c0c0c0;border:3px solid;border-color:#fff #000 #000 #fff;box-shadow:8px 8px 0 rgba(0,0,0,.4)">
                 <div style="margin:3px;padding:6px 10px;color:#fff;font-weight:bold;font-size:20px;background:linear-gradient(90deg,#000080,#1084d0)">bombz 98</div>
                 <div style="padding:16px 26px 24px">
-                    <div style="font:bold 84px 'Courier New',monospace;color:#e02828;text-shadow:5px 5px 0 #000;letter-spacing:4px">BOMBZ<span style="font-size:34px;color:#000080;text-shadow:none;vertical-align:top">98</span></div>
-                    <div style="font-size:22px;line-height:1.45;color:#000;margin-top:10px">crates, bombs, four people.<br>last one standing. join my room</div>
+                    <div style="font:bold 84px 'Courier New',monospace;color:#c8962e;text-shadow:5px 5px 0 #000;letter-spacing:4px">BOMBZ<span style="font-size:34px;color:#000080;text-shadow:none;vertical-align:top">98</span></div>
+                    <div style="font-size:22px;line-height:1.45;color:#000;margin-top:10px">four wind-up beetles, brass bombs.<br>last one on its feet. join my room</div>
                 </div>
             </div></body></html>`);
         await card.waitForTimeout(300);

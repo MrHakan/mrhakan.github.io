@@ -1800,15 +1800,21 @@ plays a 390 x 844 phone with taps and a two-finger tap.
 
 ## bombz 98
 
-A real-time game for one to four people in the Bomberman / Dyna Blaster mould,
-in a desktop window (`startBombz()`, `startMenuAction('bombz')`, `/?app=bombz`,
-and `join/bombz/` for invite links). The arena is 15 x 13 cells: a border, a
-grey pillar on every other cell, wooden crates on most of the rest and a clear
-corner for each player. A bomb waits out a 2.5 second fuse and throws flame in
-a cross as far as its owner's fire; pillars stop it, a crate stops it and
-burns, a power-up lying in the way burns, and another bomb in it goes off in
-the same step (a chain). Broken crates leave power-ups behind: one more bomb,
-more fire, faster boots, the kick (walk into a bomb to send it sliding) and
+A real-time maze-and-bombs game for one to four people, in a desktop window
+(`startBombz()`, `startMenuAction('bombz')`, `/?app=bombz`, and `join/bombz/`
+for invite links). The players are four clockwork beetles, each with its own
+shell (red with spots, blue with gold stripes, teal with bands, violet with a
+pale rim), legs that tick as they walk and a wind-up key that turns on the
+back; a hit beetle flashes and rolls onto its back, the round's winner opens
+its wings. The arena is a watchmaker's bench, 15 x 13 cells: a walnut edge, a
+brass gear post on every other cell, thread spools and matchboxes on most of
+the rest, green felt with stitching round it, and a clear corner for each
+player. A round brass bomb waits out a 2.5 second fuse and throws a cross of
+hot sparks, then smoke, as far as its owner's fire; gear posts stop it, a
+spool or a matchbox stops it and burns, a power-up lying in the way burns,
+and another bomb in it goes off in the same step (a chain). Broken spools and
+matchboxes leave brass tokens behind: one more bomb, more fire, a faster
+spring (speed), the kick (walk into a bomb to send it sliding) and
 the remote (your bombs wait for x / the boom button, oldest first, or go off
 by themselves after ten seconds). After two minutes the walls close in from
 the outside, a block every fifth of a second, until one player is left. Last
@@ -1821,13 +1827,13 @@ normal, hard or a mix. Online goes through the desktop lobby (`games/netplay.js`
 catalog id `bombz`), one to four people, empty seats get normal bots. It is
 host authoritative like tankz: the host runs the rules and the bots at a fixed
 30 steps a second and sends snapshots, 20 a second straight across and 6 over
-the relays. A guest walks its own bomber on its own screen with the same
+the relays. A guest walks its own beetle on its own screen with the same
 walking code the host uses and sends where it got to; the host takes the pose
 if it could have been walked (`BZ_SIM.pose`: open floor, no faster than the
-fastest boots, not through a bomb) and decides every blast. Bombs and remote
+fastest spring, not through a bomb) and decides every blast. Bombs and remote
 presses go as running counts, so a lost message loses no bomb. The arena goes
 as a 195 character string only in the snapshots just after it changed; a guest
-that misses one asks for a full snapshot (`bz:full`). What is inside a crate
+that misses one asks for a full snapshot (`bz:full`). What is inside a spool
 never goes down the wire. A guest who leaves is replaced by a bot at once, and
 somebody joining with the code gets a bot's seat back. The host leaving ends
 the match. A rules revision (`BZ_SIM.REV`) in every snapshot turns away a guest
@@ -1839,7 +1845,7 @@ how soon the walls get there. A bot in danger walks to the nearest safe cell
 by a road the flame does not cut first. Out of danger it drops a bomb only
 where it can still get out of the way of it (the same map with that bomb in
 it), and otherwise walks to whatever scores best: a power-up, a spot next to
-crates, a player. Easy bots think every fourth step, rarely hunt and never
+spools, a player. Easy bots think every fourth step, rarely hunt and never
 use the remote; normal ones hunt and use it; hard ones think every step, also
 bomb a player when it leaves them nowhere to go, and stay out of dead ends and
 of escapes another player could shut with one bomb.

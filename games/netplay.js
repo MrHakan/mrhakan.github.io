@@ -1753,9 +1753,9 @@
         {
             id: 'bombz',
             name: 'bombz 98',
-            icon: 'power_settings_new',
+            icon: 'bug_report',
             min: 1, max: 4,
-            blurb: 'drop bombs in a maze of crates, blow up walls and friends, grab fire and speed. last one standing wins the round',
+            blurb: 'four wind-up beetles on a watchmaker\'s bench: drop brass bombs, blast spools and friends, grab sparks and springs. last beetle standing wins the round',
             options: [
                 { key: 'rounds', label: 'first to', values: [['3', '3 wins'], ['5', '5 wins']] }
             ],

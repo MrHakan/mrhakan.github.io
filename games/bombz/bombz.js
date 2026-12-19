@@ -31,12 +31,12 @@
     const STATS_KEY = 'mrhakan98-bombz-stats', PREFS_KEY = 'mrhakan98-bombz-prefs';
     const LEVELS = S.LEVELS;
     const COLORS = [
-        { name: 'white', css: '#f4f4f4', dark: '#a8a8b8', light: '#ffffff' },
-        { name: 'red', css: '#e02828', dark: '#8a1010', light: '#ff7a6a' },
-        { name: 'blue', css: '#2c5ce8', dark: '#142c88', light: '#7aa4ff' },
-        { name: 'green', css: '#28a838', dark: '#106018', light: '#7ae07a' }
+        { name: 'red', css: '#d8342c', dark: '#861812', light: '#ff9a84' },
+        { name: 'blue', css: '#3466e0', dark: '#1a3486', light: '#9ab8ff' },
+        { name: 'teal', css: '#22b4c4', dark: '#0e6470', light: '#a0f0f4' },
+        { name: 'violet', css: '#9a52d8', dark: '#542480', light: '#dcb4ff' }
     ];
-    const ITEM_NAMES = { 1: 'one more bomb', 2: 'more fire', 3: 'faster boots', 4: 'the kick', 5: 'the remote' };
+    const ITEM_NAMES = { 1: 'one more bomb', 2: 'more fire', 3: 'a faster spring', 4: 'the kick', 5: 'the remote' };
 
     const readJson = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
     const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
@@ -102,7 +102,8 @@
 .bz-dlg { width: min(360px, 100%); max-height: 100%; overflow-y: auto; background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 1px 1px 0 #000; }
 .bz-cap { padding: 2px 4px; color: #fff; font-weight: bold; background: linear-gradient(90deg, #000080, #1084d0); }
 .bz-in { padding: 8px 10px; }
-.bz-logo { font: bold 30px "Courier New", monospace; text-align: center; color: #e02828; text-shadow: 2px 2px 0 #000; letter-spacing: 2px; }
+.bz-logo { display: flex; align-items: center; justify-content: center; gap: 6px; font: bold 30px "Courier New", monospace; color: #d6a440; text-shadow: 2px 2px 0 #3a2408; letter-spacing: 2px; }
+.bz-logo canvas { width: 40px; height: 40px; image-rendering: pixelated; image-rendering: crisp-edges; }
 .bz-logo span { font-size: 15px; color: #000080; text-shadow: none; vertical-align: top; }
 .bz-sub { margin: 4px 0 8px; line-height: 1.4; text-align: center; }
 .bz-grp { margin: 0 0 8px; padding: 6px 8px; border: 1px solid; border-color: #808080 #fff #fff #808080; display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 6px; }
@@ -189,127 +190,218 @@
     };
 
     // ===============================================================
-    // pixel art: every sprite drawn once, by hand, into a little canvas
+    // pixel art: a watchmaker's bench, every sprite worked out once,
+    // pixel by pixel, into a little canvas
     // ===============================================================
     const ART = {};
     function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
     function tile(f) { const c = canvas(TS, TS), x = c.getContext('2d'); f(x); return c; }
     const px = (x, c, a, b, w, h) => { x.fillStyle = c; x.fillRect(a, b, w || 1, h || 1); };
+    const RGB = {};
+    function rgb(hex) {
+        if (!RGB[hex]) { const n = parseInt(hex.slice(1), 16); RGB[hex] = [n >> 16, (n >> 8) & 255, n & 255]; }
+        return RGB[hex];
+    }
+    // a picture from a function of the pixel: f(i, j) gives '#rrggbb' or nothing
+    function pix(w, h, f) {
+        const c = canvas(w, h), x = c.getContext('2d'), im = x.createImageData(w, h);
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+            const col = f(i, j);
+            if (!col) continue;
+            const v = rgb(col), o = (j * w + i) * 4;
+            im.data[o] = v[0]; im.data[o + 1] = v[1]; im.data[o + 2] = v[2]; im.data[o + 3] = 255;
+        }
+        x.putImageData(im, 0, 0);
+        return c;
+    }
+    // a small fixed hash, for the look only (never for the rules)
+    function hh(a) {
+        a = (a ^ 61) ^ (a >>> 16); a = (a + (a << 3)) | 0; a ^= a >>> 4;
+        a = Math.imul(a, 0x27d4eb2d); a ^= a >>> 15;
+        return a >>> 0;
+    }
+    // green felt: a little fuzz in it, no two tiles quite alike
+    const felt = (i, j, k) => {
+        const n = hh(i * 31 + j * 517 + (k || 0) * 7919) & 15;
+        return n === 0 ? '#3a7a48' : n === 1 ? '#25573a' : n < 4 ? '#2f6a40' : '#2c6440';
+    };
     function buildArt() {
         if (ART.floor) return;
-        // the floor: the desktop's own teal, in tiles
-        ART.floor = tile(x => {
-            px(x, '#0f8a80', 0, 0, 16, 16);
-            px(x, '#0c7a71', 0, 15, 16, 1); px(x, '#0c7a71', 15, 0, 1, 16);
-            px(x, '#16968c', 0, 0, 15, 1); px(x, '#16968c', 0, 0, 1, 15);
-            px(x, '#0c7a71', 4, 5, 1, 1); px(x, '#0c7a71', 11, 9, 1, 1); px(x, '#16968c', 8, 12, 1, 1);
+        ART.floor = pix(16, 16, (i, j) => felt(i, j));
+        // the shade a gear post or a spool throws on the felt below it
+        ART.shade = tile(x => { x.fillStyle = 'rgba(0,30,10,.38)'; x.fillRect(0, 0, 16, 4); });
+        // the bench round the edge: walnut, with a grain
+        ART.wall = pix(16, 16, (i, j) => {
+            if (j === 0) return '#9a6a40';
+            if (j === 15) return '#2e1a0c';
+            const g = (j + floor(1.6 * sin(i * 0.55 + j * 1.3))) % 4;
+            return g === 0 ? '#4e2e18' : (hh(i * 13 + j * 101) & 7) === 0 ? '#7c5030' : '#643c22';
         });
-        // the shade a pillar or a crate throws on the floor below it
-        ART.shade = tile(x => { x.fillStyle = 'rgba(0,40,40,.35)'; x.fillRect(0, 0, 16, 4); });
-        // a pillar: a raised grey button, the oldest thing on the desktop
-        ART.pillar = tile(x => {
-            px(x, '#c0c0c0', 0, 0, 16, 16);
-            px(x, '#ffffff', 0, 0, 15, 1); px(x, '#ffffff', 0, 0, 1, 15);
-            px(x, '#dfdfdf', 1, 1, 13, 1); px(x, '#dfdfdf', 1, 1, 1, 13);
-            px(x, '#808080', 1, 14, 14, 1); px(x, '#808080', 14, 1, 1, 14);
-            px(x, '#000000', 0, 15, 16, 1); px(x, '#000000', 15, 0, 1, 16);
-            px(x, '#a0a0a0', 5, 5, 6, 6); px(x, '#808080', 6, 10, 5, 1); px(x, '#808080', 10, 6, 1, 5); px(x, '#e8e8e8', 5, 5, 5, 1); px(x, '#e8e8e8', 5, 5, 1, 5);
+        // a gear post: a brass gear, axle and all, set in the felt
+        ART.pillar = pix(16, 16, (i, j) => {
+            const dx = i - 7.5, dy = j - 7.5, r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+            const R = Math.cos(a * 8) > 0.1 ? 7.6 : 6.1;
+            if (r > R) return r < R + 1.3 && dx + dy > 1.5 ? '#1c4628' : felt(i, j, 3);
+            if (r < 1.3) return '#2a1c08';
+            if (r < 2.4) return dx + dy < 0 ? '#fff0b0' : '#b08430';
+            if (r > 3.3 && r < 4.1) return '#946a20';
+            if (r > R - 0.95) return dx + dy < 0 ? '#ffeaa8' : '#6a4612';
+            const l = -(dx + dy) / (r + 0.01);
+            return l > 0.55 ? '#f4d47c' : l > -0.35 ? '#d6aa44' : '#aa7c28';
         });
-        // the border: the same, darker
-        ART.wall = tile(x => {
-            px(x, '#7c7c7c', 0, 0, 16, 16);
-            px(x, '#a8a8a8', 0, 0, 15, 1); px(x, '#a8a8a8', 0, 0, 1, 15);
-            px(x, '#404040', 0, 15, 16, 1); px(x, '#404040', 15, 0, 1, 16);
-            px(x, '#6a6a6a', 3, 3, 1, 1); px(x, '#6a6a6a', 11, 4, 1, 1); px(x, '#6a6a6a', 6, 11, 1, 1);
+        // what breaks: thread spools and matchboxes, a few of each
+        const spool = thread => pix(16, 16, (i, j) => {
+            const corner = (i === 0 || i === 15) && (j === 0 || j === 2 || j === 13 || j === 15);
+            if (corner) return null;
+            if (j <= 1) return j === 1 && (i === 7 || i === 8) ? '#4a2c10' : i < 5 ? '#f4cc8c' : '#e2b072';
+            if (j === 2) return '#9a6430';
+            if (j >= 13) return j === 15 ? '#4a2a10' : j === 13 ? '#d49a58' : '#b07a40';
+            if (i < 2 || i > 13) return null;
+            if (i === 2) return '#ffffff';
+            if (i === 13) return '#2a1810';
+            const base = rgb(thread), d = (j & 1) ? 0 : 26, e = i > 10 ? 34 : 0;
+            return '#' + base.map(v => max(0, min(255, v - d - e)).toString(16).padStart(2, '0')).join('');
         });
-        // a crate: planks and a cross brace
-        const crate = burn => tile(x => {
-            const wood = burn ? '#d06018' : '#b87830', hi = burn ? '#ffb040' : '#e0a858', lo = burn ? '#702008' : '#6a3c10', mid = burn ? '#a04010' : '#9a6020';
-            px(x, wood, 1, 1, 14, 14);
-            px(x, hi, 1, 1, 14, 1); px(x, hi, 1, 1, 1, 14);
-            px(x, lo, 1, 14, 14, 1); px(x, lo, 14, 1, 1, 14);
-            px(x, mid, 2, 5, 12, 1); px(x, mid, 2, 10, 12, 1);
-            for (let k = 0; k < 10; k++) { px(x, lo, 3 + k, 3 + k, 2, 1); }
-            px(x, '#3a2008', 0, 0, 16, 1); px(x, '#3a2008', 0, 15, 16, 1); px(x, '#3a2008', 0, 0, 1, 16); px(x, '#3a2008', 15, 0, 1, 16);
-            px(x, hi, 3, 3, 1, 1); px(x, hi, 12, 3, 1, 1); px(x, hi, 3, 12, 1, 1); px(x, hi, 12, 12, 1, 1);
+        const matchbox = (label, mark) => pix(16, 16, (i, j) => {
+            if (j < 2 || i < 1 || i > 14) return null;
+            if (j === 2) return i > 9 && i < 14 && (i & 1) ? '#c82818' : null;     // match heads
+            if (j === 3) return i > 9 && i < 14 && (i & 1) ? '#f0dca0' : (i > 1 && i < 14 ? '#3a2008' : null);
+            if (i === 1 || i === 14 || j === 15) return '#3a2008';
+            if (j >= 11) return (i + j) % 3 === 0 ? '#5a3418' : '#8a5a2a';          // the striker
+            if (j === 10) return '#b89868';
+            if (j >= 5 && j <= 8) return (i === 7 || i === 8) && (j === 6 || j === 7) ? mark : label;
+            return i === 2 || j === 4 ? '#fff6e0' : '#efe2c0';
         });
-        ART.crate = crate(false); ART.burn = crate(true);
-        // a block of sudden death: a dark bevelled slab with rivets
-        ART.block = tile(x => {
-            px(x, '#303848', 0, 0, 16, 16);
-            px(x, '#5a6478', 0, 0, 15, 1); px(x, '#5a6478', 0, 0, 1, 15);
-            px(x, '#101418', 0, 15, 16, 1); px(x, '#101418', 15, 0, 1, 16);
-            [[3, 3], [12, 3], [3, 12], [12, 12]].forEach(([a, b]) => { px(x, '#8890a0', a, b, 1, 1); px(x, '#101418', a + 1, b + 1, 1, 1); });
-            px(x, '#c0a000', 2, 7, 12, 2); px(x, '#303848', 4, 7, 2, 2); px(x, '#303848', 8, 7, 2, 2); px(x, '#303848', 12, 7, 1, 2);
+        ART.crates = [spool('#d0384a'), matchbox('#2a58a8', '#ffd040'), spool('#3c72d8'), spool('#eadcb0'), matchbox('#c83028', '#ffffff'), spool('#8a4ac8')];
+        ART.burns = ART.crates.map(c0 => tile(x => {
+            x.drawImage(c0, 0, 0);
+            x.globalCompositeOperation = 'source-atop';
+            x.fillStyle = 'rgba(255,110,20,.55)'; x.fillRect(0, 0, 16, 16);
+            x.fillStyle = 'rgba(30,10,0,.6)';
+            for (let k = 0; k < 9; k++) { const h = hh(k * 977); x.fillRect(h % 15, (h >> 5) % 15, 2, 1); }
+        }));
+        ART.crate = ART.crates[0]; ART.burn = ART.burns[0];
+        // a block of sudden death: an iron bench weight with a brass handle
+        ART.block = pix(16, 16, (i, j) => {
+            if (i === 0 || j === 0) return '#6a7280';
+            if (i === 15 || j === 15) return '#101418';
+            if (j >= 3 && j <= 5 && i >= 5 && i <= 10 && !(j > 3 && i > 5 && i < 10)) return j === 3 ? '#f4d47c' : '#a87a28';
+            if ((i === 3 || i === 12) && (j === 3 || j === 12)) return '#9aa2b0';
+            return (hh(i * 7 + j * 131) & 7) === 0 ? '#3a4250' : '#2c323e';
         });
-        // the power-ups: a little raised button each, with a picture on it
-        const item = (bg, f) => tile(x => {
-            px(x, bg, 2, 2, 12, 12);
-            px(x, '#ffffff', 1, 1, 13, 1); px(x, '#ffffff', 1, 1, 1, 13);
-            px(x, '#000000', 1, 14, 14, 1); px(x, '#000000', 14, 1, 1, 14);
-            px(x, '#808080', 2, 13, 12, 1); px(x, '#808080', 13, 2, 1, 12);
-            f(x);
-        });
+        // the power-ups: a brass-rimmed token each, a picture on cream
+        const token = draw => {
+            const c = pix(16, 16, (i, j) => {
+                const dx = i - 7.5, dy = j - 7.5, r = Math.hypot(dx, dy);
+                if (r > 7) return null;
+                if (r > 5.6) return dx + dy < 0 ? '#ffe6a0' : '#9a6a1c';
+                return '#f8f0dc';
+            });
+            draw(c.getContext('2d'));
+            return c;
+        };
+        const tinyBomb = (x, a, b) => {
+            px(x, '#3a2408', a + 1, b, 3, 5); px(x, '#3a2408', a, b + 1, 5, 3);
+            px(x, '#d6a440', a + 1, b + 1, 3, 3); px(x, '#fff0b0', a + 1, b + 1, 1, 1);
+        };
         ART.items = [null,
-            item('#ffff80', x => { // a bomb
-                px(x, '#000', 5, 6, 6, 6); px(x, '#000', 4, 7, 8, 4); px(x, '#000', 6, 5, 4, 8);
-                px(x, '#808080', 6, 7, 2, 1); px(x, '#806030', 9, 4, 1, 2); px(x, '#ff4000', 10, 3, 1, 1);
+            token(x => { // one more bomb: a brass bomb and its fuse
+                tinyBomb(x, 5, 6); px(x, '#6a5a48', 9, 5, 1, 1); px(x, '#6a5a48', 10, 4, 1, 1);
+                px(x, '#ffcc30', 11, 3, 1, 1); px(x, '#ff6a10', 11, 4, 1, 1); px(x, '#ffcc30', 12, 4, 1, 1);
             }),
-            item('#ffff80', x => { // fire
-                px(x, '#e02000', 6, 4, 4, 9); px(x, '#e02000', 5, 7, 6, 6); px(x, '#e02000', 8, 3, 1, 1);
-                px(x, '#ffa000', 6, 8, 4, 5); px(x, '#ffff60', 7, 10, 2, 3);
+            token(x => { // more fire: a spark, eight points
+                px(x, '#ff6a10', 7, 3, 2, 10); px(x, '#ff6a10', 3, 7, 10, 2);
+                px(x, '#ffb020', 5, 5, 2, 2); px(x, '#ffb020', 9, 5, 2, 2); px(x, '#ffb020', 5, 9, 2, 2); px(x, '#ffb020', 9, 9, 2, 2);
+                px(x, '#fff6c0', 6, 6, 4, 4);
             }),
-            item('#ffff80', x => { // boots
-                px(x, '#2050c0', 5, 4, 4, 6); px(x, '#2050c0', 5, 9, 7, 3); px(x, '#ffffff', 5, 12, 7, 1); px(x, '#80a0ff', 6, 5, 2, 1);
-                px(x, '#808080', 2, 6, 2, 1); px(x, '#808080', 1, 9, 3, 1);
+            token(x => { // a faster spring: a coil
+                for (let k = 0; k < 4; k++) { px(x, '#6a7a88', 4, 4 + k * 2, 8, 1); px(x, '#c8d4e0', 5, 5 + k * 2, 6, 1); }
+                px(x, '#3a2408', 4, 12, 8, 1);
             }),
-            item('#80ff80', x => { // the kick: a boot and a bomb
-                px(x, '#804000', 3, 5, 3, 5); px(x, '#804000', 3, 9, 6, 3); px(x, '#000', 9, 6, 4, 4); px(x, '#000', 10, 5, 2, 6); px(x, '#000', 8, 7, 6, 2);
+            token(x => { // the kick: a beetle's leg and a rolling bomb
+                px(x, '#1a1410', 3, 5, 1, 4); px(x, '#1a1410', 4, 8, 3, 1); px(x, '#1a1410', 6, 7, 1, 1);
+                tinyBomb(x, 8, 6); px(x, '#8a8070', 6, 10, 2, 1); px(x, '#8a8070', 5, 12, 3, 1);
             }),
-            item('#80ffff', x => { // the remote: a box with an aerial
-                px(x, '#404040', 4, 7, 8, 6); px(x, '#c00000', 6, 9, 2, 2); px(x, '#00a000', 9, 9, 2, 2);
-                px(x, '#000', 10, 3, 1, 4); px(x, '#ff0000', 10, 2, 1, 1);
+            token(x => { // the remote: a pocket watch, you say when
+                px(x, '#9a6a1c', 5, 4, 6, 8); px(x, '#9a6a1c', 4, 5, 8, 6); px(x, '#fffaf0', 5, 5, 6, 6);
+                px(x, '#c8a040', 7, 2, 2, 2); px(x, '#c01818', 7, 6, 1, 3); px(x, '#1a1410', 8, 8, 2, 1);
             })
         ];
     }
-    // a player: a helmet in their colour with the site's power button on it
+    // a player: a clockwork beetle. Each seat has its own shell and pattern:
+    // red with spots, blue with gold stripes, teal with bands, violet with a rim
     const SPR = {};
-    function bomberSprite(ci, dir, step, dead) {
-        const key = ci + ':' + dir + ':' + step + ':' + (dead ? 1 : 0);
+    const BUG = '#1a1410';
+    // pose: 0 walking, 1 hit, 2 on its back, 3 won (wings out)
+    function bugSprite(ci, dir, step, pose, turn) {
+        const key = ci + ':' + dir + ':' + step + ':' + pose + ':' + turn;
         if (SPR[key]) return SPR[key];
         const col = COLORS[ci % 4];
-        const c = canvas(16, 20), x = c.getContext('2d');
-        const skin = '#ffd0a0', dark = '#000000';
-        const body = col.css, sh = col.dark, hi = col.light;
-        // feet
-        const lf = step === 1 ? -1 : 0, rf = step === 2 ? -1 : 0;
-        px(x, '#402010', 4, 17 + lf, 3, 2); px(x, '#402010', 9, 17 + rf, 3, 2);
-        px(x, dark, 4, 19, 3, 1); px(x, dark, 9, 19, 3, 1);
-        // body
-        px(x, dark, 4, 11, 8, 7);
-        px(x, body, 5, 11, 6, 6); px(x, sh, 5, 16, 6, 1); px(x, hi, 5, 11, 1, 4);
-        px(x, '#202020', 5, 14, 6, 1);
-        // hands
-        const ha = step === 1 ? 1 : step === 2 ? -1 : 0;
-        px(x, skin, 2, 12 + ha, 2, 2); px(x, skin, 12, 12 - ha, 2, 2);
-        // head: the helmet
-        px(x, dark, 2, 1, 12, 11); px(x, dark, 3, 0, 10, 1);
-        px(x, body, 3, 1, 10, 10); px(x, hi, 4, 1, 6, 1); px(x, hi, 3, 2, 1, 5); px(x, sh, 3, 10, 10, 1); px(x, sh, 12, 3, 1, 7);
-        if (dir === 3) {
-            // from behind: the power button on the back of the helmet
-            px(x, '#ffd000', 7, 3, 2, 1); px(x, '#ffd000', 6, 4, 1, 3); px(x, '#ffd000', 9, 4, 1, 3); px(x, '#ffd000', 7, 7, 2, 1); px(x, sh, 7, 4, 2, 1); px(x, '#ffd000', 7, 2, 2, 3);
-        } else {
-            // the visor
-            const fx = dir === 0 ? 6 : dir === 2 ? 3 : 4;
-            px(x, skin, fx, 4, 7, 5);
-            px(x, '#000', fx, 4, 7, 1);
-            if (dead) { px(x, '#000', fx + 1, 6, 1, 1); px(x, '#000', fx + 2, 5, 1, 1); px(x, '#000', fx + 2, 7, 1, 1); px(x, '#000', fx + 4, 5, 1, 1); px(x, '#000', fx + 4, 7, 1, 1); px(x, '#000', fx + 5, 6, 1, 1); }
-            else if (dir === 1) { px(x, '#000', fx + 1, 5, 1, 2); px(x, '#000', fx + 5, 5, 1, 2); px(x, '#e08070', fx + 2, 8, 3, 1); }
-            else if (dir === 0) { px(x, '#000', fx + 4, 5, 1, 2); px(x, '#000', fx + 6, 5, 1, 2); }
-            else { px(x, '#000', fx, 5, 1, 2); px(x, '#000', fx + 2, 5, 1, 2); }
-            // the knob on top
-            px(x, '#ffd000', 7, 0, 2, 1);
+        const seg = (u, v, u1, v1, u2, v2) => {
+            const du = u2 - u1, dv = v2 - v1, L = du * du + dv * dv;
+            const t = max(0, min(1, ((u - u1) * du + (v - v1) * dv) / L));
+            return Math.hypot(u - u1 - du * t, v - v1 - dv * t);
+        };
+        // legs: three a side; the walk moves a tripod at a time, so they tick
+        const legs = [];
+        for (const side of [-1, 1]) {
+            [[2.2, 1.6], [-0.4, 0.2], [-3.0, -1.4]].forEach(([u0, lean], k) => {
+                const tri = ((k & 1) === 0) === (side < 0);
+                const g = pose === 1 ? 0 : step === 0 ? 0 : (tri === (step === 1) ? 1.2 : -1.2);
+                const reach = pose === 1 ? 7.6 : 6.6;
+                if (pose === 2) legs.push([u0, side * 2.5, u0 + lean * 0.4 + (step ? g * 0.6 : 0), side * (4.8 + (k === 1 ? 0.6 : 0))]);
+                else legs.push([u0, side * 3.5, u0 + lean + g, side * reach]);
+            });
         }
+        const c = pix(20, 20, (i, j) => {
+            const dx = i + 0.5 - 10, dy = j + 0.5 - 11;
+            const u = dir === 0 ? dx : dir === 1 ? dy : dir === 2 ? -dx : -dy;
+            const v = dir === 0 ? dy : dir === 1 ? -dx : dir === 2 ? -dy : dx;
+            // the wind-up key at the back: a shaft and a bow that turns
+            const bw = turn ? 0.55 : 1;
+            if (abs(v) < 0.6 && u < -5.2 && u > -7.6) return '#a87a28';
+            const kb = Math.hypot((u + 8.6) * 1.1, (abs(v) - 1.5 * bw) / bw);
+            if (kb < 1.45 * (turn ? 0.8 : 1) && kb > 0.45) return dx + dy < 0 ? '#ffe090' : '#c8962e';
+            const e = ((u + 1) / 5.2) ** 2 + (v / 4.6) ** 2;
+            const head = ((u - 5.6) / 1.7) ** 2 + (v / 2.4) ** 2;
+            const thorax = ((u - 3.6) / 1.7) ** 2 + (v / 3.4) ** 2;
+            if (pose === 2) {
+                // on its back: the belly, legs in the air, crossed-out eyes
+                if (e <= 1) return e > 0.8 ? col.dark : (floor(u + 9) % 2 ? '#5a3a26' : '#6e4a30');
+                if (head <= 1) return abs(v) > 0.6 && abs(v) < 1.6 && abs(u - 6) < 0.8 ? '#ffffff' : BUG;
+                if (thorax <= 1) return '#3a2618';
+                for (const L of legs) if (seg(u, v, L[0], L[1], L[2], L[3]) < 0.55) return BUG;
+                return null;
+            }
+            if (pose === 3 && e <= 1.45 && abs(v) > 1 && u < 1.5) {
+                // won: the shell lifts and the wings come out
+                const w = ((u + 2.6) / 4.6) ** 2 + ((abs(v) - 4.2) / 2.6) ** 2;
+                if (w <= 1 && e > 0.6) return w > 0.75 ? '#8ab4c8' : '#d8eef8';
+            }
+            if (e <= 1) {
+                if (pose === 1) return e > 0.8 ? '#ffb0a0' : '#ffffff';
+                if (pose === 3 && abs(v) < 1.1) return '#3a2a20';
+                if (e > 0.86) return BUG;
+                if (e > 0.66 && dx + dy > 1) return col.dark;
+                if (abs(v) < 0.5 && u < 3) return BUG;                                  // where the shell parts
+                if (dx + dy < -4.5 && e > 0.25 && e < 0.62) return col.light;           // the shine
+                const p = ci % 4;
+                if (p === 0) { for (const [su, sv] of [[1.6, 2.1], [-1.4, 2.6], [-4, 1.6]]) if (Math.hypot(u - su, abs(v) - sv) < 1.05) return BUG; }
+                else if (p === 1) { if (abs(v) > 1.7 && abs(v) < 2.8) return '#f0d050'; }
+                else if (p === 2) { if (floor((u + 9) / 2.2) % 2 === 0 && abs(v) > 0.5) return col.dark; }
+                else if (e > 0.5) return '#f6e6ff';
+                return col.css;
+            }
+            if (thorax <= 1) return thorax > 0.6 && dx + dy > 0 ? '#0e0a08' : '#2e2620';
+            if (head <= 1) {
+                // eyes, front and to each side, looking the way it walks
+                const eu = u - 6.2, ev = abs(v) - 1.25;
+                if (Math.hypot(eu, ev) < 0.75) return pose === 1 ? BUG : (eu > 0.1 ? BUG : '#ffffff');
+                return BUG;
+            }
+            for (const L of legs) if (seg(u, v, L[0], L[1], L[2], L[3]) < 0.55) return BUG;
+            return null;
+        });
         SPR[key] = c;
         return c;
     }
@@ -325,7 +417,7 @@
         buildArt();
         if (winRef && winRef.win && document.getElementById(winRef.win.id)) return winRef;
         const vw = typeof viewportWidth === 'function' ? viewportWidth() : 1000;
-        winRef = createAppWindow('bombz 98', { icon: 'power_settings_new', width: min(720, vw - 20) });
+        winRef = createAppWindow('bombz 98', { icon: 'bug_report', width: min(720, vw - 20) });
         winRef.body.classList.add('bz-body');
         if (document.documentElement.clientHeight < 700) winRef.win.style.top = '0px';
         else if (document.documentElement.clientHeight < 900) winRef.win.style.top = '20px';
@@ -769,7 +861,7 @@
             x.translate(round((Math.random() - 0.5) * m), round((Math.random() - 0.5) * m));
         }
         const t = (g ? g.t : 0) || performance.now() / 1000;
-        // the arena
+        // the bench: felt, gear posts, spools and matchboxes
         for (let y = 0; y < S.H; y++) for (let c0 = 0; c0 < S.W; c0++) {
             const c = S.idx(c0, y), v = s.grid[c], X = c0 * TS, Y = y * TS;
             const edge = c0 === 0 || y === 0 || c0 === S.W - 1 || y === S.H - 1;
@@ -777,45 +869,77 @@
             else if (v === S.BLOCK) x.drawImage(ART.block, X, Y);
             else {
                 x.drawImage(ART.floor, X, Y);
+                // the stitching round the edge of the mat
+                x.fillStyle = '#9cc890';
+                if (c0 === 1) for (let k = 1; k < 16; k += 4) x.fillRect(X + 2, Y + k, 1, 2);
+                if (c0 === S.W - 2) for (let k = 1; k < 16; k += 4) x.fillRect(X + 13, Y + k, 1, 2);
+                if (y === 1) for (let k = 1; k < 16; k += 4) x.fillRect(X + k, Y + 2, 2, 1);
+                if (y === S.H - 2) for (let k = 1; k < 16; k += 4) x.fillRect(X + k, Y + 13, 2, 1);
                 const up = s.grid[c - S.W];
                 if (up === S.PILLAR || up === S.CRATE || up === S.BLOCK) x.drawImage(ART.shade, X, Y);
-                if (v === S.CRATE) x.drawImage(ART.crate, X, Y);
-                else if (v === S.BURNING) { x.drawImage(ART.burn, X, Y); x.globalAlpha = min(1, s.flames[c] / S.FLAME); x.fillStyle = (floor(t * 20) & 1) ? '#ffe060' : '#ff8000'; x.fillRect(X + 3, Y + 3, 10, 10); x.globalAlpha = 1; }
+                const look = hh(c * 2654435761) % ART.crates.length;
+                if (v === S.CRATE) x.drawImage(ART.crates[look], X, Y);
+                else if (v === S.BURNING) {
+                    x.drawImage(ART.burns[look], X, Y);
+                    const k = min(1, s.flames[c] / S.FLAME);
+                    x.globalAlpha = k;
+                    for (let n = 0; n < 5; n++) {
+                        const h = hh(c * 53 + n * 11 + floor(t * 18));
+                        x.fillStyle = n & 1 ? '#ffe070' : '#ff7a18';
+                        x.fillRect(X + 2 + h % 12, Y + 1 + (h >> 6) % 13, 1 + (h >> 12 & 1), 1);
+                    }
+                    x.globalAlpha = 1;
+                }
                 else if (s.items[c]) {
                     const bob = (floor(t * 4) & 1) ? 0 : -1;
                     x.drawImage(ART.items[s.items[c]], X, Y + bob);
                 }
             }
         }
-        // the bombs: a black ball that swells as the fuse burns down
+        // the bombs: round brass, a spark crawling down the fuse, swelling as it goes
         for (const b of s.bombs) {
             let bx = S.cellX(b.c) * TS + 8, by = S.cellY(b.c) * TS + 8;
             if (b.slide >= 0 && b.pc !== b.c && g && g.isHost) { const f = 1 - min(1, (b.st + (g.acc / DT)) / S.SLIDE_T); bx -= S.DX[b.slide] * TS * f; by -= S.DY[b.slide] * TS * f; }
             const fast = b.fuse < 25 ? 18 : 8;
-            const r = 5.5 + (sin(t * fast) > 0 ? 1 : 0);
-            x.fillStyle = '#000';
-            x.beginPath(); x.arc(round(bx), round(by + 1), r, 0, PI * 2); x.fill();
-            x.fillStyle = b.remote ? '#c01818' : '#303040';
-            x.beginPath(); x.arc(round(bx), round(by + 1), r - 1.5, 0, PI * 2); x.fill();
-            x.fillStyle = '#fff'; x.fillRect(round(bx) - 3, round(by) - 2, 2, 2);
-            x.fillStyle = '#a07030'; x.fillRect(round(bx) + 2, round(by) - r - 1, 1, 3);
-            if (b.remote) { x.fillStyle = '#000'; x.fillRect(round(bx) - 1, round(by) - r - 3, 1, 4); x.fillStyle = (floor(t * 6) & 1) ? '#ff0000' : '#ffff00'; x.fillRect(round(bx) - 1, round(by) - r - 4, 1, 1); }
-            else { x.fillStyle = (floor(t * 16) & 1) ? '#ffff60' : '#ff4000'; x.fillRect(round(bx) + 2, round(by) - r - 2, 2, 2); }
+            const r = 5 + (sin(t * fast) > 0 ? 1 : 0);
+            const X = round(bx), Y = round(by + 1);
+            x.fillStyle = 'rgba(0,30,10,.4)'; x.fillRect(X - r + 1, Y + r - 1, r * 2 - 1, 2);
+            x.fillStyle = '#3a2408';
+            x.beginPath(); x.arc(X, Y, r, 0, PI * 2); x.fill();
+            x.fillStyle = '#b88628';
+            x.beginPath(); x.arc(X, Y, r - 1, 0, PI * 2); x.fill();
+            x.fillStyle = '#e0b448';
+            x.beginPath(); x.arc(X - 1, Y - 1, r - 2.5, 0, PI * 2); x.fill();
+            x.fillStyle = '#7a5418'; x.fillRect(X - r + 1, Y + 1, r * 2 - 2, 1);
+            x.fillStyle = '#fff4c0'; x.fillRect(X - 3, Y - 3, 2, 2);
+            if (b.remote) {
+                // the remote's bombs carry a little watch face
+                x.fillStyle = '#fffaf0'; x.fillRect(X - 1, Y - 2, 4, 4);
+                x.fillStyle = (floor(t * 4) & 1) ? '#c01818' : '#1a1410'; x.fillRect(X, Y - 1, 1, 2); x.fillRect(X + 1, Y, 1, 1);
+            }
+            // the fuse, and its spark
+            x.fillStyle = '#5a4a3a'; x.fillRect(X + 1, Y - r - 1, 1, 2); x.fillRect(X + 2, Y - r - 2, 1, 1);
+            const fx = X + 3, fy = Y - r - 3;
+            for (let n = 0; n < 4; n++) {
+                const h = hh(b.c * 17 + n * 5 + floor(t * 20));
+                x.fillStyle = n === 0 ? '#ffffff' : n & 1 ? '#ffd040' : '#ff7010';
+                x.fillRect(fx + (h % 5) - 2, fy + ((h >> 4) % 4) - 2, 1, 1);
+            }
+            x.fillStyle = '#fff6c0'; x.fillRect(fx, fy, 1, 1);
         }
-        // the flames: a cross of fire, joined up cell to cell
+        // the blasts: jets of hot sparks along the cross, then smoke
         for (let c = 0; c < S.N; c++) {
             const left = s.flames[c];
             if (!left) continue;
             const sh = s.fshape[c], X = S.cellX(c) * TS, Y = S.cellY(c) * TS;
-            const k = left / S.FLAME, w = k > 0.6 ? 6 : k > 0.3 ? 5 : 3;
+            const k = left / S.FLAME, w = k > 0.6 ? 5 : k > 0.3 ? 4 : 3;
             const sides = [];
             for (let d = 0; d < 4; d++) {
                 const n = c + S.DX[d] + S.DY[d] * S.W;
                 if ((sh & (1 << d)) || ((sh & 16) && s.flames[n] && (s.fshape[n] & (1 << ((d + 2) & 3))))) sides.push(d);
             }
-            const band = (wd, col) => {
+            const band = (h, col) => {
                 x.fillStyle = col;
-                const h = wd;
                 x.fillRect(X + 8 - h, Y + 8 - h, h * 2, h * 2);
                 for (const d of sides) {
                     if (d === 0) x.fillRect(X + 8, Y + 8 - h, 8, h * 2);
@@ -824,33 +948,56 @@
                     if (d === 3) x.fillRect(X + 8 - h, Y, h * 2, 8);
                 }
             };
-            band(w + 1, '#e02000');
-            band(w, '#ff9000');
-            band(max(1, w - 2), (floor(t * 20 + c) & 1) ? '#ffff80' : '#ffffff');
+            if (k > 0.3) {
+                band(w + 1, 'rgba(255,96,24,.45)');
+                band(w - 1, 'rgba(255,190,70,.85)');
+                band(1, (floor(t * 20 + c) & 1) ? '#fffbe0' : '#ffe890');
+            }
+            // the smoke rolls in as the sparks die
+            if (k < 0.55) {
+                const a = min(0.75, (0.55 - k) * 2.2), puff = 3 + round((0.55 - k) * 8);
+                x.fillStyle = 'rgba(88,84,80,' + a.toFixed(2) + ')';
+                const h = hh(c * 29);
+                x.fillRect(X + 8 - puff + (h & 3) - 1, Y + 8 - puff - round((0.55 - k) * 6), puff * 2, puff * 2 - 1);
+                x.fillStyle = 'rgba(150,146,140,' + (a * 0.7).toFixed(2) + ')';
+                x.fillRect(X + 8 - puff + 2, Y + 8 - puff - round((0.55 - k) * 6), puff, 2);
+            }
+            // the sparks themselves, thrown along the arms
+            const nsp = k > 0.3 ? 6 : 2;
+            for (let n = 0; n < nsp; n++) {
+                const h = hh(c * 131 + n * 37 + floor(t * 24));
+                const d = sides.length ? sides[h % sides.length] : -1, along = (h >> 3) % 9, off = ((h >> 8) % (w * 2 + 3)) - w - 1;
+                const sx = X + 8 + (d === 0 ? along : d === 2 ? -along : off), sy = Y + 8 + (d === 1 ? along : d === 3 ? -along : d < 0 ? ((h >> 12) % 9) - 4 : off);
+                x.fillStyle = n % 3 === 0 ? '#ffffff' : n % 3 === 1 ? '#ffd040' : '#ff6a10';
+                x.fillRect(sx, sy, 1, 1);
+            }
         }
-        // the players, top to bottom so the nearer one stands in front
+        // the beetles, top to bottom so the nearer one stands in front
         const order = s.players.map((p, i) => i).sort((a2, b2) => pos[a2].y - pos[b2].y);
         for (const i of order) {
             const p = s.players[i], v = pos[i];
             let alive = p.alive;
             if (g && !g.isHost && i === g.me && g.pred && p.alive) alive = true;
             const gone = !alive ? (s.tick - p.deadT) / S.TICK : 0;
-            if (!alive && gone > 1.2) continue;
+            if (!alive && gone > 1.4) continue;
             const dir = g && !g.isHost && i === g.me && g.pred && g.pred.dir !== undefined ? g.pred.dir : p.dir;
             const moving = g && !g.isHost && i === g.me && g.pred ? g.pred.moving : p.moving;
-            const step = moving && alive ? [0, 1, 0, 2][floor(t * 8) & 3] : 0;
-            const spr = bomberSprite(i, dir, step, !alive);
-            const X = round(v.x * K) - 8, Y = round(v.y * K) - 15;
+            const step = moving && alive ? [0, 1, 0, 2][floor(t * 10) & 3] : !alive && gone > 0.3 ? [1, 2][floor(t * 8) & 1] : 0;
+            const won = alive && s.phase !== 'play' && s.phase !== 'count' && s.lastWinner === i;
+            const pose = !alive ? (gone < 0.3 ? 1 : 2) : won ? 3 : 0;
+            const turn = floor(t * (moving || won ? 8 : 2)) & 1;
+            const spr = bugSprite(i, dir, step, pose, turn);
+            const X = round(v.x * K) - 10, Y = round(v.y * K) - 13 - (won && (floor(t * 4) & 1) ? 1 : 0);
             if (!alive) {
-                x.globalAlpha = max(0, 1 - gone / 1.2);
-                x.drawImage(spr, X, Y - round(gone * 8));
+                x.globalAlpha = max(0, 1 - max(0, gone - 0.5) / 0.9);
+                x.drawImage(spr, X, Y - (gone < 0.3 ? round(gone * 10) : 0));
                 x.globalAlpha = 1;
             } else {
-                x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(X + 3, Y + 18, 10, 2);
+                x.fillStyle = 'rgba(0,30,10,.35)'; x.fillRect(X + 5, Y + 17, 10, 2);
                 x.drawImage(spr, X, Y);
                 if (g && i === g.me && (s.phase === 'count' || (s.phase === 'play' && s.roundT < 45))) {
                     // which one is me, for the first moment of a round
-                    x.fillStyle = '#ffff00'; x.fillRect(X + 6, Y - 5, 4, 2); x.fillRect(X + 7, Y - 3, 2, 2);
+                    x.fillStyle = '#ffff00'; x.fillRect(X + 8, Y - 4, 4, 2); x.fillRect(X + 9, Y - 2, 2, 2);
                 }
             }
         }
@@ -1136,8 +1283,8 @@
         const p = prefs(), m = loadStats();
         const sel = (k, vals, cur) => `<select data-k="${k}">${vals.map(v => `<option value="${esc(v[0])}" ${String(v[0]) === String(cur) ? 'selected' : ''}>${esc(v[1])}</option>`).join('')}</select>`;
         return `<div class="bz-dlg" role="dialog" aria-label="bombz 98"><div class="bz-cap">bombz 98</div><div class="bz-in">
-            <div class="bz-logo">BOMBZ<span>98</span></div>
-            <div class="bz-sub">a maze of crates and up to four people with bombs. blow the crates up for fire, bombs, boots, the kick and the remote, and blow everybody else up. the last one standing takes the round.</div>
+            <div class="bz-logo"><canvas data-bug="0" width="20" height="20"></canvas><div>BOMBZ<span>98</span></div><canvas data-bug="2" width="20" height="20"></canvas></div>
+            <div class="bz-sub">four wind-up beetles loose on a watchmaker's bench, with brass bombs. blow the spools and matchboxes apart for sparks, bombs, springs, the kick and the remote, and blow everybody else over. the last beetle on its feet takes the round.</div>
             <div class="bz-grp">
                 <label>bots ${sel('bots', [[1, '1 bot'], [2, '2 bots'], [3, '3 bots']], p.bots)}</label>
                 <label>how good ${sel('level', [['easy', 'easy'], ['normal', 'normal'], ['hard', 'hard'], ['mixed', 'a mix']], p.level)}</label>
@@ -1152,6 +1299,10 @@
         </div></div>`;
     }
     function bindMenu(o) {
+        o.querySelectorAll('canvas[data-bug]').forEach(c => {
+            const i = +c.dataset.bug, x = c.getContext('2d');
+            x.drawImage(bugSprite(i, i ? 2 : 0, 1, 0, 0), 0, 0);
+        });
         o.querySelectorAll('select[data-k]').forEach(sel => {
             sel.onchange = () => {
                 const k = sel.dataset.k, v = sel.value;
@@ -1217,7 +1368,7 @@
         render();
     }
     window.startBombz = openMenu;
-    // the lobby's picture of a player: their bomber, in their seat's colour
+    // the lobby's picture of a player: their beetle, in their seat's shell
     function paintAvatar(cnv) {
         buildArt();
         const c = cnv.getContext('2d'), w = cnv.width, h = cnv.height;
@@ -1225,8 +1376,8 @@
         const i = s ? max(0, s.players.findIndex(p => p.id === cnv.dataset.pid)) : 0;
         c.imageSmoothingEnabled = false;
         for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 16) c.drawImage(ART.floor, x, y);
-        const k = max(1, floor(min(w / 16, h / 20) * 0.8));
-        c.drawImage(bomberSprite(i % 4, 1, 0, false), floor((w - 16 * k) / 2), floor((h - 20 * k) / 2), 16 * k, 20 * k);
+        const k = max(1, floor(min(w / 20, h / 20) * 0.9));
+        c.drawImage(bugSprite(i % 4, 1, 0, 0, 0), floor((w - 20 * k) / 2), floor((h - 20 * k) / 2), 20 * k, 20 * k);
     }
     if (window.Netplay) {
         Netplay.registerGame({
