@@ -337,6 +337,20 @@ jobs:
                   kill -0 "$site_pid"
                   SITE_URL=http://localhost:8097/index.html node .github/scripts/browser-mobile.mjs
 
+            # the same, as an iPhone in Safari's engine: most phones that
+            # visit are iPhones, and webkit is not chromium. In the lightest
+            # lane, so the slowest one does not grow
+            - name: Open it all on an iphone (webkit)
+              if: matrix.group == 'worlds'
+              run: |
+                  npx playwright install --with-deps webkit
+                  python3 -m http.server 8106 &
+                  site_pid=$!
+                  trap 'kill "$site_pid" 2>/dev/null || true' EXIT
+                  sleep 2
+                  kill -0 "$site_pid"
+                  BROWSER=webkit SITE_URL=http://localhost:8106/index.html node .github/scripts/browser-mobile.mjs
+
             # and the RPG, which is all DOM and two canvases: roll a
             # character, sail, fight, forge and put a line in the water
             - name: Play echoes of the tide
