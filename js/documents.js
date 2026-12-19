@@ -67,7 +67,7 @@
         ['splitz', 'splitz 98', 'sparkles', ['mrhakan98-splitz-stats', 'mrhakan98-splitz-save', 'mrhakan98-splitz-prefs']],
         ['bombz', 'bombz 98', 'bomb', ['mrhakan98-bombz-stats', 'mrhakan98-bombz-save', 'mrhakan98-bombz-prefs']],
         ['lobz', 'lobz 98', 'explosion', ['mrhakan98-lobz-stats', 'mrhakan98-lobz-save', 'mrhakan98-lobz-prefs']],
-        ['bowman', 'bowman 98', 'target', ['mrhakan98-bowman-stats', 'mrhakan98-bowman-save', 'mrhakan98-bowman-prefs']],
+        ['arrowz', 'arrowz 98', 'target', ['mrhakan98-arrowz-stats', 'mrhakan98-arrowz-save', 'mrhakan98-arrowz-prefs']],
         ['linesled', 'line sled 98', 'pen', ['mrhakan98-linesled-stats', 'mrhakan98-linesled-save', 'mrhakan98-linesled-prefs', 'mrhakan98-linesled-tracks']],
         ['chainz', 'chainz 98', 'gem', ['mrhakan98-chainz-stats', 'mrhakan98-chainz-save', 'mrhakan98-chainz-prefs']]
     ].map(([id, name, icon, keys]) => ({

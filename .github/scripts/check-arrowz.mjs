@@ -1,4 +1,4 @@
-// check-bowman.mjs - bowman 98 without a browser: the flight is deterministic
+// check-arrowz.mjs - arrowz 98 without a browser: the flight is deterministic
 // (the same numbers twice, across a JSON round trip, and pinned to a golden
 // hash so host and guest on different engines agree), the hit zones are where
 // the archer is drawn, the wind pushes the way it says, the bots hit about as
@@ -16,31 +16,31 @@ function ok(cond, what, detail) {
 }
 
 const read = f => { const p = path.join(ROOT, f); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null; };
-const sim = read('games/bowman/bowman-sim.js'), game = read('games/bowman/bowman.js');
-ok(sim !== null, 'games/bowman/bowman-sim.js exists');
-ok(game !== null, 'games/bowman/bowman.js exists');
+const sim = read('games/arrowz/arrowz-sim.js'), game = read('games/arrowz/arrowz.js');
+ok(sim !== null, 'games/arrowz/arrowz-sim.js exists');
+ok(game !== null, 'games/arrowz/arrowz.js exists');
 
 const registered = [];
 const scope = createTestScope({ window: {} });
 scope.window.Netplay = scope.Netplay = { registerGame: g => registered.push(g) };
 let loaded = true;
 try {
-    loadGameScript(sim || '', scope, 'bowman-sim.js');
-    loadGameScript(game || '', scope, 'bowman.js');
+    loadGameScript(sim || '', scope, 'arrowz-sim.js');
+    loadGameScript(game || '', scope, 'arrowz.js');
 } catch (e) { loaded = false; console.log('        ' + e.message); }
 ok(loaded, 'both scripts parse and run');
-ok(typeof scope.window.startBowman === 'function', 'window.startBowman exists');
-const g = registered.find(r => r.id === 'bowman');
-ok(g && g.name === 'bowman 98' && typeof g.start === 'function' && typeof g.startSolo === 'function', 'and the game registers with the lobby as bowman 98');
+ok(typeof scope.window.startArrowz === 'function', 'window.startArrowz exists');
+const g = registered.find(r => r.id === 'arrowz');
+ok(g && g.name === 'arrowz 98' && typeof g.start === 'function' && typeof g.startSolo === 'function', 'and the game registers with the lobby as arrowz 98');
 
 const netplay = read('games/netplay.js');
-ok(netplay.includes("id: 'bowman'") && netplay.includes("'games/bowman/bowman-sim.js', 'games/bowman/bowman.js'"), 'NP.CATALOG lists it with its scripts');
-ok(fs.existsSync(path.join(ROOT, 'join/bowman/index.html')) && fs.existsSync(path.join(ROOT, 'join/bowman/preview.jpg')), 'join/bowman/ has a page and a preview');
-const jp = read('join/bowman/preview.jpg' ) !== null ? fs.readFileSync(path.join(ROOT, 'join/bowman/preview.jpg')) : Buffer.alloc(0);
+ok(netplay.includes("id: 'arrowz'") && netplay.includes("'games/arrowz/arrowz-sim.js', 'games/arrowz/arrowz.js'"), 'NP.CATALOG lists it with its scripts');
+ok(fs.existsSync(path.join(ROOT, 'join/arrowz/index.html')) && fs.existsSync(path.join(ROOT, 'join/arrowz/preview.jpg')), 'join/arrowz/ has a page and a preview');
+const jp = read('join/arrowz/preview.jpg' ) !== null ? fs.readFileSync(path.join(ROOT, 'join/arrowz/preview.jpg')) : Buffer.alloc(0);
 ok(jp[0] === 0xFF && jp[1] === 0xD8 && jp.length > 20000, 'the preview is a real jpeg');
 
-const S = scope.window.BOWMAN_SIM;
-if (!S) { console.log('no BOWMAN_SIM; stopping'); process.exit(1); }
+const S = scope.window.ARROWZ_SIM;
+if (!S) { console.log('no ARROWZ_SIM; stopping'); process.exit(1); }
 const { FX } = S;
 
 // ---------------------------------------------------------------
@@ -81,7 +81,7 @@ ok(h1 === h2, 'the same flights twice give the same numbers');
 // Pinned: if this changes, a host and a guest on an older copy would disagree.
 // Change it only together with a version bump of the rules.
 const GOLDEN = 2239673567;
-if (process.env.BOWMAN_PRINT_HASH) console.log('flight hash', h1);
+if (process.env.ARROWZ_PRINT_HASH) console.log('flight hash', h1);
 ok(h1 === GOLDEN, 'the flights match the pinned golden hash (' + h1 + ')');
 ok(S.launch(0, 450, 1000).vx === -S.launch(1, 450, 1000).vx && S.launch(0, 450, 1000).vy === S.launch(1, 450, 1000).vy, 'the two sides launch mirror images');
 
@@ -275,5 +275,5 @@ ok(S.launch(0, 450, 1000).vx === -S.launch(1, 450, 1000).vx && S.launch(0, 450, 
     ok(JSON.stringify(S.playBots(77, ['hard', 'easy'], 5)) === JSON.stringify(S.playBots(77, ['hard', 'easy'], 5)), 'and a bot match from a seed is the same every time');
 }
 
-console.log(failures ? failures + ' of ' + checks + ' bowman checks FAILED' : checks + ' bowman checks passed');
+console.log(failures ? failures + ' of ' + checks + ' arrowz checks FAILED' : checks + ' arrowz checks passed');
 process.exit(failures ? 1 : 0);

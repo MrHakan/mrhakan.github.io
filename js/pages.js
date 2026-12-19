@@ -256,7 +256,7 @@ const SITE_MAP = [
             ['splitz 98 (fence in the sparks)', "openClassic('splitz')"],
             ['bombz 98 (last one standing)', "openClassic('bombz')"],
             ['lobz 98 (turn-based artillery)', "openClassic('lobz')"],
-            ['bowman 98 (archery duel)', "openClassic('bowman')"],
+            ['arrowz 98 (archery duel)', "openClassic('arrowz')"],
             ['line sled 98 (draw a track)', "openClassic('linesled')"],
             ['chainz 98 (match the marbles)', "openClassic('chainz')"],
             ['Messenger98 — persistent party chat', 'openMessenger98()'],

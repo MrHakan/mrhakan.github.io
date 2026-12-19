@@ -1,16 +1,16 @@
 // ===================================================================
-// bowman 98: the window, the hills on a canvas, the camera, the bow and
+// arrowz 98: the window, the islands on a canvas, the camera, the bow and
 // the wire
 //
-// bowman-sim.js is the rules, the flight and the bot; this is everything
+// arrowz-sim.js is the rules, the flight and the bot; this is everything
 // between them and a person. Solo is you against a bot (straw, yeoman or
 // tell: easy, normal, hard) over one round or best of three or five.
 // Online is one on one through the desktop lobby, host authoritative: the
-// host owns the match, a guest sends the shot it wants (bowman:shoot, with
+// host owns the match, a guest sends the shot it wants (arrowz:shoot, with
 // a running number), the host resolves it with the sim and sends the whole
-// match back (bowman:state). Both sides then fly the same arrow from the
+// match back (arrowz:state). Both sides then fly the same arrow from the
 // same numbers, so the picture agrees too. While somebody pulls the bow the
-// other side sees it (bowman:aim). A guest who leaves gets a bot; a host who
+// other side sees it (arrowz:aim). A guest who leaves gets a bot; a host who
 // leaves hands the guest a bot to finish against.
 //
 // Controls: drag back anywhere on the field (mouse or finger) and let go,
@@ -20,14 +20,16 @@
 (function () {
     'use strict';
     // loaded twice (the desktop's loader, then the lobby's): keep the first, just register it
-    if (window.BOWMAN_ENGINE) { if (BOWMAN_ENGINE.register) BOWMAN_ENGINE.register(); return; }
-    const S = window.BOWMAN_SIM;
-    if (!S) { console.warn('[bowman] the rules did not load'); return; }
+    if (window.ARROWZ_ENGINE) { if (ARROWZ_ENGINE.register) ARROWZ_ENGINE.register(); return; }
+    const S = window.ARROWZ_SIM;
+    if (!S) { console.warn('[arrowz] the rules did not load'); return; }
     const { min, max, round, floor, abs, sqrt, atan2, cos, sin, exp, random, PI } = Math;
     const FX = S.FX;
-    const PREFS_KEY = 'mrhakan98-bowman-prefs', STATS_KEY = 'mrhakan98-bowman-stats', SAVE_KEY = 'mrhakan98-bowman-save';
+    const PREFS_KEY = 'mrhakan98-arrowz-prefs', STATS_KEY = 'mrhakan98-arrowz-stats', SAVE_KEY = 'mrhakan98-arrowz-save';
     const BOT_NAMES = { easy: 'straw bot', normal: 'yeoman bot', hard: 'tell bot' };
-    const SEAT_COL = ['#1f44c8', '#c8261f'];
+    const SEAT_COL = ['#2f62d8', '#e0662a'];      // the capes
+    const SEAT_DARK = ['#1c3a8a', '#8a3a14'];
+    const SEAT_FLETCH = ['#8ab8ff', '#ffc070'];   // the feathers on their arrows
     const STEPS_PER_S = 75;         // the flight plays a little faster than its 60 steps a second
 
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -100,9 +102,9 @@
     .bw-logo { font-size: 30px; }
 }`;
     function ensureCss() {
-        if (document.getElementById('bowman-css')) return;
+        if (document.getElementById('arrowz-css')) return;
         const st = document.createElement('style');
-        st.id = 'bowman-css';
+        st.id = 'arrowz-css';
         st.textContent = CSS;
         document.head.appendChild(st);
     }
@@ -148,7 +150,7 @@
     // state
     // ---------------------------------------------------------------
     let winRef = null, root = null, cv = null, ctx = null, wrap = null, over = null, topEl = null, statusEl = null, barEl = null;
-    let G = null, raf = 0, last = 0, dpr = 1, cssW = 0, cssH = 0, fitAt = 0, overKind = '', topKey = '', skyGrad = null, skyH = 0;
+    let G = null, raf = 0, last = 0, dpr = 1, cssW = 0, cssH = 0, fitAt = 0, overKind = '', topKey = '', skyGrad = null, skyH = 0, mistGrad = null, mistAt = 0;
     let anim = null;                 // { fl, to, seat, acc, hold, trail, tn }
     let drag = null;                 // { id, sx, sy }
     const cam = { x: 400, y: 300, sc: 1 };
@@ -170,9 +172,9 @@
             return winRef;
         }
         const vw = typeof viewportWidth === 'function' ? viewportWidth() : (window.innerWidth || 1000);
-        winRef = createAppWindow('bowman 98', { icon: 'emoji_events', width: min(940, vw - 20) });
+        winRef = createAppWindow('arrowz 98', { icon: 'emoji_events', width: min(940, vw - 20) });
         winRef.body.classList.add('bw-body');
-        winRef.win.classList.add('bowman-window');
+        winRef.win.classList.add('arrowz-window');
         const vh0 = document.documentElement.clientHeight || 800;
         if (vw >= 768) winRef.win.style.top = (vh0 < 900 ? 8 : 30) + 'px';
         const prev = winRef.win._cleanup;
@@ -302,7 +304,7 @@
         const g = G;
         if (!g || !g.pend || !g.session || !g.session.alive) return;
         g.pend.at = performance.now();
-        g.session.sendToHost('bowman:shoot', { a: g.pend.a, p: g.pend.p, n: g.pend.n, mid: g.mid });
+        g.session.sendToHost('arrowz:shoot', { a: g.pend.a, p: g.pend.p, n: g.pend.n, mid: g.mid });
     }
 
     // bring the picture up to the match: fly the one new arrow, or just jump
@@ -335,12 +337,13 @@
             const f = t.feet[1 - L.seat];
             pops.push({ text: words[L.kind] + ' -' + L.dmg, x: f[0] / FX, y: f[1] / FX + 80, t0: now, col: L.kind === 'head' ? '#ffe040' : '#ffffff' });
             (L.kind === 'head' ? sfx.head : sfx.hit)();
+            g.hitAt = Object.assign(g.hitAt || {}, { [1 - L.seat]: now });
             if (g.vis.hp[1 - L.seat] <= 0) g.deathAt = Object.assign(g.deathAt || {}, { [1 - L.seat]: now });
         } else {
             if (L.kind === 'off') pops.push({ text: 'gone...', x: a.fl.x / FX, y: a.fl.y / FX, t0: now, col: '#ffffff' });
             else sfx.thud();
         }
-        if (L.kind === 'head' && L.seat === g.me && !g.bots[g.me]) unlock('bowman_headshot');
+        if (L.kind === 'head' && L.seat === g.me && !g.bots[g.me]) unlock('arrowz_headshot');
         if (g.pend && L.seat === g.me) g.pend = null;
         a.hold = now + 900 / g.ff;
     }
@@ -358,7 +361,7 @@
         if (v.phase === 'over') { showResult(); return; }
         if (v.phase === 'round') {
             const w = v.roundWinner;
-            say(w === g.me && !g.bots[g.me] ? 'you take round ' + v.round + '. new hills...' : nameOf(w) + ' takes round ' + v.round + '. new hills...');
+            say(w === g.me && !g.bots[g.me] ? 'you take round ' + v.round + '. new islands...' : nameOf(w) + ' takes round ' + v.round + '. new islands...');
             if (g.isHost) { clearTimeout(g.advTimer); g.advTimer = setTimeout(() => { if (G === g && S.advance(g.s)) { broadcast(); sync(); } }, 1900 / g.ff); }
             return;
         }
@@ -412,8 +415,8 @@
                 if (g.mode === 'online') { m.online++; if (won) m.onlineWins++; }
             });
             if (won) {
-                unlock('bowman_win');
-                if (g.mode === 'online' && g.humanFoe && !g.bots[foe]) unlock('bowman_online');
+                unlock('arrowz_win');
+                if (g.mode === 'online' && g.humanFoe && !g.bots[foe]) unlock('arrowz_online');
                 sfx.win();
             } else sfx.lose();
             if (g.mode === 'solo') drop(SAVE_KEY);
@@ -460,10 +463,10 @@
         if (G && G.mode === 'solo') saveSolo();
         const p = prefs(), st = stats(), sv = loadSave();
         const seg = (act, list, cur) => list.map(([v, l]) => `<button class="bw-btn" data-act="${act}" data-v="${v}" aria-pressed="${String(v) === String(cur)}">${l}</button>`).join('');
-        say('bowman 98');
-        openOver('menu', panel('bowman 98', `
-            <div class="bw-logo">bowman<span>98</span></div>
-            <p class="bw-sub">goal: two archers, two hills, one arrow a turn. drop the other one first.</p>
+        say('arrowz 98');
+        openOver('menu', panel('arrowz 98', `
+            <div class="bw-logo">arrowz<span>98</span></div>
+            <p class="bw-sub">goal: two hooded rangers, two floating islands, one arrow a turn. drop the other one first.</p>
             <div class="bw-row"><span>bot</span><span class="bw-seg">${seg('level', [['easy', 'straw'], ['normal', 'yeoman'], ['hard', 'tell']], p.level)}</span></div>
             <div class="bw-row"><span>match</span><span class="bw-seg">${seg('best', [[1, 'one round'], [3, 'best of 3'], [5, 'best of 5']], p.best)}</span></div>
             <div class="bw-btns">
@@ -476,13 +479,13 @@
     let helpBack = '';
     function help() {
         helpBack = overKind === 'menu' ? 'menu' : '';
-        openOver('help', panel('how to play bowman', `
+        openOver('help', panel('how to play arrowz', `
             <div class="bw-help"><ul>
                 <li><b>drag back</b> anywhere on the field and let go, like a slingshot: the direction is the angle, the length is the power. the dotted line shows your last shot.</li>
                 <li>keys: <b>up/down</b> angle, <b>left/right</b> power (shift for big steps), <b>space</b> or <b>enter</b> shoots.</li>
-                <li>the other archer is far off: the camera follows your arrow, and the strip at the top shows where everybody is.</li>
-                <li><b>wind</b> pushes the arrow sideways all the way; it shifts a little every shot. gravity does the rest.</li>
-                <li>a <b>head</b> takes 60, the <b>body</b> 34, the <b>legs</b> 20, out of 100. drop the other archer to take the round; new hills every round.</li>
+                <li>the other ranger is far off: the camera follows your arrow, and the strip at the top shows where everybody is.</li>
+                <li><b>wind</b> pushes the arrow sideways all the way; it shifts a little every shot. watch the leaves, the banners and the sock in the corner. gravity does the rest.</li>
+                <li>a <b>head</b> takes 60, the <b>body</b> 34, the <b>legs</b> 20, out of 100. drop the other ranger to take the round; new islands every round.</li>
                 <li>online the host resolves every arrow and both screens fly the same one.</li>
             </ul></div>
             <div class="bw-btns"><button class="bw-btn go" data-act="closehelp">got it</button></div>`));
@@ -501,7 +504,7 @@
             case 'look': closeOver(); break;
             case 'shoot': fire(); break;
             case 'rematch': if (G && G.isHost && G.mode === 'online') rematch(); break;
-            case 'online': if (typeof openNetplay === 'function') openNetplay({ gameId: 'bowman' }); else if (window.Netplay && Netplay.openLobby) Netplay.openLobby({ gameId: 'bowman' }); break;
+            case 'online': if (typeof openNetplay === 'function') openNetplay({ gameId: 'arrowz' }); else if (window.Netplay && Netplay.openLobby) Netplay.openLobby({ gameId: 'arrowz' }); break;
         }
     }
     function say(t) { if (statusEl) statusEl.textContent = t; }
@@ -642,6 +645,7 @@
             if (g.fade > 0) g.fade = max(0, g.fade - dt * 2.2);
         }
         for (let i = 0; i < clouds.length; i++) clouds[i].u += ((g ? g.vis.wind : 1) * 9 + 4) * dt;
+        leafDrift(dt, now);
         draw(now);
         refreshTop();
     }
@@ -652,57 +656,116 @@
         if (!skyGrad || skyH !== cssH) {
             skyH = cssH;
             skyGrad = c.createLinearGradient(0, 0, 0, cssH);
-            skyGrad.addColorStop(0, '#22306e');
-            skyGrad.addColorStop(0.55, '#6d7fc4');
-            skyGrad.addColorStop(1, '#f2b98a');
+            skyGrad.addColorStop(0, '#22506a');
+            skyGrad.addColorStop(0.5, '#7fb8b2');
+            skyGrad.addColorStop(1, '#eef0d8');
+            mistGrad = null;
         }
         c.fillStyle = skyGrad;
         c.fillRect(0, 0, cssW, cssH);
-        // the sun and the far hills, slower than the near ones
+        // a pale morning sun, then far islands drifting in the haze
         const sc = cam.sc;
-        c.fillStyle = '#ffe7a6';
-        c.beginPath(); c.arc(cssW * 0.72 - cam.x * sc * 0.03, cssH * 0.28 + cam.y * sc * 0.05, 26 * sc + 8, 0, PI * 2); c.fill();
+        const sx = cssW * 0.72 - cam.x * sc * 0.03, sy = cssH * 0.26 + cam.y * sc * 0.05;
+        c.fillStyle = 'rgba(255,250,220,.22)';
+        c.beginPath(); c.arc(sx, sy, 44 * sc + 16, 0, PI * 2); c.fill();
+        c.fillStyle = '#fffbe4';
+        c.beginPath(); c.arc(sx, sy, 24 * sc + 7, 0, PI * 2); c.fill();
         const hz = cssH / 2 + (cam.y - 220) * sc * 0.5;
-        farHills(c, hz, 0.18, 130, '#7d72a8', 0);
-        farHills(c, hz + 26 * sc, 0.35, 90, '#5d6a98', 2.1);
+        farIslands(c, hz - 70 * sc, 0.12, 0.7, '#a6cbc2', 0);
+        farIslands(c, hz - 10 * sc, 0.3, 1, '#86b2aa', 3);
         for (let i = 0; i < clouds.length; i++) {
             const cl = clouds[i], span = cssW + 400;
             const x = ((cl.u - cam.x * sc * 0.5) % span + span) % span - 200, y = cl.y * cssH + cam.y * sc * 0.1;
-            c.fillStyle = 'rgba(255,255,255,.72)';
+            c.fillStyle = 'rgba(250,252,244,.5)';
             c.beginPath();
-            c.ellipse(x, y, 46 * cl.s, 13 * cl.s, 0, 0, PI * 2);
-            c.ellipse(x + 26 * cl.s, y - 8 * cl.s, 28 * cl.s, 13 * cl.s, 0, 0, PI * 2);
+            c.ellipse(x, y, 62 * cl.s, 7 * cl.s, 0, 0, PI * 2);
+            c.ellipse(x + 34 * cl.s, y - 4 * cl.s, 34 * cl.s, 6 * cl.s, 0, 0, PI * 2);
             c.fill();
         }
-        if (!g) { attract(c); return; }
-        const v = g.vis, t = S.terrainOf(v.ts);
+        // the valley far below, lost in the mist
+        if (!mistGrad || mistAt !== round(hz)) {
+            mistAt = round(hz);
+            mistGrad = c.createLinearGradient(0, hz, 0, cssH);
+            mistGrad.addColorStop(0, 'rgba(238,242,228,0)');
+            mistGrad.addColorStop(1, 'rgba(238,242,228,.85)');
+        }
+        c.fillStyle = mistGrad;
+        c.fillRect(0, hz, cssW, cssH - hz);
+        if (!g) { attract(c, now); leafFall(c); return; }
+        const v = g.vis, t = S.terrainOf(v.ts), under = crustOf(t);
         // the world, y up, in px
         c.setTransform(dpr * sc, 0, 0, -dpr * sc, dpr * (cssW / 2 - cam.x * sc), dpr * (cssH / 2 + cam.y * sc));
         const vw = cssW / sc;
         const i0 = max(0, floor((cam.x - vw / 2) / S.COL) - 1), i1 = min(S.NCOL - 1, Math.ceil((cam.x + vw / 2) / S.COL) + 1);
-        const low = cam.y - cssH / sc;
+        const H = i => t.h[i] / FX;
+        // the islands: a run of floating rocks along the line of the ground,
+        // grass and soil on top, each hanging to its own point in the mist
+        const lo = under.lo;
+        for (let n = 0; n < under.rocks.length; n++) {
+            const r = under.rocks[n];
+            if (r.b < i0 || r.a > i1) continue;
+            const xa = r.a * S.COL, xb = r.b * S.COL, w = xb - xa;
+            c.beginPath();
+            if (r.a === 0) { c.moveTo(-60, H(0) - 10); c.lineTo(-30, H(0)); } else c.moveTo(xa, H(r.a));
+            for (let i = r.a + 1; i <= r.b; i++) c.lineTo(i * S.COL, H(i));
+            if (r.b === S.NCOL - 1) { c.lineTo(S.WORLD + 30, H(r.b)); c.lineTo(S.WORLD + 60, H(r.b) - 10); }
+            c.lineTo(xb - w * 0.18, r.low - r.d * 0.4);
+            c.lineTo(xb - w * 0.4, r.low - r.d * 0.75);
+            c.lineTo(r.tx, r.low - r.d);
+            c.lineTo(xa + w * 0.3, r.low - r.d * 0.6);
+            c.lineTo(xa + w * 0.12, r.low - r.d * 0.3);
+            c.closePath();
+            c.fillStyle = '#7d7468'; c.fill();
+            c.fillStyle = 'rgba(40,30,20,.22)';
+            c.beginPath();
+            c.moveTo(r.tx, r.low - r.d); c.lineTo(xb - w * 0.4, r.low - r.d * 0.75); c.lineTo(xb - w * 0.18, r.low - r.d * 0.4); c.lineTo(xb, H(r.b) - 14);
+            c.closePath(); c.fill();
+            // a hanging root or two
+            c.strokeStyle = '#4e5a32'; c.lineWidth = 1.3;
+            c.beginPath(); c.moveTo(r.tx, r.low - r.d); c.lineTo(r.tx + 2, r.low - r.d - 10 - r.k % 12);
+            c.moveTo(xa + w * 0.3, r.low - r.d * 0.6); c.lineTo(xa + w * 0.3 - 1, r.low - r.d * 0.6 - 6 - r.k % 7); c.stroke();
+        }
+        c.lineJoin = 'round';
+        c.strokeStyle = '#7a5634'; c.lineWidth = 14;
         c.beginPath();
-        c.moveTo(i0 * S.COL - 200 * (i0 === 0 ? 1 : 0), low);
-        if (i0 === 0) c.lineTo(-400, t.h[0] / FX);
-        for (let i = i0; i <= i1; i++) c.lineTo(i * S.COL, t.h[i] / FX);
-        if (i1 === S.NCOL - 1) c.lineTo(S.WORLD + 400, t.h[i1] / FX);
-        c.lineTo(i1 * S.COL + (i1 === S.NCOL - 1 ? 400 : 0), low);
-        c.closePath();
-        c.fillStyle = '#5e4526';
-        c.fill();
-        c.lineWidth = 5;
-        c.strokeStyle = '#3e8a34';
-        c.beginPath();
-        if (i0 === 0) c.moveTo(-400, t.h[0] / FX - 2); else c.moveTo(i0 * S.COL, t.h[i0] / FX - 2);
-        for (let i = i0; i <= i1; i++) c.lineTo(i * S.COL, t.h[i] / FX - 2);
-        if (i1 === S.NCOL - 1) c.lineTo(S.WORLD + 400, t.h[i1] / FX - 2);
+        for (let i = i0; i <= i1; i++) (i === i0 ? c.moveTo : c.lineTo).call(c, i * S.COL, H(i) - 8);
         c.stroke();
-        // arrows in the ground
+        c.strokeStyle = '#4c9a3a'; c.lineWidth = 7;
+        c.beginPath();
+        for (let i = i0; i <= i1; i++) (i === i0 ? c.moveTo : c.lineTo).call(c, i * S.COL, H(i) - 2.5);
+        c.stroke();
+        c.strokeStyle = '#8ed25a'; c.lineWidth = 2.2;
+        c.beginPath();
+        for (let i = i0; i <= i1; i++) (i === i0 ? c.moveTo : c.lineTo).call(c, i * S.COL, H(i));
+        c.stroke();
+        // tufts
+        c.strokeStyle = '#5eae44'; c.lineWidth = 1.4;
+        c.beginPath();
+        for (let i = i0; i <= i1; i++) {
+            const k = hh(i * 31 + 1);
+            if (k % 3) continue;
+            const x = i * S.COL + (k >> 3) % 6, y = H(i) - 1;
+            c.moveTo(x - 2, y); c.lineTo(x - 3, y + 5); c.moveTo(x, y); c.lineTo(x + 1, y + 7); c.moveTo(x + 2, y); c.lineTo(x + 4, y + 4);
+        }
+        c.stroke();
+        // the lower rock fades into the valley mist
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const fogTop = cssH / 2 - (lo - 40 - cam.y) * sc;
+        if (fogTop < cssH) {
+            const fog = c.createLinearGradient(0, fogTop, 0, fogTop + 220 * sc + 40);
+            fog.addColorStop(0, 'rgba(232,240,226,0)');
+            fog.addColorStop(1, 'rgba(232,240,226,.92)');
+            c.fillStyle = fog;
+            c.fillRect(0, max(0, fogTop), cssW, cssH - max(0, fogTop));
+        }
+        c.setTransform(dpr * sc, 0, 0, -dpr * sc, dpr * (cssW / 2 - cam.x * sc), dpr * (cssH / 2 + cam.y * sc));
+        // the watchtowers, then arrows in the ground
+        for (let seat = 0; seat < 2; seat++) tower(c, seat, t.feet[seat], v.wind, now);
         for (let i = 0; i < v.arrows.length; i++) {
             const a = v.arrows[i];
-            if (a.on === -1) arrowShape(c, a.x / FX, a.y / FX, a.vx, a.vy, 5, false);
+            if (a.on === -1) arrowShape(c, a.x / FX, a.y / FX, a.vx, a.vy, 5, false, a.vx >= 0 ? 0 : 1);
         }
-        // the archers, with whatever is stuck in them
+        // the rangers, with whatever is stuck in them
         for (let seat = 0; seat < 2; seat++) archer(c, seat, t.feet[seat], now);
         // the aim guides
         if (canAim()) {
@@ -714,13 +777,14 @@
         // the arrow in flight and its trail
         if (anim) {
             const n = min(anim.tn, 48);
-            c.fillStyle = 'rgba(255,255,255,.55)';
+            c.fillStyle = 'rgba(255,255,240,.6)';
             for (let j = 0; j < n; j++) { const i = (anim.tn - 1 - j) % 48; c.fillRect(trailX[i] - 1.2, trailY[i] - 1.2, 2.4, 2.4); }
             // once down, the arrow lives in vis.arrows (landed() swapped the state in)
-            if (!anim.fl.kind) arrowShape(c, anim.fl.x / FX, anim.fl.y / FX, anim.fl.vx, anim.fl.vy, 0, true);
+            if (!anim.fl.kind) arrowShape(c, anim.fl.x / FX, anim.fl.y / FX, anim.fl.vx, anim.fl.vy, 0, true, anim.seat);
         }
         // the words, the bars, the strip at the top: in screen pixels
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        leafFall(c);
         for (let seat = 0; seat < 2; seat++) label(c, seat, t.feet[seat]);
         for (let i = pops.length - 1; i >= 0; i--) {
             const p = pops[i], k = (now - p.t0) / 1300;
@@ -740,33 +804,127 @@
         if (canAim()) readout(c, t);
         if (g.fade > 0) { c.fillStyle = 'rgba(0,0,0,' + g.fade.toFixed(3) + ')'; c.fillRect(0, 0, cssW, cssH); }
     }
-    function farHills(c, hz, par, amp, col, ph) {
-        const sc = cam.sc;
-        c.fillStyle = col;
-        c.beginPath();
-        c.moveTo(0, cssH);
-        for (let x = 0; x <= cssW + 24; x += 24) {
-            const u = (x - cssW / 2) / sc + cam.x * par;
-            c.lineTo(x, hz - (amp * 0.5 + amp * 0.3 * sin(u * 0.004 + ph) + amp * 0.2 * sin(u * 0.011 + ph * 2)) * sc * 0.7);
-        }
-        c.lineTo(cssW, cssH);
-        c.closePath();
-        c.fill();
+    // a small fixed hash, for the look only
+    function hh(a) {
+        a = (a ^ 61) ^ (a >>> 16); a = (a + (a << 3)) | 0; a ^= a >>> 4;
+        a = Math.imul(a, 0x27d4eb2d); a ^= a >>> 15;
+        return a >>> 0;
     }
-    function arrowShape(c, x, y, vx, vy, buried, head) {
+    // the rocks the ground is made of, worked out once a terrain
+    const crusts = new Map();
+    function crustOf(t) {
+        let u = crusts.get(t.ts);
+        if (u) return u;
+        let lo = Infinity;
+        for (let i = 0; i < S.NCOL; i++) lo = min(lo, t.h[i] / FX);
+        // cut the ground into rocks 6 to 16 columns wide, never under a tower
+        const towers = t.feet.map(f => f[0] / FX / S.COL), rocks = [];
+        let a = 0, n = 0;
+        while (a < S.NCOL - 1) {
+            const k = hh((t.ts | 0) * 31 + n * 7919);
+            let b = min(S.NCOL - 1, a + 6 + k % 11);
+            for (const tc of towers) if (abs(b - tc) < 6) b = min(S.NCOL - 1, round(tc) + 6);
+            if (S.NCOL - 1 - b < 5) b = S.NCOL - 1;
+            let low = Infinity;
+            for (let i = a; i <= b; i++) low = min(low, t.h[i] / FX);
+            const w = (b - a) * S.COL;
+            rocks.push({ a, b, low: low - 12, d: 26 + w * 0.42 + (k >> 8) % 24, tx: (a + b) / 2 * S.COL + ((k >> 4) % 17 - 8), k });
+            a = b; n++;
+        }
+        u = { lo, rocks };
+        if (crusts.size > 8) crusts.clear();
+        crusts.set(t.ts, u);
+        return u;
+    }
+    // islands far off, a pointed rock under each, in the haze
+    function farIslands(c, base, par, k, col, ph) {
+        const sc = cam.sc, span = cssW + 420;
+        c.fillStyle = col;
+        for (let n = 0; n < 4; n++) {
+            const w = (60 + (n * 37 + ph * 11) % 50) * k * (0.6 + sc * 0.5), hgt = w * 0.9;
+            const x = ((n * 310 + ph * 97 - cam.x * sc * par) % span + span) % span - 200;
+            const y = base + ((n * 53 + ph * 29) % 60) * k;
+            c.beginPath();
+            c.moveTo(x - w, y);
+            c.quadraticCurveTo(x, y - w * 0.22, x + w, y);
+            c.lineTo(x + w * 0.45, y + hgt * 0.45);
+            c.lineTo(x + w * 0.08, y + hgt);
+            c.lineTo(x - w * 0.35, y + hgt * 0.4);
+            c.closePath();
+            c.fill();
+        }
+    }
+    // leaves on the wind, so you can feel it as well as read it
+    const leaves = [];
+    for (let i = 0; i < 16; i++) leaves.push({ x: (i * 137 % 97) / 97, y: (i * 61 % 89) / 89, r: i * 0.7, s: 0.6 + (i * 29 % 10) / 20, c: ['#e2a23a', '#c8582a', '#8ab842', '#d8c040'][i % 4] });
+    function leafDrift(dt, now) {
+        const w = G ? G.vis.wind : 1;
+        for (let i = 0; i < leaves.length; i++) {
+            const l = leaves[i];
+            l.x += (w * 0.04 + 0.006 * sin(now / 900 + i)) * l.s * dt;
+            l.y += (0.035 + 0.025 * sin(now / 650 + i * 2)) * l.s * dt;
+            l.r += dt * (1.2 + abs(w) * 0.35) * l.s;
+            if (l.x > 1.05) l.x -= 1.1; else if (l.x < -0.05) l.x += 1.1;
+            if (l.y > 1.05) l.y -= 1.1;
+        }
+    }
+    function leafFall(c) {
+        for (let i = 0; i < leaves.length; i++) {
+            const l = leaves[i], cr = cos(l.r), sr = sin(l.r);
+            c.setTransform(dpr * cr, dpr * sr, -dpr * sr * 0.6, dpr * cr * 0.6, dpr * l.x * cssW, dpr * l.y * cssH);
+            c.fillStyle = l.c;
+            c.beginPath(); c.ellipse(0, 0, 5 * l.s + 1.5, 2.6 * l.s + 0.8, 0, 0, PI * 2); c.fill();
+            c.fillStyle = 'rgba(60,40,10,.45)';
+            c.fillRect(-4 * l.s - 1, -0.4, 8 * l.s + 2, 0.8);
+        }
+        c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    // a little stone watchtower, set into the top of the island, with a banner
+    function tower(c, seat, f, wind, now) {
+        const x = f[0] / FX, y = f[1] / FX, d = S.dirOf(seat);
+        c.fillStyle = '#8c877c'; c.fillRect(x - 14, y - 46, 28, 44);
+        c.fillStyle = '#a49e92';
+        for (let r = 0; r < 5; r++) {
+            const off = r & 1 ? 5 : 0;
+            for (let k = -1; k < 3; k++) {
+                const bx = max(x - 13, x - 14 + off + k * 10), ex = min(x + 13, x - 14 + off + k * 10 + 8.6);
+                if (ex > bx) c.fillRect(bx, y - 12 - r * 8 + 0.8, ex - bx, 6.4);
+            }
+        }
+        c.fillStyle = '#26303a'; c.fillRect(x - 1.5, y - 30, 3, 9);
+        c.fillStyle = '#6a665e'; c.fillRect(x - 16, y - 7, 32, 3);
+        c.fillStyle = '#c4beb2'; c.fillRect(x - 18, y - 4, 36, 4);
+        c.fillStyle = '#b2aca0'; c.fillRect(x - d * 18 - (d > 0 ? 0 : 7), y, 7, 7);
+        // the banner, out with the wind
+        const px = x - d * 15, top = y + 44;
+        c.strokeStyle = '#4a3218'; c.lineWidth = 1.6;
+        c.beginPath(); c.moveTo(px, y); c.lineTo(px, top); c.stroke();
+        const s = wind >= 0 ? 1 : -1, k = abs(wind) / S.WIND_MAX, wave = sin(now / (180 - k * 80) + seat) * (1 + k * 1.5);
+        const fl = 6 + k * 12, droop = (1 - k) * 9;
+        c.fillStyle = SEAT_COL[seat];
+        c.beginPath();
+        c.moveTo(px, top);
+        c.lineTo(px + s * fl, top - 2 - droop + wave);
+        c.lineTo(px + s * fl * 0.7, top - 5 - droop * 0.8 + wave * 0.6);
+        c.lineTo(px + s * fl, top - 8 - droop + wave);
+        c.lineTo(px, top - 9);
+        c.closePath(); c.fill();
+    }
+    function arrowShape(c, x, y, vx, vy, buried, head, seat) {
         const l = sqrt(vx * vx + vy * vy) || 1, ux = vx / l, uy = vy / l;
         const tx = x - ux * buried, ty = y - uy * buried, bx = x - ux * 26, by = y - uy * 26;
         c.lineWidth = 1.8;
-        c.strokeStyle = '#3a2410';
+        c.strokeStyle = '#5a3a1a';
         c.beginPath(); c.moveTo(tx, ty); c.lineTo(bx, by); c.stroke();
-        c.strokeStyle = '#e8e8e8';
-        c.lineWidth = 1.6;
+        // the fletching, in the colours of whoever shot it
+        c.fillStyle = SEAT_FLETCH[seat === 1 ? 1 : 0];
         c.beginPath();
-        c.moveTo(bx + ux * 5, by + uy * 5); c.lineTo(bx - uy * 4 - ux * 1, by + ux * 4 - uy * 1);
-        c.moveTo(bx + ux * 5, by + uy * 5); c.lineTo(bx + uy * 4 - ux * 1, by - ux * 4 - uy * 1);
-        c.stroke();
+        c.moveTo(bx + ux * 8, by + uy * 8); c.lineTo(bx - uy * 3.6 + ux * 1, by + ux * 3.6 + uy * 1); c.lineTo(bx, by);
+        c.lineTo(bx + uy * 3.6 + ux * 1, by - ux * 3.6 + uy * 1); c.closePath(); c.fill();
+        c.strokeStyle = SEAT_COL[seat === 1 ? 1 : 0]; c.lineWidth = 0.8;
+        c.beginPath(); c.moveTo(bx + ux * 8, by + uy * 8); c.lineTo(bx, by); c.stroke();
         if (head) {
-            c.fillStyle = '#9aa0a8';
+            c.fillStyle = '#b4bcc4';
             c.beginPath(); c.moveTo(x + ux * 3, y + uy * 3); c.lineTo(x - ux * 4 - uy * 3, y - uy * 4 + ux * 3); c.lineTo(x - ux * 4 + uy * 3, y - uy * 4 - ux * 3); c.closePath(); c.fill();
         }
     }
@@ -780,63 +938,132 @@
         c.setLineDash([]);
     }
     function archer(c, seat, f, now) {
-        const g = G, v = g.vis, d = S.dirOf(seat), B = S.BODY;
+        const g = G, v = g.vis, d = S.dirOf(seat);
         const fx = f[0] / FX, fy = f[1] / FX;
         const dead = v.hp[seat] <= 0;
         let fall = 0;
-        if (dead) { const at = g.deathAt && g.deathAt[seat]; fall = at ? clamp((now - at) / 450, 0, 1) : 1; }
+        if (dead) { const at = g.deathAt && g.deathAt[seat]; fall = at ? clamp((now - at) / 600, 0, 1) : 1; }
+        const hitAt = g.hitAt && g.hitAt[seat];
+        const flinch = hitAt ? clamp(1 - (now - hitAt) / 420, 0, 1) : 0;
         c.save();
         c.translate(fx, fy);
-        if (fall) c.rotate(d * fall * 1.45);
-        c.lineCap = 'round';
-        c.lineJoin = 'round';
-        // shadow
-        if (!fall) { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(0, 0.5, 13, 2.5, 0, 0, PI * 2); c.fill(); }
-        c.strokeStyle = '#141414';
-        c.lineWidth = 2.6;
-        c.beginPath();
-        c.moveTo(-6, 0); c.lineTo(0, B.bodyLo); c.lineTo(6, 0);
-        c.moveTo(0, B.bodyLo); c.lineTo(0, B.bodyHi);
-        c.stroke();
-        // the bow arm follows the aim while it is this archer's turn
+        if (!fall) { c.fillStyle = 'rgba(0,0,0,.25)'; c.beginPath(); c.ellipse(0, 0.5, 12, 2.5, 0, 0, PI * 2); c.fill(); }
+        // the fall: a wobble, then over backwards with a little bounce
+        if (fall) { const e = fall < 0.7 ? (fall / 0.7) ** 2 : 1 + sin((fall - 0.7) / 0.3 * PI) * 0.06; c.rotate(d * e * 1.45); }
+        else if (flinch) { c.rotate(d * sin(flinch * PI) * 0.2); c.translate(-d * flinch * 3, 0); }
+        // the bow arm follows the aim while it is this ranger's turn
         const turn = !dead && v.phase === 'aim' && v.turn === seat && !(anim && anim.seat !== seat);
         const shooting = anim && anim.seat === seat;
         const aim = g.aim[seat];
         const ang = (turn || shooting ? aim.a : 150) / 10 * PI / 180;
         const pull = turn && !shooting ? clamp(aim.p / 1000, 0, 1) : 0;
-        const ux = d * cos(ang), uy = sin(ang), nx = -uy, ny = ux;
+        c.save();
+        c.scale(d, 1);
+        ranger(c, seat, ang, pull, turn, dead ? 2 : flinch > 0 ? 1 : 0, now);
+        c.restore();
+        // whatever hit this ranger stays in them
+        for (let i = 0; i < v.arrows.length; i++) {
+            const a = v.arrows[i];
+            if (a.on === seat) arrowShape(c, a.x / FX, a.y / FX, a.vx, a.vy, 6, false, 1 - seat);
+        }
+        c.restore();
+    }
+    // a ranger, facing +x, feet at 0, y up: hooded cape in the seat's colour,
+    // a quiver, a bow. mood 0 fine, 1 just hit, 2 down
+    function ranger(c, seat, ang, pull, nocked, mood, now) {
+        const B = S.BODY, col = SEAT_COL[seat], dark = SEAT_DARK[seat], skin = '#f2cda0';
+        const ux = cos(ang), uy = sin(ang), nx = -uy, ny = ux;
         const sx = 0, sy = B.handY;
         const hx = sx + ux * 15, hy = sy + uy * 15;
         const kx = hx - ux * (3 + pull * 13), ky = hy - uy * (3 + pull * 13);
         const e1x = hx + nx * 13 - ux * 5, e1y = hy + ny * 13 - uy * 5, e2x = hx - nx * 13 - ux * 5, e2y = hy - ny * 13 - uy * 5;
-        c.beginPath();
-        c.moveTo(sx, sy); c.lineTo(hx, hy);                 // the bow arm
-        c.moveTo(sx, sy); c.lineTo(kx, ky);                 // the drawing arm
-        c.stroke();
-        c.strokeStyle = '#d8d8d8'; c.lineWidth = 0.9;      // the string
-        c.beginPath(); c.moveTo(e1x, e1y); c.lineTo(kx, ky); c.lineTo(e2x, e2y); c.stroke();
-        c.strokeStyle = '#7a4a1c'; c.lineWidth = 2.4;      // the bow
-        c.beginPath(); c.moveTo(e1x, e1y); c.quadraticCurveTo(hx + ux * 9, hy + uy * 9, e2x, e2y); c.stroke();
-        if (turn) {                                          // the arrow on the string
-            c.strokeStyle = '#3a2410'; c.lineWidth = 1.6;
-            c.beginPath(); c.moveTo(kx, ky); c.lineTo(kx + ux * 26, ky + uy * 26); c.stroke();
-        }
-        // the head, with a band in the side's colour
-        c.fillStyle = '#f1d3ae';
-        c.strokeStyle = '#141414';
-        c.lineWidth = 2;
-        c.beginPath(); c.arc(0, B.headY, B.headR, 0, PI * 2); c.fill(); c.stroke();
-        c.strokeStyle = SEAT_COL[seat];
-        c.lineWidth = 3;
-        c.beginPath(); c.arc(0, B.headY, B.headR - 0.5, PI * 0.12, PI * 0.88); c.stroke();
-        c.fillStyle = '#141414';
-        c.fillRect(d * 3 - 1, B.headY - 1, 2, 2);
-        // whatever hit this archer stays in them
-        for (let i = 0; i < v.arrows.length; i++) {
-            const a = v.arrows[i];
-            if (a.on === seat) arrowShape(c, a.x / FX, a.y / FX, a.vx, a.vy, 6, false);
-        }
+        const sway = sin(now / 420 + seat * 2) * 1.5;
+        c.lineCap = 'round';
+        c.lineJoin = 'round';
+        // the cape, behind everything
+        c.fillStyle = dark;
+        c.beginPath(); c.moveTo(-2, 47); c.quadraticCurveTo(-12, 34, -15 - sway, 10); c.lineTo(-6, 13); c.lineTo(3, 40); c.closePath(); c.fill();
+        // the quiver on the back, arrows showing
+        c.save();
+        c.translate(-7, 33); c.rotate(-0.35);
+        c.strokeStyle = '#5a3a1a'; c.lineWidth = 1.2;
+        c.beginPath(); c.moveTo(-1.5, 10); c.lineTo(-1.5, 16); c.moveTo(1.5, 10); c.lineTo(1.5, 17); c.stroke();
+        c.fillStyle = SEAT_FLETCH[seat];
+        c.fillRect(-2.8, 14, 2.6, 3.4); c.fillRect(0.3, 15, 2.6, 3.4);
+        c.fillStyle = '#7a4a24'; c.fillRect(-3.6, -11, 7.2, 22);
+        c.fillStyle = '#4a2a12'; c.fillRect(-3.6, 6, 7.2, 2); c.fillRect(-3.6, -6, 7.2, 1.6);
         c.restore();
+        // boots and legs, short and sturdy
+        c.fillStyle = '#5a4c3a'; c.fillRect(-6, 5, 5, 12); c.fillRect(0.5, 5, 5, 12);
+        c.fillStyle = '#3a2616'; c.fillRect(-6.5, 0, 6, 6.5); c.fillRect(0, 0, 7.5, 6.5);
+        // the jerkin and belt
+        c.fillStyle = '#7c6646';
+        c.beginPath(); c.moveTo(-8.5, 15); c.lineTo(8.5, 15); c.lineTo(7, 44); c.lineTo(-7, 44); c.closePath(); c.fill();
+        c.fillStyle = '#3a2614'; c.fillRect(-8.3, 21, 16.6, 3.6);
+        c.fillStyle = '#e8c860'; c.fillRect(1.5, 21.5, 3, 2.6);
+        // the drawing arm, behind the bow arm
+        c.strokeStyle = dark; c.lineWidth = 4.6;
+        c.beginPath(); c.moveTo(-1, 42); c.lineTo(kx, ky); c.stroke();
+        c.fillStyle = skin; c.beginPath(); c.arc(kx, ky, 2.3, 0, PI * 2); c.fill();
+        // the mantle over the shoulders
+        c.fillStyle = col;
+        c.beginPath(); c.moveTo(-9.5, 37); c.lineTo(9.5, 37); c.lineTo(7.5, 47); c.lineTo(-7.5, 47); c.closePath(); c.fill();
+        c.fillStyle = '#e8c860'; c.beginPath(); c.arc(3.5, 43.5, 1.4, 0, PI * 2); c.fill();
+        // the hood, its point and the face in it
+        c.fillStyle = col;
+        c.beginPath(); c.moveTo(-5, 61); c.lineTo(-15, 55 - sway * 0.6); c.lineTo(-7, 48); c.closePath(); c.fill();
+        c.beginPath(); c.arc(0, B.headY, 10, 0, PI * 2); c.fill();
+        c.fillStyle = skin;
+        c.beginPath(); c.arc(2.4, B.headY - 1, 6.6, 0, PI * 2); c.fill();
+        c.strokeStyle = dark; c.lineWidth = 1.2;
+        c.beginPath(); c.arc(2.4, B.headY - 1, 6.8, 0, PI * 2); c.stroke();
+        const ey = B.headY + 0.6;
+        c.fillStyle = 'rgba(230,110,110,.5)';
+        c.beginPath(); c.arc(0.4, B.headY - 3, 1.2, 0, PI * 2); c.arc(7, B.headY - 3, 1, 0, PI * 2); c.fill();
+        c.strokeStyle = '#1a1a2a'; c.lineWidth = 1.1;
+        if (mood === 2) {
+            // down: crossed-out eyes
+            c.beginPath();
+            for (const ex of [1.6, 5.6]) { c.moveTo(ex - 1.2, ey - 1.2); c.lineTo(ex + 1.2, ey + 1.2); c.moveTo(ex - 1.2, ey + 1.2); c.lineTo(ex + 1.2, ey - 1.2); }
+            c.stroke();
+        } else if (mood === 1) {
+            // ouch: eyes squeezed shut, mouth open
+            c.beginPath();
+            c.moveTo(0.4, ey + 1.2); c.lineTo(2.2, ey); c.lineTo(0.4, ey - 1.2);
+            c.moveTo(6.8, ey + 1.2); c.lineTo(5, ey); c.lineTo(6.8, ey - 1.2);
+            c.stroke();
+            c.fillStyle = '#5a1a1a'; c.beginPath(); c.arc(4, B.headY - 4.2, 1.2, 0, PI * 2); c.fill();
+        } else if ((now / 1000 + seat * 1.7) % 4 < 0.12) {
+            c.beginPath(); c.moveTo(0.4, ey); c.lineTo(2.8, ey); c.moveTo(4.4, ey); c.lineTo(6.8, ey); c.stroke();
+        } else {
+            c.fillStyle = '#ffffff';
+            c.beginPath(); c.ellipse(1.6, ey, 1.5, 2, 0, 0, PI * 2); c.ellipse(5.6, ey, 1.5, 2, 0, 0, PI * 2); c.fill();
+            c.fillStyle = '#1a1a2a';
+            const lx = ux * 0.5, ly = uy * 0.6;
+            c.beginPath(); c.arc(2.1 + lx, ey - 0.2 + ly, 0.95, 0, PI * 2); c.arc(6.1 + lx, ey - 0.2 + ly, 0.95, 0, PI * 2); c.fill();
+            c.beginPath(); c.moveTo(3.2, B.headY - 4.6); c.lineTo(5.2, B.headY - 4.2); c.stroke();
+        }
+        // the bow arm, the bow and the string
+        c.strokeStyle = col; c.lineWidth = 4.6;
+        c.beginPath(); c.moveTo(1, 42); c.lineTo(hx, hy); c.stroke();
+        c.strokeStyle = '#f0ead8'; c.lineWidth = 0.9;
+        c.beginPath(); c.moveTo(e1x, e1y); c.lineTo(kx, ky); c.lineTo(e2x, e2y); c.stroke();
+        c.strokeStyle = '#8a5626'; c.lineWidth = 2.8;
+        c.beginPath(); c.moveTo(e1x, e1y); c.quadraticCurveTo(hx + ux * 9, hy + uy * 9, e2x, e2y); c.stroke();
+        c.strokeStyle = '#c08a4a'; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(e1x + ux, e1y + uy); c.quadraticCurveTo(hx + ux * 9.5, hy + uy * 9.5, e2x + ux, e2y + uy); c.stroke();
+        c.strokeStyle = '#8a5626'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(e1x, e1y); c.lineTo(e1x + ux * 2.5 + nx * 1.5, e1y + uy * 2.5 + ny * 1.5); c.moveTo(e2x, e2y); c.lineTo(e2x + ux * 2.5 - nx * 1.5, e2y + uy * 2.5 - ny * 1.5); c.stroke();
+        c.fillStyle = skin; c.beginPath(); c.arc(hx, hy, 2.3, 0, PI * 2); c.fill();
+        if (nocked) {
+            c.strokeStyle = '#5a3a1a'; c.lineWidth = 1.6;
+            c.beginPath(); c.moveTo(kx, ky); c.lineTo(kx + ux * 26, ky + uy * 26); c.stroke();
+            c.fillStyle = SEAT_FLETCH[seat];
+            c.beginPath(); c.moveTo(kx + ux * 7, ky + uy * 7); c.lineTo(kx + nx * 3, ky + ny * 3); c.lineTo(kx - nx * 3, ky - ny * 3); c.closePath(); c.fill();
+            c.fillStyle = '#b4bcc4';
+            const ax = kx + ux * 26, ay = ky + uy * 26;
+            c.beginPath(); c.moveTo(ax + ux * 3, ay + uy * 3); c.lineTo(ax - ux * 3 + nx * 2.4, ay - uy * 3 + ny * 2.4); c.lineTo(ax - ux * 3 - nx * 2.4, ay - uy * 3 - ny * 2.4); c.closePath(); c.fill();
+        }
     }
     function label(c, seat, f) {
         const g = G, v = g.vis;
@@ -876,15 +1103,15 @@
         }
     }
     function hud(c, t, v) {
-        // the strip: the whole field, small
+        // the strip: the whole field, small, on a scrap of map
         const mw = min(240, cssW * 0.46), mh = 30, mx = 8, my = 8;
-        c.fillStyle = 'rgba(0,0,40,.45)';
+        c.fillStyle = 'rgba(243,232,200,.88)';
         c.fillRect(mx, my, mw, mh);
-        c.strokeStyle = 'rgba(255,255,255,.6)';
+        c.strokeStyle = '#6a4a24';
         c.lineWidth = 1;
         c.strokeRect(mx + 0.5, my + 0.5, mw - 1, mh - 1);
         const k = mw / S.WORLD, ky = (mh - 4) / 520;
-        c.fillStyle = '#4c8f3e';
+        c.fillStyle = '#6aa84e';
         c.beginPath();
         c.moveTo(mx, my + mh);
         for (let i = 0; i < S.NCOL; i += 6) c.lineTo(mx + i * S.COL * k, my + mh - min(mh - 2, t.h[i] / FX * ky));
@@ -897,34 +1124,39 @@
             c.fillRect(mx + f[0] / FX * k - 2, my + mh - min(mh - 2, f[1] / FX * ky) - 6, 4, 6);
         }
         if (anim && !anim.fl.kind) {
-            c.fillStyle = '#fff';
+            c.fillStyle = '#3a2410';
             c.fillRect(mx + clamp(anim.fl.x / FX * k, 0, mw) - 1.5, my + clamp(mh - anim.fl.y / FX * ky, 1, mh - 2) - 1.5, 3, 3);
         }
         const vw = cssW / cam.sc;
-        c.strokeStyle = 'rgba(255,255,160,.9)';
+        c.strokeStyle = 'rgba(140,60,20,.9)';
         c.strokeRect(mx + clamp((cam.x - vw / 2) * k, 0, mw) + 0.5, my + 0.5, clamp(vw * k, 4, mw), mh - 1);
-        // the wind
-        const wx = cssW - 8, ww = 96;
-        c.fillStyle = 'rgba(0,0,40,.45)';
-        c.fillRect(wx - ww, my, ww, mh);
-        c.strokeStyle = 'rgba(255,255,255,.6)';
-        c.strokeRect(wx - ww + 0.5, my + 0.5, ww - 1, mh - 1);
+        // the wind: a striped sock on a pole, out as far as the wind is strong
+        const ww = 104, wx = cssW - 8 - ww;
+        c.fillStyle = 'rgba(243,232,200,.88)';
+        c.fillRect(wx, my, ww, mh);
+        c.strokeStyle = '#6a4a24';
+        c.strokeRect(wx + 0.5, my + 0.5, ww - 1, mh - 1);
         c.font = '11px Tahoma, sans-serif';
         c.textAlign = 'left';
-        c.fillStyle = '#fff';
-        c.fillText('wind', wx - ww + 6, my + 19);
-        const cx = wx - 30, cy = my + 15, w = v.wind, len = abs(w) / S.WIND_MAX * 22;
-        c.strokeStyle = w ? '#ffe070' : '#bbb';
-        c.fillStyle = c.strokeStyle;
-        c.lineWidth = 2;
-        if (w) {
-            const s = w > 0 ? 1 : -1;
-            c.beginPath(); c.moveTo(cx - s * len, cy); c.lineTo(cx + s * len, cy); c.stroke();
-            c.beginPath(); c.moveTo(cx + s * (len + 5), cy); c.lineTo(cx + s * (len - 2), cy - 5); c.lineTo(cx + s * (len - 2), cy + 5); c.closePath(); c.fill();
-        } else { c.beginPath(); c.arc(cx, cy, 3, 0, PI * 2); c.fill(); }
+        c.fillStyle = '#4a3218';
+        c.fillText('wind', wx + 5, my + 19);
+        const w = v.wind, kw = abs(w) / S.WIND_MAX, pole = wx + 62;
+        c.strokeStyle = '#4a3218'; c.lineWidth = 1.5;
+        c.beginPath(); c.moveTo(pole, my + 5); c.lineTo(pole, my + mh - 3); c.stroke();
+        c.save();
+        c.translate(pole, my + 8);
+        c.scale(w < 0 ? -1 : 1, 1);
+        c.rotate(w ? (1 - kw) * 0.9 : PI / 2 - 0.08);
+        const L = 9 + kw * 21;
+        for (let n = 0; n < 3; n++) {
+            const x0 = L * n / 3, x1 = L * (n + 1) / 3, h0 = 4 - 1.6 * n / 3, h1 = 4 - 1.6 * (n + 1) / 3;
+            c.fillStyle = n & 1 ? '#fff6e0' : '#e0662a';
+            c.beginPath(); c.moveTo(x0, -h0); c.lineTo(x1, -h1); c.lineTo(x1, h1); c.lineTo(x0, h0); c.closePath(); c.fill();
+        }
+        c.restore();
         c.textAlign = 'right';
-        c.fillStyle = '#fff';
-        c.fillText(String(abs(w)), wx - 4, my + 19);
+        c.fillStyle = '#4a3218';
+        c.fillText(String(abs(w)), wx + ww - 5, my + 19);
     }
     function readout(c, t) {
         const g = G, a = g.aim[g.me];
@@ -938,10 +1170,25 @@
         c.fillStyle = '#fff';
         c.fillText(text, tx, ty);
     }
-    function attract(c) {
+    function attract(c, now) {
+        // the menu's backdrop: one island with its tower, a ranger keeping watch
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
-        c.fillStyle = '#3e8a34';
-        c.fillRect(0, cssH * 0.8, cssW, cssH * 0.2);
+        const y = cssH * 0.9, cx = cssW * 0.5, w = min(cssW * 0.42, 260);
+        c.fillStyle = '#7d7468';
+        c.beginPath(); c.moveTo(cx - w, y + 4); c.quadraticCurveTo(cx, y - 26, cx + w, y + 4);
+        c.lineTo(cx + w * 0.5, y + w * 0.35); c.lineTo(cx + w * 0.1, y + w * 0.62); c.lineTo(cx - w * 0.4, y + w * 0.3); c.closePath(); c.fill();
+        c.strokeStyle = '#7a5634'; c.lineWidth = 10;
+        c.beginPath(); c.moveTo(cx - w + 6, y + 8); c.quadraticCurveTo(cx, y - 18, cx + w - 6, y + 8); c.stroke();
+        c.strokeStyle = '#4c9a3a'; c.lineWidth = 6;
+        c.beginPath(); c.moveTo(cx - w, y + 3); c.quadraticCurveTo(cx, y - 27, cx + w, y + 3); c.stroke();
+        const top = y - 11, u = min(1.6, cssH / 300);
+        c.save();
+        c.translate(cx, top);
+        c.scale(u, -u);
+        c.fillStyle = '#8c877c'; c.fillRect(-14, -30, 28, 30);
+        c.fillStyle = '#c4beb2'; c.fillRect(-18, -4, 36, 4);
+        ranger(c, 0, 0.5, 0, false, 0, now);
+        c.restore();
     }
 
     // the chips above the field, touched only when something changed
@@ -982,15 +1229,15 @@
         G = makeGame({ s, mode: 'online', me, bots, names, session, isHost: !!session.isHost, seatIds: slots, humanFoe: !!slots[1 - me] });
         const g = G;
         const on = (t, f) => g.unsubs.push(session.on(t, f));
-        on('bowman:aim', (m, from) => {
+        on('arrowz:aim', (m, from) => {
             if (G !== g || !m || !from) return;
             const seat = g.seatIds.indexOf(from.id);
             if (seat < 0 || seat === g.me || g.bots[seat] || !Number.isFinite(+m.a) || !Number.isFinite(+m.p)) return;
             if (g.vis.turn === seat && !anim) g.aim[seat] = { a: clamp(m.a | 0, S.ANGLE_MIN, S.ANGLE_MAX), p: clamp(m.p | 0, 0, S.POWER_MAX) };
         });
         if (g.isHost) {
-            on('bowman:shoot', (m, from) => hostShot(g, m, from));
-            on('bowman:hi', (m, from) => { if (G === g) broadcast(from && from.id); });
+            on('arrowz:shoot', (m, from) => hostShot(g, m, from));
+            on('arrowz:hi', (m, from) => { if (G === g) broadcast(from && from.id); });
             on('player-leave', p => {
                 if (G !== g || !p) return;
                 const seat = g.seatIds.indexOf(p.id);
@@ -1005,23 +1252,23 @@
             });
             broadcast();
         } else {
-            on('bowman:state', m => guestState(g, m));
+            on('arrowz:state', m => guestState(g, m));
             on('player-leave', p => { if (p && p.host) hostGone(g); });
             on('closed', () => hostGone(g));
             on('net:down', () => say('the host went quiet...'));
-            const hi = () => { if (G === g && !g.heard && g.session && g.session.alive) { session.sendToHost('bowman:hi', {}); setTimeout(hi, 1500); } };
+            const hi = () => { if (G === g && !g.heard && g.session && g.session.alive) { session.sendToHost('arrowz:hi', {}); setTimeout(hi, 1500); } };
             hi();
         }
         closeOver();
         snapCamera();
-        say(g.isHost ? 'you host, ' + (me === 0 ? 'on the left hill.' : 'on the right hill.') : 'connected. you are on the ' + (me === 0 ? 'left' : 'right') + ' hill.');
+        say(g.isHost ? 'you host, ' + (me === 0 ? 'on the left tower.' : 'on the right tower.') : 'connected. you are on the ' + (me === 0 ? 'left' : 'right') + ' tower.');
         settle();
     }
     function broadcast(to) {
         const g = G;
         if (!g || g.mode !== 'online' || !g.isHost || !g.session || !g.session.alive) return;
         g.sentAt = performance.now();
-        g.session.send('bowman:state', { s: g.s, ack: g.ack, names: g.names, bots: g.bots.map(b => (b ? 1 : 0)), mid: g.mid }, to);
+        g.session.send('arrowz:state', { s: g.s, ack: g.ack, names: g.names, bots: g.bots.map(b => (b ? 1 : 0)), mid: g.mid }, to);
     }
     let aimSentAt = 0;
     function sendAim() {
@@ -1031,7 +1278,7 @@
         if (now - aimSentAt < 120) return;
         aimSentAt = now;
         const a = { a: round(g.aim[g.me].a), p: round(g.aim[g.me].p) };
-        if (g.isHost) g.session.send('bowman:aim', a); else g.session.sendToHost('bowman:aim', a);
+        if (g.isHost) g.session.send('arrowz:aim', a); else g.session.sendToHost('arrowz:aim', a);
     }
     function hostShot(g, m, from) {
         if (G !== g || !m || !from) return;
@@ -1103,34 +1350,32 @@
     // ---------------------------------------------------------------
     // the front doors
     // ---------------------------------------------------------------
-    window.startBowman = function () {
+    window.startArrowz = function () {
         ensureWindow();
         if (!G && overKind !== 'menu') menu();
         return winRef.win;
     };
     function paintAvatar(canvas) {
         const c = canvas.getContext('2d'), w = canvas.width, h = canvas.height;
+        const ses = window.Netplay && Netplay.current;
+        const seat = ses ? max(0, ses.players.findIndex(p => p.id === canvas.dataset.pid)) % 2 : 0;
         const sky = c.createLinearGradient(0, 0, 0, h);
-        sky.addColorStop(0, '#22306e'); sky.addColorStop(1, '#f2b98a');
+        sky.addColorStop(0, '#22506a'); sky.addColorStop(1, '#eef0d8');
         c.fillStyle = sky; c.fillRect(0, 0, w, h);
-        c.fillStyle = '#3e8a34';
-        c.beginPath(); c.moveTo(0, h); c.quadraticCurveTo(w * 0.35, h * 0.55, w, h * 0.8); c.lineTo(w, h); c.fill();
-        c.strokeStyle = '#141414'; c.lineWidth = max(1.5, w / 22); c.lineCap = 'round';
-        const x = w * 0.42, y = h * 0.72, u = h / 100;
-        c.beginPath();
-        c.moveTo(x - 7 * u, y); c.lineTo(x, y - 22 * u); c.lineTo(x + 7 * u, y);
-        c.moveTo(x, y - 22 * u); c.lineTo(x, y - 42 * u);
-        c.moveTo(x, y - 38 * u); c.lineTo(x + 16 * u, y - 46 * u);
-        c.stroke();
-        c.strokeStyle = '#7a4a1c';
-        c.beginPath(); c.arc(x + 10 * u, y - 43 * u, 16 * u, -1.3, 0.75); c.stroke();
-        c.fillStyle = '#f1d3ae';
-        c.beginPath(); c.arc(x, y - 50 * u, 7 * u, 0, PI * 2); c.fill();
+        c.fillStyle = '#6e6a62';
+        c.beginPath(); c.moveTo(0, h * 0.8); c.lineTo(w, h * 0.78); c.lineTo(w * 0.6, h); c.lineTo(w * 0.3, h); c.closePath(); c.fill();
+        c.fillStyle = '#4c9a3a'; c.fillRect(0, h * 0.77, w, h * 0.05);
+        const u = h / 78;
+        c.save();
+        c.translate(w * 0.42, h * 0.8);
+        c.scale(u, -u);
+        ranger(c, seat, 0.35, 0.4, false, 0, 0);
+        c.restore();
     }
     function register() {
         if (!window.Netplay || !Netplay.registerGame) return;
         Netplay.registerGame({
-            id: 'bowman', name: 'bowman 98',
+            id: 'arrowz', name: 'arrowz 98',
             start: (session, d) => startOnline(session, d || {}),
             startSolo: () => { ensureWindow(); menu(); },
             soloLabel: 'shoot the bot',
@@ -1140,7 +1385,7 @@
     register();
 
     // for the tests: read the match, speed it up, find the drag for a shot
-    window.BOWMAN_ENGINE = {
+    window.ARROWZ_ENGINE = {
         sim: S,
         register,
         state: () => (G ? G.s : null),

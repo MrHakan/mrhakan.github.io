@@ -1773,12 +1773,12 @@
             scripts: ['games/lobz/lobz-sim.js', 'games/lobz/lobz.js']
         },
         {
-            id: 'bowman',
-            name: 'bowman 98',
+            id: 'arrowz',
+            name: 'arrowz 98',
             icon: 'emoji_events',
             min: 1, max: 2,
-            blurb: 'two archers, two hills, one arrow each turn. pull back, mind the wind, aim for the head',
-            scripts: ['games/bowman/bowman-sim.js', 'games/bowman/bowman.js']
+            blurb: 'two hooded rangers on two floating islands, one arrow each turn. pull back, watch the leaves, aim for the hood',
+            scripts: ['games/arrowz/arrowz-sim.js', 'games/arrowz/arrowz.js']
         },
         {
             id: 'bridge3d',

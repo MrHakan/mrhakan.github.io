@@ -1,8 +1,8 @@
 // ===================================================================
-// bowman 98: the rules, the flight of an arrow and the bot
+// arrowz 98: the rules, the flight of an arrow and the bot
 //
-// No page in here, so node runs it (.github/scripts/check-bowman.mjs).
-// The window, the camera and the picture belong to bowman.js.
+// No page in here, so node runs it (.github/scripts/check-arrowz.mjs).
+// The window, the camera and the picture belong to arrowz.js.
 //
 // Two archers stand on two hills of a 2400 px wide world, seat 0 on the
 // left facing right, seat 1 on the right facing left. A turn is one arrow:
@@ -339,5 +339,5 @@
         Flight, flight, legalShot, newMatch, shoot, advance, validSnapshot,
         heightAt, solve, botAim, playBots
     };
-    root.BOWMAN_SIM = api;
+    root.ARROWZ_SIM = api;
 })(typeof window !== 'undefined' ? window : globalThis);

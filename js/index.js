@@ -319,7 +319,7 @@ function appActions() {
         splitz: () => openClassic('splitz'),
         bombz: () => openClassic('bombz'),
         lobz: () => openClassic('lobz'),
-        bowman: () => openClassic('bowman'),
+        arrowz: () => openClassic('arrowz'),
         linesled: () => openClassic('linesled'),
         chainz: () => openClassic('chainz'),
         bridge3d: () => openClassic('bridge3d'),
