@@ -716,7 +716,8 @@
             const n = min(anim.tn, 48);
             c.fillStyle = 'rgba(255,255,255,.55)';
             for (let j = 0; j < n; j++) { const i = (anim.tn - 1 - j) % 48; c.fillRect(trailX[i] - 1.2, trailY[i] - 1.2, 2.4, 2.4); }
-            if (!anim.fl.kind || anim.fl.kind !== 'off') arrowShape(c, anim.fl.x / FX, anim.fl.y / FX, anim.fl.vx, anim.fl.vy, anim.fl.kind ? 5 : 0, !anim.fl.kind);
+            // once down, the arrow lives in vis.arrows (landed() swapped the state in)
+            if (!anim.fl.kind) arrowShape(c, anim.fl.x / FX, anim.fl.y / FX, anim.fl.vx, anim.fl.vy, 0, true);
         }
         // the words, the bars, the strip at the top: in screen pixels
         c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -839,7 +840,7 @@
     }
     function label(c, seat, f) {
         const g = G, v = g.vis;
-        const [x, y] = W2S(f[0] / FX, f[1] / FX + 74);
+        const [x, y] = W2S(f[0] / FX, f[1] / FX + (v.hp[seat] <= 0 ? 30 : 74));
         if (x < -60 || x > cssW + 60) return;
         const hp = v.hp[seat] / S.HP;
         c.fillStyle = 'rgba(0,0,0,.55)';
@@ -1146,6 +1147,7 @@
         vis: () => (G ? G.vis : null),
         over: () => overKind,
         busy: () => !!(anim || (G && G.pend)),
+        flying: () => (anim ? { kind: anim.fl.kind, seat: anim.seat } : null),
         canAim: () => canAim(),
         me: () => (G ? G.me : -1),
         mode: () => (G ? G.mode : ''),
