@@ -3266,34 +3266,274 @@
             gradient(0,0,674,900,'#390f24d9','#46182200',true);
         },
         eastern() {
-            gradient(0, 0, 1440, 900, '#24434c', '#0c252e');
-            ellipse(1170, 205, 73, 73, '#e5d6ae65'); glow(1170, 205, 200, c, 0.06);
-            mountain(590, '#47646a', 265, 3, Math.sin(t * 0.12) * 12); mountain(740, '#284950', 220, 40); mountain(910, '#17343c', 200, 7);
-            for (let i = 0; i < 4; i++) {
-                const y = 400 + i * 90, x = 900 + Math.sin(t * 0.18 + i) * 65;
-                glow(x, y, 260, '#c7dad4', 0.045);
-            }
-            transformed(990, 575, 0, 1, () => {
-                rect(-70, -210, 140, 212, '#132e36');
-                for (let i = 0; i < 3; i++) {
-                    const y = -225 + i * 83, w = 86 + i * 24;
-                    path([[-w - 30, y + 18], [-w + 8, y + 2], [0, y - 25], [w - 8, y + 2], [w + 30, y + 18], [w, y + 34], [-w, y + 34]], '#10262f', '#698d88', 2);
-                    rect(-w + 20, y + 34, (w - 20) * 2, 41, '#1d4147');
-                    for (let j = -1; j <= 1; j++) {
-                        rect(j * 35 - 6, y + 42, 12, 20, rgba(c, 0.33 + bass * 0.2));
-                        glow(j * 35, y + 52, 20, c, 0.09 + bass * 0.07);
+            const ink = '#081922', slate = '#183741', gold = '#ffb664', jade = '#81ffe3';
+            const age = at - (at >= 158 ? 158 : 53);
+            const wave = age < 0 ? 0 : Math.exp(-age * .72), awake = at >= 53 && (at < 151 || at >= 158);
+            const light = .38 + .4 * bass + (awake ? .22 : 0);
+            const mist = (x, y, w, h, color, power) => transformed(x, y, 0, 1, () => {
+                g.scale(1, h / w); glow(0, 0, w, color, power);
+            });
+            g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
+            // Pale wet washes first. Break up the darker faces with dry, tapering strokes.
+            function peaks(row, color, top) {
+                const edge = [];
+                for (let i = 0; i <= 360; i++) {
+                    const x = i * 4, seed = i + row * 463;
+                    const d = Math.abs(x - 946), rim = Math.min(1, d / 470);
+                    const w = x * .0081 + row * 9 + Math.sin(x * .032) * .22;
+                    const y = top + 124 - 132*rim - (68 + 129*rim)*Math.abs(Math.sin(w))**5
+                        - 38*Math.sin(x*.036+row) - 15*Math.sin(x*.091) - noise(seed)*17;
+                    edge.push([x,y]);
+                }
+                path([...edge,[1440,582],[0,582]],color);
+                for (let i = 1; i < edge.length; i++) {
+                    const [x,y] = edge[i], len = 46 + noise(i+52)*200, dx = x < 946 ? -1 : 1;
+                    path([[x,y],edge[i-1],[x+dx*len*.36,y+len]],rgba(ink,noise(i)*.25));
+                    path([[x,y],[x+3,y+7],[x+dx*len*.2,y+len*.72]],rgba(c,.22));
+                    if (row && i % 3) {
+                        const h = 5 + noise(x)*24;
+                        path([[x-5,y+3],[x,y-h],[x+6,y+9]],color);
                     }
                 }
-                line([[0, -272], [0, -250]], '#c1b88b', 3);
-            });
-            line([[1280, 170], [1260, 400], [1220, 520], [1180, 575]], '#142c32', 8);
-            line([[1267, 305], [1160, 270], [1100, 225]], '#142c32', 4);
-            for (let i = 0; i < 25; i++) {
-                const x = 1120 + noise(i) * 195, y = 180 + noise(i + 6) * 290;
-                ellipse(x, y, 5 + noise(i) * 6, 4, rgba(b, 0.45));
+                gradient(0,top-80,1440,221,'#c2e7d600','#b4d6c9d6');
             }
-            for (let i = 0; i < 18; i++) transformed(600 + (noise(i) * 880 - t * 11 + 1500) % 880, (noise(i + 4) * 880 + t * 10) % 880, t * 0.3 + i, 1, () => ellipse(0, 0, 5, 2, rgba(b, 0.5)));
-            line([[770, 602], [1310, 602]], '#adcabf24', 2);
+            function lantern(x, y, s) {
+                transformed(x, y, 0, s, () => {
+                    glow(0,0,56,'#ff6529',.64);
+                    line([[0,15],[0,39]],gold,3);
+                    ellipse(0,0,14,20,'#dc4731',ink,2); ellipse(0,0,10,18,gold);
+                    ellipse(0,1,6,16,'#fff6b6');
+                    for (let j = -2; j <= 2; j++) rect(-12,j*6,24,1,'#922e26aa');
+                    for (const v of [-21,17]) rect(-9,v,18,5,ink);
+                });
+            }
+            // Roof corners curl back up past their ridges. The last lit rooms face the river.
+            function pagoda(x, y, scale, floors) {
+                transformed(x,y,0,scale,() => {
+                    const peak = -floors * 63;
+                    rect(-2,peak-69,4,61,ink);
+                    for (let i = 0; i < 5; i++) ellipse(0,peak-57+i*8,2+i*1.5,3,ink);
+                    for (let j = 0; j < floors; j++) {
+                        const w = 118 - 10*j, v = -63*(j+1);
+                        rect(-w*.56,v,w*1.12,67,slate);
+                        for (let k = -3; k <= 3; k++) {
+                            const u = k*w*.14;
+                            rect(u-5,v+23,10,25,k%2 ? gold : c); rect(u-1,v+23,2,25,ink);
+                            rect(u-7,v+34,14,3,ink); rect(u+6,v+12,4,47,ink);
+                            glow(u,v+34,19,gold,.34);
+                        }
+                        for (const s of [-1,1]) {
+                            line([[s*w*.46,v+38],[s*w*.72,v+14]],ink,6);
+                            line([[s*w*.57,v+53],[s*w*.57,v+20]],ink,6);
+                            lantern(s*w*.76,v+28,.37);
+                        }
+                        rect(-w*.68,v+49,w*1.36,8,ink); rect(-w*.65,v+44,w*1.3,2,gold);
+                        g.beginPath(); g.moveTo(-w,v-6); g.quadraticCurveTo(-w*.76,v+15,0,v-33);
+                        g.quadraticCurveTo(w*.75,v+15,w,v-6); g.lineTo(w*.82,v+14);
+                        g.quadraticCurveTo(0,v+27,-w*.82,v+14); g.closePath(); g.fillStyle = ink; g.fill();
+                        g.lineWidth = 2; g.strokeStyle = '#577d7a'; g.stroke();
+                        for (let k = -9; k <= 9; k++) {
+                            const u = k/10;
+                            line([[u*w*.87,v-25+31*Math.abs(u)],[u*w,v+16-5*u*u]],'#2c4c53',2);
+                        }
+                        line([[-w,v-10],[-w*.84,v],[0,v-29],[w*.84,v],[w,v-10]],'#86a499',2.5);
+                    }
+                });
+            }
+            function valley() {
+                gradient(0,0,1440,563,'#133f50','#bbdbbf');
+                glow(904,163,408,c,.78); glow(904,163,174,'#fffabe',.8);
+                ellipse(904,163,89,89,'#fff6c2');
+                for (let j = 0; j < 92; j++) {
+                    const y = noise(j)*325;
+                    mist(noise(j+7)*1440,y,99+noise(j+14)*229,8+noise(j+4)*19,c,.17);
+                }
+                peaks(0,'#739fa0',246); peaks(1,'#49797f',322); peaks(2,'#245563',413);
+                for (let j = 0; j < 14; j++) {
+                    const x = 826 + noise(j)*157, width = 6 + noise(j+35)*18;
+                    const shaft = g.createLinearGradient(0,103,0,546);
+                    shaft.addColorStop(0,'#ffffe400'); shaft.addColorStop(.34,'#ffefbb2b'); shaft.addColorStop(1,'#ffffe400');
+                    path([[x,103],[x+width,103],[x-190+width*4,548],[x-190,548]],shaft);
+                }
+                for (const [x,y,s,n] of [[458,520,.69,4],[574,533,.55,3],[865,537,.48,3],[1324,523,.73,4],[957,543,.34,2]]) pagoda(x,y,s,n);
+                mist(906,504,615,97,'#d9ebc5',.52);
+                pagoda(716,534,.92,4);
+                for (const x of [457,546,631,797,1275,1365]) pagoda(x,553,.61,1);
+                for (let i = 0; i < 240; i++) {
+                    const x = i * 6, h = 11 + noise(i)*25 + Math.max(0, Math.abs(933-x)-194)*.21;
+                    path([[x-16,570],[x,574-h],[x+17,570]],slate);
+                }
+                // A moon bridge with a clear central arch and paired lantern posts.
+                const deck = (u,h) => [886 + u*208, 476 + u*u*h];
+                const arch = (offset,h) => Array.from({length:61}, (_,j) => {
+                    const [x,y] = deck(j/30-1,h); return [x,y+offset];
+                });
+                path([...arch(0,76),...arch(23,132).reverse()],ink);
+                line(arch(1,76),c,3); line(arch(21,132),'#436561',4);
+                for (let j = -9; j <= 9; j++) {
+                    const [x,y] = deck(j/9,76);
+                    rect(x-2,y-21,4,23,ink);
+                    if (j % 4 === 0) { rect(x-3,y-49,6,48,ink); lantern(x,y-44,.48); }
+                }
+                line(arch(-18,76),ink,4); line(arch(-9,76),ink,2);
+                mist(911,562,565,57,'#c4f5db',.59);
+            }
+            const hills = layer('eastern-valley',1440,564,valley);
+            if (hills) g.drawImage(hills,0,0); else valley();
+            function river() {
+                gradient(0,0,1440,336,'#679b9b','#072334');
+                if (hills) {
+                    g.save(); g.scale(1,-1);
+                    for (let y = 0; y < 336; y += 2) {
+                        const shift = (noise(y)-.5)*(9+y*.22);
+                        g.globalAlpha = .22 + noise(y+1)*.39;
+                        g.drawImage(hills,0,560-y*1.5,1440,3,shift,-y-2,1440,2);
+                    }
+                    g.restore();
+                }
+                for (let j = 0; j < 1300; j++) {
+                    const x = noise(j)*1440, y = noise(j+16)**2*336;
+                    rect(x,y,2+noise(j+32)*51,1.6,j%4 ? '#0c455252' : '#ebffd751');
+                }
+            }
+            const water = layer('eastern-water',1440,336,river);
+            if (water) g.drawImage(water,0,564); else transformed(0,564,0,1,river);
+            for (let i = 0; i < 6; i++) {
+                const x = (noise(i)*2210+t*(39+i*11))%2210-378;
+                mist(x,361+noise(i+12)*239,369,59,'#d9f7dc',.24+air*.14);
+            }
+            for (let i = 0; i < 85; i++) {
+                const y = noise(i)*288, x = (i%3 ? 1138 : 886) + (noise(i+13)-.5)*(88+y*.43) + 19*Math.sin(i+t*2);
+                rect(x,568+y,5+noise(i+24)*46,2+noise(i+8)*3,rgba(i%3 ? jade : c,(.35+.26*Math.sin(i+t*3))*light));
+            }
+            // A cleft standing stone. The central channel and side incisions share one light source.
+            function stone() {
+                path([[-113,213],[-88,120],[-78,-133],[-50,-179],[-36,-149],[5,-214],[59,-153],[66,-75],[88,47],[85,143],[119,221]],ink);
+                path([[-76,-130],[-50,-179],[-35,-135],[5,-214],[37,-148],[47,135],[81,206],[-74,203]],slate);
+                path([[5,-214],[59,-153],[85,67],[58,-9],[72,129],[47,97],[34,-144]],'#34545b');
+                path([[-85,151],[-76,-129],[-61,-99],[-64,23],[-35,154],[-55,113]],'#466467');
+                path([[-34,-144],[-12,-38],[-18,-128],[4,-191]],ink);
+                line([[-81,36],[-77,-130],[-50,-179]],c,3); line([[-36,-149],[5,-214],[31,-184]],jade,3);
+                for (let j = 0; j < 164; j++) {
+                    const x = noise(j)*121-65, y = noise(j+8)*295-114;
+                    path([[x,y],[x+noise(j+37)*8,y-9],[x+6,y+noise(j+18)*42]],j%3 ? '#051a2680' : '#acd7aa38');
+                }
+                for (const s of [-1,1]) {
+                    line([[s*53,-68],[s*53,84],[s*37,102],[s*37,143]],ink,6);
+                    for (let i = 0; i < 11; i++) rect(s*49-3,-62+13*i,6,5,'#8bb89b');
+                }
+                for (let i = 0; i < 49; i++) {
+                    const x = noise(i)*308-151, y = 195 + noise(i+9)*32, r = 9+noise(i+85)*48;
+                    path([[x-r,y+6],[x-r*.5,y-r*.6],[x+7,y-r],[x+r,y+8]],ink);
+                    path([[x-r,y+6],[x-r*.5,y-r*.6],[x+7,y-r],[x-r*.39,y-r*.3]],'#4a756d');
+                }
+            }
+            const rock = layer('eastern-stone',420,480,() => transformed(210,229,0,1,stone));
+            transformed(1143,376,0,1,() => {
+                glow(0,-39,242,a,.56*light);
+                if (rock) g.drawImage(rock,-210,-229); else stone();
+                const rune = [[0,-108],[-31,-62],[0,-26],[29,-59],[0,-108]];
+                g.save(); g.globalCompositeOperation = 'lighter';
+                for (const channel of [rune, [[0,-83],[0,20],[-31,-7],[-31,32],[0,68],[30,36],[30,4],[12,20]],
+                    [[0,67],[0,147]], [[-21,77],[0,103],[22,76]], [[-9,128],[0,151],[9,128]]]) {
+                    line(channel,rgba(a,light*.35),17); line(channel,rgba(jade,light),6); line(channel,'#dcffdc',2);
+                }
+                glow(0,0,91+61*bass,a,light*.43);
+                for (let j = 0; j < 22; j++) {
+                    const p = (noise(j)+t*.32)%1, x = Math.cos(j+t*.9)*99;
+                    ellipse(x,159-p*391,2,2+air*5,rgba(jade,Math.sin(Math.PI*p)));
+                }
+                if (age >= 0 && age < 6) {
+                    mist(0,-128,10+wave*76,472,jade,wave);
+                    glow(0,-23,311,jade,.8*wave);
+                    for (let j = 0; j < 3; j++) {
+                        const radius = 39 + 173*Math.sqrt(age) + j*21;
+                        ellipse(0,222,radius,radius*.19,null,rgba(jade,wave),4);
+                    }
+                }
+                g.restore();
+                for (let i = 0; i < 8; i++) {
+                    const x = (i%2 ? 1 : -1)*(94 + noise(i+2)*54 + 29*wave);
+                    transformed(x,130-noise(i)*286+Math.cos(t*2+i)*13-wave*94,.29*Math.sin(i+t),.4+noise(i+13),() => {
+                        path([[-9,9],[-7,-9],[5,-17],[12,3],[3,14]],ink); line([[-9,9],[-7,-9],[5,-17]],a,2);
+                    });
+                }
+            });
+            // Near bank and the overhanging blossom bough are on the camera side of the mist.
+            function frame() {
+                const crag = [[0,608],[361,650],[567,773],[692,782],[769,758],[864,753],[936,778],[901,812],[1012,856],[1027,900],[0,900]];
+                path(crag,ink); line(crag,'#507369',4);
+                for (let i = 2; i < 9; i++) {
+                    const [x,y] = crag[i];
+                    path([crag[i-1],[x,y],[x+18,916]],i%2 ? '#23474c' : '#132a37');
+                }
+                for (let i = 0; i < 148; i++) {
+                    const x = noise(i)*730, y = 667+x*.2, h = 21+noise(i+44)*126;
+                    path([[x,y+40],[x+noise(i+9)*62-26,y-h],[x+9,y+40]],ink);
+                }
+                gradient(0,786,1440,114,'#06182000','#061522e6');
+                for (const side of [-1,1]) transformed(side === 1 ? 1443 : 351,0,0,1,() => {
+                    g.scale(side,1);
+                    path([[20,384],[-28,273],[-44,180],[-129,99],[-217,86],[-338,11],[-207,64],[-105,68],[-38,119],[-13,-6],[19,-8]],ink);
+                    // Moonlit bark: a rim on the inner edge and a few knotted grooves.
+                    line([[20,384],[-28,273],[-44,180],[-129,99],[-217,86],[-338,11]],rgba(c,.55),3);
+                    line([[-24,262],[-38,182],[-118,103]],rgba(a,.35),2);
+                    for (let j = 0; j < 9; j++) {
+                        const y = 20 + j * 40, x = -12 - j * 3;
+                        line([[x,y],[x-5-noise(j)*8,y+18+noise(j+3)*14]],'#2a4a50',2);
+                    }
+                    ellipse(-21,214,7,11,'#20383f');
+                    for (let j = 0; j < 17; j++) {
+                        const x = -j*18, y = j < 7 ? 169-j*14 : 89-(j-6)*6, end = y+noise(j)*158-105;
+                        const u = x-42-noise(j+13)*82;
+                        line([[x,y],[x-38,y+7],[u,end]], ink,3+noise(j)*5);
+                        for (let i = 0; i < 70; i++) {
+                            const seed = i+j*71, v = noise(seed+8)*2-1;
+                            const px = u+(noise(seed)-.5)*105, py = end+v*(44-Math.abs(px-u)*.55);
+                            ellipse(px,py,3+noise(seed+11)*9,3+noise(seed+12)*6,['#6e3d55','#c57285',b,'#f7cec2'][i%4]);
+                        }
+                    }
+                });
+            }
+            const near = layer('eastern-frame',1440,900,frame);
+            if (near) g.drawImage(near,0,0); else frame();
+            transformed(1327,91,.12*Math.sin(t*1.8)+air*.14,1,() => {
+                line([[0,0],[0,136]],ink,4); lantern(0,175,2.1);
+            });
+            // A solitary traveller, blade drawn, scarf streaming back towards the village.
+            transformed(832,761,0,1,() => {
+                const wind = 20*Math.sin(t*3)-36*air-31*wave;
+                for (const j of [0,1]) {
+                    g.beginPath(); g.moveTo(-6,-164);
+                    g.bezierCurveTo(-69,-201,-108,-116+wind,-189+j*42,-159+wind+j*27);
+                    g.bezierCurveTo(-107,-94+wind,-71,-174,0,-149); g.fillStyle = j ? '#8f2c42' : '#d15353'; g.fill();
+                }
+                path([[-27,-95],[19,-90],[49,-19],[65,-9],[65,1],[23,0],[3,-64],[-26,-11],[-29,0],[-71,0],[-67,-9],[-52,-17]],ink);
+                path([[-12,-179],[18,-176],[38,-143],[22,-99],[55,-53],[19,-58],[-6,-78],[-51,-31],[-117,-44],[-64,-72],[-34,-117],[-41,-144]],ink);
+                line([[19,-172],[38,-144],[24,-101],[53,-54]],jade,2.7);
+                path([[-34,-112],[-8,-102],[-47,-54],[-92,-47],[-51,-71]],'#1c3840');
+                path([[-18,-121],[19,-127],[22,-111],[-25,-105]],'#b54a44');
+                ellipse(1,-188,20,26,ink);
+                path([[-64,-181],[-11,-226],[1,-230],[62,-198],[13,-188]],ink);
+                line([[-64,-181],[-11,-226],[1,-230],[62,-198]],c,2.6);
+                path([[-48,-189],[-9,-221],[5,-213]],'#375557');
+                line([[-31,-151],[-58,-117],[-71,-85]],ink,17);
+                line([[23,-151],[46,-111],[72,-123]],ink,19);
+                line([[21,-152],[48,-121],[69,-131]],a,2);
+                transformed(74,-123,-.48-.08*bass-.36*wave,1,() => {
+                    line([[-34,0],[23,0]],ink,9); rect(14,-14,5,28,gold);
+                    path([[19,-4],[139,-9],[175,-21],[145,-3],[19,5]],ink);
+                    line([[20,-4],[139,-9],[175,-21]],'#fcffe1',3);
+                });
+            });
+            for (let i = 0; i < 69; i++) {
+                const z = noise(i+9), v = (noise(i)*993+t*(31+z*94))%993-42;
+                const x = 1550-(noise(i+24)*1770+t*(76+z*122))%1770+47*Math.sin(t*1.9+i);
+                transformed(x,v,t*2.1+i,.34+z*.86+air*.36,() => {
+                    g.scale(1,.22+.78*Math.abs(Math.sin(i+3*t)));
+                    path([[-10,0],[-3,-6],[8,-5],[5,-2],[11,0],[3,5],[-4,4]],i%3 ? b : '#fff2db');
+                });
+            }
         },
         retro() {
             const ink = '#301928', brass = '#e7b476';
