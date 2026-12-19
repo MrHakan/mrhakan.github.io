@@ -562,26 +562,179 @@
             }
         },
         memory() {
-            gradient(0, 0, 1440, 900, '#362e27', '#14191c');
-            for (let i = 0; i < 5; i++) {
-                const x = 610 + i * 173;
-                rect(x, 120, 105, 375, '#23262a'); g.strokeStyle = '#8b7150'; g.lineWidth = 7; g.strokeRect(x, 120, 105, 375);
-                rect(x + 14, 135, 77, 344, '#475044'); line([[x, 290], [x + 105, 290]], '#8b7150', 5);
+            const ballroom = () => {
+                const gold = '#c69e63', wood = '#38261f', black = '#161619';
+                gradient(0, 0, 1440, 900, '#372723', '#8c6b4d');
+                // Fanlights and fluted piers, repeated in the waxed parquet.
+                const gallery = () => {
+                    for (let i = 0; i < 7; i++) {
+                        const x = 118 + i * 211;
+                        g.beginPath(); g.arc(x, 245, 78, Math.PI, TAU); g.lineTo(x + 78, 501); g.lineTo(x - 78, 501); g.closePath();
+                        const glass = g.createLinearGradient(0, 170, 0, 500);
+                        glass.addColorStop(0, '#473327'); glass.addColorStop(0.62, '#a07447'); glass.addColorStop(1, '#ffdfa7');
+                        g.fillStyle = glass; g.fill(); g.lineWidth = 18; g.strokeStyle = wood; g.stroke();
+                        g.strokeStyle = a; g.lineWidth = 3; g.stroke();
+                        for (let j = -3; j <= 3; j++) {
+                            const p = j * Math.PI / 8;
+                            line([[x, 245], [x + Math.sin(p) * 77, 245 - Math.cos(p) * 77]], wood, 3);
+                        }
+                        g.beginPath(); g.arc(x, 245, 35, Math.PI, TAU); g.strokeStyle = wood; g.lineWidth = 4; g.stroke();
+                        for (let j = -2; j <= 2; j++) rect(x + j * 26 - 2, 245, 4, 254, wood);
+                        for (const y of [244, 318, 403, 471]) rect(x - 78, y, 156, 5, wood);
+                        for (const side of [-1, 1]) {
+                            for (let j = 3; j >= 0; j--) {
+                                const u = x + side * (77 - j * 12);
+                                g.beginPath(); g.moveTo(u, 180 + j * 7); g.quadraticCurveTo(u + side * 5, 295, x + side * 76, 373);
+                                g.lineTo(x + side * 78, 502); g.lineTo(x + side * 90, 498); g.lineTo(x + side * 87, 161);
+                                g.fillStyle = j % 2 ? '#693a2a' : '#47251f'; g.fill();
+                            }
+                        }
+                        gradient(x + 87, 144, 37, 367, '#9a754d', '#30221f', true);
+                        for (let j = 0; j < 4; j++) rect(x + 92 + j * 7, 166, 3, 318, '#341f1880');
+                        for (const y of [143, 151, 483, 498]) rect(x + 81, y, 49, 6, gold);
+                        path([[x + 95, 288], [x + 117, 288], [x + 106, 333]], wood);
+                        ellipse(x + 106, 281, 8, 18, '#ffedb2'); glow(x + 106, 281, 58, '#ffcc79', 0.72);
+                    }
+                    for (const y of [92, 101, 129, 138, 507, 518]) rect(0, y, 1440, 7, gold);
+                    for (let i = 0; i < 64; i++) path([[i * 23, 118], [i * 23 + 10, 108], [i * 23 + 20, 118], [i * 23 + 10, 128]], a);
+                };
+                gallery();
+                for (let i = 0; i < 12; i++) {
+                    const x = i * 160;
+                    line([[x, 91], [x + (x - 960) * 0.34, 0]], '#9a754d', 5);
+                }
+                gradient(0, 0, 1440, 271, '#0d0c10ed', '#100b0d00');
+                glow(785, 453, 232, '#190f1b', 0.67);
+                gradient(0, 527, 1440, 373, '#9e7451', '#211c1d');
+                g.save(); g.translate(0, 527); g.scale(1, -0.74); g.translate(0, -527); g.globalAlpha = 0.26; gallery(); g.restore();
+                for (let i = 0; i < 9; i++) {
+                    const y = 527 + 8 * i + 4 * i * i, next = y + 12 + 8 * i;
+                    for (let j = -15; j < 9; j++) {
+                        const x = 944 + j * (y - 418) * 0.62, u = 944 + j * (next - 418) * 0.62;
+                        path([[x, y], [x + (y - 418) * 0.62, y], [u + (next - 418) * 0.62, next], [u, next]],
+                            (i + j) % 2 ? '#43261c88' : '#241b1930', '#f8dc9c33', 1);
+                    }
+                }
+                for (let i = 0; i < 6; i++) {
+                    const x = 118 + i * 211;
+                    path([[x - 37, 247], [x + 42, 247], [x + 311, 657], [x + 114, 657]], '#ffe5aa10');
+                    glow(x, 472, 186, '#fbd593', 0.36);
+                }
+                // An open grand and an unfinished score.
+                const piano = () => {
+                    for (const [x, y] of [[967, 658], [1158, 665], [1261, 616]]) {
+                        path([[x - 15, 513], [x + 15, 513], [x + 6, y - 7], [x - 5, y - 7]], black);
+                        line([[x - 11, 553], [x - 5, y - 9]], '#875939', 2);
+                        rect(x - 7, y - 12, 14, 7, gold); ellipse(x, y - 3, 6, 5, wood);
+                    }
+                    path([[1043, 548], [1084, 548], [1075, 617], [1053, 617]], black);
+                    for (let i = 0; i < 3; i++) ellipse(1048 + 11 * i, 617, 5, 2, gold);
+                    path([[948, 463], [1172, 469], [1307, 434], [1307, 513], [1173, 564], [947, 555]], black);
+                    path([[1172, 469], [1307, 434], [1307, 513], [1173, 564]], '#30201b');
+                    path([[948, 463], [1083, 419], [1307, 434], [1172, 469]], '#73472b', gold, 3);
+                    line([[1196, 450], [1188, 326]], black, 6);
+                    g.beginPath(); g.moveTo(944, 464); g.lineTo(1163, 311); g.bezierCurveTo(1217, 303, 1311, 353, 1321, 392);
+                    g.lineTo(1111, 429); g.closePath(); g.fillStyle = black; g.fill(); g.lineWidth = 4; g.strokeStyle = wood; g.stroke();
+                    line([[944, 464], [1163, 311], [1202, 314]], '#f1c073', 4);
+                    line([[951, 471], [1172, 478], [1304, 442]], a, 2);
+                    path([[1001, 479], [1011, 429], [1106, 430], [1119, 483]], black);
+                    for (let i = 0; i < 2; i++) {
+                        const x = 1016 + i * 42;
+                        path([[x, 437], [x + 40, 434], [x + 43, 471], [x - 4, 470]], b);
+                        for (let j = 0; j < 5; j++) rect(x + 4, 442 + j * 5, 30, 1.5, '#765f4e');
+                    }
+                    transformed(945, 515, 0.034, 1, () => {
+                        rect(-6, -4, 236, 28, '#0c1113'); rect(0, 0, 224, 16, b);
+                        for (let i = 0; i < 35; i++) {
+                            const x = i * 6.4; rect(x, 0, 1, 16, wood);
+                            if (i % 7 !== 3 && i % 7 !== 0) rect(x - 2, 0, 4, 10, black);
+                        }
+                        rect(-3, 24, 230, 2, gold);
+                    });
+                    for (const x of [887, 973]) rect(x, 607, 9, 66, black);
+                    rect(875, 596, 118, 18, black); rect(878, 596, 110, 3, a);
+                };
+                ellipse(1103, 649, 261, 34, '#29191788');
+                g.save(); g.translate(0, 663); g.scale(1, -0.65); g.translate(0, -663); g.globalAlpha = 0.23; piano(); g.restore();
+                piano();
+                // Velvet curtains close in around the frame.
+                for (const side of [-1, 1]) for (let i = 5; i >= 0; i--) {
+                    const x = side === 1 ? 1472 - i * 25 : 390 + i * 29;
+                    g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 67 * side, 302, x + 132 * side, 459);
+                    g.lineTo(x + 61 * side, 893); g.lineTo(x + 228 * side, 898); g.lineTo(x + 228 * side, 0);
+                    g.fillStyle = i % 2 ? '#351f1c' : '#23191a'; g.fill(); g.strokeStyle = '#71452e'; g.lineWidth = 2; g.stroke();
+                }
+                gradient(0, 660, 1440, 240, '#100c1300', '#100c13e6');
+                // Brass scrolls, crystal drops and bead swags.
+                transformed(936, 0, 0, 1, () => {
+                    glow(0, 162, 280, '#ffcf76', 0.29); line([[0, 0], [0, 249]], wood, 10); line([[-3, 0], [-3, 246]], gold, 3);
+                    for (const y of [62, 78, 99, 191, 208, 217, 236]) ellipse(0, y, y === 208 ? 37 : 17, 6, gold, wood, 2);
+                    for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+                        const x = side * (55 + 44 * i), y = 181 - 22 * i;
+                        g.beginPath(); g.moveTo(0, 204); g.bezierCurveTo(x * 0.6, 152, x, 267 - i * 18, x, y);
+                        g.strokeStyle = wood; g.lineWidth = 9; g.stroke(); g.strokeStyle = gold; g.lineWidth = 4; g.stroke();
+                        ellipse(x, y, 17, 5, gold, wood); rect(x - 4, y - 22, 8, 20, b);
+                        for (let j = 0; j <= 22; j++) {
+                            const p = j / 22;
+                            ellipse(x * p, 70 + (y - 70) * p + 31 * Math.sin(p * Math.PI), 2.4, 3.1, b);
+                            ellipse(x * p, 202 + (y - 15 - 202) * p + 56 * Math.sin(p * Math.PI), 2.5, 3, '#f3cb89');
+                        }
+                        for (let j = 0; j < 3; j++) {
+                            const u = x * (0.93 - j * 0.13), v = 203 - 16 * i + j * 9;
+                            line([[u, v - 16], [u, v + 11]], a, 2);
+                            path([[u, v], [u + 5, v + 13], [u, v + 23], [u - 5, v + 13]], b);
+                        }
+                        glow(x, y - 28, 62, '#ffbd53', 0.86); ellipse(x, y - 28, 6, 12, '#fffee5');
+                    }
+                    path([[0, 239], [11, 259], [0, 279], [-11, 259]], b, gold, 3);
+                });
+                const shade = g.createRadialGradient(931, 416, 180, 931, 416, 621);
+                shade.addColorStop(0, '#26160500'); shade.addColorStop(0.65, '#1a101335'); shade.addColorStop(1, '#100d12ec');
+                rect(0, 0, 1440, 900, shade);
+                for (let i = 0; i < 4500; i++) rect(noise(i) * 1440, noise(i + 1) * 900, 2, 2, i % 2 ? '#fff2c321' : '#1f111422');
+            };
+            const room = layer('memory', 1440, 900, ballroom);
+            if (room) g.drawImage(room, 0, 0); else ballroom();
+            // The partners waltz into the photograph, then disappear independently of the light.
+            const couple = () => {
+                const tone = g.createLinearGradient(0, -201, 0, 1);
+                tone.addColorStop(0, '#fff6d3'); tone.addColorStop(0.67, b); tone.addColorStop(1, '#fff3c700');
+                const suit = g.createLinearGradient(0, -162, 0, 1);
+                suit.addColorStop(0, '#21161a'); suit.addColorStop(0.62, '#2e2024'); suit.addColorStop(1, '#2e202400');
+                ellipse(-19, -178, 13, 17, suit); ellipse(15, -166, 12, 15, tone); ellipse(27, -171, 8, 8, tone);
+                path([[-21, -168], [-9, -165], [-8, -157], [4, -143], [-3, -93], [-11, -4], [-24, -4], [-22, -82], [-44, -4], [-57, -4], [-39, -87], [-49, -65], [-37, -154], [-23, -156]], suit);
+                path([[-21, -158], [-10, -155], [-10, -133]], tone);
+                g.beginPath(); g.moveTo(12, -158); g.lineTo(30, -145); g.lineTo(24, -111);
+                g.bezierCurveTo(37, -88, 38, -43, 93, -24); g.quadraticCurveTo(41, 5, -21, -13); g.lineTo(7, -105); g.lineTo(-1, -139);
+                g.closePath(); g.fillStyle = tone; g.fill();
+                line([[-31, -144], [-53, -125], [-71, -166]], suit, 11); line([[19, -139], [-31, -144], [-69, -166]], tone, 7);
+                line([[-4, -141], [41, -132], [27, -110]], tone, 8);
+            };
+            const ghosts = layer('memory-waltz', 172, 200, () => transformed(78, 200, 0, 1, couple));
+            for (const [x, y, s, phase] of [[554, 553, 0.77, 3], [1341, 597, 0.87, 5], [796, 653, 1.45, 0]]) {
+                const turn = t * 1.4 + phase, fade = Math.max(0, Math.cos(t * 0.51 + phase - 0.8));
+                transformed(x + 42 * Math.sin(turn), y + 13 * Math.cos(turn), 0.082 * Math.sin(turn * 2), s, () => {
+                    g.globalAlpha = fade * (0.66 + air * 0.28);
+                    g.scale(0.92 + 0.12 * Math.cos(turn), 1);
+                    if (ghosts) g.drawImage(ghosts, -78, -200); else couple();
+                });
             }
-            perspective(a, 585, true);
-            line([[1020, 0], [1020, 140]], '#8d7755', 3);
-            transformed(1020, 150, Math.sin(t * 0.18) * 0.025, 1, () => {
-                line([[-100, 66], [0, 17], [100, 66]], '#b2945e', 5); line([[0, 0], [0, 102]], '#b2945e', 5);
-                [-100, -50, 0, 50, 100].forEach((x, i) => { line([[x, 58 + i % 2 * 22], [x, 96 + i % 2 * 22]], '#b2945e', 3); glow(x, 90 + i % 2 * 22, 38, c, 0.22 + bass * 0.05); });
-            });
-            transformed(1100, 560, -0.025, 1, () => {
-                rect(-120, -55, 240, 86, '#151918'); path([[-120, -55], [91, -138], [120, -55]], '#1d2220');
-                rect(-114, 5, 228, 14, '#b2ac99'); for (let i = 0; i < 24; i++) rect(-110 + i * 9, 5, 4, 8, '#29302b');
-                line([[-104, 26], [-105, 90]], '#151918', 12); line([[99, 26], [101, 90]], '#151918', 12);
-            });
-            gradient(550, 460, 850, 320, '#d4c39500', '#d4c39516');
-            for (let i = 0; i < 30; i++) rect(560 + noise(i) * 880, (noise(i + 4) * 900 + t * 4) % 900, 2, 2, '#d8c49b30');
-            text('a room that almost remembers you', 1000, 730, 18, rgba(c, 0.34), 'Georgia', 'center');
+            const flicker = 0.1 + bass * 0.21 + noise(Math.floor(t * 15)) * 0.048;
+            glow(936, 158, 204 + bass * 58, '#ffdf96', flicker);
+            for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
+                const x = 936 + side * (55 + 44 * i), y = 153 - 22 * i;
+                glow(x, y, 34 + bass * 35, '#ffd372', 0.5 + 0.3 * Math.sin(t * 7 + x));
+                star(x, y, 11 + (1 + Math.sin(t * 4 + x)) * 13 * air, '#fffae5', 0.07, 4);
+            }
+            transformed(908, 696, 0, 1, () => { g.scale(1, 0.18); glow(0, 0, 359, b, flicker * 0.53); });
+            for (let i = 0; i < 63; i++) {
+                const x = 343 + noise(i) * 1117 + 26 * Math.sin(t + i), y = (noise(i + 73) * 900 + t * (6 + noise(i) * 22)) % 900;
+                ellipse(x, y, 1 + noise(i), 1 + noise(i) * 2, rgba(b, 0.22 + air * 0.47));
+            }
+            const frame = Math.floor(t * 24);
+            if (noise(frame) > 0.76) rect(550 + noise(frame + 6) * 900, 0, 1.4, 900, '#ffe8b52f');
+            for (let i = 0; i < 24; i++) rect(noise(frame + 31 * i) * 1440, noise(frame + 17 * i) * 900, 3, 2, '#fff9dd5e');
+            text('a room that almost remembers you', 972, 791, 25, rgba(c, 0.82), 'Georgia', 'center');
         },
         metal() {
             gradient(0, 0, 1440, 900, '#271116', '#090d13');
