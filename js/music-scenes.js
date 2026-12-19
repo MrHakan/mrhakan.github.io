@@ -1806,10 +1806,16 @@
             text('DIAL-UP VS THE INTERNET', 900, 742, 24, rgba(c, 0.6), 'Georgia', 'center');
         },
         villain() {
-            const ink = '#0d0a17', green = '#29966e', pine = '#114c47', mint = '#7be5aa';
+            // An original rogue for the comic page: a lacquered porcelain mask with a
+            // gold-mended crack, a coat collar turned up like a pair of wings and a
+            // leather-gloved hand on the mic, printed against a halftone moon.
+            const ink = '#0d0a17', plum = '#2c1842', aubergine = '#43235e', lining = '#b3243b';
             const steel = '#a6b4bd', shade = '#505768', light = '#ebf4eb', gold = '#ffca36';
+            const leather = '#2a1d3c', hide = '#3f2d5c', sheen = '#8f7cc8';
+            const porcelain = '#fbf6ec', cool = '#b7aad6', deep = '#8a79b8';
             const dusk = Math.min(1, Math.max(0, (at - 111) / 4));
             const live = 1 - dusk, kick = bass * live, fizz = air * live;
+            const head = [1040, 318, .09];
             // The plates are registered to the artboard, even when cropped to a small cel.
             function cel(key, x, y, w, h, paint) {
                 const image = layer('villain:' + key, w, h, () => {
@@ -1829,24 +1835,51 @@
                 if (fill) { g.closePath(); g.fillStyle = fill; g.fill(); }
                 if (weight) { g.strokeStyle = ink; g.lineWidth = weight; g.stroke(); }
             }
-            function rivet(x, y, r = 8) {
-                ellipse(x - 2, y + 2, r + 2, r + 1, ink);
-                ellipse(x, y, r, r, shade, ink, 2);
-                ellipse(x + 1, y - r * .25, r * .72, r * .62, steel);
-                ellipse(x + r * .25, y - r * .43, r * .33, r * .27, light);
-            }
             g.lineJoin = 'round'; g.lineCap = 'round';
             g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
-            rect(0, 0, 1440, 900, '#7964ad');
-            // Tapered action lines end well short of the eyes.
-            for (let i = 0; i < 64; i++) {
-                const angle = i * TAU / 64 + noise(i) * .06;
-                const end = 425 + noise(i + 72) * 400 - kick * 118;
-                transformed(1030, 340, angle, 1, () => {
-                    path([[end, 0], [1210, -4], [1210, 9 + 22 * noise(i + 21)]],
-                        rgba(i % 3 ? '#392456' : '#ffe7bb', .22 + .34 * kick));
+            // Night sky and a halftone moon, printed once and registered to the board.
+            cel('sky', 0, 0, 1440, 900, () => {
+                gradient(0, 0, 1440, 900, '#2e2361', '#7a63a8');
+                for (let i = 0; i < 90; i++) {
+                    const x = noise(i + 4) * 1440, y = noise(i + 9) * 520, r = 1 + 2.5 * noise(i + 2) ** 3;
+                    star(x, y, r * 2, i % 5 ? '#d9cff5' : '#ffe7bb', .3);
+                }
+                glow(1060, 298, 420, '#ffca36', .26);
+                ellipse(1068, 304, 270, 270, '#ef4b3c');
+                ellipse(1060, 298, 266, 266, ink);
+                const moon = g.createRadialGradient(990, 220, 20, 1060, 298, 258);
+                moon.addColorStop(0, '#fff6c4'); moon.addColorStop(.55, '#ffd75a'); moon.addColorStop(1, '#f29b38');
+                ellipse(1060, 298, 258, 258, moon);
+                g.save(); g.beginPath(); g.ellipse(1060, 298, 258, 258, 0, 0, TAU); g.clip();
+                for (let row = 0; row < 40; row++) for (let col = 0; col < 40; col++) {
+                    const x = 800 + col * 13 + row % 2 * 6.5, y = 40 + row * 13;
+                    const d = ((x - 990) * .62 + (y - 210) * .78) / 260;
+                    const r = Math.min(6.4, (d - .35) * 6);
+                    if (r > .5) ellipse(x, y, r, r, '#d9722c');
+                }
+                for (const [x, y, r] of [[876, 210, 30], [1236, 178, 24], [1262, 404, 38], [892, 418, 22], [1170, 118, 16]]) {
+                    ellipse(x, y, r, r * .86, '#f6b84c', ink, 3);
+                    ellipse(x + r * .22, y + r * .18, r * .66, r * .52, '#e38a35');
+                }
+                g.restore();
+                ellipse(1060, 298, 260, 260, null, ink, 7);
+                // Speed lines burst from the moon and stop short of the rim.
+                for (let i = 0; i < 64; i++) {
+                    const angle = i * TAU / 64 + noise(i) * .06, end = 300 + noise(i + 72) * 380;
+                    transformed(1060, 298, angle, 1, () => {
+                        path([[end, 0], [1210, -4], [1210, 9 + 22 * noise(i + 21)]], rgba(i % 3 ? '#261845' : '#ffe7bb', .2));
+                    });
+                }
+            });
+            // On the kick, every third line flashes and reaches in towards the moon.
+            if (kick > .04) for (let i = 0; i < 64; i += 3) {
+                const angle = i * TAU / 64 + noise(i) * .06, end = 290 + noise(i + 72) * 300 - kick * 40;
+                transformed(1060, 298, angle, 1, () => {
+                    path([[end, 0], [980, -3], [980, 7 + 18 * noise(i + 21)]], rgba('#ffe7bb', .45 * kick));
                 });
             }
+            // The moon's rim rings out on the kick.
+            ellipse(1060, 298, 268 + kick * 26, 268 + kick * 26, null, rgba('#ffe7bb', .12 + .5 * kick), 3 + 5 * kick);
             function smoke() {
                 // A rolling bank of red smoke with pockets of loose printer's ink.
                 const banks = [[-50,310,158],[90,355,97],[170,413,74],[261,443,60],[338,440,42],
@@ -1902,64 +1935,60 @@
                 });
             }
             function mask() {
-                // The left temple turns away into the hood. The face seam sits off-centre.
-                shape(shade, 10, [-161,-48], [-125,-128], [-54,-217,93,-203,144,-113],
-                    [169,-45], [151,56], [124,126], [57,185], [-5,192], [-127,132], [-166,48]);
-                shape(steel, 5, [-121,-106], [-83,-195,83,-215,142,-113], [101,-63], [9,-49]);
-                shape(shade, 0, [-118,-105], [-64,-205,65,-172], [-19,-159,-31,-78]);
-                shape(light, 0, [17,-131], [38,-173,97,-154,110,-124], [77,-143,43,-110]);
-                path([[-163,-34],[-118,1],[-100,55],[-98,145],[-128,126],[-159,47]], ink);
-                path([[-160,-23],[-129,8],[-114,52],[-117,118],[-144,66]], '#29283a');
-                shape(steel, 6, [-122,-13], [140,-17], [141,43], [116,72], [110,130], [54,175],
-                    [9,181], [-108,128], [-104,55], [-126,23]);
-                path([[-118,2],[26,16],[23,169],[-90,119],[-93,46]], shade);
-                path([[-90,24],[4,38],[-22,46],[-54,63],[-66,124],[-88,115]], steel);
-                path([[60,36],[136,3],[129,38],[104,67],[98,115],[87,128],[91,59]], light);
-                shape(ink, 0, [-96,53], [-72,43,-35,45], [-72,48,-96,53]);
-                path([[104,59],[122,42],[102,86]], ink);
-                // Short, inset vertical flutes, bevelled at the lips.
-                path([[-54,124],[-47,78],[-19,60],[61,60],[84,80],[85,123],[56,142],[-24,136]], ink, ink, 4);
-                path([[-43,80],[-17,66],[58,66],[77,81],[53,74],[-16,74]], light);
-                for (let i = 0; i < 8; i++) {
-                    const x = -37 + i * 15, base = 123 + Math.min(i, 7 - i) * 2;
-                    path([[x,81],[x+6,79],[x+6,base],[x-2,base-3]], i < 4 ? shade : steel);
-                    line([[x+5,81],[x+4,base-10]], i < 4 ? steel : light, 2);
+                // Porcelain, sharp at the chin. The left half falls into cool shadow.
+                const outline = () => {
+                    g.beginPath(); g.moveTo(0, -196);
+                    g.bezierCurveTo(-82, -196, -130, -142, -126, -70);
+                    g.bezierCurveTo(-122, 0, -112, 60, -72, 122);
+                    g.quadraticCurveTo(-34, 176, 0, 210);
+                    g.quadraticCurveTo(34, 176, 72, 122);
+                    g.bezierCurveTo(112, 60, 122, 0, 126, -70);
+                    g.bezierCurveTo(130, -142, 82, -196, 0, -196);
+                    g.closePath();
+                };
+                outline(); g.fillStyle = ink; g.save(); g.translate(-9, 9); g.fill(); g.restore();
+                outline(); const glaze = g.createLinearGradient(-90, -180, 90, 180);
+                glaze.addColorStop(0, '#fffdf6'); glaze.addColorStop(.6, porcelain); glaze.addColorStop(1, '#e4d9ea');
+                g.fillStyle = glaze; g.fill();
+                g.save(); outline(); g.clip();
+                ellipse(-168, 10, 96, 270, cool);
+                ellipse(-150, 40, 52, 210, deep);
+                ellipse(10, 262, 150, 88, cool);
+                for (let row = 0; row < 32; row++) for (let col = 0; col < 12; col++) {
+                    const x = -126 + col * 9 + row % 2 * 4.5, y = -150 + row * 11;
+                    const r = Math.min(3.2, (-50 - x) / 18);
+                    if (r > .4) ellipse(x, y, r, r, deep);
                 }
-                path([[-36,142],[17,151],[62,147],[42,170],[10,175]], shade);
-                path([[21,150],[59,146],[34,156],[19,174]], light);
-                // Brow plates, square sockets and a sidelong stare.
-                shape(steel, 6, [-154,-49], [-124,-127], [-56,-103,21,-87], [28,-8], [-8,28], [-127,10]);
-                shape(steel, 6, [21,-87], [91,-99,141,-129], [163,-53], [145,13], [49,28], [26,-4]);
-                shape(shade, 0, [-146,-54], [-123,-119], [-87,-100,-34,-90], [-98,-91], [-113,5]);
-                shape(light, 0, [31,-82], [91,-90,139,-121], [128,-99], [47,-76]);
-                path([[-120,-80],[-3,-55],[1,13],[-129,-4]], shade, ink, 4);
-                path([[49,-55],[140,-79],[145,0],[48,14]], shade, ink, 4);
-                path([[-111,-68],[-10,-45],[-9,3],[-119,-10]], ink);
-                path([[56,-45],[135,-67],[137,-9],[56,4]], ink);
-                shape('#fffde7', 0, [-104,-49], [-14,-30], [-14,-6], [-110,-17]);
-                shape('#fffde7', 0, [60,-29], [130,-50], [131,-15], [60,-5]);
-                ellipse(-75,-30,18,17,ink); ellipse(83,-24,16,17,ink);
-                ellipse(-70,-34,4,4,light); ellipse(87,-28,4,4,light);
-                path([[-122,-86],[-30,-69],[2,-54],[-92,-78]], light);
-                path([[54,-54],[66,-64],[135,-85]], light);
-                path([[-124,1],[-28,14],[-4,23],[-107,8]], light);
-                path([[60,17],[138,5],[73,22]], light);
-                path([[13,-48],[37,-48],[44,5],[70,44],[-20,42],[9,5]], steel, ink, 5);
-                path([[13,-41],[26,-42],[29,8],[-13,37],[13,3]], shade);
-                path([[28,-42],[34,-41],[41,9],[59,35],[30,9]], light);
-                path([[-15,41],[30,11],[66,43],[22,53]], shade, ink, 4);
-                path([[30,16],[58,40],[30,35]], steel);
-                // Nicks across the grain and a thin reflected edge on the shadow side.
-                path([[-135,16],[-113,49],[-114,110],[-119,58]], shade);
-                path([[-109,126],[-79,134],[-52,150]], light);
-                path([[150,-73],[159,-50],[147,-7]], light);
-                path([[82,-102],[103,-137],[95,-114],[112,-126]], shade);
-                path([[-67,74],[-44,44],[-56,66]], light);
-                hatch(-101,85,.16,20,6); hatch(-67,-91,-.4,22,3,shade);
-                hatch(56,141,2.47,24,3); hatch(6,-70,.57,12,3,shade);
-                for (const [x,y] of [[-96,-99],[-26,-79],[65,-78],[119,-99],[-80,77],[-81,116],[101,100],[-38,150],[71,148]]) rivet(x,y,7);
+                // Sculpted brows: two sharp planes meeting over the bridge.
+                shape(cool, 0, [-118, -84], [-66, -86, -14, -50], [-6, -34], [-58, -60, -118, -66]);
+                shape('#e9e0f0', 0, [118, -84], [66, -86, 14, -50], [6, -34], [58, -60, 118, -66]);
+                shape(cool, 0, [-4, -40], [-14, 30, -26, 52], [0, 64], [10, 48], [2, 0]);
+                line([[6, -36], [16, 40], [6, 58]], '#ffffff', 3);
+                // A red lacquer keel down the forehead.
+                path([[0, -194], [14, -128], [0, -78], [-14, -128]], '#c42a3c', ink, 3);
+                path([[2, -180], [9, -130], [2, -102]], '#ff8a7a');
+                // Mended with gold: the crack runs brow to cheek across the left eye.
+                const crack = [[-34, -196], [-46, -156], [-30, -128], [-58, -92], [-50, -62], [-74, -8], [-60, 34], [-88, 92], [-80, 138]];
+                line(crack, ink, 8); line(crack, '#d69a1e', 4.5); line(crack.slice(0, 5), '#fff1a0', 1.5);
+                line([[-58, -92], [-92, -112]], ink, 6); line([[-58, -92], [-92, -112]], '#d69a1e', 3);
+                line([[-60, 34], [-30, 58]], ink, 6); line([[-60, 34], [-30, 58]], '#d69a1e', 3);
+                // A short, flat mouth line: no smile, no comment.
+                line([[-20, 150], [4, 146], [24, 140]], ink, 4);
+                g.restore();
+                // Upturned crescent eye slits, glowing from inside.
+                for (const side of [-1, 1]) {
+                    transformed(0, 0, 0, 1, () => {
+                        g.scale(side, 1);
+                        shape(ink, 4, [-110, -60], [-70, -10, -20, -18], [-62, -38, -110, -60]);
+                        shape('#5a0a18', 0, [-96, -48], [-64, -20, -30, -20], [-64, -32, -96, -48]);
+                    });
+                }
+                // Glaze highlights and an ink keyline.
+                shape('#ffffff', 0, [40, -176], [96, -160, 112, -110], [86, -146, 40, -176]);
+                path([[92, -10], [104, 30], [86, 74], [96, 30]], '#ffffff');
+                outline(); g.strokeStyle = ink; g.lineWidth = 8; g.stroke();
+                hatch(-112, 20, .2, 26, 5, deep); hatch(-70, 120, .9, 22, 4, deep);
             }
-            // Hand-cut bubble caps. Print the drop, keyline and face in separate passes.
             function masthead() {
                 const letters = {
                     A: [[1,78],[9,40,22,10],[26,-2,53,-2,57,9],[76,79],[77,92,47,89],[43,74],[29,75],[25,89],[-2,96,1,78]],
@@ -1994,77 +2023,75 @@
                 path([[14,77],[-27,53],[3,54],[-17,25],[29,68],[4,62]],gold,ink,4);
                 path([[254,63],[290,21],[276,51],[313,48],[268,74],[280,60]],gold,ink,4);
             }
-            function cloak() {
-                shape(green, 11, [377,932], [423,726,553,588,692,562], [635,472,669,360,731,268],
-                    [694,243,730,182,797,145], [862,92,937,85], [998,42,1111,56,1180,93],
-                    [1234,115,1245,179,1242,209], [1267,283,1351,480,1292,548], [1356,530,1403,550,1471,577], [1471,932]);
-                shape(pine, 0, [391,928], [463,684,591,606,715,565], [610,432,722,310,777,239],
-                    [704,395,773,537,867,565], [926,606,1015,566], [1241,387], [1407,767], [1430,926]);
-                shape(ink, 0, [738,269], [689,239,759,155,890,109], [790,174,797,219], [844,162],
-                    [720,301,665,413,728,547], [640,460,688,356,738,269]);
-                shape(mint, 0, [742,218], [796,120,943,92], [1029,38,1188,107], [1087,74,1007,98],
-                    [1078,93], [888,125,833,165], [853,141], [792,171,742,218]);
-                shape(pine, 0, [772,457], [725,313,875,164,1007,136], [861,215,798,357,813,439],
-                    [822,515,887,558], [761,516,763,381]);
-                shape(ink, 0, [757,419], [736,310,834,220,895,189], [825,240,747,317,757,419]);
-                shape(ink, 0, [803,267], [844,194,950,150], [898,179,803,267]);
-                shape(ink, 6, [833,427], [805,312,942,120,1071,122], [1190,117,1224,238,1226,327],
-                    [1252,466,1185,534,1041,579], [952,558,871,517,833,427]);
-                shape(pine, 0, [1224,248], [1308,394,1308,517,1217,540], [1274,481,1260,409], [1221,488]);
-                shape(mint, 0, [1170,105], [1246,117,1232,216], [1290,345,1294,410], [1258,309,1218,265], [1221,157,1170,105]);
-                transformed(1025, 316, .177, 1, mask);
-                // Rolled lip of the hood, then the cape crossing in front of the neck.
-                shape(green, 0, [800,343], [844,158,974,107,1108,108], [1160,130,1193,185],
-                    [1154,137,1069,137], [965,136,853,281,840,400]);
-                shape(ink, 0, [839,420], [814,278,1024,18,1194,187], [1075,94,948,187,875,319], [863,337,839,420]);
-                shape(ink, 0, [1092,118], [1182,125,1218,218], [1153,133,1092,118]);
-                shape(ink, 0, [797,446], [760,268,986,111,1023,133], [939,149,785,278,797,446]);
-                shape(ink, 0, [708,393], [709,494,791,546], [721,524,708,393]);
-                shape(green, 0, [811,425], [841,504,932,542], [858,527,811,425]);
-                shape(pine, 0, [1218,323], [1240,351,1273,429], [1214,491]);
-                shape(ink, 0, [1237,314], [1281,392,1252,461], [1264,400,1237,314]);
-                shape(mint, 0, [778,319], [818,204,933,153], [831,217,778,319]);
-                hatch(733,276,-.67,42,7); hatch(847,292,-.94,52,5,pine);
-                hatch(694,449,-.2,36,8); hatch(820,470,.74,49,7);
-                hatch(1198,159,.72,32,6,pine); hatch(1036,71,.3,39,3,green);
-                shape(green, 7, [538,645], [658,540,769,516,857,540], [911,548,989,588], [1051,566,1110,533],
-                    [1209,504,1253,541], [1104,594,1066,646], [987,704,907,665], [744,572,538,645]);
-                shape(mint, 0, [575,622], [673,552,765,545], [699,560,662,589], [725,578], [619,599,575,622]);
-                shape(ink, 0, [627,614], [819,558,936,655], [793,592,627,614]);
-                shape(pine, 0, [826,563], [891,550,992,598], [1088,551], [1003,617,982,658], [955,587,826,563]);
-                shape(green, 0, [436,916], [475,769,546,699,669,670], [789,626,960,705], [907,671,882,640],
-                    [991,720,1107,625], [998,749,949,874], [930,750,807,720], [889,810,893,916]);
-                shape(ink, 0, [477,790], [527,683,696,665], [544,707,477,790]);
-                shape(ink, 0, [703,708], [880,719,916,829], [837,740,703,708]);
-                shape(ink, 0, [996,663], [1045,585,1166,559], [1099,580,996,663]);
-                shape(pine, 0, [466,918], [530,785,627,768], [559,814,542,855], [597,824], [552,867,531,918]);
-                shape(ink, 0, [413,901], [514,702,635,712], [492,741,413,901]);
-                shape(mint, 0, [455,750], [513,657,617,628], [551,664,455,750]);
-                shape(green, 0, [1263,565], [1369,518,1460,593], [1460,678], [1315,640]);
-                shape(mint, 0, [1324,556], [1399,539,1458,585], [1396,559,1324,556]);
-                hatch(583,661,-.55,60,6); hatch(541,839,-.42,50,6,pine);
-                hatch(899,555,.66,50,5); hatch(965,645,.45,46,5,green);
-                transformed(645, 638, -.138, .85, masthead);
-                // Keep the braid continuous through the bends; each gold twist
-                // comes over its neighbour and catches light only on the crown.
-                for (const side of [-1, 1]) {
-                    const x = side < 0 ? 914 : 1098;
-                    shape('#0b272c', 0, [x-13,581], [x-33,592,x-28,630], [x+14*side-28,751,x-48*side-28,916],
-                        [x-48*side,916], [x+14*side,741,x,581]);
-                    ellipse(x,566,31,35,ink); ellipse(x,566,23,27,steel); ellipse(x,568,18,22,ink);
-                    for (let i = 0; i < 26; i++) {
-                        const u = i / 25, px = x + side * (28 * u - 76 * u * u), py = 566 + i * 14;
-                        transformed(px, py, side * (.4 * u - .09), 1, () => {
-                            shape('#b95915', 4, [-13,-11], [-8,-18,17,-2,16,9], [13,24,-22,8,-13,-11]);
-                            shape(gold, 0, [-10,-10], [3,-8,12,0,14,10], [4,6,0,1,-12,0]);
-                            shape(ink, 0, [-13,-4], [-7,-6,5,3,7,8], [-1,4,-9,-3,-13,0]);
-                            path([[-7,-9],[1,-6],[6,2],[-5,-5]],'#fffbd1');
-                            ellipse(10,5,2,2,light);
-                        });
-                    }
+            function coat() {
+                // Swept-back hair, ink spikes cut out against the moon.
+                const [hx, hy, tilt] = head;
+                ellipse(hx - 4, hy + 6, 136, 186, ink);
+                for (const [layerIndex, color, count] of [[0, ink, 9], [1, '#1d1430', 7]]) for (let i = 0; i < count; i++) {
+                    const angle = -3.0 + i * (2.9 / (count - 1)) + layerIndex * .1;
+                    const reach = (110 + 90 * Math.sin(Math.PI * i / (count - 1)) + 30 * noise(i + 5)) * (1 - layerIndex * .38);
+                    const R = (u, r) => [hx + Math.cos(u) * r * .86, hy - 10 + Math.sin(u) * r * 1.18];
+                    const [x0, y0] = R(angle - .3, 120), [x1, y1] = R(angle + .3, 120);
+                    const [tx, ty] = R(angle + .5, 128 + reach);
+                    const [cx, cy] = R(angle + .1, 128 + reach * .55);
+                    shape(color, layerIndex ? 0 : 5, [x0, y0], [cx - 24, cy - 10, tx, ty], [cx + 18, cy + 14, x1, y1]);
+                    if (!layerIndex) line([[(x0 * 2 + tx) / 3, (y0 * 2 + ty) / 3], [(x0 + cx + tx) / 3 + 4, (y0 + cy + ty) / 3], [tx - 8, ty + 6]], '#7d6bb8', 4);
+                    else line([[(x1 * 2 + tx) / 3, (y1 * 2 + ty) / 3], [tx - 4, ty + 6]], '#4a3a78', 3);
                 }
+                // The coat: broad, plum, double-breasted.
+                shape(plum, 8, [500, 930], [540, 760, 640, 680, 780, 650], [940, 612], [1150, 612],
+                    [1320, 640, 1420, 690, 1470, 760], [1470, 930]);
+                shape(aubergine, 0, [560, 920], [600, 780, 690, 712, 800, 690], [720, 760, 680, 860], [660, 930]);
+                path([[968, 600], [1112, 600], [1080, 720], [1040, 790], [1000, 720]], '#140c1f', ink, 5);
+                for (const side of [-1, 1]) {
+                    const m = x => 1040 + side * (x - 1040);
+                    path([[m(960), 612], [m(1000), 720], [m(1040), 800], [m(1010), 930], [m(880), 930], [m(860), 760], [m(900), 640]], aubergine, ink, 6);
+                    line([[m(968), 640], [m(1006), 740], [m(1030), 800]], sheen, 2);
+                }
+                for (const [x, y] of [[930, 830], [972, 890], [1110, 830]]) {
+                    ellipse(x, y, 13, 13, gold, ink, 4); ellipse(x - 3, y - 3, 5, 5, '#fff6c4');
+                }
+                hatch(620, 760, -.5, 60, 6); hatch(780, 860, -.3, 50, 5, aubergine);
+                // The collar is turned all the way up and flares past the ears.
+                for (const side of [-1, 1]) {
+                    const m = (...seg) => seg.map((v, i) => i % 2 ? v : 1040 + side * (v - 1040));
+                    shape(plum, 8, m(690, 704), m(626, 520, 664, 340, 736, 214), m(800, 220, 846, 250),
+                        m(884, 380, 934, 520, 968, 640), m(850, 690, 690, 704));
+                    shape(lining, 0, m(752, 236), m(800, 238, 840, 256), m(880, 384, 928, 514, 960, 624),
+                        m(900, 580, 836, 450, 804, 330), m(790, 290, 772, 262, 752, 236));
+                    shape('#7c1428', 0, m(804, 330), m(836, 450, 900, 580, 960, 624), m(930, 600), m(860, 480, 818, 380));
+                    line([m(736, 214), m(790, 220), m(846, 250)], ink, 9);
+                    line([m(736, 214), m(790, 220), m(846, 250)], gold, 4);
+                    line([m(704, 640), m(660, 480), m(694, 330), m(734, 222)], sheen, 3);
+                    hatch(...m(700, 560), side < 0 ? -1.2 : 1.2 + Math.PI, 40, 6);
+                }
+                // A high dark neck, and a pin shaped like a die face showing five.
+                path([[944, 470], [1136, 470], [1118, 640], [962, 640]], '#140c1f');
+                shape(ink, 0, [962, 560], [1040, 600, 1118, 560], [1118, 640], [962, 640]);
+                transformed(1040, 626, Math.PI / 4, 1, () => {
+                    rect(-22, -22, 44, 44, ink); rect(-17, -17, 34, 34, gold); rect(-13, -13, 26, 26, '#fff7d7');
+                    for (const [x, y] of [[-7, -7], [7, -7], [0, 0], [-7, 7], [7, 7]]) ellipse(x, y, 2.8, 2.8, ink);
+                });
+                transformed(hx, hy, tilt, 1, mask);
+                transformed(645, 638, -.138, .85, masthead);
             }
-            cel('cover', 360, 0, 1080, 900, cloak);
+            cel('cover', 360, 0, 1080, 900, coat);
+            // Embers behind the slits flare on the kick; the lining throws red up the chin.
+            g.save(); g.globalCompositeOperation = 'lighter';
+            glow(1040, 590, 170, '#ef4b3c', .06 + .3 * kick);
+            transformed(head[0], head[1], head[2], 1, () => {
+                for (const side of [-1, 1]) {
+                    glow(side * 62, -34, 46 + 44 * kick, '#ef4b3c', .5 + .5 * kick);
+                    glow(side * 62, -32, 16 + 12 * kick, '#ffca36', .55 + .45 * kick);
+                }
+            });
+            g.restore();
+            transformed(head[0], head[1], head[2], 1, () => {
+                for (const side of [-1, 1]) transformed(0, 0, 0, 1, () => {
+                    g.scale(side, 1);
+                    shape(rgba('#ffd27a', .45 + .55 * kick), 0, [-90, -44], [-62, -24, -34, -22], [-62, -30, -90, -44]);
+                });
+            });
 
             function grip() {
                 // The microphone is pitched back towards the mouth, not straight up.
@@ -2089,38 +2116,23 @@
                     shape(light,0,[-68,-3],[-12,11,73,-5],[38,9,-24,8]);
                     g.restore(); ellipse(0,0,74,74,null,ink,5);
                 });
-                g.save(); g.translate(0, 28);
-                // The thumb wraps behind the fingers. Leave a strip of chrome above the fist.
-                shape('#0b2328', 0, [1001,635], [977,743], [1098,871], [1303,949], [1310,860], [1100,585]);
-                shape(shade, 9, [1176,605], [1109,568,1065,601], [1012,643], [1000,728], [1091,825], [1305,898], [1431,830], [1374,659], [1305,584]);
-                path([[1014,651],[1068,600],[1126,588],[1104,646],[1068,681],[1008,711]],steel,ink,5);
-                path([[1016,660],[1067,610],[1105,598],[1069,622],[1030,672]],light);
-                path([[1008,714],[1066,673],[1088,738],[1120,772],[1143,835],[1068,793]],steel,ink,5);
-                path([[1009,717],[1053,692],[1033,727],[1067,784]],shade);
-                rivet(1050,722,11);
-                shape(steel, 9, [1211,610], [1275,542,1340,592], [1386,631], [1490,680], [1500,965], [1285,958], [1179,832]);
-                shape(shade, 0, [1324,605], [1432,706,1363,872], [1475,950], [1472,677]);
-                shape(ink, 0, [1324,605], [1416,667,1373,835], [1383,663,1324,605]);
-                shape(light, 0, [1258,586], [1320,551,1358,662], [1320,612,1284,627]);
-                path([[1277,628],[1317,623],[1337,644],[1316,637]],light);
-                shape(shade, 0, [1257,631], [1332,692,1311,821], [1350,771,1332,872], [1314,921], [1157,807]);
-                shape(ink, 0, [1085,606], [1168,722], [1238,815], [1302,836], [1190,855], [1084,756], [1057,682]);
-                hatch(1283,829,-.29,62,7); hatch(1061,778,.4,25,5,shade);
-                for (let i = 3; i >= 0; i--) {
-                    transformed(1223 + i * 12, 596 + i * 66, -.22 + i * .035, 1 - i * .038, () => {
-                        shape(steel, 8, [-148,-20], [-102,-35], [-3,-39], [26,-36,33,-16], [37,10],
-                            [35,33,5,38], [-121,33], [-151,16]);
-                        path([[-144,-16],[-104,-29],[-36,-32],[-46,-12],[-42,18],[-27,32],[-117,28],[-145,13]],shade);
-                        path([[-139,-11],[-103,-27],[-42,-30],[-67,-21],[-105,-17],[-134,6]],light);
-                        path([[-118,23],[-55,17],[-33,30],[-107,29]],ink);
-                        shape(null, 4, [-96,-33], [-118,-11,-104,28]);
-                        shape(ink, 0, [-10,-37], [-51,-21,-22,34], [-44,-1,-10,-37]);
-                        path([[-24,-16],[-8,-32],[15,-29],[23,-17],[8,-23]],light);
-                        rivet(1,1,13);
-                    });
-                }
-                for (let i = 0; i < 3; i++) rivet(1370 + 8 * i, 668 + 62 * i, 8);
-                g.restore();
+                // A gloved hand: four rolled fingers, the thumb over the top, a cuff below.
+                const finger = (x, y, w, h, rot) => transformed(x, y, rot, 1, () => {
+                    shape(leather, 7, [-w / 2, -h / 2], [w / 2 - h / 2, -h / 2], [w / 2 + h * .2, -h / 2, w / 2 + h * .2, h / 2, w / 2 - h / 2, h / 2],
+                        [-w / 2, h / 2]);
+                    shape(hide, 0, [-w / 2 + 6, -h / 2 + 6], [w / 2 - h / 2, -h / 2 + 6], [w / 2 + h * .05, -h / 2 + 8, w / 2 + h * .1, 0, w / 2 - 4, 2], [-w / 2 + 6, 0]);
+                    line([[-w / 2 + 30, -h / 2 + 11], [w / 2 - h / 2 + 4, -h / 2 + 10]], sheen, 4);
+                    for (let s = -w / 2 + 34; s < w / 2 - 30; s += 13) rect(s, h / 2 - 9, 6, 2, '#7a6aa8');
+                });
+                shape(plum, 8, [1250, 780], [1340, 700], [1470, 740], [1470, 930], [1300, 930]);
+                path([[1258, 772], [1336, 704], [1356, 730], [1282, 806]], gold, ink, 5);
+                shape(leather, 8, [1140, 600], [1250, 560, 1330, 640], [1350, 740, 1300, 800], [1210, 820], [1150, 780]);
+                shape(hide, 0, [1230, 590], [1300, 610, 1320, 690], [1290, 650, 1250, 640]);
+                for (let i = 0; i < 4; i++) finger(1196 + i * 8, 636 + i * 50, 168 - i * 10, 54, -.16 + i * .03);
+                shape(leather, 7, [1300, 610], [1240, 586, 1170, 596, 1138, 614], [1122, 634, 1150, 646, 1180, 638],
+                    [1230, 628, 1286, 650], [1330, 660]);
+                line([[1150, 616], [1200, 604], [1260, 608]], sheen, 4);
+                hatch(1290, 760, -.3, 40, 6);
             }
             function glint(x, y, size, angle) {
                 transformed(x, y, angle, size, () => {
@@ -2134,26 +2146,28 @@
             const bob = 2 * live * Math.sin(t * 1.9) - 11 * kick;
             g.save(); g.translate(-4 * kick, bob);
             cel('mic', 960, 390, 500, 550, grip);
-            sparkle(1177,427); sparkle(1220,616); sparkle(1052,746);
+            sparkle(1177, 427); sparkle(1206, 600);
             g.restore();
-            for (const [x,y] of [[962,270],[1116,304]]) glint(x,y,3 + kick * 18, .18);
-            sparkle(914,577); sparkle(921,749); sparkle(1121,195);
-            path([[1083,199],[1113,173],[1148,188],[1115,186]], rgba('#ffffeb', .65 * kick));
+            for (const [x, y] of [[742, 216], [1338, 216]]) glint(x, y, 3 + kick * 16, .18);
+            sparkle(1104, 164); sparkle(990, 252); sparkle(930, 826); sparkle(1172, 120);
             // Song cues are seekable: no accumulated state or timers between frames.
             if (at > 74.5 && at < 78.5) {
                 const enter = Math.min(1, (at - 74.5) / .31), exit = Math.min(1, (78.5 - at) / .22);
                 const pop = (1 + (enter - 1) ** 2 * (2.6 * enter - 1)) * exit * exit;
-                transformed(762, 193, -.083, pop, () => {
-                    shape('#ff5235', 7, [-129,-33], [123,-61], [142,62], [108,69], [126,108],
-                        [53,75], [-118,83]);
-                    shape('#fff7d7', 7, [-139,-69], [128,-78], [132,50], [93,54],
-                        [105,136,157,192], [75,145,54,56], [-134,64]);
-                    g.transform(1,0,-.09,1,0,0);
-                    g.textAlign = 'center'; g.font = '700 30px Impact, Arial'; g.fillStyle = ink;
-                    g.fillText('JUST REMEMBER:', -6, -30, 225);
-                    g.font = '700 63px Impact, Arial'; g.fillText('ALL CAPS', -2, 37, 222);
-                    g.fillStyle = '#ed432b'; g.fillText('ALL CAPS', -5, 33, 222);
-                    path([[-139,-10],[-192,-46],[-165,-46],[-202,-83],[-150,-53],[-174,-50]], gold, ink, 4);
+                transformed(768, 190, -.083, pop, () => {
+                    // A sound-effect burst, the kind a page prints when a lock clicks.
+                    const burst = r => Array.from({ length: 28 }, (_, i) => {
+                        const u = i * TAU / 28, k = i % 2 ? .66 : 1 + .14 * noise(i + 3);
+                        return [Math.cos(u) * r * 1.5 * k, Math.sin(u) * r * .82 * k];
+                    });
+                    g.save(); g.translate(10, 12); path(burst(126), ink); g.restore();
+                    path(burst(126), '#ef4b3c', ink, 7);
+                    path(burst(98), gold);
+                    g.transform(1, 0, -.12, 1, 0, 0);
+                    g.textAlign = 'center'; g.font = '700 70px Impact, Arial';
+                    g.fillStyle = ink; g.fillText('ALL CAPS', 4, 30, 250);
+                    g.fillStyle = '#ffffff'; g.fillText('ALL CAPS', 0, 24, 250);
+                    g.font = '700 20px Arial Black, Arial'; g.fillStyle = ink; g.fillText('CAPS LOCK: ON', 0, 58, 200);
                 });
             }
             // Orthographic dice. Project the three local axes; each visible face
