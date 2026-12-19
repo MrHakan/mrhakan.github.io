@@ -16,7 +16,7 @@ import { spawn } from 'child_process';
 import { TRIANGLE, ZBOLT, takeMouse, inkDraw, faceOff, shoot, honestMouse } from './wizardz-play.mjs';
 
 const BASE = (process.env.SITE_URL || 'http://localhost:8092').replace(/\/$/, '');
-const RELAY_PORT = 8700 + Math.floor(Math.random() * 90);
+const RELAY_PORT = Number(process.env.NETPLAY_RELAY_PORT) || 8700 + Math.floor(Math.random() * 90);
 const RELAY = 'ws://127.0.0.1:' + RELAY_PORT;
 
 let failures = 0, checks = 0;
@@ -141,12 +141,28 @@ async function joinOn(p, code) {
 }
 const kind = p => p.evaluate(() => Netplay.current ? Netplay.current.transport.kind : (window.WZ_ENGINE && WZ_ENGINE.state().session.transport.kind));
 const live = p => p.waitForFunction(() => { const g = window.WZ_ENGINE && WZ_ENGINE.state(); return g && g.phase === 'live'; }, null, { timeout: 30000 });
+// a wait that gives up says what the page showed instead, since a CI failure leaves only its message
+async function waitSaw(p, fn, arg, timeout, what, look) {
+    try { await p.waitForFunction(fn, arg, { timeout }); } catch (e) {
+        const saw = await look().catch(err => 'could not look: ' + err.message);
+        throw new Error('gave up waiting for ' + what + ' after ' + timeout + 'ms; saw ' + JSON.stringify(saw));
+    }
+}
+const lobbyLook = p => p.evaluate(() => ({
+    status: (document.querySelector('#np-status') || {}).textContent,
+    link: (document.querySelector('#np-link') || {}).textContent,
+    players: [...document.querySelectorAll('.np-player')].map(x => x.className + ': ' + x.textContent.replace(/\s+/g, ' ').trim()),
+    chat: [...document.querySelectorAll('.np-line')].map(l => l.textContent),
+    draft: (document.querySelector('#np-chatin') || {}).value,
+    session: window.Netplay && Netplay.current ? { kind: Netplay.current.transport.kind, game: Netplay.current.gameId, roster: Netplay.current.players.map(x => x.name + (x.ready ? '+' : '-')) } : null
+}));
 async function startDuel(host, guest) {
     await host.waitForFunction(() => document.querySelectorAll('.np-player:not(.np-empty)').length === 2, null, { timeout: 20000 });
     await guest.click('#np-ready');
-    await host.waitForTimeout(500);
+    // the host's start refuses while somebody is not ready, so it has to have heard it
+    await waitSaw(host, () => Netplay.current && Netplay.current.players.some(p => !p.host && p.ready), null, 10000, "the guest's ready on the host",
+        async () => ({ host: await lobbyLook(host), guest: await lobbyLook(guest) }));
     await host.click('#np-ready');
-    await host.waitForTimeout(300);
     await host.click('#np-start');
     await Promise.all([host.waitForSelector('#wz-canvas', { timeout: 30000 }), guest.waitForSelector('#wz-canvas', { timeout: 30000 })]);
     await Promise.all([live(host), live(guest)]);
@@ -213,7 +229,8 @@ try {
 
         await guest.fill('#np-chatin', 'prepare to be hexed');
         await guest.click('#np-send');
-        await host.waitForFunction(() => [...document.querySelectorAll('.np-line')].some(l => /prepare to be hexed/.test(l.textContent)), null, { timeout: 10000 });
+        await waitSaw(host, () => [...document.querySelectorAll('.np-line')].some(l => /prepare to be hexed/.test(l.textContent)), null, 10000, 'the chat line on the host',
+            async () => ({ host: await lobbyLook(host), guest: await lobbyLook(guest) }));
         expect(true, 'the chat crosses');
 
         await startDuel(host, guest);
