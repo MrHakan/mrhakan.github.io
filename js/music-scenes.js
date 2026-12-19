@@ -788,11 +788,39 @@
                 for (const [x, y, r] of banks) transformed(x, y, -.32, r / 100, () => {
                     shape('#ff9c72', 0, [-78,-45], [-58,-96,6,-90], [-39,-81,-78,-45]);
                     shape(ink, 0, [49,-89], [88,-74,102,-26], [83,-64,49,-89]);
+                    shape('#b63250', 0, [-43,135], [-17,158,39,146,52,113], [50,146,10,174,-43,135]);
+                });
+                // Flecks on the underside break up the long scalloped shadow.
+                for (let i = 0; i < 37; i++) {
+                    const x = 181 + noise(i) * 444, y = 730 - x * .45 + noise(i - 9) * 66;
+                    const size = 2 + 14 * noise(i + 56) ** 3;
+                    ellipse(x, y, size * 1.1, size, ink);
+                }
+            }
+            const breath = live * Math.sin(t * .77);
+            g.save(); g.translate(8 * live * Math.sin(t * .32), 54 * dusk - 37 * kick + breath * 9);
+            g.scale(1, 1 + .063 * kick);
+            cel('smoke', -16, 0, 1472, 730, smoke); g.restore();
+            // Smaller lobes billow independently of the main plume.
+            for (const [x,y,r] of [[435,347,24],[540,273,34],[601,213,12],[1383,270,31],[1425,220,19]]) {
+                const puff = r * (1 + .19 * kick + .07 * breath);
+                transformed(x, y + 54 * dusk - 22 * kick + live * Math.sin(t + x) * 8, 0, puff / 32, () => {
+                    ellipse(0,0,32,34,'#ff6254',ink,5);
+                    if (r > 15) ellipse(1,33,30,24,'#ff6254');
+                    shape('#ffb57b', 0, [-24,-8], [-15,-34,12,-24], [0,-23,-24,-8]);
+                    ellipse(-26,-55,5,6,ink);
                 });
             }
-            g.save(); g.translate(8 * live * Math.sin(t * .32), 54 * dusk - 17 * kick + 7 * live * Math.sin(t * .77));
-            cel('smoke', -16, 0, 1472, 810, smoke); g.restore();
 
+            // Dry brush cuts in the deep folds and along the bevels of the steel.
+            function hatch(x, y, angle, length, count, color = ink) {
+                transformed(x, y, angle, 1, () => {
+                    for (let i = 0; i < count; i++) {
+                        const h = i * 5, w = length * (.6 + noise(i) * .4) * (1 - .6 * i / count);
+                        path([[0,h],[w,h-7],[0,h+2.6]],color);
+                    }
+                });
+            }
             function mask() {
                 // The left temple turns away into the hood. The face seam sits off-centre.
                 shape(shade, 10, [-161,-48], [-125,-128], [-54,-217,93,-203,144,-113],
@@ -841,6 +869,14 @@
                 path([[28,-42],[34,-41],[41,9],[59,35],[30,9]], light);
                 path([[-15,41],[30,11],[66,43],[22,53]], shade, ink, 4);
                 path([[30,16],[58,40],[30,35]], steel);
+                // Nicks across the grain and a thin reflected edge on the shadow side.
+                path([[-135,16],[-113,49],[-114,110],[-119,58]], shade);
+                path([[-109,126],[-79,134],[-52,150]], light);
+                path([[150,-73],[159,-50],[147,-7]], light);
+                path([[82,-102],[103,-137],[95,-114],[112,-126]], shade);
+                path([[-67,74],[-44,44],[-56,66]], light);
+                hatch(-101,85,.16,20,6); hatch(-67,-91,-.4,22,3,shade);
+                hatch(56,141,2.47,24,3); hatch(6,-70,.57,12,3,shade);
                 for (const [x,y] of [[-96,-99],[-26,-79],[65,-78],[119,-99],[-80,77],[-81,116],[101,100],[-38,150],[71,148]]) rivet(x,y,7);
             }
             // Hand-cut bubble caps. Print the drop, keyline and face in separate passes.
@@ -857,13 +893,16 @@
                 const layout = [['A',39,2,-.08],['L',115,0,.035],['L',182,-7,.09],
                     ['C',0,88,-.11],['A',72,80,.03],['P',145,76,.07],['S',211,85,-.06]];
                 g.transform(1,0,-.17,1,0,0);
-                for (const drop of [14, 8, 0]) for (const [letter,x,y,angle] of layout) {
+                for (const drop of [15, 9, 0]) for (const [letter,x,y,angle] of layout) {
                     transformed(x - drop * .35, y + drop, angle, 1, () => {
+                        if (drop) {
+                            shape(drop === 9 ? '#ec4132' : ink, drop === 9 ? 4 : 14, ...letters[letter]);
+                            return;
+                        }
                         const fill = g.createLinearGradient(0,0,8,91);
                         fill.addColorStop(0,'#fff683'); fill.addColorStop(.55,'#ffd527');
                         fill.addColorStop(.56,'#ffad20'); fill.addColorStop(1,'#ff7221');
-                        shape(drop ? drop === 8 ? '#ec4132' : ink : fill, drop ? 14 : 6, ...letters[letter]);
-                        if (drop) return;
+                        shape(fill, 6, ...letters[letter]);
                         if (letter === 'A') path([[31,54],[39,26],[43,54]],ink,ink,3);
                         if (letter === 'P') shape(ink,2,[34,21],[54,20,48,44,33,43]);
                         if (letter === 'L') shape('#fffdda',0,[10,10],[28,7],[14,16],[9,50]);
@@ -899,6 +938,15 @@
                     [1154,137,1069,137], [965,136,853,281,840,400]);
                 shape(ink, 0, [839,420], [814,278,1024,18,1194,187], [1075,94,948,187,875,319], [863,337,839,420]);
                 shape(ink, 0, [1092,118], [1182,125,1218,218], [1153,133,1092,118]);
+                shape(ink, 0, [797,446], [760,268,986,111,1023,133], [939,149,785,278,797,446]);
+                shape(ink, 0, [708,393], [709,494,791,546], [721,524,708,393]);
+                shape(green, 0, [811,425], [841,504,932,542], [858,527,811,425]);
+                shape(pine, 0, [1218,323], [1240,351,1273,429], [1214,491]);
+                shape(ink, 0, [1237,314], [1281,392,1252,461], [1264,400,1237,314]);
+                shape(mint, 0, [778,319], [818,204,933,153], [831,217,778,319]);
+                hatch(733,276,-.67,42,7); hatch(847,292,-.94,52,5,pine);
+                hatch(694,449,-.2,36,8); hatch(820,470,.74,49,7);
+                hatch(1198,159,.72,32,6,pine); hatch(1036,71,.3,39,3,green);
                 shape(green, 7, [538,645], [658,540,769,516,857,540], [911,548,989,588], [1051,566,1110,533],
                     [1209,504,1253,541], [1104,594,1066,646], [987,704,907,665], [744,572,538,645]);
                 shape(mint, 0, [575,622], [673,552,765,545], [699,560,662,589], [725,578], [619,599,575,622]);
@@ -909,19 +957,29 @@
                 shape(ink, 0, [477,790], [527,683,696,665], [544,707,477,790]);
                 shape(ink, 0, [703,708], [880,719,916,829], [837,740,703,708]);
                 shape(ink, 0, [996,663], [1045,585,1166,559], [1099,580,996,663]);
-                transformed(650, 642, -.138, .85, masthead);
+                shape(pine, 0, [466,918], [530,785,627,768], [559,814,542,855], [597,824], [552,867,531,918]);
+                shape(ink, 0, [413,901], [514,702,635,712], [492,741,413,901]);
+                shape(mint, 0, [455,750], [513,657,617,628], [551,664,455,750]);
+                shape(green, 0, [1263,565], [1369,518,1460,593], [1460,678], [1315,640]);
+                shape(mint, 0, [1324,556], [1399,539,1458,585], [1396,559,1324,556]);
+                hatch(583,661,-.55,60,6); hatch(541,839,-.42,50,6,pine);
+                hatch(899,555,.66,50,5); hatch(965,645,.45,46,5,green);
+                transformed(645, 638, -.138, .85, masthead);
                 // Keep the braid continuous through the bends; each gold twist
                 // comes over its neighbour and catches light only on the crown.
                 for (const side of [-1, 1]) {
                     const x = side < 0 ? 914 : 1098;
+                    shape('#0b272c', 0, [x-13,581], [x-33,592,x-28,630], [x+14*side-28,751,x-48*side-28,916],
+                        [x-48*side,916], [x+14*side,741,x,581]);
                     ellipse(x,566,31,35,ink); ellipse(x,566,23,27,steel); ellipse(x,568,18,22,ink);
-                    for (let i = 0; i < 28; i++) {
-                        const u = i / 27, px = x + side * (28 * u - 76 * u * u), py = 566 + i * 13;
+                    for (let i = 0; i < 26; i++) {
+                        const u = i / 25, px = x + side * (28 * u - 76 * u * u), py = 566 + i * 14;
                         transformed(px, py, side * (.4 * u - .09), 1, () => {
-                            shape('#bf5518', 4, [-14,0], [-13,-21,13,-7,15,1], [20,18,-4,18,-14,0]);
-                            shape(gold, 0, [-13,0], [-11,-12,1,-9,10,-1], [15,5,9,9], [2,2,-6,1,-12,4]);
-                            shape('#fff6aa', 0, [-8,-1], [-4,-12,11,0,10,3], [1,-3,-8,-1]);
-                            shape(ink, 0, [-11,5], [0,2,11,12], [0,8,-11,5]);
+                            shape('#b95915', 4, [-13,-11], [-8,-18,17,-2,16,9], [13,24,-22,8,-13,-11]);
+                            shape(gold, 0, [-10,-10], [3,-8,12,0,14,10], [4,6,0,1,-12,0]);
+                            shape(ink, 0, [-13,-4], [-7,-6,5,3,7,8], [-1,4,-9,-3,-13,0]);
+                            path([[-7,-9],[1,-6],[6,2],[-5,-5]],'#fffbd1');
+                            ellipse(10,5,2,2,light);
                         });
                     }
                 }
@@ -944,11 +1002,16 @@
                             g.strokeStyle = i < 1 ? light : steel; g.lineWidth = 2; g.stroke();
                         }
                     }
+                    // The mesh falls away to black on the underside of the ball.
+                    shape('#08071299',0,[-77,-61],[-63,40,0,67,78,15],[80,80],[-80,80]);
+                    shape('#fffcd6a6',0,[3,-43],[20,-75,58,-49,49,-25],[32,-45,3,-43]);
                     shape(steel,5,[-80,-9],[-5,13,81,-10],[79,5],[-2,32,-80,9]);
                     shape(light,0,[-68,-3],[-12,11,73,-5],[38,9,-24,8]);
                     g.restore(); ellipse(0,0,74,74,null,ink,5);
                 });
-                // Thumb behind the shaft, fingers locking across it in the foreground.
+                g.save(); g.translate(0, 28);
+                // The thumb wraps behind the fingers. Leave a strip of chrome above the fist.
+                shape('#0b2328', 0, [1001,635], [977,743], [1098,871], [1303,949], [1310,860], [1100,585]);
                 shape(shade, 9, [1176,605], [1109,568,1065,601], [1012,643], [1000,728], [1091,825], [1305,898], [1431,830], [1374,659], [1305,584]);
                 path([[1014,651],[1068,600],[1126,588],[1104,646],[1068,681],[1008,711]],steel,ink,5);
                 path([[1016,660],[1067,610],[1105,598],[1069,622],[1030,672]],light);
@@ -958,6 +1021,11 @@
                 shape(steel, 9, [1211,610], [1275,542,1340,592], [1386,631], [1490,680], [1500,965], [1285,958], [1179,832]);
                 shape(shade, 0, [1324,605], [1432,706,1363,872], [1475,950], [1472,677]);
                 shape(ink, 0, [1324,605], [1416,667,1373,835], [1383,663,1324,605]);
+                shape(light, 0, [1258,586], [1320,551,1358,662], [1320,612,1284,627]);
+                path([[1277,628],[1317,623],[1337,644],[1316,637]],light);
+                shape(shade, 0, [1257,631], [1332,692,1311,821], [1350,771,1332,872], [1314,921], [1157,807]);
+                shape(ink, 0, [1085,606], [1168,722], [1238,815], [1302,836], [1190,855], [1084,756], [1057,682]);
+                hatch(1283,829,-.29,62,7); hatch(1061,778,.4,25,5,shade);
                 for (let i = 3; i >= 0; i--) {
                     transformed(1223 + i * 12, 596 + i * 66, -.22 + i * .035, 1 - i * .038, () => {
                         shape(steel, 8, [-148,-20], [-102,-35], [-3,-39], [26,-36,33,-16], [37,10],
@@ -971,7 +1039,8 @@
                         rivet(1,1,13);
                     });
                 }
-                for (let i = 0; i < 3; i++) rivet(1370 + 10 * i, 668 + 62 * i, 8);
+                for (let i = 0; i < 3; i++) rivet(1370 + 8 * i, 668 + 62 * i, 8);
+                g.restore();
             }
             function glint(x, y, size, angle) {
                 transformed(x, y, angle, size, () => {
@@ -980,12 +1049,12 @@
             }
             function sparkle(x, y) {
                 const pulse = Math.max(0, Math.sin(t * 3.2 + x)) ** 6;
-                glint(x, y, 3 + (8 * live + fizz * 26) * pulse, .22);
+                glint(x, y, 3 + 5 * fizz + (8 * live + fizz * 23) * pulse, .22);
             }
             const bob = 2 * live * Math.sin(t * 1.9) - 11 * kick;
             g.save(); g.translate(-4 * kick, bob);
-            cel('mic', 980, 390, 480, 550, grip);
-            sparkle(1177,427); sparkle(1220,588); sparkle(1052,718);
+            cel('mic', 960, 390, 500, 550, grip);
+            sparkle(1177,427); sparkle(1220,616); sparkle(1052,746);
             g.restore();
             for (const [x,y] of [[962,270],[1116,304]]) glint(x,y,3 + kick * 18, .18);
             sparkle(914,577); sparkle(921,749); sparkle(1121,195);
@@ -1035,11 +1104,17 @@
                 const u = (at - 92.5 - red * .14) / (3.5 - red * .14);
                 if (u <= 0) continue;
                 const arc = 4 * u * (1 - u), spread = Math.sin(Math.PI * u) ** .62;
-                const x = 1040 - (337 - red * 114) * spread;
+                const x = 1040 - (343 - red * 122) * spread;
                 const y = 651 - (430 + red * 66) * arc;
                 const spin = u * TAU * (red ? -1 : 1);
-                transformed(x, y, spin, 1.04 * Math.min(1, arc * 1.85), () => {
-                    die(spin * 1.4 + .4, .55 + .41 * Math.sin(spin * 2), red);
+                const size = Math.min(1, arc * 1.7);
+                transformed(x, y, u < .5 ? -.53 : Math.PI - .53, size * Math.abs(1 - 2 * u), () => {
+                    path([[-35,57],[-22,92],[-25,208]], '#ffedac');
+                    path([[6,60],[18,99],[10,242]], ink);
+                    path([[34,64],[48,73],[47,161]], '#ffedac');
+                });
+                transformed(x, y, spin, size, () => {
+                    die(spin * 1.4 + (red ? -.19 : .4), .6 + .3 * Math.sin(spin * 2), red);
                 });
             }
             // A small, fixed screen keeps the paper grain still as the cels move.
