@@ -451,6 +451,13 @@ jobs:
               if: matrix.group == 'desktop'
               run: node .github/scripts/browser-downloads.mjs
 
+            # the desktop with a keyboard and a screen reader: names, landmarks,
+            # the start menu and dialogs by keyboard, the focus ring and the
+            # shades of grey people have to read. Its own server, nothing leaves
+            - name: Keyboard and screen readers on the desktop
+              if: matrix.group == 'desktop'
+              run: node .github/scripts/browser-a11y.mjs
+
             - name: Giscus isolation, responsive boards and failure recovery
               if: matrix.group == 'desktop'
               run: |
