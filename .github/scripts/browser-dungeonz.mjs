@@ -219,11 +219,27 @@ try {
         expect(Math.hypot(at1[0] - at0[0], at1[1] - at0[1]) > 2, 'W walks', JSON.stringify(at0) + ' to ' + JSON.stringify(at1));
         const m = await middle(p);
         await p.mouse.move(m.x, m.y);
+        // count every bolt of mine that a sim step leaves in the air. A bolt can hit something a few
+        // ticks out and be gone before the next one is due (the staff fires every 0.33 s), so one look
+        // at the air after a fixed time can fall in the gap between two bolts and see none
+        await p.evaluate(() => {
+            const g = DZ_ENGINE.state(), old = new Set(g.s.proj.map(q => q.id)), mine = window.__myBolts = new Set();
+            const step = window.__realStep = DZ_SIM.step;
+            DZ_SIM.step = function (s) {
+                const r = step.apply(this, arguments);
+                for (const q of s.proj) if (q.o === 0 && q.kind === 'bolt' && !old.has(q.id)) mine.add(q.id);
+                return r;
+            };
+        });
         await p.mouse.down();
-        await p.waitForTimeout(400);
-        const shots = await state(p, g => g.s.proj.filter(q => q.o === 0 && q.kind === 'bolt').length);
+        const fired = await p.waitForFunction(() => window.__myBolts.size > 0, null, { timeout: 5000 }).then(() => true, () => false);
+        const shots = await p.evaluate(() => {
+            const g = DZ_ENGINE.state(), h = g.s.heroes[0];
+            DZ_SIM.step = window.__realStep;
+            return { bolts: window.__myBolts.size, wantFire: g.wantFire, paused: g.paused, stance: g.stance, noLock: !!g.noLock, firing: h.firing, fireCd: h.fireCd, phase: g.s.phase, tick: g.s.tick };
+        });
         await p.mouse.up();
-        expect(shots > 0, 'holding the button fires the staff', shots + ' bolts in the air');
+        expect(fired, 'holding the button fires the staff', fired ? shots.bolts + ' bolts' : JSON.stringify(shots));
         // ---- E, and a triangle drawn with the mouse ----
         await p.keyboard.press('e');
         await p.waitForFunction(() => DZ_ENGINE.state().stance, null, { timeout: 3000 });
