@@ -1,4 +1,5 @@
 import { mockGiscus } from './mock-giscus.mjs';
+import { mockBoard, BOARD_API, OLD_COUNTER } from './mock-board.mjs';
 // ===================================================================
 // browser-web.mjs — the reading layer, in a real browser
 //
@@ -182,16 +183,23 @@ section('a window that loads when it is opened');
 
 {
     // the form paints before the scripts that wire it have run, and a native
-    // submit in that gap reloads the page and loses what was typed
+    // submit in that gap reloads the page and loses what was typed. Signing
+    // posts to the board Worker, which mock-board.mjs answers for this page.
     const p = await ctx.newPage();
+    const board = await mockBoard(p);
     await p.route('**/js/index.js', async r => { await new Promise(x => setTimeout(x, 800)); r.continue(); });
     await p.goto(BASE + '/guestbook.html', { waitUntil: 'commit' });
     await p.locator('#gb-name').fill('test visitor');
     await p.locator('#gb-message').fill('typed before the scripts arrived');
     await p.locator('#guestbook-form button[type="submit"]').click({ noWaitAfter: true });
-    await p.waitForSelector('.retro-dialog-pre', { timeout: 15000 }).catch(() => { });
-    expect((await p.locator('.retro-dialog-pre').textContent().catch(() => '')).includes('typed before the scripts arrived'),
-        'a guestbook signed before its scripts arrive still gets signed, with what was typed');
+    const status = p.locator('#guestbook-form [role="status"]');
+    await status.filter({ hasText: /signed|slow down|robot check|did not|could not|down/ }).waitFor({ timeout: 15000 }).catch(() => { });
+    const said = await status.textContent().catch(() => '');
+    const sent = board.posts.filter(r => r.path === '/guestbook');
+    expect(/^signed/.test(said) && sent.length === 1 && sent[0].body.name === 'test visitor' && sent[0].body.message === 'typed before the scripts arrived',
+        'a guestbook signed before its scripts arrive still gets signed, once, with what was typed', JSON.stringify({ said, sent: sent.map(r => r.body) }));
+    await p.locator('#guestbook-entries').filter({ hasText: 'typed before the scripts arrived' }).waitFor({ timeout: 10000 }).catch(() => { });
+    expect((await p.locator('#guestbook-entries').textContent()).includes('typed before the scripts arrived'), 'and it is on the wall right after');
     expect(/\/guestbook\.html$/.test(p.url()), 'and the page did not reload underneath it', p.url());
     await p.close();
 }
@@ -785,82 +793,151 @@ section('fullscreen, including where the api will not do it');
 // ===================================================================
 section('who is online');
 // ===================================================================
-// whos.amung.us is a script from outside, with ad trackers behind it, so the
-// site stays away from it when a test drives the browser. Here the test says
-// it is a person, and a stand-in for the widget draws what the real one draws.
+// The count is our own now: embed/online.html, in a same-origin frame, pings
+// the board Worker's /presence with a random per-tab id while the tab is
+// visible (mock-board.mjs answers for the Worker; it refuses `Origin: null`
+// like the real one, which is why the frame is not sandboxed any more). The
+// site stays away from it when a test drives the browser; here the test says
+// it is a person.
 {
-    // the frame's page, embed/online.html, runs the widget; this draws what the real one draws
-    const FAKE_WAU = `(function () {
-        (window._wau || []).forEach(function (w) {
-            var at = document.getElementById('_wau' + w[2]);
-            var a = document.createElement('a');
-            a.className = 'waubutton wau push';
-            a.href = 'https://whos.amung.us/stats/' + w[1] + '/';
-            a.setAttribute('style', 'background-color: rgb(0, 0, 0); width: 110px; height: 30px; line-height: 30px; text-align: left;');
-            a.innerHTML = '<span><img style="height: 23px; width: 32px;"></span><p style="font-size: 18px; margin: 0px 0px 0px 55px; color: rgb(13, 242, 89);">7</p>';
-            at.parentNode.insertBefore(a, at.nextSibling);
-        });
-    })();`;
-    const asked = [];
-    const visit = async (opts) => {
+    const counterLook = p => p.evaluate(() => {
+        const panel = document.getElementById('counter-panel').getBoundingClientRect();
+        const cols = [...document.querySelectorAll('#counter-panel .counter-col')].filter(c => !c.hidden)
+            .map(c => c.getBoundingClientRect());
+        const left = Math.min(...cols.map(r => r.left)), right = Math.max(...cols.map(r => r.right));
+        const top = Math.min(...cols.map(r => r.top));
+        const f = document.querySelector('#online-box iframe');
+        return {
+            shown: !document.getElementById('online-col').hidden, cols: cols.length,
+            offCentre: Math.round(((left - panel.left) - (panel.right - right)) * 10) / 10,
+            sameRow: cols.every(r => Math.abs(r.top - top) < 2),
+            fits: !f || (f.getBoundingClientRect().right <= panel.right && f.getBoundingClientRect().width > 0),
+            frame: f ? { sandbox: f.getAttribute('sandbox'), src: f.getAttribute('src') } : null
+        };
+    });
+    const desk = async (opts) => {
         const c = await browser.newContext({ viewport: { width: 1366, height: 900 } });
-        // this runs in the sandboxed frame too, where storage throws
         await c.addInitScript(() => { try { sessionStorage.setItem('booted', '1'); sessionStorage.setItem('welcomed', '1'); } catch (e) { } });
         if (opts.person) await c.addInitScript(() => Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }));
+        // playwright cannot hide one tab, so a document can pretend: window.__hide
+        await c.addInitScript(() => {
+            const real = Object.getOwnPropertyDescriptor(Document.prototype, 'hidden');
+            Object.defineProperty(Document.prototype, 'hidden', { configurable: true, get() { return window.__hide === true || real.get.call(this); } });
+        });
+        const seen = [];
+        c.on('request', r => {
+            let frame = null;
+            try { frame = r.frame(); } catch (e) { }
+            seen.push({ url: r.url(), method: r.method(), type: r.resourceType(), frame });
+        });
         await c.route('**/*', route => {
             const u = route.request().url();
-            if (/waust\.at|whos\.amung\.us/.test(u)) {
-                asked.push(u);
-                return opts.blocked ? route.abort() : route.fulfill({ status: 200, contentType: 'text/javascript', body: FAKE_WAU });
-            }
             if (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u)) return route.continue();
             return route.abort();
         });
+        const board = await mockBoard(c, { mode: opts.mode, online: 6 });
         const p = await c.newPage();
         p.on('pageerror', e => errors.push(e.message));
+        if (opts.clock) await p.clock.install();
         await p.goto(BASE + '/', { waitUntil: 'load' });
-        await p.waitForTimeout(2500);
-        const frame = await p.evaluate(() => {
-            const f = document.querySelector('#online-box iframe');
-            if (!f) return null;
-            return { sandbox: f.getAttribute('sandbox'), src: f.getAttribute('src') };
-        });
-        const inside = p.frames().find(f => /embed\/online\.html/.test(f.url()));
-        const shut = inside ? await inside.evaluate(() => {
-            try { localStorage.length; return false; } catch (e) { return true; }
-        }) : null;
-        const look = await p.evaluate(() => {
-            const panel = document.getElementById('counter-panel').getBoundingClientRect();
-            const cols = [...document.querySelectorAll('#counter-panel .counter-col')].filter(c => !c.hidden)
-                .map(c => c.getBoundingClientRect());
-            const left = Math.min(...cols.map(r => r.left)), right = Math.max(...cols.map(r => r.right));
-            const top = Math.min(...cols.map(r => r.top));
-            return {
-                shown: !document.getElementById('online-col').hidden, cols: cols.length,
-                offCentre: Math.round(((left - panel.left) - (panel.right - right)) * 10) / 10,
-                sameRow: cols.every(r => Math.abs(r.top - top) < 2),
-                fits: (() => { const f = document.querySelector('#online-box iframe'); return !f || f.getBoundingClientRect().right <= panel.right; })()
-            };
-        });
-        look.number = inside ? await inside.evaluate(() => { const n = document.querySelector('.waubutton p'); return n ? n.textContent : null; }) : null;
-        look.frame = frame;
-        look.shut = shut;
-        await c.close();
-        return look;
+        return { c, p, board, seen };
     };
+    const pings = board => board.presence.length;
+    const settle = (p, ms = 400) => p.waitForTimeout(ms);
+    const unhide = (frame, hide) => frame.evaluate(h => { window.__hide = h; document.dispatchEvent(new Event('visibilitychange')); }, hide);
 
-    let look = await visit({});
-    expect(!asked.length && !look.shown && look.cols === 1, 'a browser a test drives never asks whos.amung.us', JSON.stringify(look));
-    expect(Math.abs(look.offCentre) <= 1, 'and the visitor counter sits in the middle on its own', JSON.stringify(look));
+    {
+        const { c, p, board, seen } = await desk({});
+        await p.waitForTimeout(2500);
+        const look = await counterLook(p);
+        expect(!look.frame && !look.shown && board.requests.every(r => r.path !== '/presence'),
+            'a browser a test drives gets no counter frame and pings nothing', JSON.stringify(look));
+        expect(look.cols === 1 && Math.abs(look.offCentre) <= 1, 'and the visitor counter sits in the middle on its own', JSON.stringify(look));
+        expect(!seen.some(r => OLD_COUNTER.test(r.url)), 'nor does it ask whos.amung.us or its trackers');
+        await c.close();
+    }
+    {
+        const { c, p, board, seen } = await desk({ person: true, clock: true });
+        await p.waitForFunction(() => !document.getElementById('online-col').hidden, null, { timeout: 15000 }).catch(() => { });
+        const inside = p.frames().find(f => /embed\/online\.html/.test(f.url()));
+        const look = await counterLook(p);
+        const number = inside ? await inside.locator('output').textContent() : null;
+        // six other tabs, and this one
+        expect(look.shown && number === '7', 'for a person it loads after the page, and shows the number from /presence', JSON.stringify({ look, number }));
+        expect(look.cols === 2 && look.sameRow && Math.abs(look.offCentre) <= 1 && look.fits, 'visitors and online side by side, centred in the panel', JSON.stringify(look));
 
-    look = await visit({ person: true });
-    expect(asked.length > 0 && look.shown && look.number === '7', 'for a person it loads after the page, and shows the number', JSON.stringify(look));
-    expect(look.frame && /allow-scripts/.test(look.frame.sandbox) && !/allow-same-origin/.test(look.frame.sandbox) && look.shut === true,
-        'and the widget runs in a sandbox that cannot reach this site\'s storage', JSON.stringify({ frame: look.frame, shut: look.shut }));
-    expect(look.cols === 2 && look.sameRow && Math.abs(look.offCentre) <= 1 && look.fits, 'visitors and online side by side, centred in the panel', JSON.stringify(look));
+        const own = inside ? await inside.evaluate(() => ({
+            origin: location.origin, parent: (() => { try { return window.parent.location.origin; } catch (e) { return null; } })(),
+            scripts: [...document.scripts].map(s => s.src)
+        })) : {};
+        const origin = new URL(BASE).origin;
+        expect(look.frame && look.frame.src === 'embed/online.html' && own.origin === origin && own.parent === origin,
+            'the frame is this site\'s own page, on its own origin', JSON.stringify({ frame: look.frame, own }));
+        const fromFrame = seen.filter(r => inside && r.frame === inside);
+        const strangers = fromFrame.filter(r => !(r.url === inside.url() && r.type === 'document') && !(r.url === BOARD_API + '/presence' && ['POST', 'OPTIONS'].includes(r.method)));
+        expect(own.scripts && own.scripts.every(s => s === '') && !fromFrame.some(r => r.type === 'script'),
+            'it runs only its own inline script, nothing from anywhere else', JSON.stringify(own.scripts));
+        expect(fromFrame.some(r => r.type === 'document') && fromFrame.some(r => r.method === 'POST') && !strangers.length,
+            'and talks to nobody but the board Worker\'s /presence', JSON.stringify(fromFrame.map(r => r.method + ' ' + r.url).slice(0, 6)));
+        const sids = new Set(board.presence.map(r => r.body && r.body.sid));
+        expect(board.presence.length > 0 && board.presence.every(r => r.origin === origin) && sids.size === 1
+            && /^[0-9a-f-]{36}$/.test([...sids][0] || ''),
+            'every ping carries this site\'s origin and one random id for the tab, nothing else', JSON.stringify(board.presence.map(r => ({ origin: r.origin, body: r.body }))));
+        expect(!seen.some(r => OLD_COUNTER.test(r.url)), 'nothing asks whos.amung.us, waust.at or dtscout', JSON.stringify(seen.filter(r => OLD_COUNTER.test(r.url)).map(r => r.url)));
+        expect((await c.cookies()).length === 0, 'and no cookie is set by anybody', JSON.stringify(await c.cookies()));
 
-    look = await visit({ person: true, blocked: true });
-    expect(!look.shown && look.cols === 1 && Math.abs(look.offCentre) <= 1, 'with the script blocked the column stays away and visitors stays centred', JSON.stringify(look));
+        // the heartbeat: every 45 s while visible, nothing while hidden
+        if (inside) {
+            const before = pings(board);
+            await p.clock.fastForward(46000);
+            await settle(p);
+            const visible = pings(board) - before;
+            await unhide(inside, true);
+            const hiddenFrom = pings(board);
+            await p.clock.fastForward(140000);
+            await settle(p);
+            const whileHidden = pings(board) - hiddenFrom;
+            await unhide(inside, false);
+            await settle(p);
+            const back = pings(board) - hiddenFrom;
+            expect(visible === 1, 'it pings again 45 s later while the tab is visible', String(visible));
+            expect(whileHidden === 0, 'and not once in over two minutes while it is hidden', String(whileHidden));
+            expect(back === 1, 'and once straight away when the tab comes back', String(back));
+
+            // the Worker stops answering: the column goes rather than show a stale count
+            board.mode = 'down';
+            await p.clock.fastForward(46000);
+            await p.waitForFunction(() => document.getElementById('online-col').hidden, null, { timeout: 5000 }).catch(() => { });
+            const gone = await counterLook(p);
+            expect(!gone.shown && gone.cols === 1 && Math.abs(gone.offCentre) <= 1,
+                'when the Worker stops answering the column goes again and visitors re-centres', JSON.stringify(gone));
+            board.mode = 'up';
+
+            // why it is not sandboxed: an opaque origin says Origin: null, which the Worker refuses
+            await p.evaluate(() => {
+                const f = document.createElement('iframe');
+                f.setAttribute('sandbox', 'allow-scripts');
+                f.id = 'sandboxed-online';
+                f.src = 'embed/online.html';
+                document.body.appendChild(f);
+            });
+            await p.waitForFunction(() => document.getElementById('sandboxed-online'), null, { timeout: 5000 });
+            await settle(p, 1200);
+            const sandboxed = p.frames().find(f => f !== inside && /embed\/online\.html/.test(f.url()));
+            const shown = sandboxed ? await sandboxed.locator('output').textContent() : null;
+            expect(board.requests.some(r => r.path === '/presence' && r.origin === 'null') && shown === '',
+                'a sandboxed copy would send Origin: null and get no number, so the real one is not sandboxed', JSON.stringify({ shown, origins: board.requests.map(r => r.origin) }));
+        }
+        await c.close();
+    }
+    {
+        const { c, p, board } = await desk({ person: true, mode: 'down' });
+        await p.waitForTimeout(2500);
+        const look = await counterLook(p);
+        expect(board.requests.some(r => r.path === '/presence') && !look.shown && look.cols === 1 && Math.abs(look.offCentre) <= 1,
+            'with the Worker down the column stays away and visitors stays centred', JSON.stringify(look));
+        await c.close();
+    }
 }
 
 // ===================================================================
