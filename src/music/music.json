@@ -864,13 +864,13 @@
             "fontStyle": "Georgia, Times New Roman, serif"
         },
         "effect": "retro_tv_stage",
-        "bg": "A 1976 television concert studio: amber velvet curtains, mint and cream concentric stage rings, warm spotlights, floating dust and vintage broadcast typography.",
+        "bg": "Leningrad television, 1976: a golden studio with a faded rainbow burst, wrought-iron gates and a row of stage lamps. Eduard Khil in a brown double-breasted suit and mustard tie grins, sways and gestures through the vocalise on a scanlined picture tube.",
         "stage": {
-            "label": "LIVE FROM STUDIO 1976 / COLOR BROADCAST",
+            "label": "ЛЕНТЕЛЕФИЛЬМ / 1976",
             "speed": 0.8,
             "font": "Georgia, Times New Roman, serif",
             "mode": "retro",
-            "description": "A wooden television. Velvet curtains. Live from studio 1976."
+            "description": "No lyrics, one brown suit, and a grin that outlasted the Soviet Union."
         },
         "memes": [
             "the man, the smile, the internet's most cheerful detour",
@@ -922,13 +922,13 @@
             "fontStyle": "Georgia, Times New Roman, serif"
         },
         "effect": "midnight_karaoke",
-        "bg": "A late-night karaoke bar in the made-up Moth Quay district: burgundy velvet, a lone singer in a pale suit, an amber whisky glass and a photograph on the counter. Rain streaks the cyan and rose neon outside.",
+        "bg": "Karaoke Kan in Kamurocho after midnight: Kazuma Kiryu in his grey suit and open red shirt belts Baka Mitai with his eyes shut and one fist up, the song title on a big screen with a colour-fill lyric bar and beat prompts, two beers and a tambourine on the table, and the red Tenkaichi Street gate glowing through the rain outside.",
         "stage": {
-            "label": "MOTH QUAY / LAST CALL KARAOKE",
+            "label": "KAMUROCHO / KARAOKE KAN",
             "mode": "karaoke",
             "speed": 0.45,
             "font": "Georgia, Times New Roman, serif",
-            "description": "One microphone. A faded photograph. The last song before closing."
+            "description": "The Dragon of Dojima, one microphone, zero restraint."
         },
         "memes": [
             "the karaoke machine has seen things the recycle bin could never understand",
