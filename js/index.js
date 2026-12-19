@@ -272,6 +272,8 @@ function appActions() {
         webring: openWebRing,
         snow: toggleSnow,
         confetti: () => { launchConfetti(); playSound('ding'); },
+        // the news button: the newest song on the list
+        music: () => { if (tracks.length) loadTrack(currentTrackIndex = tracks.length - 1); playTrack(); },
         control: openControlPanel,
         thememaker: launchThemeMaker,
         sysprops: openSystemProperties,

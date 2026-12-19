@@ -131,7 +131,7 @@ async function openButtonWall() {
             ? `<a href="${escapeHtml(b.url)}" target="_blank" rel="noopener"><img src="${escapeHtml(b.img)}" alt="${escapeHtml(b.alt)}" title="${escapeHtml(b.alt)}" width="88" height="31" loading="lazy"></a>`
             : `<img src="${escapeHtml(b.img)}" alt="${escapeHtml(b.alt)}" title="${escapeHtml(b.alt)}" width="88" height="31" loading="lazy">`
         ).join('')}</div>
-            <p class="doc-foot">buttons hosted by cyber.dabamos.de — a public 88x31 archive.</p>`;
+            <p class="doc-foot">buttons from cyber.dabamos.de — a public 88x31 archive. copied here so they stop vanishing.</p>`;
         body.querySelector('#btn-copy').onclick = () => {
             const ta = body.querySelector('#btn-code');
             ta.select();

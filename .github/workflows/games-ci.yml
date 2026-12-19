@@ -54,6 +54,9 @@ jobs:
             - name: Validate the daily Playground catalog
               run: node .github/scripts/check-playground.mjs
 
+            - name: Check Playground share images
+              run: node .github/scripts/check-og-cards.mjs
+
             - name: Check Harbor Master traffic and saves
               run: node .github/scripts/check-harbor-master.mjs
 

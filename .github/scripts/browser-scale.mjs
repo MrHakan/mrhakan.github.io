@@ -448,7 +448,8 @@ function newsLine(p, shown, title) {
 // rest down, so a fixed one falls off the panel sooner or later
 function pickAppItem(list) {
     const top = list.slice(0, 5).filter(i => i.app);
-    return top.find(i => i.app === 'ageoftroll') || top.find(i => i.app !== 'netplay') || top[0] || null;
+    // music plays a song rather than opening a window; it has its own check below
+    return top.find(i => i.app === 'ageoftroll') || top.find(i => i.app !== 'netplay' && i.app !== 'music') || null;
 }
 {
     const ctx = await context({ viewport: { width: 2560, height: 1440 } });
@@ -479,6 +480,18 @@ function pickAppItem(list) {
         if (appItem.app === 'ageoftroll') await p.waitForSelector('.aot-menu', { timeout: 20000 });
         expect(true, appItem.button + ' on ' + appItem.title + ' opens ' + appItem.app);
         await p.evaluate(() => document.querySelectorAll('.app-window').forEach(w => w.remove()));
+    }
+
+    const musicItem = news.slice(0, 5).find(i => i.app === 'music');
+    if (musicItem) {
+        await newsLine(p, shown, musicItem.title).locator('button.news-btn').click();
+        const song = await p.waitForFunction(() => {
+            const a = document.getElementById('audio-player');
+            return a && /\.mp3$/.test(a.src) && decodeURIComponent(a.src);
+        }, null, { timeout: 20000 }).then(h => h.jsonValue());
+        const newest = await p.evaluate(() => tracks[tracks.length - 1].filename);
+        expect(song.endsWith(newest), musicItem.button + ' on ' + musicItem.title + ' puts on the newest song', song.split('/').pop());
+        await p.evaluate(() => { const a = document.getElementById('audio-player'); a.pause(); });
     }
 
     // the panel shows the top five, so those are the ones with a button to press

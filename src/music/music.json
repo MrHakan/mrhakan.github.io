@@ -182,9 +182,10 @@
             "certified 'the plot just got serious' string section"
         ],
         "stage": {
+            "label": "ROOF ACCESS / NIGHT BUILD",
             "mode": "matrix",
             "speed": 0.85,
-            "description": "Falling code over a wireframe city. Enter the construct."
+            "description": "Falling code over a glass city. Someone on the roof is typing the streets awake."
         }
     },
     {
@@ -963,6 +964,90 @@
             "the pipe organ is doing more damage than your entire inventory",
             "the sermon has been replaced by a benchmark",
             "one more wave before closing the browser"
+        ]
+    },
+    {
+        "id": 25,
+        "filename": "Madvillain - All Caps.mp3",
+        "title": "All Caps",
+        "artist": "Madvillain",
+        "theme": {
+            "primaryColor": "#2f8a5f",
+            "accentColor": "#ffc93c",
+            "backgroundColor": "#141019",
+            "fontStyle": "Impact, Arial Black, sans-serif"
+        },
+        "effect": "doom_mic",
+        "bg": "An original comic-book villain in a porcelain mask mended with gold, a plum coat with its red-lined collar turned up like wings, a gloved hand on the microphone, a halftone moon, red smoke over a violet sky and hand-lettered yellow caps.",
+        "stage": {
+            "label": "OPERATION: ALL CAPS / MADVILLAIN",
+            "mode": "villain",
+            "speed": 0.9,
+            "font": "Impact, Arial Black, sans-serif",
+            "description": "A villain in a porcelain mask, collar up, mic in a gloved hand. Caps lock stays on."
+        },
+        "memes": [
+            "caps lock on, volume up, villain in frame",
+            "the villain got the dice, the desktop got the vibes",
+            "porcelain face on the mic, windows 98 on the monitor",
+            "one take, no hook, two minutes, no notes",
+            "the beat is so butter it voided the toaster warranty",
+            "lowercase site, uppercase guest",
+            "the mask is porcelain, the flow is not fragile",
+            "madlib made this beat in a hotel room and it still outranks your playlist",
+            "the shortest song on the playlist with the most words per second",
+            "caps lock is not a bug here, it's a dress code",
+            "this track has a villain arc and no third act",
+            "the comic panel cannot contain him and frankly neither can this window",
+            "spelled correctly, in capitals, or not at all",
+            "the gold in the crack is load-bearing",
+            "the beat ends exactly when it wants to, like the man himself",
+            "certified rewind-three-times-to-catch-the-rhyme material",
+            "a villain on the mic, notepad on the desktop, peace in the house",
+            "the mask stays on during concert mode, obviously",
+            "the only villain whose monologue you'd actually sit through",
+            "the internet has been quoting this one since 2004"
+        ]
+    },
+    {
+        "id": 26,
+        "filename": "Sienna Spiro - The End Of The World.mp3",
+        "title": "The End of the World",
+        "artist": "Sienna Spiro",
+        "theme": {
+            "primaryColor": "#3f7cff",
+            "accentColor": "#ffb46a",
+            "backgroundColor": "#05070f",
+            "fontStyle": "Georgia, Times New Roman, serif"
+        },
+        "effect": "world_incursion",
+        "bg": "Two Earths in deep space drifting toward each other, oceans and clouds catching a distant sun, atmospheres stretching into a bridge of light until they collide at the song's rise: a white flash, a shockwave ring, molten debris and a slow, burning aftermath.",
+        "stage": {
+            "label": "INCURSION / THE LAST SUNRISE",
+            "mode": "incursion",
+            "speed": 0.7,
+            "font": "Georgia, Times New Roman, serif",
+            "description": "Two worlds drift closer with every verse. When the song rises, they meet."
+        },
+        "memes": [
+            "don't they know it's the end of the world",
+            "two earths, one orbit, zero chill",
+            "the multiverse forgot to check its blind spot",
+            "the sun keeps shining anyway, which is honestly rude",
+            "a 1962 heartbreak, rebooted for the end of everything",
+            "this is the part of the trailer where everyone goes quiet",
+            "your desktop has entered an incursion event",
+            "the stars glow above and refuse to read the room",
+            "gravity was the plot all along",
+            "it ended when you said goodbye and also when the planets touched",
+            "the saddest song ever written for an apocalypse",
+            "the oceans saw the other earth and simply gave up",
+            "doomsday has a soundtrack and it's very pretty",
+            "watch it to the end. that's the point",
+            "the end of the world, rendered in 30 frames a second",
+            "nobody told the moon it was over",
+            "the slowest collision you'll ever wait for",
+            "headphones on, lights off, world ending"
         ]
     }
 ]

@@ -130,24 +130,24 @@
         { "year": "2026", "text": "built this shithole. peak achieved." }
     ],
     "buttons": [
-        { "img": "https://cyber.dabamos.de/88x31/notepad.gif", "alt": "made with notepad", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/ie4.gif", "alt": "best viewed with ie4", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/winxp2.gif", "alt": "windows xp", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/best800x600.gif", "alt": "best at 800x600", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/anybrowser3.gif", "alt": "any browser", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/geocities.gif", "alt": "geocities", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/winamp.gif", "alt": "winamp", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/firefox.gif", "alt": "firefox", "url": "https://firefox.com" },
-        { "img": "https://cyber.dabamos.de/88x31/html.gif", "alt": "written in html", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/css.gif", "alt": "css", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/javascript.gif", "alt": "javascript", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/notepad2.gif", "alt": "notepad again", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/nowar.gif", "alt": "no war", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/gnu.gif", "alt": "gnu", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/linux2.gif", "alt": "linux", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/vim.gif", "alt": "vim", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/dialup.gif", "alt": "dial-up", "url": "" },
-        { "img": "https://cyber.dabamos.de/88x31/w3c-html.gif", "alt": "valid html", "url": "" }
+        { "img": "src/88x31/notepad.gif", "alt": "made with notepad", "url": "" },
+        { "img": "src/88x31/ie4.gif", "alt": "best viewed with ie4", "url": "" },
+        { "img": "src/88x31/winxp2.gif", "alt": "windows xp", "url": "" },
+        { "img": "src/88x31/best800x600.gif", "alt": "best at 800x600", "url": "" },
+        { "img": "src/88x31/anybrowser3.gif", "alt": "any browser", "url": "" },
+        { "img": "src/88x31/geocities.gif", "alt": "geocities", "url": "" },
+        { "img": "src/88x31/winamp.gif", "alt": "winamp", "url": "" },
+        { "img": "src/88x31/firefox.gif", "alt": "firefox", "url": "https://firefox.com" },
+        { "img": "src/88x31/html.gif", "alt": "written in html", "url": "" },
+        { "img": "src/88x31/css.gif", "alt": "css", "url": "" },
+        { "img": "src/88x31/javascript.gif", "alt": "javascript", "url": "" },
+        { "img": "src/88x31/notepad2.gif", "alt": "notepad again", "url": "" },
+        { "img": "src/88x31/peace.gif", "alt": "peace now", "url": "" },
+        { "img": "src/88x31/gnubanner.gif", "alt": "gnu", "url": "" },
+        { "img": "src/88x31/linux.gif", "alt": "linux", "url": "" },
+        { "img": "src/88x31/vim.gif", "alt": "vim", "url": "" },
+        { "img": "src/88x31/aol-user.gif", "alt": "aol user", "url": "" },
+        { "img": "src/88x31/valid-html401.gif", "alt": "valid html 4.01", "url": "" }
     ],
     "friends": [
         { "name": "neocities", "url": "https://neocities.org", "note": "where the old web lives now" },
@@ -158,6 +158,36 @@
         { "name": "poolsuite fm", "url": "https://poolsuite.net", "note": "retro internet radio" }
     ],
     "changelog": [
+        {
+            "version": "10.8",
+            "date": "2026-12-12",
+            "changes": [
+                "bridge3d, a 3d ship-bridge simulator for the istanbul and çanakkale straits: helm, engine telegraph, ecdis, x-band radar and lookout, solo or with an instructor and up to five trainees on their own bridges. it opens in a desktop popup from the games menu",
+                "a bridge3d instructor can put the exercise on the open lobby list while the crew musters; join opens the bridge3d window on that exercise, so you only pick a ship",
+                "the playground kept growing: hexapawn, pig dice, mini amazons, kakuro pocket, chocolate chomp, tapatan, hex link and domineering, plus a pile of small desks"
+            ]
+        },
+        {
+            "version": "10.7",
+            "date": "2026-12-02",
+            "changes": [
+                "the emoji are gone: every picture on the desktop is a hand-drawn 16x16 pixel icon now, the same on every computer. and the tray stopped telling you what i'm up to",
+                "downloads 98: every app i ever released, how many times it got downloaded, and a get it button. live numbers from a little counter, a snapshot when the cable is out",
+                "the okey 101 bots throw for what goes down after they open, not just for reaching 101, so more hands end with somebody out (64.5%, up from 59%), and they think about three times faster"
+            ]
+        },
+        {
+            "version": "10.6",
+            "date": "2026-11-22",
+            "changes": [
+                "ten 2000s internet classics: okey and 101, batak/king/pişti, tavla, popz and lava & tide online or against bots; gold claw, pizza shift, learn to glide, block roll and deep drill single player. the games menu spreads into columns now",
+                "messenger98: your party and chat stay when game windows close. follow the host into games, stay afk in chat, keep local contacts and send recipient-encrypted private messages. no accounts, no global directory",
+                "battleship 98 against an easy, normal or hard bot, then online: both fleets stay sealed until the end, when every answer is checked, so a lie shows up as a void match",
+                "start > games has a search box, stars for favourites and your last five games on top. the classics bring eighteen new achievements and their own shelf in the trophy room",
+                "the okey 101 bots open as soon as they can, lay off onto the table, swap an okey off a meld and finish hands. you can swap okeys too",
+                "tankz: three shell slots and a reload meter, mazes with combat yards and cover. age of troll: rebuilt castles, and the server in the middle finally matters"
+            ]
+        },
         {
             "version": "10.5",
             "date": "2026-11-16",
