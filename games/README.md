@@ -1587,7 +1587,52 @@ Saves: `bridge3d.input` and `bridge3d.fx` (backed up in My Documents). Tests:
 
 ## skifree 98
 
-`/?app=skifree` frames `skifree/index.html?embed=1`. The slope is still being built.
+`skifree/index.html` is a framed single-player game: `games/classics.js` opens
+it through `frame-window.js` as `?embed=1` from `startMenuAction('skifree')` or
+`/?app=skifree`, and the page also works on its own. An original homage to
+SkiFree (1991), all of it in that one file (precached in `sw.js` both ways), the
+pixel art drawn from little character strings at load. Left and right turn
+through nine headings (four a side and straight down), down points downhill, up
+turns sideways and stops, and turning further while stopped side-steps. The
+mouse points where to go once it has moved; on a phone you drag from the skier
+(no tilt) and a lifted finger keeps the heading. `f` is fast mode. Trees, dead
+trees, stumps, rocks, wandering dogs and other skiers knock you down for a
+moment; ramps throw you in the air (high enough to clear stumps and rocks, not
+trees) and moguls bump you at speed, and `1`-`4` in the air are a spread eagle,
+backflip, helicopter and ski grab. A trick still going at touchdown is a crash.
+Style is a little for air time, the tricks in full the first time in a jump and
+half for a repeat, a combo bonus for mixing, doubled inside the flagged
+freestyle area to the right of the start. To the left is a 20-gate slalom,
+timed from its start banner to the finish with 5 s a missed gate. At 2000 m the
+yeti comes down the hill: pure pursuit, faster than you cruising, slower than
+fast mode (and still slower however far you get), so fast mode on a clean
+straight line keeps ahead and any turn or crash lets it close in. Caught, it
+holds you up, eats you feet first and burps, the desktop gets `skifree_yeti`,
+and the run is over.
+
+The `<script id="skifree-sim">` block is the DOM-free rules (`SkiFreeSim`): a
+fixed 60 Hz tick, no clock or `Math.random`, and a slope built in 256-unit
+chunks, each a pure function of `hash(seed, cx, cy)` with fixed course
+markings, so the same seed is the same mountain whichever way you ski it. The
+second script draws it (whole device pixels per world unit, so the art stays
+square), handles input, sound and records. It pauses on
+`{type: 'game-pause'}`, a hidden tab and lost focus, and stays silent when
+`sound-enabled` is `false`. `window.SKIFREE_ENGINE` exposes `state` and `ui()`;
+under `?test=1` it adds `newGame(seed, {empty})`, `setTimeScale` and
+`forceYeti(gap)`. Records: `mrhakan98-skifree-stats` (best distance, time,
+style and slalom, runs, meals) and `mrhakan98-skifree-prefs` (fast mode).
+
+`check-skifree.mjs` pulls the rules out of the page and runs them in Node:
+chunk determinism across seeds and skiing routes, a clear start and slalom
+lane, the freestyle mix, steering and speeds, every kind of collision, ramp and
+mogul jumps, the scoring table and tricks that do or do not fit, the slalom
+clean and with a missed gate, the yeti's spawn, speeds and chase maths (caught
+cruising, after exactly the time the speed gap says, escaped in fast mode on a
+straight line), the eat animation, and 100 seeded bot runs. `browser-skifree.mjs`
+opens it from the start menu, steers with real keys and the mouse, jumps a ramp
+with a real trick key, pauses by minimising and by `p`, forces a catch through
+`?test=1` and checks the desktop's `unlockAchievement('skifree_yeti')` call and
+the stored record, then steers by touch on a 390x844 phone.
 
 ## jezzball 98
 
