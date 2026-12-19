@@ -59,7 +59,17 @@
         ['learntoglide', 'learn to glide 98', 'penguin', ['mrhakan98-learntoglide-save', 'mrhakan98-learntoglide-records', 'mrhakan98-learntoglide-howto']],
         ['blockroll', 'block roll 98', 'brick', ['mrhakan98-blockroll-save']],
         ['deepdrill', 'deep drill 98', 'hand-rock', ['mrhakan98-deepdrill-save', 'mrhakan98-deepdrill-best']],
-        ['lavatide', 'lava & tide 98', 'fire', ['mrhakan98-lavatide-best', 'mrhakan98-lavatide-prefs']]
+        ['lavatide', 'lava & tide 98', 'fire', ['mrhakan98-lavatide-best', 'mrhakan98-lavatide-prefs']],
+        ['freecell', 'freecell 98', 'cards', ['mrhakan98-freecell-stats', 'mrhakan98-freecell-save', 'mrhakan98-freecell-prefs']],
+        ['spider', 'spider solitaire 98', 'cards', ['mrhakan98-spider-stats', 'mrhakan98-spider-save', 'mrhakan98-spider-prefs']],
+        ['hearts', 'hearts 98', 'heart', ['mrhakan98-hearts-stats', 'mrhakan98-hearts-save', 'mrhakan98-hearts-prefs']],
+        ['slopez', 'slopez 98', 'ice', ['mrhakan98-slopez-stats', 'mrhakan98-slopez-save', 'mrhakan98-slopez-prefs']],
+        ['splitz', 'splitz 98', 'sparkles', ['mrhakan98-splitz-stats', 'mrhakan98-splitz-save', 'mrhakan98-splitz-prefs']],
+        ['bombz', 'bombz 98', 'bomb', ['mrhakan98-bombz-stats', 'mrhakan98-bombz-save', 'mrhakan98-bombz-prefs']],
+        ['lobz', 'lobz 98', 'explosion', ['mrhakan98-lobz-stats', 'mrhakan98-lobz-save', 'mrhakan98-lobz-prefs']],
+        ['arrowz', 'arrowz 98', 'target', ['mrhakan98-arrowz-stats', 'mrhakan98-arrowz-save', 'mrhakan98-arrowz-prefs']],
+        ['scribblez', 'scribblez 98', 'pen', ['mrhakan98-scribblez-stats', 'mrhakan98-scribblez-save', 'mrhakan98-scribblez-prefs', 'mrhakan98-scribblez-tracks']],
+        ['chainz', 'chainz 98', 'gem', ['mrhakan98-chainz-stats', 'mrhakan98-chainz-save', 'mrhakan98-chainz-prefs']]
     ].map(([id, name, icon, keys]) => ({
         id, name, icon, keys, open: id,
         summary() {

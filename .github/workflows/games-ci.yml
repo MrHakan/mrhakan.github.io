@@ -195,6 +195,27 @@ jobs:
             - name: Check battleship
               run: node .github/scripts/check-battleship.mjs
 
+            - name: Check freecell
+              run: node .github/scripts/check-freecell.mjs
+            - name: Check spider solitaire
+              run: node .github/scripts/check-spider.mjs
+            - name: Check hearts
+              run: node .github/scripts/check-hearts.mjs
+            - name: Check slopez
+              run: node .github/scripts/check-slopez.mjs
+            - name: Check splitz
+              run: node .github/scripts/check-splitz.mjs
+            - name: Check bombz
+              run: node .github/scripts/check-bombz.mjs
+            - name: Check lobz
+              run: node .github/scripts/check-lobz.mjs
+            - name: Check arrowz
+              run: node .github/scripts/check-arrowz.mjs
+            - name: Check scribblez
+              run: node .github/scripts/check-scribblez.mjs
+            - name: Check chainz
+              run: node .github/scripts/check-chainz.mjs
+
             - name: Check the trophy room and the manifest
               run: node .github/scripts/check-trophies.mjs
 
@@ -490,6 +511,38 @@ jobs:
             - name: Dig in deep drill
               if: matrix.group == 'desktop'
               run: node .github/scripts/browser-deepdrill.mjs
+
+            # Ten more classics, spread over the lanes by how long each one plays.
+            - name: Play freecell
+              if: matrix.group == 'arena'
+              run: node .github/scripts/browser-freecell.mjs
+            - name: Play spider solitaire
+              if: matrix.group == 'arena'
+              run: node .github/scripts/browser-spider.mjs
+            - name: Play hearts against bots and online
+              if: matrix.group == 'arena'
+              run: node .github/scripts/browser-hearts.mjs
+            - name: Ski slopez 98
+              if: matrix.group == 'worlds'
+              run: node .github/scripts/browser-slopez.mjs
+            - name: Play splitz 98
+              if: matrix.group == 'worlds'
+              run: node .github/scripts/browser-splitz.mjs
+            - name: Play bombz against bots and online
+              if: matrix.group == 'desktop'
+              run: node .github/scripts/browser-bombz.mjs
+            - name: Play lobz against bots and online
+              if: matrix.group == 'worlds'
+              run: node .github/scripts/browser-lobz.mjs
+            - name: Play arrowz against a bot and online
+              if: matrix.group == 'worlds'
+              run: node .github/scripts/browser-arrowz.mjs
+            - name: Draw and ride a scribblez track
+              if: matrix.group == 'desktop'
+              run: node .github/scripts/browser-scribblez.mjs
+            - name: Play chainz
+              if: matrix.group == 'worlds'
+              run: node .github/scripts/browser-chainz.mjs
 
             - name: Keep the screenshots
               if: always()

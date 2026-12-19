@@ -1572,3 +1572,569 @@ its game pickers while `NP.inviteLink(code, 'bridge3d')` still produces
 Saves: `bridge3d.input` and `bridge3d.fx` (backed up in My Documents). Tests:
 `browser-bridge3d.mjs` stubs `/bridge3d/` and checks the Games menu popup, the
 `?app=bridge3d&room=CODE` deep link, and the `join/bridge3d/?lobby=` redirect.
+
+## freecell 98
+
+`/?app=freecell` frames `freecell/index.html?embed=1`. It plays the Windows 98
+FreeCell: eight face-up columns, four free cells, four foundations.
+
+- Deals use the Microsoft C runtime `rand()` (`seed * 214013 + 2531011`), so
+  game #1 to #32000 match the original layouts and #11982 is the unwinnable
+  one. New (`F2`) picks a random number, select # (`F3`) takes one.
+- A run moves at most `(free cells + 1) * 2^(empty columns)` cards; moving
+  into an empty column does not count that column. Clicking a column onto
+  another moves as many cards as fit, like the original.
+- Safe cards go home by themselves (an ace or two always, anything else once
+  both opposite colour cards one rank lower are home). Help has a switch.
+- Undo (ctrl+z), restart, and won/lost/streak stats (`F4`). Leaving a deal you
+  touched counts as a loss. A win unlocks `freecell_win` and runs the cascade.
+- Mouse drag, click-to-move, double click (home, else a free cell), touch
+  drag and taps. Keys: arrows move the cursor, tab jumps between cells,
+  foundations and columns, enter/space pick up and drop, `H` sends home.
+
+The rules sit in `<script id="freecell-rules">` with no DOM, so
+`check-freecell.mjs` loads them in node: known layouts for #1, #617 and #11982,
+all 32000 deals, supermove limits, auto-move safety and seeded random play.
+`browser-freecell.mjs` plays by mouse, keyboard and touch and wins a rigged
+deal through `window.__freecell`, which exists only under `?test=1`.
+
+Saves: `mrhakan98-freecell-save`, `-stats`, `-prefs`.
+
+## spider solitaire 98
+
+`/?app=spider` frames `spider/index.html?embed=1`. It plays the Windows ME
+Spider: two decks in one, two or four suits (`F3`), ten columns, five deals
+in the stock.
+
+- Any card goes on a card one rank higher; only a same-suit run moves
+  together. A finished king-to-ace run in one suit goes home by itself.
+- The stock deals ten cards, never while a column is empty.
+- Score starts at 500, each move costs 1, each run home pays 100. Undo is
+  unlimited but costs a point too, like the original.
+- Hint (`M`) cycles through legal moves, same suit first. Stats (`F4`) keep
+  played, won, high score and streaks for each suit count.
+- A win unlocks `spider_win`, and `spider_four` with four suits.
+- Mouse drag, click-to-move, double click (best spot), touch drag and taps.
+  Keys: left/right pick a column, up/down choose how deep to lift, enter/space
+  pick up and drop, tab goes to the stock, `D` deals.
+
+Deals are seeded (mulberry32), so a saved game is plain numbers. The rules sit
+in `<script id="spider-rules">`; `check-spider.mjs` covers deals, legality,
+dealing, run completion, score, undo, hints and seeded random play.
+`browser-spider.mjs` plays by mouse, keyboard and touch and wins a rigged
+four-suit game through `window.__spider`, which exists only under `?test=1`.
+
+Saves: `mrhakan98-spider-save`, `-stats`, `-prefs`.
+
+## hearts 98
+
+Hearts the way Windows played it, for one to four people with bots in the
+empty seats. `/?app=hearts`, the start menu and `join/hearts/` open it.
+
+- 52 cards, thirteen each. Before each hand pass three cards: left, right,
+  across, then a hand with no passing, and round again. The passes change hands
+  only once all four have chosen.
+- The two of clubs leads. Follow suit if you can; the highest card of the suit
+  led takes the trick. No hearts and no queen of spades on the first trick
+  (unless points are all a hand has: then a heart, and the queen only alone).
+  Hearts are not led until one has been thrown, unless hearts are all you hold;
+  the queen does not break them.
+- Each heart taken is 1 point, the queen of spades 13. Take all 26 and you
+  shoot the moon: 0 for you, 26 for everybody else. Once somebody reaches the
+  target (100, or 50: the menu or the lobby's `to` option) the lowest score
+  wins; a tie shares it.
+- Bots: **easy** plays any legal card; **normal** passes the queen and the
+  high spades it can not cover, empties short suits, dumps high cards and
+  points when void and ducks under the trick; **hard** also counts every card
+  played (masters, suits nobody else holds, who is void), sees a moon coming
+  from somebody else and blocks it (takes a heart off them, throws them
+  nothing that counts), and shoots one itself when the hand allows.
+
+| file | what is in it |
+| --- | --- |
+| `hearts-sim.js` | the rules, the bots, a seat's view and the action reader (`HZ_SIM`). No page in it, so node runs it |
+| `hearts.js` | the window, its styles (inline), the DOM cards in the solitaire deck's look, clicks, keys and taps, the pass, the trick animation, the score sheet, the save, the bots' pace and the wire |
+
+A match is one JSON object with its seeded rng inside; the only ways to change
+it are `act(st, seat, action)` (`{t:'pass', cards:[a,b,c]}` or
+`{t:'play', c}`) and `advance(st)` (sweep a trick, deal the next hand). Bots
+decide from what their seat could see, so a bot on a guest's view picks the
+same card as on the host. Online the host runs it: guests send `hearts:act`
+and `hearts:hi` (send me the table), the host reads and checks them and sends
+each seat its own `hearts:state` view (the other hands are backs, the other
+passes are hidden, the rng stays home). A guest who walks out becomes a bot;
+coming back to the lobby with the same name (or the same connection after a
+dropped line) puts them straight back in their seat with their cards, the host
+re-sending the start until they answer from the table. The host can deal again
+at the end.
+
+Keys: left/right go through the cards (or buttons) and enter picks or plays,
+`s` score sheet, `p` pause (alone only), `h` the rules, `n` next hand. Cards
+the rules allow stand up on your turn; the three passed to you are marked
+until the first trick. A solo game saves as it goes (`mrhakan98-hearts-save`)
+and the menu offers to resume it; records are in `mrhakan98-hearts-stats`,
+the menu choices in `mrhakan98-hearts-prefs`. Achievements: `hearts_win`,
+`hearts_moon`, `hearts_online` (a win with another person at the table).
+
+`check-hearts.mjs` holds the rules and runs 2000 seeded bot games at every
+level and mix, each move checked by a separate referee, every hand summing to
+26 (78 on a moon), plus the levels against each other (normal against easy,
+hard against normal). `browser-hearts.mjs` plays a solo game with real clicks
+and keys (pass, lead, refused card, reload and resume, a moon), a phone with
+taps, and two tabs at one table in `local` mode (passes, plays, hidden hands,
+forged moves, the end, deal again, a guest leaving and coming back).
+`join/hearts/preview.jpg` is a frame of the game itself.
+
+## slopez 98
+
+`slopez/index.html` is a framed single-player downhill game: `games/classics.js`
+opens it through `frame-window.js` as `?embed=1` from `startMenuAction('slopez')`
+or `/?app=slopez`, and the page also works on its own. All of it is in that one
+file (precached in `sw.js` both ways), the pixel art drawn from little character
+strings at load: a skier in a purple helmet with mirrored goggles, an orange
+jacket and teal skis, snow-loaded pines built tier by tier, bare birches,
+snowmen, hazard-striped kickers, and kids on red sleds. Left and right turn
+through nine headings (four a side and straight down), down points downhill, up
+turns sideways and stops, and turning further while stopped side-steps. The
+mouse points where to go once it has moved; on a phone you drag from the skier
+(no tilt) and a lifted finger keeps the heading. `f` is the speed boost. Pines,
+birches, stumps, rocks, snowmen, sledders sliding back and forth and other
+skiers knock you down for a moment; kickers throw you in the air (high enough to
+clear stumps and rocks, not pines) and moguls bump you at speed, and `1`-`4` in
+the air are a spread eagle, backflip, helicopter and ski grab. A trick still
+going at touchdown is a crash. Style is a little for air time, the tricks in
+full the first time in a jump and half for a repeat, a combo bonus for mixing,
+doubled inside the flagged freestyle area to the right of the start. To the
+left is a 20-gate slalom, timed from its start banner to the finish with 5 s a
+missed gate.
+
+Past 1500 m the slope lets go: a snow wall the width of the mountain, with
+snowballs tumbling ahead of it, rolls down from above the screen. Its speed
+follows your downhill speed (a stopped or crashed skier gets a slow wall that
+still closes in), plus a surge that builds over 40 seconds, and out of sight it
+catches up hard. Cruising, it is faster than you; boosted on a clean straight
+line you pull away for about fifteen seconds, then the surge wins; any turn or
+crash hands it ground. When the front reaches your feet (unless you are high in
+the air) you are buried: you tumble under the wall, it rolls on, a mound
+settles with one ski sticking out and a glove waving, the desktop gets
+`slopez_buried`, and the run is over.
+
+The `<script id="slopez-sim">` block is the DOM-free rules (`SlopezSim`): a
+fixed 60 Hz tick, no clock or `Math.random`, and a slope built in 256-unit
+chunks, each a pure function of `hash(seed, cx, cy)` with fixed course
+markings, so the same seed is the same mountain whichever way you ski it. The
+second script draws it (whole device pixels per world unit, so the art stays
+square; the avalanche is drawn from the tick alone, no allocation), handles
+input, sound and records. It pauses on `{type: 'game-pause'}`, a hidden tab and
+lost focus, and stays silent when `sound-enabled` is `false`.
+`window.SLOPEZ_ENGINE` exposes `state` and `ui()`; under `?test=1` it adds
+`newGame(seed, {empty})`, `setTimeScale` and `forceAvalanche(gap)`. Records:
+`mrhakan98-slopez-stats` (best distance, time, style and slalom, runs,
+burials) and `mrhakan98-slopez-prefs` (boost).
+
+`check-slopez.mjs` pulls the rules out of the page and runs them in Node:
+chunk determinism across seeds and skiing routes, a clear start and slalom
+lane, the freestyle mix, steering and speeds, every kind of collision, ramp and
+mogul jumps, the scoring table and tricks that do or do not fit, the slalom
+clean and with a missed gate, the avalanche's spawn, speed rules and chase
+(caught cruising, a boosted clean line pulling away and still caught within a
+minute, zig-zagging caught sooner, a crash costing ground), the burial, and 100
+seeded bot runs. `browser-slopez.mjs` opens it from the start menu, steers with
+real keys and the mouse, jumps a ramp with a real trick key, pauses by
+minimising and by `p`, lets the snow roll in, forces a burial through
+`?test=1` and checks the desktop's `unlockAchievement('slopez_buried')` call and
+the stored record, then steers by touch on a 390x844 phone.
+
+## splitz 98
+
+`splitz/index.html` is a framed single-player board game: `games/classics.js`
+opens it through `frame-window.js` as `?embed=1` from `startMenuAction('splitz')`
+or `/?app=splitz`, and the page also works on its own (precached both ways in
+`sw.js`). Glowing glass sparks in five colours ricochet diagonally across a
+dark 30 x 20 board; a tap or click fires a beam that grows both ways from the
+tapped square, a gold half left or up and a cyan half right or down. A half
+that reaches a wall sets into a pale seam, and every piece of the board no
+spark can reach lights up teal and is yours. A spark touching a half before it
+sets burns it out and costs a shield. Space, a right click, a two-finger tap or
+the button turns the beam; the arrows move a keyboard cursor and enter fires.
+On a portrait phone the board stands on its side so the squares stay big, and
+the turn button always means across or down as you see it.
+
+The rules are its own. Stage 1 has two sparks and one more comes every second
+stage; the target is 70% of the board on stage 1 and two points more a stage up
+to 84%, and the clock is 120 s plus 20 s a stage up to 240. Shields are for the
+whole game: three to start, one back for every stage claimed, five at most.
+From stage 3 sparks split: a spark that has bounced off walls 14 times (10 on
+stage 4, 8 after that) splits in two, the new one heading away from the same
+wall the other way along it, and neither splits again (at most 30 on a board).
+A claim scores `(3 + sparks) x squares + squares^2 / 40`, so one bold cut beats
+many timid ones, and a claimed stage adds 10 x stage for every square past the
+target, 5 a second left on the clock and 500 x stage when no shield was lost on
+it. Reaching stage 5 tells the desktop `splitz_stage5`.
+
+The `<script id="splitz-sim">` block is the DOM-free rules (`SplitzSim`): a
+fixed 60 Hz tick, integer positions (64 units a square, 5 a tick on each axis,
+beams 12), unit-step mirror bounces that never tunnel, a flood fill from every
+spark, and a seeded generator, so a seed and a list of taps replay exactly.
+The second script draws it (the floor cached until the grid changes, sparks
+from a prerendered sheet, a spark about to split flickering white and a fresh
+split ringed), and handles input, sound and saves. It pauses on
+`{type: 'game-pause'}` and a hidden tab, and is silent when `sound-enabled` is
+`false`. `window.SPLITZ` exposes `state`, `ui()` and `cellPos(c, r)`; under
+`?test=1` it adds `newGame(seed, stage)`, `freeze`, `place(sparks)` and
+`setTime`. Saves: `mrhakan98-splitz-stats` (best score, stage, best cut,
+games), `mrhakan98-splitz-save` (the stage to continue, score and shields) and
+`mrhakan98-splitz-prefs` (beam direction).
+
+`check-splitz.mjs` loads the rules in Node: the stage tables, determinism,
+mirror bounces off edges, corners and walls, no tunnelling and no sparks
+passing through each other, splitting (when, which way, only once, the cap, in
+a pocket), the flood fill, beams anchoring and burning out half by half,
+shields and the clock, the claim score and stage bonus, and 200 seeded bot
+games checked for invariants all the way. `browser-splitz.mjs` opens it from
+the start menu and claims stage 1 with real clicks, a right click, the keyboard
+cursor and the toggle button, plays real moving sparks, watches a spark split
+on stage 3, pauses from the desktop and with `p`, reaches stage 5 for the
+achievement, runs the clock dry, checks the saves and the standalone page, and
+plays a 390 x 844 phone with taps and a two-finger tap.
+
+## bombz 98
+
+A real-time maze-and-bombs game for one to four people, in a desktop window
+(`startBombz()`, `startMenuAction('bombz')`, `/?app=bombz`, and `join/bombz/`
+for invite links). The players are four clockwork beetles, each with its own
+shell (red with spots, blue with gold stripes, teal with bands, violet with a
+pale rim), legs that tick as they walk and a wind-up key that turns on the
+back; a hit beetle flashes and rolls onto its back, the round's winner opens
+its wings. The arena is a watchmaker's bench, 15 x 13 cells: a walnut edge, a
+brass gear post on every other cell, thread spools and matchboxes on most of
+the rest, green felt with stitching round it, and a clear corner for each
+player. A round brass bomb waits out a 2.5 second fuse and throws a cross of
+hot sparks, then smoke, as far as its owner's fire; gear posts stop it, a
+spool or a matchbox stops it and burns, a power-up lying in the way burns,
+and another bomb in it goes off in the same step (a chain). Broken spools and
+matchboxes leave brass tokens behind: one more bomb, more fire, a faster
+spring (speed), the kick (walk into a bomb to send it sliding) and
+the remote (your bombs wait for x / the boom button, oldest first, or go off
+by themselves after ten seconds). After two minutes the walls close in from
+the outside, a block every fifth of a second, until one player is left. Last
+one standing takes the round; first to 3 or 5 takes the match. Arrows/WASD
+walk, space/enter drops a bomb, x sets off the remote; on a touch screen there
+is a d-pad you can slide a thumb round and a red bomb button.
+
+Solo is "play with bots" from the window's menu: one to three bots, easy,
+normal, hard or a mix. Online goes through the desktop lobby (`games/netplay.js`,
+catalog id `bombz`), one to four people, empty seats get normal bots. It is
+host authoritative like tankz: the host runs the rules and the bots at a fixed
+30 steps a second and sends snapshots, 20 a second straight across and 6 over
+the relays. A guest walks its own beetle on its own screen with the same
+walking code the host uses and sends where it got to; the host takes the pose
+if it could have been walked (`BZ_SIM.pose`: open floor, no faster than the
+fastest spring, not through a bomb) and decides every blast. Bombs and remote
+presses go as running counts, so a lost message loses no bomb. The arena goes
+as a 195 character string only in the snapshots just after it changed; a guest
+that misses one asks for a full snapshot (`bz:full`). What is inside a spool
+never goes down the wire. A guest who leaves is replaced by a bot at once, and
+somebody joining with the code gets a bot's seat back. The host leaving ends
+the match. A rules revision (`BZ_SIM.REV`) in every snapshot turns away a guest
+on another version.
+
+The bots work from a danger map: for every cell, how many steps until flame
+reaches it, with every fuse, every chain and the flame already burning, plus
+how soon the walls get there. A bot in danger walks to the nearest safe cell
+by a road the flame does not cut first. Out of danger it drops a bomb only
+where it can still get out of the way of it (the same map with that bomb in
+it), and otherwise walks to whatever scores best: a power-up, a spot next to
+spools, a player. Easy bots think every fourth step, rarely hunt and never
+use the remote; normal ones hunt and use it; hard ones think every step, also
+bomb a player when it leaves them nowhere to go, and stay out of dead ends and
+of escapes another player could shut with one bomb.
+
+| file | what is in it |
+| --- | --- |
+| `bombz-sim.js` | `window.BZ_SIM`: the seeded arena, integer walking (a cell is 120 units, corners are taken for you), bombs, chains, power-ups, kick, remote, sudden death, rounds, the bots and the wire (`snapshot`, `applySnapshot`, `pose`, `hash`). No DOM. |
+| `bombz.js` | the window and its inline styles, hand-drawn pixel art (made once into small canvases), the keys and the touch pad, the guest's own prediction, the netplay messages, synthesized sounds, stats and achievements, and the `BZ_ENGINE` test hook |
+
+`mrhakan98-bombz-stats` keeps matches, wins, rounds, bombs and kills;
+`mrhakan98-bombz-prefs` the menu's bots, level and rounds. Winning a match
+unlocks `bombz_win`; winning one with another person in it (at the start)
+also unlocks `bombz_online`.
+
+`check-bombz.mjs` tests the arena, walking, bombs, chains, power-ups, the kick,
+the remote, sudden death, rounds, poses and snapshots (a guest's copy fed only
+snapshots matches the host's), determinism by seed, and plays about two
+thousand seeded bot rounds at every level (`BZ_ROUNDS=` for more): no crashes,
+no round outlasting the walls, fewer than 15 in 100 bot rounds ending with a
+bot blowing itself up, chains, power-ups, kicks, remotes and sudden death all
+seen, and hard bots beating easy ones. `browser-bombz.mjs` plays a solo match
+with real keys from the start menu to the end, a phone with real touches at
+390 x 844, and two tabs straight across. `BZ_ONLY=preview` rewrites
+`join/bombz/preview.jpg` from the game itself.
+
+## lobz 98
+
+Turn-based artillery for two to four seats, with round red cannon crews of my
+own on dirt that blows apart. The map is
+an 800x420 bitmap of dirt over water (rolling hills, islands or a canyon, from
+a seed), one unit a seat (two in solo, if you ask). On your turn, within 30
+seconds: walk up to 60 px, pick a weapon, set angle and power, fire once.
+Wind changes every turn and shows on a gauge. Every bang carves an exact circle
+out of the dirt, blasts throw units about, a fall of more than 36 px hurts, and
+the water or the side of the map is out. From round 12 the water rises, so
+nobody can wait it out. Last seat standing wins. Solo is you against one to
+three bots (easy, normal or hard); online is up to four through the desktop
+lobby, or an invite link (`join/lobz/`).
+
+Aim by dragging on the map from your unit: the direction is the angle, the
+distance the power. Or arrows (left/right angle, up/down power, shift for
+fives), `a`/`d` to walk, `1`-`5` or tab for a weapon, space to fire, `p` to
+pause, `h` for help. Weapons: shell (always), cluster (bangs, then five
+bomblets, x2), bouncer (three bounces, then a bang, x2), digger (tunnels
+through dirt, bangs at the end, x2), teleport (you go where it lands, x1).
+
+| file | what is in it |
+| --- | --- |
+| `lobz-sim.js` | the terrain, the crater masks, the shot (`fire`), turns, rising water and the bots. No page in it, so node runs it |
+| `lobz.js` | the window, the canvas, playback, aiming by mouse, touch and keys, and the wire. Its CSS is inline |
+| `lobz-preview.mjs` | makes `join/lobz/preview.jpg` out of a real match; not loaded by the site |
+
+### the sim
+
+Everything that decides anything is integer maths: positions and speeds in
+1/256 px, 60 fixed steps a second, a sine table instead of `Math.sin`, and
+mulberry32 with its state on the match (`rs` for wind and spawns, `brs` for the
+bots' wobble). `fire(st, mask, input)` runs a whole shot at once and returns a
+recording (paths per step, bangs, damage, splashes) that the window plays
+back. The dirt is never stored or sent: it is the map from its seed minus
+`st.craters` carved in order, so the match is plain JSON. Bots try a grid of
+angle and power at the nearest two enemies with a ghost shell (`trace`, which
+lands exactly where `fire` explodes), keep the closest, look finer round it,
+then wobble it: easy ignores the wind and wobbles a lot, hard is near perfect.
+
+### online
+
+Host authoritative. Everybody starts from the lobby's seed, seat order and
+terrain option. The host runs the match, the bots and the turn clock. A guest
+sends its aim while it aims (`lobz:aim`, so everyone sees the barrel move) and
+its shot (`lobz:fire`, with the shot number); the host checks seat, turn and
+number, fires it and sends the input with the whole match after it
+(`lobz:st`, kinds `shot` / `skip` / `sync`, with a state hash). Guests replay
+the input on their own copy to animate it (same integer maths, same result)
+and then take the host's match as the truth; if the hashes ever disagree they
+rebuild the dirt from the craters. `lobz:hi` asks for a `sync` until the first
+state arrives; `lobz:no` refuses a shot. A guest who leaves becomes a bot; a
+host who leaves ends it for everyone. The host can start a rematch.
+
+### saves
+
+`mrhakan98-lobz-prefs` keeps terrain, bots, bot level and units each;
+`mrhakan98-lobz-stats` keeps matches, wins, shots, shots that hurt somebody,
+and online matches and wins; `mrhakan98-lobz-save` keeps a solo match in
+progress (online matches are never saved). Achievements it calls if the
+desktop has them: `lobz_win` for any win, `lobz_online` for a win with another
+human in the match. `check-lobz.mjs` holds the sine table, exact crater
+masks, map building, shot determinism (and a golden fingerprint), damage,
+falls, water, every weapon, walking, turn order, rising water, 2000 seeded bot
+matches and a host/guest replay; `browser-lobz.mjs` aims and fires by mouse,
+keys and touch solo, checks the phone layout, and plays two tabs through the
+lobby to the end, a rematch and a guest walking out.
+`node games/lobz/lobz-preview.mjs` makes `join/lobz/preview.jpg` again.
+
+## arrowz 98
+
+Two hooded rangers on two floating islands of a 2400 px field, one arrow a
+turn. Each stands on a small stone watchtower, chunky, in a cape and hood of
+their side's colour (blue or orange) with a quiver on the back, eyes that
+follow the aim, a flinch when hit and a fall off the tower when done for. The
+ground is a run of grassy rocks hanging over a misty valley, under a teal
+morning sky; arrows carry their shooter's fletching, and the wind shows as
+drifting leaves, a banner on each tower and a striped sock in the corner.
+
+Drag back anywhere on the field and let go, like a slingshot: the direction is
+the angle (-30 to 90 degrees), the length the power. Or up/down for the angle, left/right
+for the power (shift for big steps), space or enter to shoot. Gravity, and a
+wind that pushes the arrow sideways all the way and shifts by at most 2 a shot.
+A head takes 60, the body 34, the legs 20, out of 100; the camera follows the
+arrow, arrows stay where they land (in the grass or in somebody), and a strip
+at the top shows the whole field. New islands every round; a round with no kill
+after 60 arrows goes on hp. One round, best of three or best of five. Solo is
+you against a bot: straw, yeoman or tell (easy, normal, hard). Online is one on
+one through the desktop lobby, or an invite link (`join/arrowz/`).
+
+| file | what is in it |
+| --- | --- |
+| `arrowz-sim.js` | the ground, the flight, the hit zones, the match (`newMatch`, `shoot`, `advance`, `validSnapshot`) and the bot (`solve`, `botAim`, `playBots`). No page in it, so node runs it |
+| `arrowz.js` | the window, the canvas, the camera, drag and keys, the bot's turn and the wire. Its styles are inline, injected as `#arrowz-css` |
+
+### the flight
+
+Everything that decides anything is whole numbers on a fixed step, so two
+browsers and node agree to the unit: positions in 1/256 px, a step is 1/60 s,
+gravity and the wind whole units per step per step. The launch uses the sim's
+own `sinDeg`/`cosDeg` (a Taylor polynomial, only `+ * /`) rather than
+`Math.sin`, which may differ in the last bit between engines; the ground is
+smooth bumps rounded to whole px from a seed. An arrow is tested every 2 px of
+its path against the other ranger's head (a circle), body and legs (boxes),
+then the ground; the shooter's own body never stops it. `Flight` steps the same
+code the window draws a frame at a time and `shoot()` runs to the end.
+
+The bot finds, at a few angles, the power that puts the arrow on the body (or
+the head) by bisection on the real flight, keeps the first the ground doesn't
+block, then shakes its hand: about 20% of first arrows hit for straw, 40% for
+yeoman, 75% for tell, which also goes for the head more.
+
+### online
+
+Host authoritative. The host owns the match and sends all of it
+(`arrowz:state`, with an `ack` and a match id); a guest sends the shot it wants
+(`arrowz:shoot`, angle, power and a running number) and the host refuses it out
+of turn, out of range, or repeated, else resolves it with `shoot()`. Both sides
+then fly the one new arrow from the same numbers, so the pictures agree too.
+While somebody draws the bow the other side sees it (`arrowz:aim`, a few times a
+second). `arrowz:hi` repeats until the guest hears a state; unanswered shots and
+states are sent again. The lobby's seed makes the first islands and wind. A guest
+who leaves gets a yeoman bot in their place; a host who leaves hands the guest
+the match with a bot on the other tower. Only the host can start a rematch.
+
+### saves
+
+`mrhakan98-arrowz-prefs` keeps the bot level and match length;
+`mrhakan98-arrowz-stats` keeps matches, wins, arrows, hits, heads, `online` and
+`onlineWins`; `mrhakan98-arrowz-save` keeps a match against the bot in progress
+(online matches are never saved). Achievements it calls if the desktop has
+them: `arrowz_win` (win a match), `arrowz_headshot` (hit a head) and
+`arrowz_online` (beat a human online). `check-arrowz.mjs` holds the flight to a
+pinned hash, the hit zones, the wind, the refusals, the bots' accuracy bands per
+level and 2400 bot matches that all end; `browser-arrowz.mjs` shoots the bot by
+keys, mouse drags and a finger on a phone, checks chrome flies to node's hash,
+and plays two tabs through the lobby (a whole match, a rematch, a guest walking
+out). `ARROWZ_PREVIEW=1 node .github/scripts/browser-arrowz.mjs` makes
+`join/arrowz/preview.jpg` again.
+
+## scribblez 98
+
+`/?app=scribblez` frames `scribblez/index.html?embed=1`: draw a track on a
+notebook page, press play, and a fox in a green jumper rides it down on a tin
+tea tray, with verlet physics (ten points and their sticks for the tray and
+the fox, his tail trailing behind for show). He lets go when a bind stretches
+too far, and the tray snaps when a bar stays bent or folds over. Lines are
+graphite (normal), orange marker (pushes the way it was drawn, with chevrons
+showing which way) or dashed sepia ink (scenery, nothing hits it), and every
+line collides from both sides.
+
+- The whole game is one page with its CSS and two inline scripts, so the
+  sw.js precache of `/games/scribblez/` covers everything.
+  `<script id="scribblez-sim">` (`ScribblezSim`) has no DOM: a fixed 40 Hz
+  step, six solver passes, a 64-unit line grid, swept collisions so a fast
+  point cannot skip a line, the track format, named save slots, the undo
+  history and three demo tracks (first run, the lid, bad idea). It only uses
+  `+ - * /` and `sqrt`, so a track rides the same in every browser and in
+  node. The second script is the editor, the camera and the canvas;
+  `LS_ENGINE` is the test hook.
+- Tools: pencil (q), straight line (w, snaps to line ends unless alt is
+  held), eraser (e), pan (r, or right-drag), zoom (t, wheel, + and -).
+  1/2/3 pick the line type. Space plays and pauses, y plays from the top, u
+  stops and rewinds, i pins a thumbtack that play starts from. Ctrl+z/ctrl+shift+z
+  undo and redo, with one drag counting as one step. On a phone, two fingers
+  pan and pinch. It pauses on `{type:'game-pause'}` and when the tab hides.
+- `scribblez_ride` unlocks after 15 seconds still on the tray, with at least 5
+  of them on the snow (falling forever does not count).
+- Saves: `mrhakan98-scribblez-save` (the track being drawn and its flag),
+  `-tracks` (up to 20 named slots), `-prefs` (tool, line type, how-to seen),
+  `-stats` (rides, crashes, best clean time). A track exports as a
+  compact JSON string (`{"v":1,"name":..,"l":[type,x1,y1,x2,y2,...]}`,
+  coordinates to one decimal), and the same string imports it back.
+- `check-scribblez.mjs` runs the sim in a vm. It checks ride hashes after 400
+  steps on each demo, that first run and the lid qualify and bad idea crashes
+  and breaks, collisions from above and below, no tunnelling at 300 units a
+  step, walls, red lines both ways, the track format, slots and undo.
+  `browser-scribblez.mjs` opens it from the start menu, draws with real mouse
+  drags, rides, pauses from the desktop, saves, loads, exports and imports,
+  earns the trophy on a demo, checks the browser's ride hash matches node's,
+  and draws with a real finger on a 390px phone. If you retune the physics or a
+  demo, the stored hashes in the check move on purpose: update them there.
+
+## chainz 98
+
+`/?app=chainz` frames `chainz/index.html?embed=1`. A wind-up brass cannon sits on
+a workshop table and fires glass marbles into chains rolling along brass tracks
+towards a drain. Aim with the mouse, a finger drag or the arrow keys. Fire with a
+click, by letting go of the drag, or with space. Swap the loaded and next marble
+with a right click, tab, or a tap on the cannon. Three or more of a colour pop.
+When the colours either side of a gap match, the front segment rolls back to meet
+the rear and pops again, which counts as combo x2, x3 and so on. Popping on
+consecutive shots builds a streak. Four badged power marbles do something when
+they pop:
+
+- rewind runs the chain backwards
+- brake slows it down
+- sharp sight gives a faster shot and a solid aim line
+- spark pops everything near it
+
+The hopper meter fills as marbles pop. Once it is full the hopper shuts, and
+clearing the table finishes the level. If a marble reaches the drain, the rest of
+the chain goes down after it and you lose a life. There are ten levels:
+
+- levels 1-6 use one track each: rounded runs, an elliptical coil, drawer
+  runners, an S-bend, a two-turn mainspring and a zigzag
+- levels 7-10 use two tracks each: twin spirals, interleaved runs, a double
+  helix and a whole-table meander
+- colours rise from four to six, and every level needs more marbles popped
+
+Everything lives in the one precached page. The rules sit in an inline
+`<script id="chainz-sim">` that touches no DOM, clock or `Math.random`.
+
+The rules run on a 60 Hz tick with seeded generators kept in the state. Each
+track is built from rounded polylines and elliptical spirals. It is then
+resampled to one point per pixel of arc length, so marble positions are plain
+arc lengths: a chain is evenly spaced on any curve, and inserting a marble means
+the ones ahead move up one diameter. The hopper's colour sequence for each track
+comes from `hash(seed, level, track)` and is never laid three in a row. Shot
+colours come from a separate stream and only use colours still on the table.
+
+The page draws everything in code: the wooden planks, the brass channels, the
+cog drains, the cannon and the glass marbles, which are pre-rendered sprites.
+Sound is small WebAudio blips, silent when `sound-enabled` is `'false'`. The game
+pauses on `game-pause` or a hidden tab. Reaching level 5 unlocks
+`chainz_level5`.
+
+Saves use these keys:
+
+- `mrhakan98-chainz-save`: levels reached, best run, best score for each level
+- `mrhakan98-chainz-stats`: shots, pops, best combo and streak, levels cleared,
+  drains, time played
+- `mrhakan98-chainz-prefs`: the aim guide and the last level played
+
+The start screen lists every level you have reached so you can jump back in.
+`?test=1` exposes `window.CHAINZ_TEST`, which gives you:
+
+- the sim and its state
+- `newGame(seed, level)`
+- `go()`
+- `setTimeScale`
+- `autoplay` for a greedy bot
+- `toClient(x, y)` to turn table coordinates into real mouse positions
+
+`check-chainz.mjs` covers:
+
+- the page wiring and storage keys
+- tracks staying on the table and clear of each other
+- arc-length steps and chord spacing on every curve
+- spawning, insertion ahead of and behind a marble
+- the aim trace agreeing with real shots
+- matches, pull-backs with exact combo counts and scores, streaks
+- each power marble
+- the hopper quota, clearing, draining, game over
+- determinism, and seeded bot runs over every level
+
+`browser-chainz.mjs` covers:
+
+- opening the game from the start menu and pausing on minimise
+- aiming with real mouse moves
+- swapping by right click and tab
+- popping marbles with real left clicks
+- beating level 1 through the hook
+- the saves, the achievement and a drained life
+- a reload
+- the standalone page
+- a 390px phone with taps, a finger drag, the cannon swap and overflow checks

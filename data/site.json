@@ -159,6 +159,16 @@
     ],
     "changelog": [
         {
+            "version": "10.9",
+            "date": "2026-12-19",
+            "changes": [
+                "ten more classics in the games menu: freecell, spider solitaire, hearts, slopez 98, splitz 98, bombz, lobz, arrowz 98, scribblez 98 and chainz 98. hearts, bombz, lobz and arrowz play against bots or online",
+                "two new songs on the player with their own concert sets, and eight of the old sets redrawn",
+                "the shoutbox and the guestbook live on my own server now, with a bot check, and the online counter is mine too",
+                "every page has its own share card when you paste the link somewhere"
+            ]
+        },
+        {
             "version": "10.8",
             "date": "2026-12-12",
             "changes": [

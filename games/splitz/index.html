@@ -1,0 +1,834 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#008080">
+<title>splitz 98</title>
+<meta name="description" content="Fire beams to fence in ricocheting sparks and light up the board, before the sparks burn through your beam or split in two.">
+<meta property="og:title" content="splitz 98">
+<meta property="og:description" content="Fire beams to fence in ricocheting sparks and light up the board, before the sparks burn through your beam or split in two.">
+<link rel="canonical" href="https://mrhakan.github.io/games/splitz/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230d1430'/%3E%3Crect x='9' y='0' width='7' height='16' fill='%230f3a44'/%3E%3Crect x='8' y='0' width='1' height='16' fill='%23e8f3ff'/%3E%3Ccircle cx='4' cy='5' r='2.5' fill='%23ff4fd8'/%3E%3Ccircle cx='5' cy='11' r='2.5' fill='%234fffb0'/%3E%3C/svg%3E">
+<script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embedded = 'true';</script>
+<style>
+*{box-sizing:border-box}
+html{overflow-x:clip;height:100%}
+body{margin:0;padding:16px 12px;height:100%;background:#008080;color:#111;font:13px Tahoma,'MS Sans Serif',Verdana,sans-serif}
+button{font:inherit;color:#111;background:#c0c0c0;border:2px outset #fff;padding:5px 10px;cursor:pointer;touch-action:manipulation}
+button:active:not(:disabled){border-style:inset}
+button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+kbd{font:11px 'Courier New',monospace;background:#fff;border:1px solid #808080;padding:0 3px}
+main{max-width:900px;height:100%;margin:0 auto;background:#c0c0c0;border:2px outset #fff;box-shadow:6px 6px 0 #004747;display:flex;flex-direction:column;min-height:0}
+.titlebar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:4px 8px;display:flex;gap:8px;align-items:center}
+.titlebar h1{font-size:13px;margin:0;flex:1}
+.menubar{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 8px;border-bottom:1px solid #808080;font-size:12px}
+.menubar a{color:#000080}
+.stage{position:relative;flex:1 1 0;min-height:150px;margin:6px 6px 0;background:radial-gradient(circle at 50% 40%,#1d2752,#05070f);border:2px inset #fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage canvas{display:block;border:2px solid #3a4c8a;box-shadow:0 0 0 2px #05070f,0 0 14px rgba(90,160,255,.45);touch-action:none;image-rendering:pixelated;cursor:ew-resize;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
+.stage canvas.dir-v{cursor:ns-resize}
+.overlay{position:absolute;inset:0;display:flex;padding:8px;background:rgba(0,0,40,.45);overflow:auto}
+.overlay[hidden]{display:none}
+.panel{background:#c0c0c0;border:2px outset #fff;box-shadow:2px 2px 0 #000;width:min(420px,100%);margin:auto;flex:none}
+.panel .bar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:3px 6px}
+.panel .body{padding:10px 12px;line-height:1.45}
+.panel h2{font-size:18px;margin:0 0 6px}
+.panel p{margin:0 0 8px}
+.panel ul{margin:0 0 8px;padding-left:18px}
+.panel table{border-collapse:collapse;margin:0 0 8px;width:100%;background:#fff;border:2px inset #fff}
+.panel td{padding:2px 8px}
+.panel td+td{text-align:right;font:bold 13px 'Courier New',monospace}
+.panel tr.total td{border-top:1px solid #808080}
+.panel .row{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.panel .primary{font-weight:bold;min-width:110px}
+.hud{display:flex;flex-wrap:wrap;gap:4px;padding:5px 6px 0}
+.field{flex:1 1 64px;background:#fff;border:2px inset #fff;padding:2px 6px;white-space:nowrap;display:flex;justify-content:space-between;gap:6px;min-width:0}
+.field span{color:#555;font-size:11px;align-self:center}
+.field b{font:bold 15px 'Courier New',monospace}
+.field.score{flex-grow:2}
+.field.low b{color:#c00000}
+.field.met{background:#d6fbff}
+.field.met b{color:#00707a}
+.controls{display:flex;gap:4px;padding:5px 6px}
+.controls button{flex:1 1 0;min-width:0;padding:6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statusbar{display:flex;gap:4px;padding:0 6px 5px;font-size:11px}
+.statusbar>span{border:1px inset #fff;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statusbar>span:first-child{flex:1;min-width:0}
+@media(max-width:520px){body{padding:6px}.field{flex-basis:44px;padding:1px 3px;gap:3px}.field.wide{display:none}.field b{font-size:12px}.field span{font-size:9px}.panel h2{font-size:15px}.panel .body{padding:8px}.statusbar>span+span{display:none}}
+@media(pointer:coarse){button{min-height:40px}}
+html[data-embedded] body{padding:0;background:#c0c0c0}
+html[data-embedded] main{max-width:none;border:0;box-shadow:none}
+html[data-embedded] .titlebar,html[data-embedded] .menubar{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header class="titlebar"><h1>splitz 98</h1></header>
+<nav class="menubar" aria-label="game navigation"><a href="../../">&larr; back to the desktop</a><span>offline · no account · saves stay in this browser</span></nav>
+<div class="stage" id="stage">
+  <canvas id="field" width="672" height="480" role="img" aria-label="the board: glowing sparks ricochet across it, the beams you fire fence parts of it off"></canvas>
+  <div class="overlay" id="overlay"></div>
+</div>
+<div class="hud" aria-label="stage figures">
+  <div class="field"><span>stage</span><b id="stage-no">1</b></div>
+  <div class="field" id="shields-field"><span>shields</span><b id="shields">3</b></div>
+  <div class="field wide"><span>sparks</span><b id="sparks">2</b></div>
+  <div class="field" id="claimed-field"><span>lit</span><b id="claimed">0/70%</b></div>
+  <div class="field" id="clock-field"><span>clock</span><b id="clock">120</b></div>
+  <div class="field score"><span>score</span><b id="score">0</b></div>
+</div>
+<div class="controls">
+  <button type="button" id="btn-new" title="new game (F2)">new game</button>
+  <button type="button" id="btn-pause" title="pause (p / esc)">pause</button>
+  <button type="button" id="btn-dir" title="turn the beam (space / right click / two finger tap)">&harr; across</button>
+</div>
+<div class="statusbar"><span id="status" role="status" aria-live="polite">charging the sparks...</span><span id="best">best: 0</span></div>
+</main>
+<script id="splitz-sim">
+// splitz 98 - the rules. No DOM, no clock, no unseeded randomness: a fixed 60 Hz
+// tick on an integer grid and a seeded generator, so Node can replay a board
+// exactly and the page only draws whatever is in here.
+(function (root) {
+'use strict';
+
+const COLS = 30, ROWS = 20, TOTAL = COLS * ROWS;   // a 600 square board
+const U = 64;                       // units per square; every position is an integer
+const BALL = 64;                    // a spark is one square across
+const SPEED = 5;                    // spark units per tick on each axis (always diagonal)
+const WALL_SPEED = 12;              // beam units per tick, each half
+const HZ = 60;
+const W = COLS * U, H = ROWS * U;
+const EMPTY = 0, WALL = 1, FILLED = 2;
+const MAX_SPARKS = 30;
+const START_SHIELDS = 3, MAX_SHIELDS = 5;
+const SPLIT_FROM = 3;               // from stage 3 on, sparks can split
+
+// two sparks on stage 1, one more every second stage
+const sparksFor = stage => Math.min(2 + Math.floor(stage / 2), 24);
+// the share of the board to claim: 70% on stage 1, 2 points more a stage, up to 84%
+const targetFor = stage => Math.min(84, 68 + 2 * stage);
+const needFor = stage => Math.ceil(targetFor(stage) * TOTAL / 100);
+// seconds on the clock: 120, 140, 160 ... up to 240
+const timeFor = stage => Math.min(240, 100 + 20 * stage);
+// bounces before a fresh spark splits in two: 14 on stage 3, 10 on stage 4, then 8
+const splitAt = stage => (stage < SPLIT_FROM ? 0 : Math.max(8, 26 - 4 * stage));
+// a claim scores per square by how many sparks are loose, plus a bonus that
+// grows with the square of the claim: one bold cut beats many timid ones
+const claimPoints = (n, sparks) => n * (3 + sparks) + Math.floor(n * n / 40);
+const percent = s => Math.floor(s.captured * 100 / TOTAL);
+const cleared = (captured, stage) => captured >= needFor(stage);
+
+function rand(s) {
+    s.rng = (s.rng + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s.rng ^ (s.rng >>> 15), s.rng | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+function newHalf(sign) { return { sign, active: false, horiz: true, line: 0, from: 0, to: 0 }; }
+
+function create(seed, stage) {
+    const s = {
+        seed: seed >>> 0, rng: seed >>> 0, stage: 1, score: 0, stageScore: 0,
+        phase: 'play', reason: '', grid: new Uint8Array(TOTAL), version: 0,
+        sparks: [], halves: [newHalf(-1), newHalf(1)], shields: START_SHIELDS, time: 0, captured: 0,
+        ticks: 0, frozen: false, bonus: null, stageHits: 0, bestCut: 0,
+        counts: { builds: 0, anchors: 0, hits: 0, stages: 0, splits: 0 }
+    };
+    startStage(s, stage || 1);
+    return s;
+}
+
+const spark = (x, y, vx, vy, gen, born) => ({ x, y, vx, vy, b: 0, ax: 0, gen, born });
+
+function startStage(s, stage) {
+    s.stage = stage;
+    s.grid.fill(EMPTY);
+    s.version++;
+    s.captured = 0;
+    s.stageScore = 0;
+    s.stageHits = 0;
+    s.bestCut = 0;
+    s.time = timeFor(stage) * HZ;
+    s.phase = 'play';
+    s.reason = '';
+    s.bonus = null;
+    s.halves[0].active = s.halves[1].active = false;
+    s.sparks = [];
+    const n = sparksFor(stage);
+    for (let i = 0; i < n; i++) {
+        let x = 0, y = 0;
+        for (let tries = 0; tries < 400; tries++) {
+            x = Math.floor(rand(s) * (W - BALL + 1));
+            y = Math.floor(rand(s) * (H - BALL + 1));
+            if (!s.sparks.some(b => boxes(x, y, b.x, b.y))) break;
+        }
+        s.sparks.push(spark(x, y, rand(s) < 0.5 ? -1 : 1, rand(s) < 0.5 ? -1 : 1, 0, -1));
+    }
+}
+
+// on to the next stage; a cleared stage gives one shield back
+function nextStage(s) {
+    if (s.phase !== 'cleared') return false;
+    s.shields = Math.min(MAX_SHIELDS, s.shields + 1);
+    startStage(s, s.stage + 1);
+    return true;
+}
+
+const boxes = (ax, ay, bx, by) => ax < bx + BALL && ax + BALL > bx && ay < by + BALL && ay + BALL > by;
+
+function solidCell(s, c, r) {
+    return c < 0 || r < 0 || c >= COLS || r >= ROWS || s.grid[r * COLS + c] !== EMPTY;
+}
+const solidOnLine = (s, horiz, line, i) => (horiz ? solidCell(s, i, line) : solidCell(s, line, i));
+
+// is a spark box at (x, y) inside a wall, a claimed square or the board's edge?
+function boxSolid(s, x, y) {
+    if (x < 0 || y < 0 || x + BALL > W || y + BALL > H) return true;
+    const c0 = Math.floor(x / U), c1 = Math.floor((x + BALL - 1) / U);
+    const r0 = Math.floor(y / U), r1 = Math.floor((y + BALL - 1) / U);
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (s.grid[r * COLS + c] !== EMPTY) return true;
+    return false;
+}
+
+function halfHitsBox(h, x, y) {
+    if (!h.active || h.from >= h.to) return false;
+    const lo = h.line * U, hi = lo + U;
+    return h.horiz
+        ? x < h.to && x + BALL > h.from && y < hi && y + BALL > lo
+        : x < hi && x + BALL > lo && y < h.to && y + BALL > h.from;
+}
+
+const busy = s => s.halves[0].active || s.halves[1].active;
+
+// Fire a beam from square (c, r). Both halves grow from the line between the
+// tapped square and the next one: the gold half takes the tapped square and
+// grows left/up, the cyan half takes the next and grows right/down.
+function build(s, c, r, dir) {
+    c = Math.floor(c); r = Math.floor(r);
+    if (s.phase !== 'play' || busy(s) || solidCell(s, c, r)) return false;
+    const horiz = dir !== 'v', line = horiz ? r : c, pos = horiz ? c : r;
+    const a = s.halves[0], b = s.halves[1];
+    a.active = true; a.horiz = horiz; a.line = line; a.from = pos * U; a.to = (pos + 1) * U;
+    b.horiz = horiz; b.line = line; b.from = b.to = (pos + 1) * U;
+    b.active = !solidOnLine(s, horiz, line, pos + 1);
+    if (b.active) b.to += U;
+    s.counts.builds++;
+    return true;
+}
+
+// grow one half; true once its tip touches something solid
+function grow(s, h) {
+    for (let k = 0; k < WALL_SPEED; k++) {
+        if (h.sign < 0) {
+            if (solidOnLine(s, h.horiz, h.line, Math.floor((h.from - 1) / U))) return true;
+            h.from--;
+        } else {
+            if (solidOnLine(s, h.horiz, h.line, Math.floor(h.to / U))) return true;
+            h.to++;
+        }
+    }
+    return h.sign < 0 ? solidOnLine(s, h.horiz, h.line, Math.floor((h.from - 1) / U))
+        : solidOnLine(s, h.horiz, h.line, Math.floor(h.to / U));
+}
+
+function hit(s, h) {
+    h.active = false;
+    s.shields--;
+    s.stageHits++;
+    s.counts.hits++;
+    if (s.shields <= 0 && s.phase === 'play') { s.shields = 0; s.phase = 'over'; s.reason = 'shields'; }
+}
+
+function anchor(s, h) {
+    h.active = false;
+    let n = 0;
+    const i1 = Math.floor((h.to - 1) / U);
+    for (let i = Math.floor(h.from / U); i <= i1; i++) {
+        const idx = h.horiz ? h.line * COLS + i : i * COLS + h.line;
+        if (s.grid[idx] === EMPTY) { s.grid[idx] = WALL; n++; }
+    }
+    s.counts.anchors++;
+    claim(s, n + fill(s));
+}
+
+function claim(s, n) {
+    if (!n) return;
+    s.captured += n;
+    const pts = claimPoints(n, s.sparks.length);
+    s.score += pts;
+    s.stageScore += pts;
+    if (n > s.bestCut) s.bestCut = n;
+    s.version++;
+    if (cleared(s.captured, s.stage) && s.phase === 'play') {
+        s.phase = 'cleared';
+        s.halves[0].active = s.halves[1].active = false;
+        s.bonus = bonusFor(s);
+        s.score += s.bonus.total;
+        s.counts.stages++;
+    }
+}
+
+// Flood fill from every spark over empty squares (a beam still growing is not
+// a wall yet); every empty square no spark can reach is claimed.
+const seen = new Uint8Array(TOTAL), stack = new Int32Array(TOTAL);
+function fill(s) {
+    seen.fill(0);
+    let sp = 0;
+    for (const a of s.sparks) {
+        const c0 = Math.floor(a.x / U), c1 = Math.floor((a.x + BALL - 1) / U);
+        const r0 = Math.floor(a.y / U), r1 = Math.floor((a.y + BALL - 1) / U);
+        for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+            if (c < 0 || r < 0 || c >= COLS || r >= ROWS) continue;
+            const i = r * COLS + c;
+            if (s.grid[i] === EMPTY && !seen[i]) { seen[i] = 1; stack[sp++] = i; }
+        }
+    }
+    while (sp) {
+        const i = stack[--sp], c = i % COLS;
+        if (c > 0 && !seen[i - 1] && s.grid[i - 1] === EMPTY) { seen[i - 1] = 1; stack[sp++] = i - 1; }
+        if (c < COLS - 1 && !seen[i + 1] && s.grid[i + 1] === EMPTY) { seen[i + 1] = 1; stack[sp++] = i + 1; }
+        if (i >= COLS && !seen[i - COLS] && s.grid[i - COLS] === EMPTY) { seen[i - COLS] = 1; stack[sp++] = i - COLS; }
+        if (i + COLS < TOTAL && !seen[i + COLS] && s.grid[i + COLS] === EMPTY) { seen[i + COLS] = 1; stack[sp++] = i + COLS; }
+    }
+    let n = 0;
+    for (let i = 0; i < TOTAL; i++) if (s.grid[i] === EMPTY && !seen[i]) { s.grid[i] = FILLED; n++; }
+    return n;
+}
+
+// One unit along one axis. Anything solid in the way turns the spark round
+// on that axis without moving it; step() then spends the unit going back,
+// which is an exact mirror image of the path through the obstacle. Walls and
+// the board's edge count as bounces; other sparks do not.
+function tryStep(s, i, alongX) {
+    const a = s.sparks[i];
+    const nx = alongX ? a.x + a.vx : a.x, ny = alongX ? a.y : a.y + a.vy;
+    let blocked = boxSolid(s, nx, ny);
+    if (blocked) { a.b++; a.ax = alongX ? 1 : 2; }
+    if (!blocked) {
+        for (let k = 0; k < 2; k++) {
+            const h = s.halves[k];
+            if (halfHitsBox(h, nx, ny)) { hit(s, h); blocked = true; break; }
+        }
+    }
+    if (!blocked) {
+        for (let j = 0; j < s.sparks.length; j++) {
+            if (j === i) continue;
+            const b = s.sparks[j];
+            if (!boxes(nx, ny, b.x, b.y) || boxes(a.x, a.y, b.x, b.y)) continue;
+            // two sparks meeting head on both turn round; one catching up only turns itself
+            if (alongX) { if (b.x > a.x ? b.vx < 0 : b.vx > 0) b.vx = -b.vx; }
+            else if (b.y > a.y ? b.vy < 0 : b.vy > 0) b.vy = -b.vy;
+            blocked = true;
+            break;
+        }
+    }
+    if (blocked) {
+        if (alongX) a.vx = -a.vx; else a.vy = -a.vy;
+        return false;
+    }
+    a.x = nx; a.y = ny;
+    return true;
+}
+function step(s, i, alongX) { if (!tryStep(s, i, alongX)) tryStep(s, i, alongX); }
+
+// a fresh spark that has bounced enough splits: the new one starts on top of
+// it, heading away from the wall it last bounced off like its parent but the
+// other way along the wall (sparks already overlapping pass through each
+// other until they are apart), and neither of them splits again
+function splits(s) {
+    const at = splitAt(s.stage);
+    if (!at) return;
+    const n = s.sparks.length;
+    for (let i = 0; i < n && s.sparks.length < MAX_SPARKS; i++) {
+        const a = s.sparks[i];
+        if (a.gen || a.b < at) continue;
+        a.gen = 1; a.b = 0; a.born = s.ticks;
+        s.sparks.push(spark(a.x, a.y, a.ax === 2 ? -a.vx : a.vx, a.ax === 2 ? a.vy : -a.vy, 1, s.ticks));
+        s.counts.splits++;
+    }
+}
+
+function tick(s) {
+    if (s.phase !== 'play') return;
+    s.ticks++;
+    for (let k = 0; k < 2; k++) {
+        const h = s.halves[k];
+        if (!h.active) continue;
+        const anchored = grow(s, h);
+        let struck = false;
+        for (let i = 0; i < s.sparks.length && !struck; i++) struck = halfHitsBox(h, s.sparks[i].x, s.sparks[i].y);
+        if (struck) hit(s, h);
+        else if (anchored) anchor(s, h);
+        if (s.phase !== 'play') return;
+    }
+    if (!s.frozen) {
+        for (let i = 0; i < s.sparks.length; i++) {
+            for (let n = 0; n < SPEED; n++) { step(s, i, true); step(s, i, false); }
+        }
+        if (s.phase === 'play') splits(s);
+    }
+    if (s.phase === 'play' && --s.time <= 0) { s.time = 0; s.phase = 'over'; s.reason = 'time'; }
+}
+
+// The stage bonus: every square past the target, every whole second left on
+// the clock, and a clean-stage bonus when no shield was lost on it.
+function bonusFor(s) {
+    const st = s.stage;
+    const over = Math.max(0, s.captured - needFor(st)) * 10 * st;
+    const time = Math.ceil(s.time / HZ) * 5;
+    const clean = s.stageHits ? 0 : 500 * st;
+    return { over, time, clean, total: over + time + clean };
+}
+
+root.SplitzSim = {
+    COLS, ROWS, TOTAL, U, BALL, SPEED, WALL_SPEED, HZ, W, H, EMPTY, WALL, FILLED, MAX_SPARKS, START_SHIELDS, MAX_SHIELDS, SPLIT_FROM,
+    sparksFor, targetFor, needFor, timeFor, splitAt, claimPoints, percent, cleared,
+    create, startStage, nextStage, build, tick, fill, busy, solidCell, boxSolid, halfHitsBox, bonusFor, boxes
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+// splitz 98 - the page: drawing, input, overlays, sound and saves. The rules
+// are the script above; this only feeds it taps and draws the result.
+(function () {
+'use strict';
+const S = window.SplitzSim;
+const $ = id => document.getElementById(id);
+const canvas = $('field'), ctx = canvas.getContext('2d');
+const stage = $('stage'), overlay = $('overlay');
+const KEY = 'mrhakan98-splitz-';
+const params = new URLSearchParams(location.search);
+const TEST = params.get('test') === '1';
+
+// ---------- saves (storage may be blocked) ----------
+function loadJson(name) { try { const v = JSON.parse(localStorage.getItem(KEY + name) || 'null'); return v && typeof v === 'object' ? v : null; } catch (_) { return null; } }
+function saveJson(name, v) { try { if (v) localStorage.setItem(KEY + name, JSON.stringify(v)); else localStorage.removeItem(KEY + name); } catch (_) { /* saves are optional */ } }
+const num = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
+const statsRaw = loadJson('stats') || {};
+const stats = { best: num(statsRaw.best), stage: num(statsRaw.stage), games: num(statsRaw.games), bestCut: num(statsRaw.bestCut) };
+const prefs = loadJson('prefs') || {};
+let screenDir = prefs.dir === 'v' ? 'v' : 'h';     // as the player sees it, not as the grid is stored
+function achieve(id) { try { if (window.parent !== window && window.parent.unlockAchievement) window.parent.unlockAchievement(id); } catch (e) { /* no desktop */ } }
+
+// ---------- sound: soft sine blips, silent when the desktop says so ----------
+let audio = null;
+function soundOn() { try { return localStorage.getItem('sound-enabled') !== 'false'; } catch (_) { return true; } }
+function blip(freq, dur, type, vol, slide) {
+    if (!soundOn()) return;
+    try {
+        if (!audio) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; audio = new AC(); }
+        if (audio.state === 'suspended') audio.resume();
+        const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+        o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+        g.gain.setValueAtTime(vol || 0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (_) { /* no audio, no problem */ }
+}
+
+// ---------- the sparks: glowing glass marbles in five colours ----------
+// each sprite is 32 px: a soft halo, a dark rim, a coloured body with a
+// bright swirl that turns over 8 frames, and a hot white core
+const HUES = [[255, 79, 216], [79, 255, 176], [255, 216, 79], [79, 184, 255], [255, 138, 79]];
+const FRAMES = 8, SP = 32;
+const sparkSheet = document.createElement('canvas');
+sparkSheet.width = SP * FRAMES; sparkSheet.height = SP * (HUES.length + 1);
+(function drawSparks() {
+    const g = sparkSheet.getContext('2d');
+    const rows = HUES.concat([[255, 255, 255]]);
+    rows.forEach((hue, row) => {
+        const [r, gg, b] = hue;
+        for (let f = 0; f < FRAMES; f++) {
+            for (let y = 0; y < SP; y++) for (let x = 0; x < SP; x++) {
+                const dx = x - 15.5, dy = y - 15.5, d = Math.hypot(dx, dy);
+                let a = 0, cr = r, cg = gg, cb = b;
+                if (d > 15.5) continue;
+                if (d > 9.5) {                       // the halo
+                    a = Math.pow(1 - (d - 9.5) / 6, 2) * 0.55;
+                } else if (d > 8.5) {                // the rim
+                    a = 1; cr = r * 0.35; cg = gg * 0.35; cb = b * 0.35;
+                } else {
+                    a = 1;
+                    const ang = Math.atan2(dy, dx) + f * Math.PI / 4;
+                    const swirl = Math.sin(ang * 2 + d * 0.7);
+                    const core = Math.max(0, 1 - d / 4.5);
+                    const k = 0.55 + 0.25 * swirl;
+                    cr = r * k + (255 - r * k) * core; cg = gg * k + (255 - gg * k) * core; cb = b * k + (255 - b * k) * core;
+                    if (Math.hypot(dx - 3, dy + 3.5) < 1.5) { cr = cg = cb = 255; }
+                }
+                g.fillStyle = 'rgba(' + Math.round(cr) + ',' + Math.round(cg) + ',' + Math.round(cb) + ',' + a.toFixed(3) + ')';
+                g.fillRect(f * SP + x, row * SP + y, 1, 1);
+            }
+        }
+    });
+})();
+
+// ---------- state ----------
+let s = null;
+let mode = 'intro';           // intro | play | paused | cleared | over
+const view = { t: false, cell: 24, dpr: 1 };
+const cursor = { c: 15, r: 10, on: false };   // keyboard cursor, grid squares
+const hover = { c: -1, r: -1 };
+const seen = { builds: 0, anchors: 0, hits: 0, captured: 0, stages: 0, splits: 0 };
+let staticVersion = -1;
+let lastTime = 0, acc = 0;
+
+const simDir = () => (view.t ? (screenDir === 'h' ? 'v' : 'h') : screenDir);
+function newSeed() { return params.get('seed') ? Number(params.get('seed')) >>> 0 : (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0; }
+function sync() { const c = s.counts; seen.builds = c.builds; seen.anchors = c.anchors; seen.hits = c.hits; seen.captured = s.captured; seen.stages = c.stages; seen.splits = c.splits; }
+
+function newGame(seed, stageNo, score, shields) {
+    s = S.create(seed === undefined ? newSeed() : seed, stageNo || 1);
+    if (score) s.score = score;
+    if (shields) s.shields = Math.min(S.MAX_SHIELDS, shields);
+    sync();
+    stats.games++;
+    saveJson('stats', stats);
+    stageStarted();
+}
+function stageStarted() {
+    staticVersion = -1;
+    cursor.c = S.COLS >> 1; cursor.r = S.ROWS >> 1;
+    if (s.stage >= 5) achieve('splitz_stage5');
+    if (s.stage > 1) saveJson('save', { stage: s.stage, score: s.score, shields: s.shields });
+    if (s.stage > stats.stage) { stats.stage = s.stage; saveJson('stats', stats); showBest(); }
+    setMode('play');
+    say('stage ' + s.stage + ': ' + s.sparks.length + ' sparks, claim ' + S.targetFor(s.stage) + '%.' + (s.stage >= S.SPLIT_FROM ? ' sparks split after ' + S.splitAt(s.stage) + ' bounces.' : ''));
+}
+
+// ---------- overlays ----------
+function panel(title, html, buttons) {
+    overlay.innerHTML = '<div class="panel" role="dialog" aria-label="' + title + '"><div class="bar">' + title + '</div><div class="body">' + html +
+        '<div class="row">' + buttons.map((b, i) => '<button type="button" data-act="' + b[0] + '"' + (i === buttons.length - 1 ? ' class="primary"' : '') + '>' + b[1] + '</button>').join('') + '</div></div></div>';
+    overlay.hidden = false;
+    const p = overlay.querySelector('.primary');
+    if (p) p.focus({ preventScroll: true });
+}
+function setMode(m) {
+    mode = m;
+    $('btn-pause').textContent = m === 'paused' ? 'resume' : 'pause';
+    if (m === 'play') { overlay.hidden = true; overlay.innerHTML = ''; lastTime = 0; acc = 0; return; }
+    if (m === 'intro') {
+        const save = loadJson('save');
+        const cont = save && num(save.stage) > 1 ? [['continue', 'continue stage ' + num(save.stage)]] : [];
+        panel('splitz 98', '<h2>fence in the sparks</h2><p>sparks ricochet around the board. fire a beam to fence off a piece of it; any piece with no spark inside lights up and is yours. claim the target share to move on: 70% on stage 1, a little more each stage.</p>' +
+            '<p>the beam grows both ways, a gold half and a cyan half. a spark touching a half before it reaches a wall burns it out and costs a shield. you start with 3 and get one back per stage. from stage 3 a spark splits in two once it has bounced enough, so fence them in early.</p>' +
+            '<p>big cuts score more than small ones, and a stage with no shield lost pays a clean bonus.</p>' +
+            '<ul><li>click fires, right click or <kbd>space</kbd> turns the beam</li><li><kbd>arrows</kbd> move the cursor, <kbd>enter</kbd> fires</li><li>phone: tap fires, two finger tap or the button turns</li><li><kbd>p</kbd> pauses, <kbd>F2</kbd> starts over</li></ul>', cont.concat([['start', 'start']]));
+    } else if (m === 'paused') {
+        panel('paused', '<p>the sparks are holding still. for now.</p>', [['resume', 'resume']]);
+    } else if (m === 'cleared') {
+        const b = s.bonus;
+        panel('stage ' + s.stage + ' claimed', '<h2>' + S.percent(s) + '% of the board is lit</h2><table>' +
+            '<tr><td>claims</td><td>' + s.stageScore + '</td></tr>' +
+            '<tr><td>past the target</td><td>' + b.over + '</td></tr>' +
+            '<tr><td>clock left</td><td>' + b.time + '</td></tr>' +
+            '<tr><td>clean stage</td><td>' + b.clean + '</td></tr>' +
+            '<tr class="total"><td>score</td><td>' + s.score + '</td></tr></table><p>next board: ' + S.sparksFor(s.stage + 1) + ' sparks, ' + S.targetFor(s.stage + 1) + '% to claim' +
+            (s.shields < S.MAX_SHIELDS ? ', and a shield back.' : '.') + '</p>', [['next', 'next stage']]);
+    } else if (m === 'over') {
+        const why = s.reason === 'time' ? 'the clock ran dry.' : 'no shields left.';
+        panel('game over', '<h2>' + why + '</h2><p>stage ' + s.stage + ', score ' + s.score + '. best: ' + stats.best + '.</p>', [['again', 'play again']]);
+    }
+}
+overlay.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'start') newGame();
+    else if (act === 'continue') { const save = loadJson('save') || {}; newGame(undefined, num(save.stage) || 1, num(save.score), num(save.shields)); }
+    else if (act === 'resume') setMode('play');
+    else if (act === 'next') { S.nextStage(s); sync(); stageStarted(); }
+    else if (act === 'again') newGame();
+    canvas.focus({ preventScroll: true });
+});
+function say(t) { $('status').textContent = t; }
+function showBest() { $('best').textContent = 'best: ' + stats.best + ' (stage ' + stats.stage + ')'; }
+
+function pause() { if (mode === 'play') setMode('paused'); }
+function togglePause() { if (mode === 'play') setMode('paused'); else if (mode === 'paused') setMode('play'); }
+function toggleDir() {
+    screenDir = screenDir === 'h' ? 'v' : 'h';
+    saveJson('prefs', { dir: screenDir });
+    showDir();
+    blip(990, 0.03, 'sine', 0.02);
+}
+function showDir() {
+    $('btn-dir').innerHTML = screenDir === 'h' ? '&harr; across' : '&varr; down';
+    canvas.classList.toggle('dir-v', screenDir === 'v');
+}
+
+// ---------- events from the rules ----------
+function afterTicks() {
+    const c = s.counts;
+    if (c.builds !== seen.builds) blip(780, 0.06, 'sine', 0.03, 1180);
+    if (c.hits !== seen.hits) {
+        blip(180, 0.4, 'triangle', 0.06, 60);
+        say(s.shields ? 'a spark burned through the beam. ' + s.shields + (s.shields === 1 ? ' shield' : ' shields') + ' left.' : 'that was the last shield.');
+    }
+    if (c.splits !== seen.splits) {
+        blip(1500, 0.12, 'sine', 0.03, 2400);
+        say('a spark split in two. ' + s.sparks.length + ' on the board now.');
+    }
+    if (s.captured !== seen.captured) {
+        const n = s.captured - seen.captured;
+        blip(520, 0.1, 'sine', 0.05, 1040);
+        if (n >= 100) blip(1040, 0.14, 'sine', 0.04, 1560);
+        if (s.phase === 'play') say('lit up ' + n + ' squares' + (n >= 100 ? ', a big cut' : '') + '. ' + S.percent(s) + '% of ' + S.targetFor(s.stage) + '%.');
+    } else if (c.anchors !== seen.anchors) blip(660, 0.05, 'sine', 0.03);
+    sync();
+    if (s.phase !== 'play') finish();
+}
+function finish() {
+    if (s.score > stats.best) stats.best = s.score;
+    if (s.bestCut > stats.bestCut) stats.bestCut = s.bestCut;
+    saveJson('stats', stats);
+    showBest();
+    if (s.phase === 'cleared') {
+        saveJson('save', { stage: s.stage + 1, score: s.score, shields: Math.min(S.MAX_SHIELDS, s.shields + 1) });
+        [392, 523, 659, 784, 1047].forEach((f, i) => setTimeout(() => blip(f, 0.16, 'sine', 0.04), i * 70));
+        say('stage ' + s.stage + ' claimed. a fresh board is waiting.');
+        setMode('cleared');
+    } else {
+        saveJson('save', null);
+        blip(300, 0.7, 'triangle', 0.05, 70);
+        say(s.reason === 'time' ? 'the clock ran dry.' : 'no shields left.');
+        setMode('over');
+    }
+}
+
+// ---------- input ----------
+function cellAt(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    const fx = (clientX - r.left) / r.width, fy = (clientY - r.top) / r.height;
+    const clamp = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v * n)));
+    return view.t ? { c: clamp(fy, S.COLS), r: clamp(fx, S.ROWS) } : { c: clamp(fx, S.COLS), r: clamp(fy, S.ROWS) };
+}
+// a square's centre in canvas css pixels (tests click here)
+function cellPos(c, r) {
+    const a = (c + 0.5) * view.cell, b = (r + 0.5) * view.cell;
+    return view.t ? { x: b, y: a } : { x: a, y: b };
+}
+function buildAt(c, r) {
+    if (mode !== 'play') return false;
+    const okay = S.build(s, c, r, simDir());
+    if (okay) afterTicks();
+    else if (S.busy(s)) say('one beam at a time.');
+    else if (S.solidCell(s, c, r)) say('that square is already lit.');
+    return okay;
+}
+const touches = new Map();
+let twoFinger = false;
+canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') {
+        cursor.on = false;
+        if (e.button === 2) toggleDir();
+        else if (e.button === 0) { const p = cellAt(e.clientX, e.clientY); buildAt(p.c, p.r); }
+        return;
+    }
+    e.preventDefault();
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size >= 2 && !twoFinger) { twoFinger = true; toggleDir(); }
+});
+function touchEnd(e, cancelled) {
+    if (e.pointerType === 'mouse') return;
+    const d = touches.get(e.pointerId);
+    touches.delete(e.pointerId);
+    if (!d) return;
+    if (twoFinger) { if (!touches.size) twoFinger = false; return; }
+    if (!cancelled && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 24) { const p = cellAt(e.clientX, e.clientY); buildAt(p.c, p.r); }
+}
+canvas.addEventListener('pointerup', e => touchEnd(e, false));
+canvas.addEventListener('pointercancel', e => touchEnd(e, true));
+canvas.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const p = cellAt(e.clientX, e.clientY);
+    hover.c = p.c; hover.r = p.r; cursor.on = false;
+});
+canvas.addEventListener('pointerleave', () => { hover.c = -1; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.tabIndex = 0;
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'F2') { e.preventDefault(); newGame(); return; }
+    if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { togglePause(); e.preventDefault(); return; }
+    const onButton = e.target && e.target.closest && e.target.closest('button');
+    if (mode !== 'play') {
+        if (e.key === 'Enter' && !onButton) { const p = overlay.querySelector('.primary'); if (p) { e.preventDefault(); p.click(); } }
+        return;
+    }
+    if (onButton && (e.key === 'Enter' || e.key === ' ')) return;
+    // arrows move as the player sees the board, whichever way it is drawn
+    const m = e.key === 'ArrowLeft' ? [-1, 0] : e.key === 'ArrowRight' ? [1, 0] : e.key === 'ArrowUp' ? [0, -1] : e.key === 'ArrowDown' ? [0, 1] : null;
+    if (m) {
+        e.preventDefault();
+        const dc = view.t ? m[1] : m[0], dr = view.t ? m[0] : m[1];
+        if (cursor.on) { cursor.c = Math.max(0, Math.min(S.COLS - 1, cursor.c + dc)); cursor.r = Math.max(0, Math.min(S.ROWS - 1, cursor.r + dr)); }
+        cursor.on = true;
+    } else if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); toggleDir(); }
+    else if (e.key === 'Enter') { e.preventDefault(); cursor.on = true; buildAt(cursor.c, cursor.r); }
+});
+$('btn-new').addEventListener('click', () => newGame());
+$('btn-pause').addEventListener('click', () => { if (mode === 'intro') newGame(); else togglePause(); });
+$('btn-dir').addEventListener('click', toggleDir);
+addEventListener('message', e => { if (e.source === window.parent && e.data && e.data.type === 'game-pause') pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+// ---------- layout: the board turns on its side when that makes it bigger ----------
+function layout() {
+    const w = stage.clientWidth - 12, h = stage.clientHeight - 12;
+    if (w <= 0 || h <= 0) return;
+    const across = Math.min(w / S.COLS, h / S.ROWS), side = Math.min(w / S.ROWS, h / S.COLS);
+    view.t = side > across * 1.15;
+    view.cell = Math.max(4, Math.floor(view.t ? side : across));
+    view.dpr = Math.min(3, window.devicePixelRatio || 1);
+    const cw = (view.t ? S.ROWS : S.COLS) * view.cell, ch = (view.t ? S.COLS : S.ROWS) * view.cell;
+    canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
+    canvas.width = Math.round(cw * view.dpr); canvas.height = Math.round(ch * view.dpr);
+    staticVersion = -1;
+    showDir();
+}
+new ResizeObserver(layout).observe(stage);
+
+// ---------- drawing ----------
+// open board: deep navy with a dot at every square. claimed: dark teal with
+// a diagonal hatch. walls: a pale glowing seam.
+const floorCanvas = document.createElement('canvas'), fctx = floorCanvas.getContext('2d');
+function drawFloor() {
+    const px = Math.max(4, Math.round(view.cell * view.dpr));
+    floorCanvas.width = S.COLS * px; floorCanvas.height = S.ROWS * px;
+    const g = fctx, grid = s.grid, dot = Math.max(1, Math.round(px / 10)), mid = (px - dot) >> 1;
+    g.fillStyle = '#0d1430'; g.fillRect(0, 0, floorCanvas.width, floorCanvas.height);
+    for (let r = 0; r < S.ROWS; r++) for (let c = 0; c < S.COLS; c++) {
+        const v = grid[r * S.COLS + c], x = c * px, y = r * px;
+        if (v === S.EMPTY) {
+            g.fillStyle = '#26345f'; g.fillRect(x + mid, y + mid, dot, dot);
+        } else if (v === S.FILLED) {
+            g.fillStyle = '#0f3a44'; g.fillRect(x, y, px, px);
+            g.fillStyle = '#17606a';
+            const step = Math.max(3, px >> 2);
+            for (let k = -px; k < px; k += step) for (let i = 0; i < px; i += dot) { const yy = i, xx = i + k; if (xx >= 0 && xx < px) g.fillRect(x + xx, y + yy, dot, dot); }
+        } else {
+            g.fillStyle = '#7fb0ff'; g.fillRect(x, y, px, px);
+            g.fillStyle = '#e8f3ff'; g.fillRect(x + dot, y + dot, px - 2 * dot, px - 2 * dot);
+        }
+    }
+    staticVersion = s.version;
+}
+function drawHalf(h, edge, body) {
+    if (!h.active || h.from >= h.to) return;
+    const lo = h.line * S.U, inset = 10;
+    const x = h.horiz ? h.from : lo + inset, y = h.horiz ? lo + inset : h.from;
+    const w = h.horiz ? h.to - h.from : S.U - inset * 2, hh = h.horiz ? S.U - inset * 2 : h.to - h.from;
+    ctx.globalAlpha = 0.35; ctx.fillStyle = edge;
+    if (h.horiz) ctx.fillRect(x, y - 8, w, hh + 16); else ctx.fillRect(x - 8, y, w + 16, hh);
+    ctx.globalAlpha = 1; ctx.fillStyle = body; ctx.fillRect(x, y, w, hh);
+    ctx.fillStyle = '#ffffff';
+    if (h.horiz) ctx.fillRect(x, y + (hh >> 1) - 4, w, 8); else ctx.fillRect(x + (w >> 1) - 4, y, 8, hh);
+    // the hot tip
+    const tip = h.sign < 0 ? h.from : h.to - 16;
+    ctx.fillStyle = '#ffffff';
+    if (h.horiz) ctx.fillRect(tip, y - 4, 16, hh + 8); else ctx.fillRect(x - 4, tip, w + 8, 16);
+}
+function drawGhost(c, r) {
+    if (c < 0 || S.busy(s) || S.solidCell(s, c, r)) return;
+    const horiz = simDir() === 'h', U = S.U;
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#ffb43a'; ctx.strokeRect(c * U + 8, r * U + 8, U - 16, U - 16);
+    const c2 = horiz ? c + 1 : c, r2 = horiz ? r : r + 1;
+    if (!S.solidCell(s, c2, r2)) { ctx.strokeStyle = '#3ae0ff'; ctx.strokeRect(c2 * U + 8, r2 * U + 8, U - 16, U - 16); }
+}
+function render() {
+    const k = view.cell * view.dpr / S.U;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (staticVersion !== s.version) drawFloor();
+    if (view.t) ctx.setTransform(0, k, k, 0, 0, 0); else ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(floorCanvas, 0, 0, S.W, S.H);
+    drawHalf(s.halves[0], '#ff9a1a', '#ffc85a');
+    drawHalf(s.halves[1], '#1ac8ff', '#7aefff');
+    if (mode === 'play') {
+        if (cursor.on) {
+            drawGhost(cursor.c, cursor.r);
+            ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4;
+            ctx.strokeRect(cursor.c * S.U + 2, cursor.r * S.U + 2, S.U - 4, S.U - 4);
+        } else drawGhost(hover.c, hover.r);
+    }
+    const spin = s.ticks >> 2, at = S.splitAt(s.stage), G = S.BALL / 2;
+    for (let i = 0; i < s.sparks.length; i++) {
+        const a = s.sparks[i];
+        const f = ((a.vx > 0 ? spin : -spin) + i * 3) & (FRAMES - 1);
+        // a spark close to splitting flickers white
+        const hot = at && !a.gen && a.b >= at - 6 && (s.ticks >> 2) & 1;
+        const row = hot ? HUES.length : i % HUES.length;
+        ctx.drawImage(sparkSheet, f * SP, row * SP, SP, SP, a.x - G, a.y - G, S.BALL * 2, S.BALL * 2);
+        // a fresh split: an expanding ring
+        if (a.born >= 0 && s.ticks - a.born < 30) {
+            const t = (s.ticks - a.born) / 30;
+            ctx.globalAlpha = 1 - t; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6;
+            const rr = G + t * S.BALL;
+            ctx.strokeRect(a.x + G - rr, a.y + G - rr, rr * 2, rr * 2);
+            ctx.globalAlpha = 1;
+        }
+    }
+}
+const shown = {};
+function put(id, text) { if (shown[id] !== text) { shown[id] = text; $(id).textContent = text; } }
+function hud() {
+    put('stage-no', String(s.stage));
+    put('shields', String(s.shields));
+    put('claimed', S.percent(s) + '/' + S.targetFor(s.stage) + '%');
+    put('clock', String(Math.ceil(s.time / S.HZ)));
+    put('sparks', String(s.sparks.length));
+    put('score', String(s.score));
+    $('shields-field').classList.toggle('low', s.shields <= 1);
+    $('clock-field').classList.toggle('low', s.time < 15 * S.HZ && s.phase === 'play');
+    $('claimed-field').classList.toggle('met', S.cleared(s.captured, s.stage));
+}
+
+// ---------- the loop: fixed 60 Hz steps ----------
+const STEP = 1000 / S.HZ;
+function frame(t) {
+    if (mode === 'play') {
+        if (lastTime) acc += Math.min(100, t - lastTime);
+        lastTime = t;
+        let n = 0;
+        while (acc >= STEP && n < 6 && s.phase === 'play') { S.tick(s); acc -= STEP; n++; }
+        if (n) afterTicks();
+    } else lastTime = 0;
+    render();
+    hud();
+    requestAnimationFrame(frame);
+}
+
+// ---------- hooks for the browser tests ----------
+const api = {
+    sim: S,
+    get state() { return s; },
+    ui: () => ({ mode, dir: screenDir, simDir: simDir(), transposed: view.t, cell: view.cell, cursor: { c: cursor.c, r: cursor.r, on: cursor.on } }),
+    cellPos
+};
+if (TEST) {
+    Object.assign(api, {
+        newGame: (seed, stageNo) => newGame(seed, stageNo),
+        freeze: on => { s.frozen = !!on; },
+        place: list => { s.sparks = list.map(a => ({ x: a.x, y: a.y, vx: a.vx || 1, vy: a.vy || 1, b: a.b || 0, ax: 0, gen: a.gen || 0, born: -1 })); },
+        setTime: ticks => { s.time = ticks; }
+    });
+}
+window.SPLITZ = api;
+
+// ---------- boot: a demo board behind the intro ----------
+s = S.create(1, 1);
+showBest();
+showDir();
+layout();
+setMode('intro');
+say('charging the sparks... press start when you are ready.');
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

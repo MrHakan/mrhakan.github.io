@@ -42,15 +42,17 @@ try {
     // skips it), so it is the only time the handoff can leave one behind.
     // A closing window keeps an empty id="" (so :not([id]) never sees it) for its
     // ~110 ms fade, hence !w.id and a wait, not a count.
-    for (const key of ['okey', 'kartz', 'tavla', 'lavatide', 'popz', 'goldclaw', 'pizzashift', 'learntoglide', 'blockroll', 'deepdrill', 'battleship']) {
+    for (const key of ['okey', 'kartz', 'tavla', 'lavatide', 'popz', 'goldclaw', 'pizzashift', 'learntoglide', 'blockroll', 'deepdrill', 'battleship',
+        'freecell', 'spider', 'hearts', 'slopez', 'splitz', 'bombz', 'lobz', 'arrowz', 'scribblez', 'chainz']) {
         const live = () => [...document.querySelectorAll('.app-window')].filter(w => w.id && !w.querySelector('.bj-loading')).length;
         const before = await p.evaluate(live);
         // Record the loading window from inside the page: classics.js may still be
         // loading (first game) or already here (the rest), and a fast local load can
         // add and remove the placeholder between two polls from out here.
-        // the framed five share one loader (games/frame-window.js): only the first
+        // the framed games share one loader (games/frame-window.js): only the first
         // of them waits for it, the rest open straight away with no loading window
-        const START = { okey: 'startOkey', kartz: 'startKartz', tavla: 'startTavla', lavatide: 'startLavaTide', popz: 'startPopz', battleship: 'startBattleship' };
+        const START = { okey: 'startOkey', kartz: 'startKartz', tavla: 'startTavla', lavatide: 'startLavaTide', popz: 'startPopz', battleship: 'startBattleship',
+            hearts: 'startHearts', bombz: 'startBombz', lobz: 'startLobz', arrowz: 'startArrowz' };
         const loaded = await p.evaluate(fn => typeof window[fn] === 'function', START[key] || 'startFramedGame');
         await p.evaluate(k => {
             window.__sawLoading = false;
