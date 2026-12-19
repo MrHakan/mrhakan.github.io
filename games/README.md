@@ -1575,11 +1575,56 @@ Saves: `bridge3d.input` and `bridge3d.fx` (backed up in My Documents). Tests:
 
 ## freecell 98
 
-`/?app=freecell` frames `freecell/index.html?embed=1`. The four free cells are still being built.
+`/?app=freecell` frames `freecell/index.html?embed=1`. It plays the Windows 98
+FreeCell: eight face-up columns, four free cells, four foundations.
+
+- Deals use the Microsoft C runtime `rand()` (`seed * 214013 + 2531011`), so
+  game #1 to #32000 match the original layouts and #11982 is the unwinnable
+  one. New (`F2`) picks a random number, select # (`F3`) takes one.
+- A run moves at most `(free cells + 1) * 2^(empty columns)` cards; moving
+  into an empty column does not count that column. Clicking a column onto
+  another moves as many cards as fit, like the original.
+- Safe cards go home by themselves (an ace or two always, anything else once
+  both opposite colour cards one rank lower are home). Help has a switch.
+- Undo (ctrl+z), restart, and won/lost/streak stats (`F4`). Leaving a deal you
+  touched counts as a loss. A win unlocks `freecell_win` and runs the cascade.
+- Mouse drag, click-to-move, double click (home, else a free cell), touch
+  drag and taps. Keys: arrows move the cursor, tab jumps between cells,
+  foundations and columns, enter/space pick up and drop, `H` sends home.
+
+The rules sit in `<script id="freecell-rules">` with no DOM, so
+`check-freecell.mjs` loads them in node: known layouts for #1, #617 and #11982,
+all 32000 deals, supermove limits, auto-move safety and seeded random play.
+`browser-freecell.mjs` plays by mouse, keyboard and touch and wins a rigged
+deal through `window.__freecell`, which exists only under `?test=1`.
+
+Saves: `mrhakan98-freecell-save`, `-stats`, `-prefs`.
 
 ## spider solitaire 98
 
-`/?app=spider` frames `spider/index.html?embed=1`. Both decks are still being shuffled.
+`/?app=spider` frames `spider/index.html?embed=1`. It plays the Windows ME
+Spider: two decks in one, two or four suits (`F3`), ten columns, five deals
+in the stock.
+
+- Any card goes on a card one rank higher; only a same-suit run moves
+  together. A finished king-to-ace run in one suit goes home by itself.
+- The stock deals ten cards, never while a column is empty.
+- Score starts at 500, each move costs 1, each run home pays 100. Undo is
+  unlimited but costs a point too, like the original.
+- Hint (`M`) cycles through legal moves, same suit first. Stats (`F4`) keep
+  played, won, high score and streaks for each suit count.
+- A win unlocks `spider_win`, and `spider_four` with four suits.
+- Mouse drag, click-to-move, double click (best spot), touch drag and taps.
+  Keys: left/right pick a column, up/down choose how deep to lift, enter/space
+  pick up and drop, tab goes to the stock, `D` deals.
+
+Deals are seeded (mulberry32), so a saved game is plain numbers. The rules sit
+in `<script id="spider-rules">`; `check-spider.mjs` covers deals, legality,
+dealing, run completion, score, undo, hints and seeded random play.
+`browser-spider.mjs` plays by mouse, keyboard and touch and wins a rigged
+four-suit game through `window.__spider`, which exists only under `?test=1`.
+
+Saves: `mrhakan98-spider-save`, `-stats`, `-prefs`.
 
 ## hearts 98
 
