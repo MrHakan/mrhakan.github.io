@@ -147,20 +147,33 @@ try {
         ok(k && k.seat === 0 && k.a === a1.a && k.p === a1.p, 'space shoots exactly that arrow (' + (k && k.kind) + ')');
         ok(await p.waitForFunction(() => ARROWZ_ENGINE.busy(), null, { timeout: 2000 }).then(() => true, () => false) || await p.evaluate(() => ARROWZ_ENGINE.vis().shots > 0), 'and the arrow flies on screen before it lands');
 
-        // drag shots until the match is over
+        // drag shots until the match is over. The bot may shoot first, and with two of its arrows
+        // in the head (60 each) it wins a one-round match before my first drag (about 1 match in
+        // 900, measured on the sim). That match has no drag to check, so a fresh one is started
+        // from clean stats, and the checks below are about the match the drags were made in
         let mine = 0, close = true, heads = 0;
-        for (let i = 0; i < 40; i++) {
-            const r = await myShot(p, i % 2 === 1);
-            if (!r) break;
-            mine++;
-            if (r.last.seat !== 0 || Math.abs(r.last.a - r.planned.a) > 6 || Math.abs(r.last.p - r.planned.p) > 12) close = false;
-            if (r.last.kind === 'head') heads++;
-            if (i === 0) {
-                await p.waitForTimeout(150);
-                await p.screenshot({ path: path.join(SHOTS, 'arrowz-flight.png') });
+        const lost = [];
+        for (let m = 0; m < 3 && !mine; m++) {
+            if (m) {
+                lost.push(await p.evaluate(() => ({ wins: ARROWZ_ENGINE.vis().wins, tally: ARROWZ_ENGINE.vis().tally })));
+                await p.waitForFunction(() => ARROWZ_ENGINE.over() === 'result', null, { timeout: 20000 });
+                await p.evaluate(() => { localStorage.removeItem('mrhakan98-arrowz-stats'); window.__ach = []; });
+                await p.click(W + ' .bw-panel [data-act=again]');
+                await p.evaluate(() => ARROWZ_ENGINE.fast(6));
+            }
+            for (let i = 0; i < 40; i++) {
+                const r = await myShot(p, i % 2 === 1);
+                if (!r) break;
+                mine++;
+                if (r.last.seat !== 0 || Math.abs(r.last.a - r.planned.a) > 6 || Math.abs(r.last.p - r.planned.p) > 12) close = false;
+                if (r.last.kind === 'head') heads++;
+                if (i === 0) {
+                    await p.waitForTimeout(150);
+                    await p.screenshot({ path: path.join(SHOTS, 'arrowz-flight.png') });
+                }
             }
         }
-        ok(mine >= 1, 'dragging back and letting go shoots (' + mine + ' drag shots)');
+        ok(mine >= 1, 'dragging back and letting go shoots (' + mine + ' drag shots' + (lost.length ? ', after ' + lost.length + ' match(es) the bot won first: ' + JSON.stringify(lost) : '') + ')');
         ok(close, 'every drag shot left at the angle and power it was drawn to (within 0.6 degrees and 1.2%)');
         await p.waitForFunction(() => ARROWZ_ENGINE.over() === 'result', null, { timeout: 20000 }).catch(() => { });
         const end = await p.evaluate(sel => ({ v: ARROWZ_ENGINE.vis(), bar: document.querySelector(sel + ' .bw-panel-bar')?.textContent, ach: window.__ach, st: JSON.parse(localStorage.getItem('mrhakan98-arrowz-stats') || 'null'), save: localStorage.getItem('mrhakan98-arrowz-save') }), W);
