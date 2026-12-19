@@ -3,9 +3,753 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#008080">
 <title>jezzball 98</title>
 <meta name="description" content="Build walls to trap the bouncing atoms and claim the room before one hits a wall you are still building.">
+<meta property="og:title" content="jezzball 98">
+<meta property="og:description" content="Build walls to trap the bouncing atoms and claim the room before one hits a wall you are still building.">
+<link rel="canonical" href="https://mrhakan.github.io/games/jezzball/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23c0c0c0'/%3E%3Crect y='7' width='8' height='2' fill='%23e00000'/%3E%3Crect x='8' y='7' width='8' height='2' fill='%230000e0'/%3E%3Ccircle cx='11' cy='4' r='3' fill='%23d00000'/%3E%3C/svg%3E">
 <script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embedded = 'true';</script>
+<style>
+*{box-sizing:border-box}
+html{overflow-x:clip;height:100%}
+body{margin:0;padding:16px 12px;height:100%;background:#008080;color:#111;font:13px Tahoma,'MS Sans Serif',Verdana,sans-serif}
+button{font:inherit;color:#111;background:#c0c0c0;border:2px outset #fff;padding:5px 10px;cursor:pointer;touch-action:manipulation}
+button:active:not(:disabled){border-style:inset}
+button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+kbd{font:11px 'Courier New',monospace;background:#fff;border:1px solid #808080;padding:0 3px}
+main{max-width:900px;height:100%;margin:0 auto;background:#c0c0c0;border:2px outset #fff;box-shadow:6px 6px 0 #004747;display:flex;flex-direction:column;min-height:0}
+.titlebar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:4px 8px;display:flex;gap:8px;align-items:center}
+.titlebar h1{font-size:13px;margin:0;flex:1}
+.menubar{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 8px;border-bottom:1px solid #808080;font-size:12px}
+.menubar a{color:#000080}
+.stage{position:relative;flex:1 1 0;min-height:150px;margin:6px 6px 0;background:#808080;border:2px inset #fff;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.stage canvas{display:block;touch-action:none;image-rendering:pixelated;cursor:ew-resize;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;outline:none}
+.stage canvas.dir-v{cursor:ns-resize}
+.overlay{position:absolute;inset:0;display:flex;padding:8px;background:rgba(0,0,40,.45);overflow:auto}
+.overlay[hidden]{display:none}
+.panel{background:#c0c0c0;border:2px outset #fff;box-shadow:2px 2px 0 #000;width:min(420px,100%);margin:auto;flex:none}
+.panel .bar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:3px 6px}
+.panel .body{padding:10px 12px;line-height:1.45}
+.panel h2{font-size:18px;margin:0 0 6px}
+.panel p{margin:0 0 8px}
+.panel ul{margin:0 0 8px;padding-left:18px}
+.panel table{border-collapse:collapse;margin:0 0 8px;width:100%;background:#fff;border:2px inset #fff}
+.panel td{padding:2px 8px}
+.panel td+td{text-align:right;font:bold 13px 'Courier New',monospace}
+.panel tr.total td{border-top:1px solid #808080}
+.panel .row{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.panel .primary{font-weight:bold;min-width:110px}
+.hud{display:flex;flex-wrap:wrap;gap:4px;padding:5px 6px 0}
+.field{flex:1 1 64px;background:#fff;border:2px inset #fff;padding:2px 6px;white-space:nowrap;display:flex;justify-content:space-between;gap:6px;min-width:0}
+.field span{color:#555;font-size:11px;align-self:center}
+.field b{font:bold 15px 'Courier New',monospace}
+.field.score{flex-grow:2}
+.field.low b{color:#c00000}
+.field.met{background:#dfffd6}
+.controls{display:flex;gap:4px;padding:5px 6px}
+.controls button{flex:1 1 0;min-width:0;padding:6px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statusbar{display:flex;gap:4px;padding:0 6px 5px;font-size:11px}
+.statusbar>span{border:1px inset #fff;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statusbar>span:first-child{flex:1;min-width:0}
+@media(max-width:520px){body{padding:6px}.field{flex-basis:52px;padding:1px 4px}.field b{font-size:13px}.field span{font-size:10px}.panel h2{font-size:15px}.panel .body{padding:8px}.statusbar>span+span{display:none}}
+@media(pointer:coarse){button{min-height:40px}}
+html[data-embedded] body{padding:0;background:#c0c0c0}
+html[data-embedded] main{max-width:none;border:0;box-shadow:none}
+html[data-embedded] .titlebar,html[data-embedded] .menubar{display:none}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
-<body><p>jezzball 98 is still being built.</p></body>
+<body>
+<main>
+<header class="titlebar"><h1>jezzball 98</h1></header>
+<nav class="menubar" aria-label="game navigation"><a href="../../">&larr; back to the desktop</a><span>offline · no account · saves stay in this browser</span></nav>
+<div class="stage" id="stage">
+  <canvas id="field" width="672" height="480" role="img" aria-label="the room: atoms bouncing around a tiled floor, walls you build cut it up"></canvas>
+  <div class="overlay" id="overlay"></div>
+</div>
+<div class="hud" aria-label="level figures">
+  <div class="field"><span>level</span><b id="level">1</b></div>
+  <div class="field" id="lives-field"><span>lives</span><b id="lives">2</b></div>
+  <div class="field" id="area-field"><span>area</span><b id="area">0%</b></div>
+  <div class="field" id="time-field"><span>time</span><b id="time">150</b></div>
+  <div class="field score"><span>score</span><b id="score">0</b></div>
+</div>
+<div class="controls">
+  <button type="button" id="btn-new" title="new game (F2)">new game</button>
+  <button type="button" id="btn-pause" title="pause (p / esc)">pause</button>
+  <button type="button" id="btn-dir" title="turn the wall (space / right click / two finger tap)">&harr; across</button>
+</div>
+<div class="statusbar"><span id="status" role="status" aria-live="polite">splitting the room...</span><span id="best">best: 0</span></div>
+</main>
+<script id="jezzball-sim">
+// jezzball 98 - the rules. No DOM, no clock, no unseeded randomness: a fixed 60 Hz
+// tick on an integer grid and a seeded generator, so Node can replay a room
+// exactly and the page only draws whatever is in here.
+(function (root) {
+'use strict';
+
+const COLS = 28, ROWS = 20, TOTAL = COLS * ROWS;   // the original's 560 squares
+const U = 64;                       // units per square; every position is an integer
+const BALL = 64;                    // an atom is one square across
+const SPEED = 5;                    // atom units per tick on each axis (always diagonal)
+const WALL_SPEED = 12;              // wall units per tick, each half
+const HZ = 60;
+const W = COLS * U, H = ROWS * U;
+const EMPTY = 0, WALL = 1, FILLED = 2;
+const MAX_ATOMS = 50;               // from level 49 on, every room has 50
+const BONUS80 = TOTAL * 4 / 5, BONUS90 = TOTAL * 9 / 10, BAND = BONUS90 - BONUS80;
+
+const atomsFor = level => Math.min(level + 1, MAX_ATOMS);
+const livesFor = level => atomsFor(level);
+// seconds: 150, 180, 200, 230, 250... (the original's tenths, rounded up to 10 s)
+const timeFor = level => Math.ceil((1250 + 250 * level) / 100) * 10;
+// points per square taken during play: 7 with two atoms, one more per atom
+const cellPoints = level => atomsFor(level) + 5;
+const percent = s => Math.floor(s.captured * 100 / TOTAL);
+const cleared = captured => captured * 4 > TOTAL * 3;   // more than 75%
+
+function rand(s) {
+    s.rng = (s.rng + 0x6D2B79F5) >>> 0;
+    let t = Math.imul(s.rng ^ (s.rng >>> 15), s.rng | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+
+function newHalf(sign) { return { sign, active: false, horiz: true, line: 0, from: 0, to: 0 }; }
+
+function create(seed, level) {
+    const s = {
+        seed: seed >>> 0, rng: seed >>> 0, level: 1, score: 0, levelScore: 0,
+        phase: 'play', reason: '', grid: new Uint8Array(TOTAL), version: 0,
+        atoms: [], halves: [newHalf(-1), newHalf(1)], lives: 0, time: 0, captured: 0,
+        ticks: 0, frozen: false, bonus: null,
+        counts: { builds: 0, anchors: 0, hits: 0, levels: 0 }
+    };
+    startLevel(s, level || 1);
+    return s;
+}
+
+function startLevel(s, level) {
+    s.level = level;
+    s.grid.fill(EMPTY);
+    s.version++;
+    s.captured = 0;
+    s.levelScore = 0;
+    s.lives = livesFor(level);
+    s.time = timeFor(level) * HZ;
+    s.phase = 'play';
+    s.reason = '';
+    s.bonus = null;
+    s.halves[0].active = s.halves[1].active = false;
+    s.atoms = [];
+    const n = atomsFor(level);
+    for (let i = 0; i < n; i++) {
+        let x = 0, y = 0;
+        for (let tries = 0; tries < 400; tries++) {
+            x = Math.floor(rand(s) * (W - BALL + 1));
+            y = Math.floor(rand(s) * (H - BALL + 1));
+            if (!s.atoms.some(b => boxes(x, y, b.x, b.y))) break;
+        }
+        s.atoms.push({ x, y, vx: rand(s) < 0.5 ? -1 : 1, vy: rand(s) < 0.5 ? -1 : 1 });
+    }
+}
+
+function nextLevel(s) {
+    if (s.phase !== 'cleared') return false;
+    startLevel(s, s.level + 1);
+    return true;
+}
+
+const boxes = (ax, ay, bx, by) => ax < bx + BALL && ax + BALL > bx && ay < by + BALL && ay + BALL > by;
+
+function solidCell(s, c, r) {
+    return c < 0 || r < 0 || c >= COLS || r >= ROWS || s.grid[r * COLS + c] !== EMPTY;
+}
+const solidOnLine = (s, horiz, line, i) => (horiz ? solidCell(s, i, line) : solidCell(s, line, i));
+
+// is an atom box at (x, y) inside a wall, a taken square or the room's edge?
+function boxSolid(s, x, y) {
+    if (x < 0 || y < 0 || x + BALL > W || y + BALL > H) return true;
+    const c0 = Math.floor(x / U), c1 = Math.floor((x + BALL - 1) / U);
+    const r0 = Math.floor(y / U), r1 = Math.floor((y + BALL - 1) / U);
+    for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) if (s.grid[r * COLS + c] !== EMPTY) return true;
+    return false;
+}
+
+function halfHitsBox(h, x, y) {
+    if (!h.active || h.from >= h.to) return false;
+    const lo = h.line * U, hi = lo + U;
+    return h.horiz
+        ? x < h.to && x + BALL > h.from && y < hi && y + BALL > lo
+        : x < hi && x + BALL > lo && y < h.to && y + BALL > h.from;
+}
+
+const busy = s => s.halves[0].active || s.halves[1].active;
+
+// Start a wall on square (c, r). Both halves grow from the line between the
+// clicked square and the next one: red takes the clicked square and grows
+// left/up, blue takes the next and grows right/down.
+function build(s, c, r, dir) {
+    c = Math.floor(c); r = Math.floor(r);
+    if (s.phase !== 'play' || busy(s) || solidCell(s, c, r)) return false;
+    const horiz = dir !== 'v', line = horiz ? r : c, pos = horiz ? c : r;
+    const a = s.halves[0], b = s.halves[1];
+    a.active = true; a.horiz = horiz; a.line = line; a.from = pos * U; a.to = (pos + 1) * U;
+    b.horiz = horiz; b.line = line; b.from = b.to = (pos + 1) * U;
+    b.active = !solidOnLine(s, horiz, line, pos + 1);
+    if (b.active) b.to += U;
+    s.counts.builds++;
+    return true;
+}
+
+// grow one half; true once its tip touches something solid
+function grow(s, h) {
+    for (let k = 0; k < WALL_SPEED; k++) {
+        if (h.sign < 0) {
+            if (solidOnLine(s, h.horiz, h.line, Math.floor((h.from - 1) / U))) return true;
+            h.from--;
+        } else {
+            if (solidOnLine(s, h.horiz, h.line, Math.floor(h.to / U))) return true;
+            h.to++;
+        }
+    }
+    return h.sign < 0 ? solidOnLine(s, h.horiz, h.line, Math.floor((h.from - 1) / U))
+        : solidOnLine(s, h.horiz, h.line, Math.floor(h.to / U));
+}
+
+function hit(s, h) {
+    h.active = false;
+    s.lives--;
+    s.counts.hits++;
+    if (s.lives <= 0 && s.phase === 'play') { s.lives = 0; s.phase = 'over'; s.reason = 'lives'; }
+}
+
+function anchor(s, h) {
+    h.active = false;
+    let n = 0;
+    const i1 = Math.floor((h.to - 1) / U);
+    for (let i = Math.floor(h.from / U); i <= i1; i++) {
+        const idx = h.horiz ? h.line * COLS + i : i * COLS + h.line;
+        if (s.grid[idx] === EMPTY) { s.grid[idx] = WALL; n++; }
+    }
+    s.counts.anchors++;
+    claim(s, n + fill(s));
+}
+
+function claim(s, n) {
+    if (!n) return;
+    s.captured += n;
+    const pts = n * cellPoints(s.level);
+    s.score += pts;
+    s.levelScore += pts;
+    s.version++;
+    if (cleared(s.captured) && s.phase === 'play') {
+        s.phase = 'cleared';
+        s.halves[0].active = s.halves[1].active = false;
+        s.bonus = bonusFor(s);
+        s.score += s.bonus.total;
+        s.counts.levels++;
+    }
+}
+
+// Flood fill from every atom over empty squares (a wall still growing is not
+// a wall yet); every empty square no atom can reach is taken.
+const seen = new Uint8Array(TOTAL), stack = new Int32Array(TOTAL);
+function fill(s) {
+    seen.fill(0);
+    let sp = 0;
+    for (const a of s.atoms) {
+        const c0 = Math.floor(a.x / U), c1 = Math.floor((a.x + BALL - 1) / U);
+        const r0 = Math.floor(a.y / U), r1 = Math.floor((a.y + BALL - 1) / U);
+        for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+            if (c < 0 || r < 0 || c >= COLS || r >= ROWS) continue;
+            const i = r * COLS + c;
+            if (s.grid[i] === EMPTY && !seen[i]) { seen[i] = 1; stack[sp++] = i; }
+        }
+    }
+    while (sp) {
+        const i = stack[--sp], c = i % COLS;
+        if (c > 0 && !seen[i - 1] && s.grid[i - 1] === EMPTY) { seen[i - 1] = 1; stack[sp++] = i - 1; }
+        if (c < COLS - 1 && !seen[i + 1] && s.grid[i + 1] === EMPTY) { seen[i + 1] = 1; stack[sp++] = i + 1; }
+        if (i >= COLS && !seen[i - COLS] && s.grid[i - COLS] === EMPTY) { seen[i - COLS] = 1; stack[sp++] = i - COLS; }
+        if (i + COLS < TOTAL && !seen[i + COLS] && s.grid[i + COLS] === EMPTY) { seen[i + COLS] = 1; stack[sp++] = i + COLS; }
+    }
+    let n = 0;
+    for (let i = 0; i < TOTAL; i++) if (s.grid[i] === EMPTY && !seen[i]) { s.grid[i] = FILLED; n++; }
+    return n;
+}
+
+// One unit along one axis. Anything solid in the way turns the atom round
+// on that axis without moving it; step() then spends the unit going back,
+// which is an exact mirror image of the path through the obstacle.
+function tryStep(s, i, alongX) {
+    const a = s.atoms[i];
+    const nx = alongX ? a.x + a.vx : a.x, ny = alongX ? a.y : a.y + a.vy;
+    let blocked = boxSolid(s, nx, ny);
+    if (!blocked) {
+        for (let k = 0; k < 2; k++) {
+            const h = s.halves[k];
+            if (halfHitsBox(h, nx, ny)) { hit(s, h); blocked = true; break; }
+        }
+    }
+    if (!blocked) {
+        for (let j = 0; j < s.atoms.length; j++) {
+            if (j === i) continue;
+            const b = s.atoms[j];
+            if (!boxes(nx, ny, b.x, b.y) || boxes(a.x, a.y, b.x, b.y)) continue;
+            // two atoms meeting head on both turn round; one catching up only turns itself
+            if (alongX) { if (b.x > a.x ? b.vx < 0 : b.vx > 0) b.vx = -b.vx; }
+            else if (b.y > a.y ? b.vy < 0 : b.vy > 0) b.vy = -b.vy;
+            blocked = true;
+            break;
+        }
+    }
+    if (blocked) {
+        if (alongX) a.vx = -a.vx; else a.vy = -a.vy;
+        return false;
+    }
+    a.x = nx; a.y = ny;
+    return true;
+}
+function step(s, i, alongX) { if (!tryStep(s, i, alongX)) tryStep(s, i, alongX); }
+
+function tick(s) {
+    if (s.phase !== 'play') return;
+    s.ticks++;
+    for (let k = 0; k < 2; k++) {
+        const h = s.halves[k];
+        if (!h.active) continue;
+        const anchored = grow(s, h);
+        let struck = false;
+        for (let i = 0; i < s.atoms.length && !struck; i++) struck = halfHitsBox(h, s.atoms[i].x, s.atoms[i].y);
+        if (struck) hit(s, h);
+        else if (anchored) anchor(s, h);
+        if (s.phase !== 'play') return;
+    }
+    if (!s.frozen) {
+        for (let i = 0; i < s.atoms.length; i++) {
+            for (let n = 0; n < SPEED; n++) { step(s, i, true); step(s, i, false); }
+        }
+    }
+    if (s.phase === 'play' && --s.time <= 0) { s.time = 0; s.phase = 'over'; s.reason = 'time'; }
+}
+
+// The end of level bonus, after the original: every life left, every square
+// past 80% and (worth three times as much) past 90%, and the time left in
+// tenths of a second.
+function bonusFor(s) {
+    const L = s.level, c = s.captured;
+    const lives = s.lives * (1500 + 250 * L);
+    const area80 = Math.round(Math.max(0, Math.min(c, BONUS90) - BONUS80) * (3000 + 500 * L) / BAND);
+    const area90 = Math.round(Math.max(0, c - BONUS90) * (9000 + 1500 * L) / BAND);
+    const time = Math.floor(s.time / (HZ / 10));
+    return { lives, area80, area90, time, total: lives + area80 + area90 + time };
+}
+
+root.JezzballSim = {
+    COLS, ROWS, TOTAL, U, BALL, SPEED, WALL_SPEED, HZ, W, H, EMPTY, WALL, FILLED, MAX_ATOMS, BONUS80, BONUS90,
+    atomsFor, livesFor, timeFor, cellPoints, percent, cleared,
+    create, startLevel, nextLevel, build, tick, fill, busy, solidCell, boxSolid, halfHitsBox, bonusFor, boxes
+};
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+// jezzball 98 - the page: drawing, input, overlays, sound and saves. The rules
+// are the script above; this only feeds it clicks and draws the result.
+(function () {
+'use strict';
+const S = window.JezzballSim;
+const $ = id => document.getElementById(id);
+const canvas = $('field'), ctx = canvas.getContext('2d');
+const stage = $('stage'), overlay = $('overlay');
+const KEY = 'mrhakan98-jezzball-';
+const params = new URLSearchParams(location.search);
+const TEST = params.get('test') === '1';
+
+// ---------- saves (storage may be blocked) ----------
+function loadJson(name) { try { const v = JSON.parse(localStorage.getItem(KEY + name) || 'null'); return v && typeof v === 'object' ? v : null; } catch (_) { return null; } }
+function saveJson(name, v) { try { if (v) localStorage.setItem(KEY + name, JSON.stringify(v)); else localStorage.removeItem(KEY + name); } catch (_) { /* saves are optional */ } }
+const num = v => (Number.isSafeInteger(v) && v > 0 ? v : 0);
+const statsRaw = loadJson('stats') || {};
+const stats = { best: num(statsRaw.best), level: num(statsRaw.level), games: num(statsRaw.games) };
+const prefs = loadJson('prefs') || {};
+let screenDir = prefs.dir === 'v' ? 'v' : 'h';     // as the player sees it, not as the grid is stored
+function achieve(id) { try { if (window.parent !== window && window.parent.unlockAchievement) window.parent.unlockAchievement(id); } catch (e) { /* no desktop */ } }
+
+// ---------- sound: tiny beeps, silent when the desktop says so ----------
+let audio = null;
+function soundOn() { try { return localStorage.getItem('sound-enabled') !== 'false'; } catch (_) { return true; } }
+function beep(freq, dur, type, vol, slide) {
+    if (!soundOn()) return;
+    try {
+        if (!audio) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; audio = new AC(); }
+        if (audio.state === 'suspended') audio.resume();
+        const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+        o.type = type || 'square'; o.frequency.setValueAtTime(freq, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+        g.gain.setValueAtTime(vol || 0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (_) { /* no audio, no problem */ }
+}
+
+// ---------- the pixel-art atom: a red and white ball, spinning in 8 frames ----------
+const FRAMES = 8;
+const atomSheet = document.createElement('canvas');
+atomSheet.width = 16 * FRAMES; atomSheet.height = 16;
+(function drawAtoms() {
+    const g = atomSheet.getContext('2d');
+    for (let f = 0; f < FRAMES; f++) {
+        for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) {
+            const dx = x - 7.5, dy = y - 7.5, d = Math.hypot(dx, dy);
+            if (d > 7.7) continue;
+            let col;
+            if (d > 6.6) col = '#400000';
+            else if (Math.hypot(dx + 3, dy + 3) < 1.6) col = '#ffffff';
+            else {
+                const ang = Math.atan2(dy, dx) + f * Math.PI / 12 + Math.PI * 2;
+                const red = Math.floor(ang / (Math.PI / 3)) % 2 === 0;
+                const lit = dx + dy < -5, dark = dx + dy > 4.5;
+                col = red ? (lit ? '#ff5a40' : dark ? '#880000' : '#d80000') : (lit ? '#ffffff' : dark ? '#9c9c9c' : '#e4e4e4');
+            }
+            g.fillStyle = col;
+            g.fillRect(f * 16 + x, y, 1, 1);
+        }
+    }
+})();
+
+// ---------- state ----------
+let s = null;
+let mode = 'intro';           // intro | play | paused | cleared | over
+const view = { t: false, cell: 24, dpr: 1 };
+const cursor = { c: 14, r: 10, on: false };   // keyboard cursor, grid squares
+const hover = { c: -1, r: -1 };
+const seen = { builds: 0, anchors: 0, hits: 0, captured: 0, levels: 0 };
+let staticVersion = -1;
+let lastTime = 0, acc = 0;
+
+const simDir = () => (view.t ? (screenDir === 'h' ? 'v' : 'h') : screenDir);
+function newSeed() { return params.get('seed') ? Number(params.get('seed')) >>> 0 : (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0; }
+function sync() { seen.builds = s.counts.builds; seen.anchors = s.counts.anchors; seen.hits = s.counts.hits; seen.captured = s.captured; seen.levels = s.counts.levels; }
+
+function newGame(seed, level, score) {
+    s = S.create(seed === undefined ? newSeed() : seed, level || 1);
+    if (score) s.score = score;
+    sync();
+    stats.games++;
+    saveJson('stats', stats);
+    levelStarted();
+}
+function levelStarted() {
+    staticVersion = -1;
+    cursor.c = S.COLS >> 1; cursor.r = S.ROWS >> 1;
+    if (s.level >= 5) achieve('jezzball_level5');
+    if (s.level > 1) saveJson('save', { level: s.level, score: s.score });
+    if (s.level > stats.level) { stats.level = s.level; saveJson('stats', stats); showBest(); }
+    setMode('play');
+    say('level ' + s.level + ': ' + s.atoms.length + ' atoms, ' + s.lives + ' lives. take more than 75% of the room.');
+}
+
+// ---------- overlays ----------
+function panel(title, html, buttons) {
+    overlay.innerHTML = '<div class="panel" role="dialog" aria-label="' + title + '"><div class="bar">' + title + '</div><div class="body">' + html +
+        '<div class="row">' + buttons.map((b, i) => '<button type="button" data-act="' + b[0] + '"' + (i === buttons.length - 1 ? ' class="primary"' : '') + '>' + b[1] + '</button>').join('') + '</div></div></div>';
+    overlay.hidden = false;
+    const p = overlay.querySelector('.primary');
+    if (p) p.focus({ preventScroll: true });
+}
+function setMode(m) {
+    mode = m;
+    $('btn-pause').textContent = m === 'paused' ? 'resume' : 'pause';
+    if (m === 'play') { overlay.hidden = true; overlay.innerHTML = ''; lastTime = 0; acc = 0; return; }
+    if (m === 'intro') {
+        const save = loadJson('save');
+        const cont = save && num(save.level) > 1 ? [['continue', 'continue level ' + num(save.level)]] : [];
+        panel('jezzball 98', '<h2>split the room</h2><p>atoms bounce around the room. build walls to cut off the parts with no atoms in them; those parts are yours. take more than 75% of the room to move on, with one more atom every level.</p>' +
+            '<p>a wall grows both ways from where you click, red half and blue half. an atom touching a half while it is still growing breaks that half and costs a life.</p>' +
+            '<ul><li>click builds, right click or <kbd>space</kbd> turns the wall</li><li><kbd>arrows</kbd> move the cursor, <kbd>enter</kbd> builds</li><li>phone: tap builds, two finger tap or the button turns</li><li><kbd>p</kbd> pauses, <kbd>F2</kbd> starts over</li></ul>', cont.concat([['start', 'start']]));
+    } else if (m === 'paused') {
+        panel('paused', '<p>the atoms are waiting. so am i.</p>', [['resume', 'resume']]);
+    } else if (m === 'cleared') {
+        const b = s.bonus;
+        panel('level ' + s.level + ' cleared', '<h2>' + S.percent(s) + '% of the room is yours</h2><table>' +
+            '<tr><td>squares taken</td><td>' + s.levelScore + '</td></tr>' +
+            '<tr><td>lives left (' + s.lives + ')</td><td>' + b.lives + '</td></tr>' +
+            '<tr><td>area past 80%</td><td>' + b.area80 + '</td></tr>' +
+            '<tr><td>area past 90%</td><td>' + b.area90 + '</td></tr>' +
+            '<tr><td>time left</td><td>' + b.time + '</td></tr>' +
+            '<tr class="total"><td>score</td><td>' + s.score + '</td></tr></table><p>next room: ' + S.atomsFor(s.level + 1) + ' atoms.</p>', [['next', 'next level']]);
+    } else if (m === 'over') {
+        const why = s.reason === 'time' ? 'out of time. the atoms did not even notice.' : 'out of lives. the atoms win this round.';
+        panel('game over', '<h2>' + why + '</h2><p>level ' + s.level + ', score ' + s.score + '. best: ' + stats.best + '.</p>', [['again', 'play again']]);
+    }
+}
+overlay.addEventListener('click', e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'start') newGame();
+    else if (act === 'continue') { const save = loadJson('save') || {}; newGame(undefined, num(save.level) || 1, num(save.score)); }
+    else if (act === 'resume') setMode('play');
+    else if (act === 'next') { S.nextLevel(s); sync(); levelStarted(); }
+    else if (act === 'again') newGame();
+    canvas.focus({ preventScroll: true });
+});
+function say(t) { $('status').textContent = t; }
+function showBest() { $('best').textContent = 'best: ' + stats.best + ' (level ' + stats.level + ')'; }
+
+function pause() { if (mode === 'play') setMode('paused'); }
+function togglePause() { if (mode === 'play') setMode('paused'); else if (mode === 'paused') setMode('play'); }
+function toggleDir() {
+    screenDir = screenDir === 'h' ? 'v' : 'h';
+    saveJson('prefs', { dir: screenDir });
+    showDir();
+    beep(660, 0.03, 'square', 0.02);
+}
+function showDir() {
+    $('btn-dir').innerHTML = screenDir === 'h' ? '&harr; across' : '&varr; down';
+    canvas.classList.toggle('dir-v', screenDir === 'v');
+}
+
+// ---------- events from the rules ----------
+function afterTicks() {
+    const c = s.counts;
+    if (c.builds !== seen.builds) beep(520, 0.04, 'square', 0.02);
+    if (c.hits !== seen.hits) {
+        beep(140, 0.35, 'sawtooth', 0.06, 50);
+        say(s.lives ? 'ouch. that half is gone and so is a life. ' + s.lives + ' left.' : 'that was the last life.');
+    }
+    if (s.captured !== seen.captured) {
+        beep(880, 0.08, 'triangle', 0.05, 1320);
+        if (s.phase === 'play') say('took ' + (s.captured - seen.captured) + ' squares. ' + S.percent(s) + '% of the room so far.');
+    } else if (c.anchors !== seen.anchors) beep(700, 0.05, 'triangle', 0.03);
+    sync();
+    if (s.phase !== 'play') finish();
+}
+function finish() {
+    if (s.score > stats.best) stats.best = s.score;
+    saveJson('stats', stats);
+    showBest();
+    if (s.phase === 'cleared') {
+        saveJson('save', { level: s.level + 1, score: s.score });
+        [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => beep(f, 0.12, 'square', 0.04), i * 90));
+        say('level ' + s.level + ' cleared. on to the next room.');
+        setMode('cleared');
+    } else {
+        saveJson('save', null);
+        beep(220, 0.5, 'square', 0.05, 80);
+        say(s.reason === 'time' ? 'the clock ran out.' : 'no lives left.');
+        setMode('over');
+    }
+}
+
+// ---------- input ----------
+function cellAt(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    const fx = (clientX - r.left) / r.width, fy = (clientY - r.top) / r.height;
+    const clamp = (v, n) => Math.max(0, Math.min(n - 1, Math.floor(v * n)));
+    return view.t ? { c: clamp(fy, S.COLS), r: clamp(fx, S.ROWS) } : { c: clamp(fx, S.COLS), r: clamp(fy, S.ROWS) };
+}
+// a square's centre in canvas css pixels (tests click here)
+function cellPos(c, r) {
+    const a = (c + 0.5) * view.cell, b = (r + 0.5) * view.cell;
+    return view.t ? { x: b, y: a } : { x: a, y: b };
+}
+function buildAt(c, r) {
+    if (mode !== 'play') return false;
+    const okay = S.build(s, c, r, simDir());
+    if (okay) afterTicks();
+    else if (S.busy(s)) say('one wall at a time. let this one finish.');
+    else if (S.solidCell(s, c, r)) say('that square is already taken.');
+    return okay;
+}
+const touches = new Map();
+let twoFinger = false;
+canvas.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse') {
+        cursor.on = false;
+        if (e.button === 2) toggleDir();
+        else if (e.button === 0) { const p = cellAt(e.clientX, e.clientY); buildAt(p.c, p.r); }
+        return;
+    }
+    e.preventDefault();
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (touches.size >= 2 && !twoFinger) { twoFinger = true; toggleDir(); }
+});
+function touchEnd(e, cancelled) {
+    if (e.pointerType === 'mouse') return;
+    const d = touches.get(e.pointerId);
+    touches.delete(e.pointerId);
+    if (!d) return;
+    if (twoFinger) { if (!touches.size) twoFinger = false; return; }
+    if (!cancelled && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 24) { const p = cellAt(e.clientX, e.clientY); buildAt(p.c, p.r); }
+}
+canvas.addEventListener('pointerup', e => touchEnd(e, false));
+canvas.addEventListener('pointercancel', e => touchEnd(e, true));
+canvas.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const p = cellAt(e.clientX, e.clientY);
+    hover.c = p.c; hover.r = p.r; cursor.on = false;
+});
+canvas.addEventListener('pointerleave', () => { hover.c = -1; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.tabIndex = 0;
+
+document.addEventListener('keydown', e => {
+    if (e.key === 'F2') { e.preventDefault(); newGame(); return; }
+    if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') { togglePause(); e.preventDefault(); return; }
+    const onButton = e.target && e.target.closest && e.target.closest('button');
+    if (mode !== 'play') {
+        if (e.key === 'Enter' && !onButton) { const p = overlay.querySelector('.primary'); if (p) { e.preventDefault(); p.click(); } }
+        return;
+    }
+    if (onButton && (e.key === 'Enter' || e.key === ' ')) return;
+    // arrows move as the player sees the room, whichever way it is drawn
+    const m = e.key === 'ArrowLeft' ? [-1, 0] : e.key === 'ArrowRight' ? [1, 0] : e.key === 'ArrowUp' ? [0, -1] : e.key === 'ArrowDown' ? [0, 1] : null;
+    if (m) {
+        e.preventDefault();
+        const dc = view.t ? m[1] : m[0], dr = view.t ? m[0] : m[1];
+        if (cursor.on) { cursor.c = Math.max(0, Math.min(S.COLS - 1, cursor.c + dc)); cursor.r = Math.max(0, Math.min(S.ROWS - 1, cursor.r + dr)); }
+        cursor.on = true;
+    } else if (e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); toggleDir(); }
+    else if (e.key === 'Enter') { e.preventDefault(); cursor.on = true; buildAt(cursor.c, cursor.r); }
+});
+$('btn-new').addEventListener('click', () => newGame());
+$('btn-pause').addEventListener('click', () => { if (mode === 'intro') newGame(); else togglePause(); });
+$('btn-dir').addEventListener('click', toggleDir);
+addEventListener('message', e => { if (e.source === window.parent && e.data && e.data.type === 'game-pause') pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+// ---------- layout: the room turns on its side when that makes it bigger ----------
+function layout() {
+    const w = stage.clientWidth - 4, h = stage.clientHeight - 4;
+    if (w <= 0 || h <= 0) return;
+    const across = Math.min(w / S.COLS, h / S.ROWS), side = Math.min(w / S.ROWS, h / S.COLS);
+    view.t = side > across * 1.15;
+    view.cell = Math.max(4, Math.floor(view.t ? side : across));
+    view.dpr = Math.min(3, window.devicePixelRatio || 1);
+    const cw = (view.t ? S.ROWS : S.COLS) * view.cell, ch = (view.t ? S.COLS : S.ROWS) * view.cell;
+    canvas.style.width = cw + 'px'; canvas.style.height = ch + 'px';
+    canvas.width = Math.round(cw * view.dpr); canvas.height = Math.round(ch * view.dpr);
+    staticVersion = -1;
+    showDir();
+}
+new ResizeObserver(layout).observe(stage);
+
+// ---------- drawing ----------
+const floorCanvas = document.createElement('canvas'), fctx = floorCanvas.getContext('2d');
+function drawFloor() {
+    const px = Math.max(4, Math.round(view.cell * view.dpr));
+    floorCanvas.width = S.COLS * px; floorCanvas.height = S.ROWS * px;
+    const g = fctx, grid = s.grid;
+    for (let r = 0; r < S.ROWS; r++) for (let c = 0; c < S.COLS; c++) {
+        const v = grid[r * S.COLS + c], x = c * px, y = r * px;
+        if (v === S.EMPTY) {
+            g.fillStyle = '#c6c6c6'; g.fillRect(x, y, px, px);
+            g.fillStyle = '#f4f4f4'; g.fillRect(x, y, px, 1); g.fillRect(x, y, 1, px);
+            g.fillStyle = '#8c8c8c'; g.fillRect(x, y + px - 1, px, 1); g.fillRect(x + px - 1, y, 1, px);
+        } else {
+            g.fillStyle = v === S.WALL ? '#3a3a46' : '#101018'; g.fillRect(x, y, px, px);
+        }
+    }
+    staticVersion = s.version;
+}
+function drawHalf(h, color, light) {
+    if (!h.active || h.from >= h.to) return;
+    const lo = h.line * S.U, inset = 4;
+    const x = h.horiz ? h.from : lo + inset, y = h.horiz ? lo + inset : h.from;
+    const w = h.horiz ? h.to - h.from : S.U - inset * 2, hh = h.horiz ? S.U - inset * 2 : h.to - h.from;
+    ctx.fillStyle = color; ctx.fillRect(x, y, w, hh);
+    ctx.fillStyle = light;
+    if (h.horiz) ctx.fillRect(x, y, w, 8); else ctx.fillRect(x, y, 8, hh);
+}
+function drawGhost(c, r) {
+    if (c < 0 || S.busy(s) || S.solidCell(s, c, r)) return;
+    const horiz = simDir() === 'h', U = S.U;
+    ctx.globalAlpha = 0.55;
+    ctx.fillStyle = '#e00000'; ctx.fillRect(c * U + 6, r * U + 6, U - 12, U - 12);
+    const c2 = horiz ? c + 1 : c, r2 = horiz ? r : r + 1;
+    if (!S.solidCell(s, c2, r2)) { ctx.fillStyle = '#0000e0'; ctx.fillRect(c2 * U + 6, r2 * U + 6, U - 12, U - 12); }
+    ctx.globalAlpha = 1;
+}
+function render() {
+    const k = view.cell * view.dpr / S.U;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    if (staticVersion !== s.version) drawFloor();
+    if (view.t) ctx.setTransform(0, k, k, 0, 0, 0); else ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(floorCanvas, 0, 0, S.W, S.H);
+    drawHalf(s.halves[0], '#d00000', '#ff6a5a');
+    drawHalf(s.halves[1], '#0010d0', '#6a7aff');
+    if (mode === 'play') {
+        if (cursor.on) {
+            drawGhost(cursor.c, cursor.r);
+            ctx.strokeStyle = '#000'; ctx.lineWidth = 6;
+            ctx.strokeRect(cursor.c * S.U + 3, cursor.r * S.U + 3, S.U - 6, S.U - 6);
+        } else drawGhost(hover.c, hover.r);
+    }
+    const spin = s.ticks >> 2;
+    for (let i = 0; i < s.atoms.length; i++) {
+        const a = s.atoms[i];
+        const f = ((a.vx > 0 ? spin : -spin) + i * 3) & (FRAMES - 1);
+        ctx.drawImage(atomSheet, f * 16, 0, 16, 16, a.x, a.y, S.BALL, S.BALL);
+    }
+}
+const shown = {};
+function put(id, text) { if (shown[id] !== text) { shown[id] = text; $(id).textContent = text; } }
+function hud() {
+    put('level', String(s.level));
+    put('lives', String(s.lives));
+    put('area', S.percent(s) + '%');
+    put('time', String(Math.ceil(s.time / S.HZ)));
+    put('score', String(s.score));
+    $('lives-field').classList.toggle('low', s.lives <= 1);
+    $('time-field').classList.toggle('low', s.time < 15 * S.HZ && s.phase === 'play');
+    $('area-field').classList.toggle('met', S.cleared(s.captured));
+}
+
+// ---------- the loop: fixed 60 Hz steps ----------
+const STEP = 1000 / S.HZ;
+function frame(t) {
+    if (mode === 'play') {
+        if (lastTime) acc += Math.min(100, t - lastTime);
+        lastTime = t;
+        let n = 0;
+        while (acc >= STEP && n < 6 && s.phase === 'play') { S.tick(s); acc -= STEP; n++; }
+        if (n) afterTicks();
+    } else lastTime = 0;
+    render();
+    hud();
+    requestAnimationFrame(frame);
+}
+
+// ---------- hooks for the browser tests ----------
+const api = {
+    sim: S,
+    get state() { return s; },
+    ui: () => ({ mode, dir: screenDir, simDir: simDir(), transposed: view.t, cell: view.cell, cursor: { c: cursor.c, r: cursor.r, on: cursor.on } }),
+    cellPos
+};
+if (TEST) {
+    Object.assign(api, {
+        newGame: (seed, level) => newGame(seed, level),
+        freeze: on => { s.frozen = !!on; },
+        place: list => { s.atoms = list.map(a => ({ x: a.x, y: a.y, vx: a.vx || 1, vy: a.vy || 1 })); },
+        setTime: ticks => { s.time = ticks; }
+    });
+}
+window.JEZZBALL = api;
+
+// ---------- boot: a demo room behind the intro ----------
+s = S.create(1, 1);
+showBest();
+showDir();
+layout();
+setMode('intro');
+say('splitting the room... press start when you are ready.');
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
 </html>
