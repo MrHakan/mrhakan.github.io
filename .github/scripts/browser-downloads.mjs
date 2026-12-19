@@ -123,6 +123,11 @@ try {
         const { ctx, p, errors } = await open();
         await fromStartMenu(p);
         await settled(p);
+        // the rows come from the downloads snapshot and draw at once; descriptions and languages
+        // come from data/github.json, a separate fetch that draws them in when it lands (35 KB,
+        // which a busy runner can deliver after the rows). Wait for those, not just the rows
+        if (GITHUB.repos.some(g => g.description && SNAPSHOT.repos.some(r => r.name === g.name)))
+            await p.waitForSelector('.dl-room .dl-desc', { timeout: 10000 }).catch(() => { });
         const s = await read(p);
         ok(s.title === 'downloads 98', 'the window is called downloads 98', s.title);
         ok(s.cssLoaded, 'and its stylesheet came with it');
