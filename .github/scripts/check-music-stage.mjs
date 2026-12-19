@@ -120,9 +120,9 @@ test('every scene reacts to audio levels through its own artwork', () => {
         assert.notEqual(render(0), render(1), mode + ' should react to the music');
     }
 });
-test('all 24 songs have distinct, registered scenes and produce distinct artwork', () => {
+test('every song has a distinct, registered scene and produces distinct artwork', () => {
     const env = setup(), modes = new Set(), fingerprints = new Set();
-    assert.equal(tracks.length, 24);
+    assert.equal(tracks.length, 26);
     for (const song of tracks) {
         const profile = env.stage.profileFor(song);
         assert.ok(env.scenes.modes.includes(profile.mode));
@@ -140,7 +140,30 @@ test('all 24 songs have distinct, registered scenes and produce distinct artwork
         const art = JSON.stringify(env.drawingCommands.filter(cmd => cmd[0] !== 'fillText'));
         fingerprints.add(createHash('sha256').update(art).digest('hex'));
     }
-    assert.equal(modes.size, 24); assert.equal(fingerprints.size, 24);
+    assert.equal(modes.size, tracks.length); assert.equal(fingerprints.size, tracks.length);
+});
+test('the stage hands each set the song clock, which survives pauses and hidden tabs', () => {
+    const env = setup(), seen = [], render = env.scenes.render;
+    env.scenes.render = (context, state) => { seen.push(state); };
+    env.mount(tracks.find(song => song.stage.mode === 'incursion'));
+    env.audio.currentTime = 107.5; env.audio.duration = 170.7; env.play(); env.step(1);
+    assert.equal(seen.at(-1).at, 107.5); assert.equal(seen.at(-1).duration, 170.7);
+    env.pause(); env.audio.currentTime = 12; env.doc.hidden = true; env.events.visibilitychange();
+    env.doc.hidden = false; env.events.visibilitychange();
+    assert.equal(seen.at(-1).at, 12, 'a paused, re-shown stage draws the song where it is');
+    env.scenes.render = render;
+});
+test('choreographed sets change with the song position, not just the set clock', () => {
+    const env = setup(); env.mount(tracks[0]);
+    const context = env.container.children[0].getContext('2d');
+    for (const mode of ['incursion']) {
+        const draw = at => {
+            env.drawingCommands.length = 0;
+            env.scenes.render(context, { mode, time: 3, at, duration: 170, low: 0.3, high: 0.2, colors: ['#123456', '#789abc', '#def012'] });
+            return JSON.stringify(env.drawingCommands);
+        };
+        assert.notEqual(draw(5), draw(130), mode + ' should follow the song');
+    }
 });
 test('slow devices draw in concert mode but rest behind the desktop', () => {
     const env = setup(); env.slow(true); env.mount(tracks[15]); env.play();

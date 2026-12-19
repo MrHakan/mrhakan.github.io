@@ -27,7 +27,9 @@
         retro_tv_stage: ['retro', 'LIVE FROM STUDIO 1976', '#ffb85c', '#81d6c7', '#fff0bd'],
         lane_war: ['lanewar', 'THE LANE AT DUSK', '#e0a23c', '#8fd14f', '#ffe9b0'],
         midnight_karaoke: ['karaoke', 'KAMUROCHO / LAST CALL', '#d34e78', '#f2c879', '#77c7db'],
-        cyber_cathedral: ['ultrachurch', 'ULTRACHURCH / CYBER GRIND', '#c44338', '#d7b578', '#9fbad0']
+        cyber_cathedral: ['ultrachurch', 'ULTRACHURCH / CYBER GRIND', '#c44338', '#d7b578', '#9fbad0'],
+        doom_mic: ['villain', 'OPERATION: ALL CAPS', '#2f8a5f', '#ffc93c', '#ef4b3c'],
+        world_incursion: ['incursion', 'INCURSION / THE LAST SUNRISE', '#3f7cff', '#ffb46a', '#e9f1ff']
     };
     const modes = new Set(Object.values(presets).map(p => p[0]));
     let canvas, ctx, container, track, profile, raf = 0;
@@ -81,7 +83,7 @@
         if (!concert || !playing || !motionOn() || document.hidden || !window.Motion) return;
         const { animate, stagger } = window.Motion;
         const words = hud.querySelectorAll('.music-stage-word');
-        const punchy = ['phantom', 'comic', 'metal', 'hypercam', 'circuit', 'ultrachurch'].includes(profile.mode);
+        const punchy = ['phantom', 'comic', 'metal', 'hypercam', 'circuit', 'ultrachurch', 'villain'].includes(profile.mode);
         // A finite, overlapping timeline: curtain → label → artist → words.
         // Motion controls are cancelled on replacement, pause and reduced motion.
         reveals.push(animate([
@@ -139,6 +141,8 @@
         ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
         if (window.MusicScenes) window.MusicScenes.render(ctx, {
             mode: profile.mode, time: phase * profile.speed,
+            // the song's own clock, for sets choreographed to a moment in the track
+            at: audio ? audio.currentTime || 0 : 0, duration: audio && audio.duration || 0,
             low, high, colors: profile.colors
         });
         ctx.restore();
@@ -214,7 +218,7 @@
         title.replaceChildren(...words);
         hud.querySelector('.music-stage-label').textContent = profile.label;
         hud.querySelector('.music-stage-description').textContent = profile.description;
-        hud.querySelector('.music-stage-number').textContent = `SET ${String(song.id).padStart(2, '0')} / 24`;
+        hud.querySelector('.music-stage-number').textContent = `SET ${String(song.id).padStart(2, '0')} / 26`;
         hud.dataset.scene = profile.mode;
         container.dataset.scene = profile.mode;
         resize(); sync(); reveal();
@@ -253,7 +257,7 @@
         const control = document.getElementById('winamp-setlist');
         if (control) {
             control.setAttribute('aria-expanded', String(next));
-            control.textContent = next ? 'close setlist ↓' : 'setlist / 24 tracks ↑';
+            control.textContent = next ? 'close setlist ↓' : 'setlist / 26 tracks ↑';
         }
     }
     function init() {
@@ -274,7 +278,7 @@
         const warm = () => { if (window.LAZY) window.LAZY.load('js/vendor/motion.js').catch(() => { }); };
         button.addEventListener('pointerenter', warm, { once: true });
         button.addEventListener('focus', warm, { once: true });
-        ['play', 'pause', 'ended', 'emptied'].forEach(event => audio.addEventListener(event, sync));
+        ['play', 'pause', 'ended', 'emptied', 'seeked'].forEach(event => audio.addEventListener(event, sync));
         document.addEventListener('visibilitychange', sync);
         window.addEventListener('resize', resize);
         document.addEventListener('keydown', event => {
