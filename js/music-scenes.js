@@ -431,23 +431,140 @@
             }
         },
         matrix() {
-            gradient(0, 0, 1440, 900, '#03170f', '#020907');
-            for (let col = 0; col < 38; col++) {
-                const x = 470 + col * 27, head = (t * (36 + noise(col) * 75) + noise(col) * 1200) % 1200;
-                for (let row = 0; row < 14; row++) {
-                    const y = head - row * 25;
-                    text('01カミハネツ'[Math.floor(noise(col * 17 + row) * 7)], x, y, 17, rgba(row ? a : c, (1 - row / 14) * 0.48));
+            // A black-glass roof above a canyon of server towers.
+            const city = () => {
+                gradient(0, 0, 1440, 625, '#010c0b', '#09543c');
+                glow(1040, 535, 470, a, .8); glow(1040, 474, 307, b, .85);
+                for (let depth = 0; depth < 3; depth++) {
+                    const w = [31, 57, 102][depth], color = ['#176453', '#073a30', '#021414'][depth];
+                    for (let i = 0; i * w < 1500; i++) {
+                        const seed = i + depth * 55, x = i * w - 16;
+                        const rim = Math.min(1, Math.abs(x - 1010) / 295);
+                        const y = 506 + depth * 37 - (82 + 248 * rim) * noise(seed + 15);
+                        const h = 625 - y, lit = x < 1000 ? x + w - 3 : x;
+                        rect(x, y, w - 2, h, color);
+                        rect(x + 6, y - 12, w * .52, 12, color);
+                        rect(x + w * .4, y - 45, 2, 45, color);
+                        rect(x + w * .4, y - 45, 3, 3, c);
+                        rect(lit, y, 2, h, rgba(a, .65));
+                        rect(x, y, w, 2, rgba(b, .36));
+                        rect(x + w * .29, y, w * .7, h, '#000d133d');
+                        for (let k = 5; k < w - 7; k += 7 + depth * 3) {
+                            for (let j = 8; j < h; j += 8 + depth * 2) {
+                                const power = noise(seed * 127 + j * 7 + k);
+                                if (power > .38) rect(x + k, y + j, 3 + depth * 2, 4, rgba(power > .91 ? b : c, power * .55));
+                            }
+                        }
+                        if (depth === 2) {
+                            rect(x + w - 14, y, 11, h, '#021414');
+                            gradient(x + w - 11, y + 10, 3, h * .7, c, '#02392b');
+                        }
+                    }
+                    glow(1040, 520 + depth * 34, 394 - 37 * depth, a, .48);
                 }
+                gradient(0, 568, 1440, 56, '#00cd7200', '#011914');
+                gradient(0, 624, 1440, 276, '#074535', '#01080c');
+                rect(0, 622, 1440, 4, c);
+                for (let i = -47; i <= 20; i++) {
+                    line([[1010 + i * 24, 625], [1010 + i * 149, 900]], rgba(a, .56), 1.5);
+                }
+                for (let j = 0; j < 12; j++) {
+                    const y = 625 + j * j * 2.5, step = 24 + (y - 625) * 125 / 275;
+                    rect(0, y, 1440, 1.5, rgba(c, .42));
+                    for (let i = -21; i <= 16; i++) rect(1008 + step * i, y - 1, 4, 4, rgba(b, .59));
+                }
+                for (let i = 0; i < 340; i++) {
+                    rect(290 + noise(i) * 1160, 626 + noise(i + 3) ** 3 * 274, 2, noise(i + 84) * 53, '#76ffb415');
+                }
+            };
+            const roof = layer('matrix-city', 1440, 900, city);
+            if (roof) g.drawImage(roof, 0, 0); else city();
+            // Stamp whole trails, then mutate just the bright leading characters.
+            const symbols = '01カミハネツ47キユナ96';
+            const glyph = i => symbols[Math.floor(noise(i) * symbols.length)];
+            const column = col => {
+                for (let row = 0; row < 18; row++) {
+                    text(glyph(col * 45 + row), 12, 18 + 23 * row, 19, rgba(a, ((row + 1) / 18) ** 1.5), 'monospace', 'center');
+                }
+            };
+            const code = layer('matrix-code', 384, 414, () => {
+                for (let col = 0; col < 16; col++) transformed(col * 24, 0, 0, 1, () => column(col));
+            });
+            for (let col = 0; col < 68; col++) {
+                const x = 264 + col * 17.5, scale = .53 + noise(col + 7) * .68;
+                const limit = 422 + Math.min(214, Math.abs(x - 1030) * .71);
+                const y = (noise(col) * limit + t * (105 + 92 * scale)) % limit;
+                const alpha = Math.min(1, (limit - y) / 135);
+                transformed(x, y, 0, scale, () => {
+                    g.globalAlpha = alpha * (.3 + scale * .42 + air * .18);
+                    if (code) g.drawImage(code, col % 16 * 24, 0, 24, 414, -12, -429, 24, 414);
+                    else transformed(-12, -429, 0, 1, () => column(col % 16));
+                    glow(0, 0, 17 + air * 10, a, .69);
+                    text(glyph(col + Math.floor(t * 9)), 0, 5, 21, '#dbffef', 'monospace', 'center');
+                });
             }
-            for (let i = 0; i < 13; i++) {
-                const x = 520 + i * 73, top = 480 - noise(i + 6) * 280;
-                path([[x, 640], [x, top], [x + 28, top - 18], [x + 64, top], [x + 64, 640]], '#041d13', rgba(a, 0.28));
-                line([[x + 28, top - 18], [x + 28, 640]], rgba(a, 0.2));
-                for (let j = 0; j < 5; j++) rect(x + 8, top + 25 + j * 36, 9, 14, rgba(b, 0.12 + bass * 0.2));
+            for (let j = 0; j < 3; j++) {
+                const p = (j / 3 + t * .28) % 1;
+                rect(0, 625 + 275 * p * p, 1440, 1 + 4 * p, rgba(c, (.2 + .65 * bass) * (1 - p)));
             }
-            perspective(a, 640);
-            rect(790, 290, 350, 112, '#02110bd9'); line([[790, 290], [1140, 290]], b);
-            text('> THE CONSTRUCT_', 810, 330, 23, b); text('SYSTEM: AWAKE', 810, 374, 16, a);
+            glow(1051, 451, 227 + bass * 92, b, .49 + bass * .31);
+            // Anonymous courier. A segmented visor, a locked case and two wind-caught coat tails.
+            transformed(1062, 709, 0, 1, () => {
+                const black = '#010a0d', flap = 23 * Math.sin(t * 2.1) - 34 * bass;
+                ellipse(32, 1, 155, 12, '#00110fda');
+                path([[-67, 0], [96, 0], [293, 191], [72, 191]], '#000609a6');
+                path([[-30, -214], [23, -216], [-16, -98], [-37, -17], [-34, 0], [-96, 0], [-91, -11], [-70, -21], [-59, -105]], black);
+                path([[4, -220], [51, -204], [62, -115], [101, -12], [100, 0], [39, 0], [39, -8], [61, -19], [17, -113], [-17, -176]], black);
+                path([[9, -248], [49, -259], [95, -197], [160, -174 + flap], [255, -198 + flap], [215, -139 + flap], [137, -109], [231, -116 + flap], [137, -42], [8, -102]], black);
+                line([[64, -233], [95, -197], [160, -174 + flap], [255, -198 + flap]], a, 3);
+                path([[64, -188], [136, -145 + flap], [206, -152 + flap], [142, -128 + flap], [85, -143]], '#09322b');
+                path([[56, -173], [154, -72], [205, -105 + flap], [137, -49]], '#054437');
+                path([[-46, -346], [-43, -375], [-25, -397], [6, -398], [27, -381], [32, -350], [11, -324], [-21, -321]], black);
+                line([[-43, -375], [-25, -397], [6, -398], [27, -381]], c, 3);
+                path([[-47, -370], [-13, -365], [17, -371], [-21, -354], [-46, -360]], '#113e36');
+                line([[-45, -367], [-21, -363], [-10, -363]], b, 3);
+                path([[-25, -333], [47, -353], [33, -319], [56, -305], [44, -230], [86, -104], [-7, -120], [-25, -177], [-67, -76], [-67, -168], [-46, -255], [-53, -308]], black);
+                path([[-24, -331], [42, -348], [26, -320], [-15, -281], [-6, -311]], '#0a3329');
+                line([[-52, -306], [-45, -257], [-67, -168], [-67, -78]], b, 3);
+                path([[-42, -308], [-82, -286], [-122, -303], [-134, -322], [-147, -327], [-139, -289], [-84, -252], [-40, -264]], black);
+                line([[-146, -326], [-139, -289], [-84, -252]], c, 2);
+                line([[59, -150], [59, -170], [94, -170], [94, -150]], a, 5);
+                rect(29, -155, 98, 68, '#020b10'); rect(29, -155, 98, 3, c); rect(29, -138, 98, 2, '#126147');
+                for (let i = 0; i < 5; i++) rect(93 + 5 * i, -125, 3, 20, i < 1 + bass * 4 ? a : '#10352a');
+                path([[28, -309], [56, -305], [81, -238], [84, -165], [67, -162], [46, -222], [14, -281]], '#041815');
+                line([[47, -313], [56, -305], [81, -238], [84, -177]], c, 3);
+                line([[-21, -278], [-33, -228], [-40, -135], [-64, -85]], '#0c402f', 3);
+                line([[-93, -2], [-37, -2], [-39, -15]], '#177459', 3);
+                line([[42, -2], [98, -2], [94, -21]], '#177459', 3);
+                for (let j = 0; j < 4; j++) rect(-14, -265 + j * 24, 4, 4, '#11714a');
+                for (let j = 0; j < 15; j++) {
+                    const p = (t * .47 + noise(j)) % 1;
+                    rect(121 + p * 249, -182 + noise(j + 3) * 87 + flap * p, 4 + p * 18, 5, rgba(black, 1 - p));
+                }
+            });
+            // A packet caught in the air. Pressure rings bunch up as it slows.
+            const phase = (at + 2) % 5, fade = Math.min(1, phase * 4, (5 - phase) * 3);
+            transformed(881 - 435 * (1 - phase / 5) ** 6, 399, -.08, 1, () => {
+                g.globalAlpha = fade;
+                for (let j = 0; j < 12; j++) {
+                    const p = (j + t * 3 % 1) / 12, r = (21 + p * 88) * (.67 + bass * .84);
+                    const x = -29 - p * p * 423;
+                    ellipse(x, 0, r * .32, r, rgba(c, .09 * (1 - p)), rgba(b, .96 * (1 - p)), 2 + bass * 2);
+                }
+                glow(0, 0, 43 + bass * 34, c, .78);
+                line([[-185, 0], [-2, 0]], rgba(b, .54), 3);
+                path([[-19, -7], [3, -7], [15, -3], [17, 0], [6, 7], [-19, 7]], '#efffea', '#096047', 2);
+                glow(9, -3, 16, '#ffffff', .9);
+            });
+            // Live CRT readout tethered to the intercepted signal.
+            line([[850, 275], [850, 321], [910, 370]], rgba(c, .74), 2);
+            ellipse(910, 370, 4, 4, b);
+            rect(684, 167, 326, 118, '#000907a6'); rect(674, 157, 326, 118, '#02110bf2');
+            rect(674, 157, 326, 4, b); rect(674, 161, 4, 114, a);
+            for (let i = 0; i < 27; i++) rect(678, 164 + i * 4, 322, 1, '#2bff9322');
+            rect(678, 164 + t * 43 % 109, 322, 3, rgba(c, .21));
+            text('> THE CONSTRUCT_', 697, 212, 28, b); text('SYSTEM: AWAKE', 700, 250, 20, a);
+            for (let i = 0; i < 9; i++) rect(898 + 9 * i, 235, 5, 15, i < 2 + bass * 7 ? c : '#104532');
         },
         disco() {
             gradient(0, 0, 1440, 900, '#0b2633', '#160b24');
