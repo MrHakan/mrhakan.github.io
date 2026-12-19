@@ -121,43 +121,295 @@
     }
     const scenes = {
         space() {
-            gradient(0, 0, 1440, 900, '#102d75', '#0b172e');
-            for (let i = 0; i < 7; i++) {
-                const x = 500 + ((i * 173 + t * (8 + i)) % 1050);
-                glow(x, 130 + i % 3 * 100, 110, '#dcecff', 0.08);
+            // Night shift on the default desktop. Backlit folds of polar light.
+            const sky = () => {
+                gradient(0, 0, 1440, 430, '#060d31', '#264ba6');
+                gradient(0, 430, 1440, 235, '#264ba6', '#95ffec');
+                glow(1210, 285, 450, '#8f5bff', .46);
+                glow(865, 595, 300, c, .67);
+                for (let i = 0; i < 2; i++) for (let x = 0; x < 1440; x += 3) {
+                    const y = 394 - x * .16 + 98 * Math.sin(x * .005 + i) + 24 * Math.cos(.014 * x) + 100 * i;
+                    const height = 168 + noise(x) * 90 + Math.sin(x * .09) * 20;
+                    const light = g.createLinearGradient(x, y, x + 40, y - height);
+                    light.addColorStop(0, rgba(b, 0)); light.addColorStop(.09, rgba(i ? a : '#58ffda', .38));
+                    light.addColorStop(.44, rgba(i ? '#af79ff' : b, .18)); light.addColorStop(1, rgba(a, 0));
+                    path([[x, y], [x + 5, y], [x + 5 + height / 5, y - height], [x + height / 5, y - height]], light);
+                }
+                for (let i = 0; i < 1450; i++) {
+                    const x = noise(i) * 1440, y = noise(i + 81) * 525, r = 1 + noise(i + 49) ** 5 * 2;
+                    rect(x, y, r, r, rgba(c, .18 + noise(i + 42) * .72));
+                    if (r > 2.7) glow(x, y, 12, b, .45);
+                }
+                for (let i = 0; i < 8; i++) {
+                    const x = 380 + noise(i) * 1100, y = 403 + noise(i + 7) * 116;
+                    for (let j = 0; j < 22; j++) {
+                        const dx = noise(i * 27 + j) * 220 - 110;
+                        ellipse(x + dx, y - noise(j) * (110 - Math.abs(dx)) * .24, 28 + noise(j + 1) * 72, 7 + noise(j) * 8, '#cefaff0e');
+                    }
+                }
+                transformed(690, 126, 0, 1, () => {
+                    glow(0, 0, 138, b, .55);
+                    g.beginPath(); g.arc(0, 0, 49, 0, TAU); g.clip();
+                    g.beginPath(); g.rect(-50, -50, 100, 100); g.arc(21, -16, 49, 0, TAU);
+                    g.fillStyle = '#f2ffff'; g.fill('evenodd');
+                });
+            };
+            const stars = layer('space-sky', 1440, 665, sky);
+            if (stars) g.drawImage(stars, 0, 0);
+            else { g.save(); sky(); g.restore(); }
+            for (let i = 0; i < 30; i++) {
+                const pulse = Math.max(0, Math.sin(t * 2 + i));
+                star(405 + noise(i) * 1040, noise(i + 34) * 510, 2 + pulse * (6 + air * 10), c, 0, 4);
             }
-            hills(660, '#1c5e59', 100, 12, Math.sin(t * 0.1) * 8);
-            hills(770, '#113839', 80, 8);
-            transformed(965, 330 + Math.sin(t * 0.5) * 9, -0.06, 1, () => {
-                windowFrame(-225, -170, 450, 325, 'Untitled - Notepad');
-                rect(-221, -132, 442, 281, '#f4f8ff');
-                text('File  Edit  Format  View  Help', -207, -113, 13, '#324666');
-                const content = ['how to fly in 2009:', '', '> turn the volume up', '> believe the upload', '> with a spirit...'];
-                content.forEach((v, i) => text(v.slice(0, Math.max(0, Math.floor(t * 11) % 140 - i * 18)), -199, -70 + i * 35, 17, '#2252a4'));
-                rect(-199 + Math.min(23, Math.floor(t * 11) % 25) * 10, 73, 8, 19, rgba(a, 0.4 + bass * 0.4));
+            for (let i = 0; i < 4; i++) {
+                const p = (t * .33 + i * .25) % 1;
+                const x = 1590 - p * 1300, y = p * 575 - 125 + 67 * i;
+                const tail = g.createLinearGradient(x, y, x + 207, y - 92);
+                tail.addColorStop(0, c); tail.addColorStop(1, rgba(b, 0));
+                path([[x, y - 2], [x + 207, y - 92], [x, y + 2]], tail);
+                glow(x, y, 13 + air * 14, b, .65); star(x, y, 6, '#fff', 0, 4);
+            }
+            // Three seamless, independently travelling ridgelines. Lights in the valley.
+            for (let i = 0; i < 3; i++) {
+                const top = 491 + i * 100, period = 1440;
+                const paint = () => {
+                    const ridge = x => 72 + Math.sin(x * TAU / period * 2 + i * 3) * 45 + Math.sin(x * TAU / period * 3 + i) * 18;
+                    const edge = Array.from({ length: 241 }, (_, j) => [j * 6, ridge(j * 6)]);
+                    path([...edge, [period, 410], [0, 410]], '#102451'); g.clip();
+                    gradient(0, 0, period, 252, ['#589bc8', '#4ac998', '#167780'][i], ['#1b518b', '#123763', '#081731'][i]);
+                    line(edge, rgba('#91fff1', .5), 5);
+                    for (let j = 0; j < 550; j++) {
+                        const x = noise(j) * period, y = ridge(x) + noise(j + 18) ** 2 * 66;
+                        if (i === 1 && noise(j + 74) > .65) {
+                            rect(x, y, 4, 2, '#ffe6af'); glow(x, y, 9, '#ffbb85', .5);
+                        } else rect(x, y, 2 + noise(j + 70) * 36, 2, '#dcffff20');
+                    }
+                };
+                const strip = layer('space-hill' + i, period, 410 - i * 100, paint);
+                const shift = t * [15, 47, 116][i] % period;
+                for (const x of [-shift, period - shift]) {
+                    if (strip) g.drawImage(strip, x, top);
+                    else transformed(x, top, 0, 1, paint);
+                }
+            }
+            // The modem's upload stream flies out of the valley, one pixel at a time.
+            const flight = (s, lane) => [965 + (212 * Math.sin(7 * s) + lane * 10) * s, 460 + s * 445];
+            for (let lane = -3; lane <= 3; lane++) {
+                const arc = Array.from({ length: 51 }, (_, j) => flight(j / 50, lane));
+                line(arc, rgba(b, .09 + bass * .12), 10);
+                line(arc, rgba(c, .25 + bass * .2), 1.5);
+                for (let i = 0; i < 7; i++) {
+                    const s = 1 - (noise(i + lane * 7) + t * .36) % 1, [x, y] = flight(s, lane);
+                    rect(x, y, 3 + s * 9, 3 + s * 9, i % 2 ? b : c);
+                }
+            }
+            const lift = Math.sin(t * .94) * 21 - bass * 17;
+            glow(975, 396 + lift, 330 + 57 * bass, b, .43 + bass * .3);
+            transformed(976 + Math.sin(t * .73) * 21, 355 + lift, -.079 + Math.sin(t * .65) * .046, 1, () => {
+                rect(-218, -137, 464, 332, '#07174062'); rect(-232, -164, 464, 332, '#11359d');
+                gradient(-231, -163, 462, 326, a, '#154bdd');
+                gradient(-228, -161, 456, 37, '#609dff', '#0749c8');
+                rect(-217, -154, 17, 22, c); rect(-217, -154, 17, 5, b);
+                for (let i = 0; i < 3; i++) {
+                    rect(-214, -146 + i * 4, 11, 1, a);
+                    const x = 135 + 31 * i;
+                    rect(x, -157, 28, 27, '#fff'); gradient(x + 2, -155, 24, 23, i === 2 ? '#ff996b' : '#7fabff', i === 2 ? '#da3317' : '#225ac8');
+                    text(['_', '□', '×'][i], x + 14, -137, 21, '#fff', 'Arial', 'center');
+                }
+                text('Untitled - Notepad', -190, -136, 19, '#fff', 'Arial');
+                rect(-226, -124, 452, 283, '#eeede3'); text('File  Edit  Format  View  Help', -215, -103, 16, '#132044', 'Arial');
+                gradient(-223, -95, 446, 222, '#ffffff', '#e3f2ff'); rect(-223, -96, 446, 2, '#858ba2');
+                const content = ['how to fly in 2009:', '> turn the volume up', '> believe the upload', '> with a spirit...'];
+                let typed = Math.floor(at % 18 * 13), caret = false;
+                content.forEach((v, i) => {
+                    const y = i ? -37 + i * 44 : -52;
+                    const run = i ? v.slice(0, Math.max(0, typed)) : v;
+                    text(run, -201, y, 25, i ? '#1546ad' : '#071c4c', 'Courier New');
+                    if (i && !caret && (typed <= v.length || i === 3)) {
+                        rect(-199 + run.length * 15, y - 22, 3, 26, rgba(a, .55 + Math.cos(t * 7) * .44)); caret = true;
+                    }
+                    if (i) typed -= v.length + 3;
+                });
+                for (let i = 0; i < 2; i++) {
+                    rect(-210 + i * 10, 132 + i * 7, 16, 12, '#153970');
+                    rect(-208 + i * 10, 134 + i * 7, 12, 8, i ? b : a);
+                }
+                text('CONNECTED • 56 Kbps', -174, 150, 16, '#183972');
+                for (let i = 0; i < 12; i++) rect(70 + i * 12, 134, 9, 17, i < 2 + bass * 10 ? a : '#c0cbe0');
             });
-            path([[1235, 570], [1235, 614], [1246, 602], [1258, 626], [1266, 622], [1254, 598], [1272, 599]], '#fff', '#0a1530', 3);
-            text('CONNECTED • 56 Kbps', 780, 730, 15, rgba(c, 0.5));
+            for (let i = 4; i >= 0; i--) {
+                const u = t - i * .09;
+                transformed(1182 + 44 * Math.cos(u * 1.4), 467 + Math.sin(u * 1.8) * 57, -.08, 1.3, () => {
+                    g.globalAlpha = i ? .38 / i : 1;
+                    path([[0, 0], [0, 44], [11, 32], [23, 56], [31, 52], [19, 28], [37, 29]], '#fff', '#0a1530', 3);
+                });
+            }
         },
         rain() {
-            gradient(0, 0, 1440, 900, '#101023', '#060c1b');
-            for (let i = 0; i < 5; i++) {
-                const x = 560 + i * 175;
-                rect(x - 28, 180, 25, 525, '#15172b');
-                g.beginPath(); g.moveTo(x, 690); g.lineTo(x, 280); g.bezierCurveTo(x, 100, x + 130, 100, x + 130, 280); g.lineTo(x + 130, 690); g.closePath();
-                const glass = g.createLinearGradient(x, 160, x, 690); glass.addColorStop(0, rgba(b, 0.23 + bass * 0.08)); glass.addColorStop(1, '#171b37'); g.fillStyle = glass; g.fill();
-                line([[x + 65, 190], [x + 65, 690]], '#292c47', 6);
-                for (let j = 0; j < 5; j++) line([[x + 8, 305 + j * 72], [x + 120, 305 + j * 72]], '#292c47', 4);
+            const nave = () => {
+                gradient(0, 0, 1440, 620, '#070818', '#222044');
+                const lead = '#151633';
+                const arch = (x, y, r, bottom, color, width) => {
+                    g.beginPath(); g.moveTo(x - r, bottom); g.lineTo(x - r, y + r * 1.7);
+                    g.bezierCurveTo(x - r, y + r * .86, x - r * .39, y + r * .35, x, y);
+                    g.bezierCurveTo(x + r * .39, y + r * .35, x + r, y + r * .86, x + r, y + r * 1.7);
+                    g.lineTo(x + r, bottom); g.strokeStyle = color; g.lineWidth = width; g.stroke();
+                };
+                // Paired lancets and a wheel of leaded glass under each pointed vault.
+                for (const x of [399, 702, 1306, 1004]) {
+                    const main = x === 1004, r = main ? 155 : 79, y = main ? 55 : 131;
+                    const cy = y + r * .97;
+                    arch(x, y - 94, r + 66, 601, '#323152', 6);
+                    arch(x, y - 72, r + 47, 601, '#0b0d24', 32);
+                    arch(x, y - 34, r + 24, 554, '#444569', 5);
+                    arch(x, y - 19, r + 13, 553, '#07091a', 21);
+                    arch(x, y, r, 551, b, 4);
+                    g.save(); g.clip();
+                    gradient(x - r, y, r * 2, 555 - y, main ? '#4056bb' : '#25337b', '#8875d3');
+                    glow(x, cy, r * 1.45, b, .93); glow(x, cy, r * .7, '#ffffff', .95);
+                    glow(x, 452, r * 1.45, c, main ? 1 : .37);
+                    for (let j = -9; j <= 9; j++) for (let k = 0; k < 16; k++) {
+                        const u = x + j * 18, v = y + k * 44 + (j % 2) * 22;
+                        path([[u, v - 22], [u + 18, v], [u, v + 22], [u - 18, v]],
+                            rgba(noise(j + k * 9) > .55 ? c : a, noise(k + j * 23) * .41), '#25256166', 1);
+                    }
+                    for (const side of [-1, 1]) {
+                        const col = x + side * r * .485;
+                        arch(col, cy + r * .34, r * .476, 552, lead, 8);
+                        for (const sign of [-1, 1]) arch(col + sign * r * .23, cy + r * .82, r * .23, 551, lead, 4);
+                        ellipse(col, cy + r * .71, r * .154, r * .154, rgba(a, .5), lead, 4);
+                        for (let v = cy + r * 1.35; v < 550; v += 54) rect(col - r * .5, v, r, 4, '#22234a');
+                    }
+                    transformed(x, cy, 0, r / 155, () => {
+                        ellipse(0, 0, 91, 91, null, lead, 9);
+                        ellipse(0, 0, 80, 80, null, '#3c3a82', 4);
+                        for (let j = 0; j < 12; j++) transformed(0, 0, TAU * j / 12, 1, () => {
+                            ellipse(0, -52, 14, 29, rgba(j % 2 ? a : c, .6), lead, 4);
+                            ellipse(0, -65, 5, 8, c);
+                            path([[0, -22], [8, -50], [0, -43], [-8, -50]], lead);
+                        });
+                        ellipse(0, 0, 24, 24, c, lead, 6); star(0, 0, 18, a, 0, 8);
+                    });
+                    if (!main) rect(x - r, y, r * 2, 555 - y, '#0a104a66');
+                    g.restore();
+                    for (let j = 0; j < 3; j++) {
+                        const w = r + 17 + 5 * j;
+                        gradient(x - w, 551 + j * 9, w * 2, 9, '#626092', lead);
+                    }
+                }
+                // Clustered stone piers, with their lit faces turned towards the choir.
+                for (const x of [558, 808, 1200, 1450]) {
+                    const side = x < 1004 ? 1 : -1;
+                    for (let j = -1; j <= 1; j++) {
+                        gradient(x + j * 17 - 9, 0, 18, 600, side > 0 ? '#0a0a1a' : '#393858', side > 0 ? '#393858' : '#0a0a1a', true);
+                    }
+                    rect(x + side * 26, 0, 2, 590, '#878ed1');
+                    for (const y of [104, 574]) for (let j = 0; j < 4; j++) {
+                        const w = 30 + 9 * Math.abs(j - 1);
+                        gradient(x - w, y + j * 8, w * 2, 8, '#48496c', '#0e0f20');
+                    }
+                }
+                for (let i = 0; i < 4; i++) {
+                    const w = 195 + i * 55;
+                    gradient(1004 - w, 578 + i * 11, w * 2, 11, '#5a5b93', '#0e0c28');
+                }
+                glow(1004, 480, 293, b, .5);
+                for (let i = 0; i < 15; i++) {
+                    const x = 900 + noise(i + 12) * 241, y = 180 + noise(i) * 232;
+                    const light = g.createLinearGradient(x, y, x - 235, 625);
+                    light.addColorStop(0, rgba(c, .15)); light.addColorStop(1, rgba(b, 0));
+                    path([[x, y], [x + noise(i + 6) * 36, y], [x - 150, 625], [x - 286, 625]], light);
+                }
+            };
+            const glass = layer('rain-nave', 1440, 622, nave);
+            if (glass) g.drawImage(glass, 0, 0); else nave();
+            const flood = () => {
+                gradient(0, 0, 1440, 278, '#282855', '#040920');
+                if (glass) {
+                    g.save(); g.scale(1, -1);
+                    for (let y = 0; y < 278; y += 2) {
+                        g.globalAlpha = .22 + noise(y) * .43;
+                        const dx = (noise(y + 9) - .5) * (12 + y * .17);
+                        g.drawImage(glass, 0, 618 - y * 2, 1440, 4, dx, -y - 2, 1440, 2);
+                    }
+                    g.restore();
+                }
+                for (let j = -8; j <= 8; j++) line([[1004 + j * 64, 0], [1004 + j * 272, 278]], '#04051d7a', 3);
+                for (let j = 0; j < 8; j++) rect(0, j * j * 5, 1440, 2, '#08082283');
+                for (let j = 0; j < 670; j++) rect(420 + noise(j) * 1020, noise(j + 15) * 278, 3 + noise(j + 28) * 64, 2, j % 2 ? '#0202204d' : '#a3b5ff2a');
+                gradient(0, 0, 1440, 278, '#07092311', '#04081cbb');
+            };
+            const floor = layer('rain-water', 1440, 278, flood);
+            if (floor) g.drawImage(floor, 0, 622); else transformed(0, 622, 0, 1, flood);
+            // Let the strike bloom in the glass, not across the entire screen.
+            const flash = Math.max(0, (bass - .62) / .38) ** 2;
+            if (flash > 0) {
+                const side = Math.floor(at / 4) % 2 ? 1 : -1;
+                transformed(1004 + 302 * side, 137, 0, 1, () => {
+                    glow(0, 170, 252, c, flash * .8);
+                    const bolt = [[-8, 6], [-36, 68], [-22, 58], [-27, 83], [8, 113], [-1, 132], [11, 127],
+                        [27, 164], [24, 181], [40, 213], [14, 198], [6, 237], [-9, 253], [6, 272], [0, 279], [18, 321]];
+                    line(bolt, rgba(b, flash * .47), 11); line(bolt, rgba('#ffffff', flash), 3);
+                    line([bolt[4], [-21, 129], [-35, 185], [-56, 193], [-62, 225]], rgba(c, flash), 2);
+                    line([bolt[7], [50, 184], [57, 181], [74, 240]], rgba(c, flash * .8), 1.5);
+                });
             }
-            glow(1000, 240, 320, b, 0.1); beams(b, 3, 0.4);
-            gradient(0, 685, 1440, 215, '#111629', '#060b13');
-            for (let i = 0; i < 28; i++) {
-                const x = 580 + noise(i) * 880, y = 710 + noise(i + 60) * 160;
-                line([[x, y], [x + 22 + Math.sin(t + i) * 8, y]], rgba(b, 0.12 + bass * 0.05));
+            glow(1004, 413, 222 + 120 * bass, c, .24 + .39 * bass);
+            glow(1004, 659, 149, b, .16 + .19 * bass);
+            // A single wind-blown silhouette, leaning back into the downpour.
+            const figure = () => {
+                const ink = '#08091d', gust = Math.sin(2.3 * t) * 9 - air * 20;
+                for (let j = 0; j < 10; j++) {
+                    const y = -204 + j * 3, end = -110 - 35 * Math.sin(j) + gust;
+                    const wind = gust + Math.sin(t * 3 + j * .8) * 10;
+                    g.beginPath(); g.moveTo(0, y); g.bezierCurveTo(-60, y - 25, -52, y + 55, end, y + 20 + wind + j * 3);
+                    g.bezierCurveTo(-70, y + 61 + wind, -49, y - 4, -6, y + 12);
+                    g.fillStyle = ink; g.fill();
+                }
+                path([[-21, -176], [-24, -195], [-18, -207], [-6, -213], [8, -210], [15, -204], [22, -204], [20, -200], [24, -191], [10, -182], [12, -169],
+                    [29, -157], [21, -134], [16, -123], [25, -99], [32, -55], [63, -1], [-101 + gust, 0], [-51, -27], [-34, -78], [-18, -122], [-26, -158]], ink);
+                path([[-21, -165], [-53, -135], [-95, -115 + gust], [-103, -105 + gust], [-88, -108 + gust], [-48, -120], [-16, -145]], ink);
+                const hand = -140 - bass * 37;
+                path([[19, -166], [56, -139], [88, hand], [104, hand - 7], [95, hand + 8], [53, -126], [16, -145]], ink);
+                line([[13, -169], [56, -139], [88, hand]], c, 2);
+                path([[16, -116], [30, -54], [60, -3], [29, -29]], '#454780');
+                path([[-16, -117], [-25, -40], [-64, -5], [-32, -57]], '#292952');
+            };
+            transformed(1004, 674, 0, 1, () => {
+                g.scale(1, -.87); g.globalAlpha = .61; figure();
+                for (let i = 0; i < 95; i++) {
+                    const x = noise(i) * 232 - 143 + Math.sin(t * 3 + i) * 8;
+                    rect(x, -noise(i + 24) * 218, 8 + noise(i + 68) * 63, 2, '#9bb1ff38');
+                }
+            });
+            ellipse(987, 674, 119, 8, '#08081dd9');
+            transformed(1004, 674, 0, 1, figure);
+            // Perspective rows of votives cast broken amber trails on the water.
+            for (const side of [-1, 1]) for (let j = 0; j < 6; j++) {
+                const scale = .44 + j * j * .059, x = 1004 + side * (97 + 142 * scale), y = 574 + 118 * scale;
+                transformed(x, y, 0, scale, () => {
+                    for (let k = 0; k < 3; k++) {
+                        const u = (k - 1) * 19, v = -21 - 30 * noise(j + k * 71);
+                        const flicker = Math.sin(t * 8 + j * 2 + k * 5);
+                        gradient(u - 6, v, 12, -v, '#ffd199', '#692f36');
+                        glow(u, v, 41, '#ff733c', .39 + air * .22);
+                        ellipse(u + flicker, v - 6, 3, 7 + flicker * 2, '#fff2b7');
+                        for (let m = 1; m < 10; m++) rect(u - 7 + 5 * Math.sin(m + t), m * 5, 14, 3, rgba('#ff994f', .55 - m * .05));
+                    }
+                });
             }
-            for (let i = 0; i < 65; i++) {
-                const x = 540 + noise(i) * 930, y = (noise(i + 1) * 900 + t * (110 + noise(i) * 90)) % 900;
-                line([[x, y], [x - 7, y + 38]], rgba(c, 0.13 + noise(i) * 0.14));
+            for (let i = 0; i < 123; i++) {
+                const speed = noise(i + 5), bottom = 645 + speed * 236;
+                const p = (noise(i) + t * (.66 + speed * .79)) % 1, y = p * (bottom + 156) - 32;
+                const x = 473 + noise(i + 20) * 1120 - .19 * y;
+                if (y < bottom) {
+                    const len = 19 + speed * 42 + air * 25;
+                    line([[x, y], [x + .19 * len, y - len]], rgba(c, .21 + speed * .33), 1.3 + speed);
+                } else {
+                    const spread = (y - bottom) / 124, u = x + .19 * (y - bottom);
+                    ellipse(u, bottom, 33 * spread, 6 * spread, null, rgba(c, .55 * (1 - spread)), 1.5);
+                    if (spread < .5) line([[u - 7, bottom - 7], [u, bottom], [u + 5, bottom - 9]], rgba(c, .47), 2);
+                }
             }
         },
         candy() {
@@ -179,51 +431,317 @@
             }
         },
         matrix() {
-            gradient(0, 0, 1440, 900, '#03170f', '#020907');
-            for (let col = 0; col < 38; col++) {
-                const x = 470 + col * 27, head = (t * (36 + noise(col) * 75) + noise(col) * 1200) % 1200;
-                for (let row = 0; row < 14; row++) {
-                    const y = head - row * 25;
-                    text('01カミハネツ'[Math.floor(noise(col * 17 + row) * 7)], x, y, 17, rgba(row ? a : c, (1 - row / 14) * 0.48));
+            // A black-glass roof above a canyon of server towers.
+            const city = () => {
+                gradient(0, 0, 1440, 625, '#010c0b', '#09543c');
+                glow(1040, 535, 470, a, .8); glow(1040, 474, 307, b, .85);
+                for (let depth = 0; depth < 3; depth++) {
+                    const w = [31, 57, 102][depth], color = ['#176453', '#073a30', '#021414'][depth];
+                    for (let i = 0; i * w < 1500; i++) {
+                        const seed = i + depth * 55, x = i * w - 16;
+                        const rim = Math.min(1, Math.abs(x - 1010) / 295);
+                        const y = 506 + depth * 37 - (82 + 248 * rim) * noise(seed + 15);
+                        const h = 625 - y, lit = x < 1000 ? x + w - 3 : x;
+                        rect(x, y, w - 2, h, color);
+                        rect(x + 6, y - 12, w * .52, 12, color);
+                        rect(x + w * .4, y - 45, 2, 45, color);
+                        rect(x + w * .4, y - 45, 3, 3, c);
+                        rect(lit, y, 2, h, rgba(a, .65));
+                        rect(x, y, w, 2, rgba(b, .36));
+                        rect(x + w * .29, y, w * .7, h, '#000d133d');
+                        for (let k = 5; k < w - 7; k += 7 + depth * 3) {
+                            for (let j = 8; j < h; j += 8 + depth * 2) {
+                                const power = noise(seed * 127 + j * 7 + k);
+                                if (power > .38) rect(x + k, y + j, 3 + depth * 2, 4, rgba(power > .91 ? b : c, power * .55));
+                            }
+                        }
+                        if (depth === 2) {
+                            rect(x + w - 14, y, 11, h, '#021414');
+                            gradient(x + w - 11, y + 10, 3, h * .7, c, '#02392b');
+                        }
+                    }
+                    glow(1040, 520 + depth * 34, 394 - 37 * depth, a, .48);
                 }
+                gradient(0, 568, 1440, 56, '#00cd7200', '#011914');
+                gradient(0, 624, 1440, 276, '#074535', '#01080c');
+                rect(0, 622, 1440, 4, c);
+                for (let i = -47; i <= 20; i++) {
+                    line([[1010 + i * 24, 625], [1010 + i * 149, 900]], rgba(a, .56), 1.5);
+                }
+                for (let j = 0; j < 12; j++) {
+                    const y = 625 + j * j * 2.5, step = 24 + (y - 625) * 125 / 275;
+                    rect(0, y, 1440, 1.5, rgba(c, .42));
+                    for (let i = -21; i <= 16; i++) rect(1008 + step * i, y - 1, 4, 4, rgba(b, .59));
+                }
+                for (let i = 0; i < 340; i++) {
+                    rect(290 + noise(i) * 1160, 626 + noise(i + 3) ** 3 * 274, 2, noise(i + 84) * 53, '#76ffb415');
+                }
+            };
+            const roof = layer('matrix-city', 1440, 900, city);
+            if (roof) g.drawImage(roof, 0, 0); else city();
+            // Stamp whole trails, then mutate just the bright leading characters.
+            const symbols = '01カミハネツ47キユナ96';
+            const glyph = i => symbols[Math.floor(noise(i) * symbols.length)];
+            const column = col => {
+                for (let row = 0; row < 18; row++) {
+                    text(glyph(col * 45 + row), 12, 18 + 23 * row, 19, rgba(a, ((row + 1) / 18) ** 1.5), 'monospace', 'center');
+                }
+            };
+            const code = layer('matrix-code', 384, 414, () => {
+                for (let col = 0; col < 16; col++) transformed(col * 24, 0, 0, 1, () => column(col));
+            });
+            for (let col = 0; col < 68; col++) {
+                const x = 264 + col * 17.5, scale = .53 + noise(col + 7) * .68;
+                const limit = 422 + Math.min(214, Math.abs(x - 1030) * .71);
+                const y = (noise(col) * limit + t * (105 + 92 * scale)) % limit;
+                const alpha = Math.min(1, (limit - y) / 135);
+                transformed(x, y, 0, scale, () => {
+                    g.globalAlpha = alpha * (.3 + scale * .42 + air * .18);
+                    if (code) g.drawImage(code, col % 16 * 24, 0, 24, 414, -12, -429, 24, 414);
+                    else transformed(-12, -429, 0, 1, () => column(col % 16));
+                    glow(0, 0, 17 + air * 10, a, .69);
+                    text(glyph(col + Math.floor(t * 9)), 0, 5, 21, '#dbffef', 'monospace', 'center');
+                });
             }
-            for (let i = 0; i < 13; i++) {
-                const x = 520 + i * 73, top = 480 - noise(i + 6) * 280;
-                path([[x, 640], [x, top], [x + 28, top - 18], [x + 64, top], [x + 64, 640]], '#041d13', rgba(a, 0.28));
-                line([[x + 28, top - 18], [x + 28, 640]], rgba(a, 0.2));
-                for (let j = 0; j < 5; j++) rect(x + 8, top + 25 + j * 36, 9, 14, rgba(b, 0.12 + bass * 0.2));
+            for (let j = 0; j < 3; j++) {
+                const p = (j / 3 + t * .28) % 1;
+                rect(0, 625 + 275 * p * p, 1440, 1 + 4 * p, rgba(c, (.2 + .65 * bass) * (1 - p)));
             }
-            perspective(a, 640);
-            rect(790, 290, 350, 112, '#02110bd9'); line([[790, 290], [1140, 290]], b);
-            text('> THE CONSTRUCT_', 810, 330, 23, b); text('SYSTEM: AWAKE', 810, 374, 16, a);
+            glow(1051, 451, 227 + bass * 92, b, .49 + bass * .31);
+            // Anonymous courier. A segmented visor, a locked case and two wind-caught coat tails.
+            transformed(1062, 709, 0, 1, () => {
+                const black = '#010a0d', flap = 23 * Math.sin(t * 2.1) - 34 * bass;
+                ellipse(32, 1, 155, 12, '#00110fda');
+                path([[-67, 0], [96, 0], [293, 191], [72, 191]], '#000609a6');
+                path([[-30, -214], [23, -216], [-16, -98], [-37, -17], [-34, 0], [-96, 0], [-91, -11], [-70, -21], [-59, -105]], black);
+                path([[4, -220], [51, -204], [62, -115], [101, -12], [100, 0], [39, 0], [39, -8], [61, -19], [17, -113], [-17, -176]], black);
+                path([[9, -248], [49, -259], [95, -197], [160, -174 + flap], [255, -198 + flap], [215, -139 + flap], [137, -109], [231, -116 + flap], [137, -42], [8, -102]], black);
+                line([[64, -233], [95, -197], [160, -174 + flap], [255, -198 + flap]], a, 3);
+                path([[64, -188], [136, -145 + flap], [206, -152 + flap], [142, -128 + flap], [85, -143]], '#09322b');
+                path([[56, -173], [154, -72], [205, -105 + flap], [137, -49]], '#054437');
+                path([[-46, -346], [-43, -375], [-25, -397], [6, -398], [27, -381], [32, -350], [11, -324], [-21, -321]], black);
+                line([[-43, -375], [-25, -397], [6, -398], [27, -381]], c, 3);
+                path([[-47, -370], [-13, -365], [17, -371], [-21, -354], [-46, -360]], '#113e36');
+                line([[-45, -367], [-21, -363], [-10, -363]], b, 3);
+                path([[-25, -333], [47, -353], [33, -319], [56, -305], [44, -230], [86, -104], [-7, -120], [-25, -177], [-67, -76], [-67, -168], [-46, -255], [-53, -308]], black);
+                path([[-24, -331], [42, -348], [26, -320], [-15, -281], [-6, -311]], '#0a3329');
+                line([[-52, -306], [-45, -257], [-67, -168], [-67, -78]], b, 3);
+                path([[-42, -308], [-82, -286], [-122, -303], [-134, -322], [-147, -327], [-139, -289], [-84, -252], [-40, -264]], black);
+                line([[-146, -326], [-139, -289], [-84, -252]], c, 2);
+                line([[59, -150], [59, -170], [94, -170], [94, -150]], a, 5);
+                rect(29, -155, 98, 68, '#020b10'); rect(29, -155, 98, 3, c); rect(29, -138, 98, 2, '#126147');
+                for (let i = 0; i < 5; i++) rect(93 + 5 * i, -125, 3, 20, i < 1 + bass * 4 ? a : '#10352a');
+                path([[28, -309], [56, -305], [81, -238], [84, -165], [67, -162], [46, -222], [14, -281]], '#041815');
+                line([[47, -313], [56, -305], [81, -238], [84, -177]], c, 3);
+                line([[-21, -278], [-33, -228], [-40, -135], [-64, -85]], '#0c402f', 3);
+                line([[-93, -2], [-37, -2], [-39, -15]], '#177459', 3);
+                line([[42, -2], [98, -2], [94, -21]], '#177459', 3);
+                for (let j = 0; j < 4; j++) rect(-14, -265 + j * 24, 4, 4, '#11714a');
+                for (let j = 0; j < 15; j++) {
+                    const p = (t * .47 + noise(j)) % 1;
+                    rect(121 + p * 249, -182 + noise(j + 3) * 87 + flap * p, 4 + p * 18, 5, rgba(black, 1 - p));
+                }
+            });
+            // A packet caught in the air. Pressure rings bunch up as it slows.
+            const phase = (at + 2) % 5, fade = Math.min(1, phase * 4, (5 - phase) * 3);
+            transformed(881 - 435 * (1 - phase / 5) ** 6, 399, -.08, 1, () => {
+                g.globalAlpha = fade;
+                for (let j = 0; j < 12; j++) {
+                    const p = (j + t * 3 % 1) / 12, r = (21 + p * 88) * (.67 + bass * .84);
+                    const x = -29 - p * p * 423;
+                    ellipse(x, 0, r * .32, r, rgba(c, .09 * (1 - p)), rgba(b, .96 * (1 - p)), 2 + bass * 2);
+                }
+                glow(0, 0, 43 + bass * 34, c, .78);
+                line([[-185, 0], [-2, 0]], rgba(b, .54), 3);
+                path([[-19, -7], [3, -7], [15, -3], [17, 0], [6, 7], [-19, 7]], '#efffea', '#096047', 2);
+                glow(9, -3, 16, '#ffffff', .9);
+            });
+            // Live CRT readout tethered to the intercepted signal.
+            line([[850, 275], [850, 321], [910, 370]], rgba(c, .74), 2);
+            ellipse(910, 370, 4, 4, b);
+            rect(684, 167, 326, 118, '#000907a6'); rect(674, 157, 326, 118, '#02110bf2');
+            rect(674, 157, 326, 4, b); rect(674, 161, 4, 114, a);
+            for (let i = 0; i < 27; i++) rect(678, 164 + i * 4, 322, 1, '#2bff9322');
+            rect(678, 164 + t * 43 % 109, 322, 3, rgba(c, .21));
+            text('> THE CONSTRUCT_', 697, 212, 28, b); text('SYSTEM: AWAKE', 700, 250, 20, a);
+            for (let i = 0; i < 9; i++) rect(898 + 9 * i, 235, 5, 15, i < 2 + bass * 7 ? c : '#104532');
         },
         disco() {
-            gradient(0, 0, 1440, 900, '#0b2633', '#160b24');
-            beams(b, 5); perspective(a, 605, true);
-            line([[1040, 0], [1040, 210]], '#aec3ce', 2);
-            transformed(1040, 322, 0, 1 + bass * 0.04, () => {
-                ellipse(0, 0, 115, 115, '#375e70');
-                g.save(); g.beginPath(); g.arc(0, 0, 113, 0, TAU); g.clip();
-                for (let row = -5; row < 6; row++) for (let col = -6; col < 7; col++) {
-                    const intensity = 0.18 + Math.max(0, Math.sin(col * 0.6 + t * 0.5)) * 0.65;
-                    rect(col * 24 + Math.sin(t * 0.45) * 13, row * 22, 20, 18, rgba((row + col) % 3 ? c : b, intensity));
+            const club = () => {
+                gradient(0, 0, 1440, 585, '#090924', '#450f45');
+                glow(683, 466, 409, a, .58); glow(1290, 438, 372, b, .57);
+                gradient(0, 578, 1440, 322, '#162148', '#060417');
+                for (let i = 0; i < 23; i++) {
+                    const x = i * 68;
+                    line([[x, 8], [x + 34, 50], [x + 68, 8]], '#223451', 5);
+                    rect(x, 44, 68, 7, '#122136');
+                    rect(x, 540, 55, 7, i % 3 ? a : b);
                 }
-                g.restore();
-            });
-            for (let i = 0; i < 15; i++) {
-                const x = 700 + noise(i) * 690, y = 130 + noise(i + 1) * 590;
-                star(x + Math.sin(t * 0.4 + i) * 45, y, 3 + Math.max(0, Math.sin(t + i)) * 7, rgba(c, 0.3), 0, 4);
+            };
+            const room = layer('disco-room', 1440, 900, club);
+            if (room) g.drawImage(room, 0, 0); else club();
+            for (let i = 0; i < 6; i++) {
+                const x = 425 + 195 * i, color = i % 2 ? b : a, aim = 953 + Math.sin(t * .86 + i * 2) * 488;
+                const cone = g.createLinearGradient(x, 66, aim, 685);
+                cone.addColorStop(0, rgba(color, .51 + bass * .35)); cone.addColorStop(1, rgba(color, 0));
+                path([[x - 10, 70], [x + 10, 70], [aim + 115, 681], [aim - 115, 681]], cone);
+                path([[x, 68], [aim + 39, 681], [aim - 11, 681]], cone);
+                rect(x - 22, 44, 44, 26, '#02051c'); ellipse(x, 70, 16, 6, c); glow(x, 71, 47 + bass * 19, color, .83);
             }
-            transformed(900, 652, -0.22, 1, () => {
-                rect(-190, -92, 380, 184, '#193445');
-                transformed(-42, 0, t * 0.45, 1, () => {
-                    ellipse(0, 0, 83, 83, '#040b12');
-                    for (let i = 0; i < 8; i++) ellipse(0, 0, 25 + i * 7, 25 + i * 7, null, '#284047', 1);
-                    ellipse(0, 0, 23, 23, a); text('DP', 0, 5, 13, '#042331', 'Arial', 'center');
+            // Pools of mirror light wheel over the walls and a crowd in silhouette.
+            for (let i = 0; i < 75; i++) {
+                const angle = t * .43 + i, orbit = 239 + noise(i) * 450;
+                const x = 934 + Math.cos(angle) * orbit, y = 269 + Math.sin(angle) * orbit * .63;
+                ellipse(x, y, 6 + noise(i + 4) * 13, 3 + air * 6, rgba(i % 4 ? c : b, .14 + noise(i + 6) * .46));
+            }
+            for (let i = 0; i < 45; i++) {
+                const x = 295 + i * 26, y = 500 + noise(i + 3) * 41 + Math.sin(t * 5 + i) * 8 - bass * 18;
+                const ink = i % 2 ? '#110b29' : '#080c20', wave = Math.sin(t * 3 + i) * 18;
+                ellipse(x, y, 15, 18, ink);
+                path([[x - 27, 580], [x - 21, y + 25], [x, y + 9], [x + 22, y + 25], [x + 29, 580]], ink);
+                if (i % 3) {
+                    const hand = x + 21 + wave, high = y - 30 - noise(i) * 51;
+                    line([[x + 3, y + 34], [x + 30, y - 1], [hand, high]], ink, 11);
+                    ellipse(hand, high, 8, 10, ink);
+                    if (i % 2) line([[hand, high], [hand + wave * .23, high - 19]], ink, 5);
+                }
+            }
+            // Concentric ripples chase the kick from the back of the LED floor.
+            for (let row = 0; row < 7; row++) {
+                const y = 580 + row * row * 6.6, bottom = 580 + (row + 1) ** 2 * 6.6;
+                const w = 54 + (y - 580) * .53, next = 54 + (bottom - 580) * .53;
+                for (let k = -Math.ceil(965 / w); k < 475 / w; k++) {
+                    const pulse = .5 + .5 * Math.cos(Math.hypot(row, k) * 1.8 - t * 4.8);
+                    const color = (k + row) % 2 ? a : b;
+                    path([[965 + k * w, y], [965 + (k + 1) * w, y], [965 + (k + 1) * next, bottom], [965 + k * next, bottom]],
+                        rgba(color, .13 + pulse * (.24 + bass * .48)), '#100c21', 4);
+                }
+            }
+            for (let i = 0; i < 21; i++) {
+                const theta = t * .43 + i, d = 267 + noise(i) * 382;
+                const x = 983 + Math.cos(theta) * d, y = 738 + Math.sin(theta) * d * .24;
+                transformed(x, y, 0, 1, () => {
+                    g.scale(1, .28); glow(0, 0, 67, i % 2 ? b : a, .24 + bass * .31);
+                    ellipse(0, 0, 22, 22, rgba(c, .12 + air * .35));
                 });
-                line([[122, -60], [116, 8], [29, 32]], c, 6); rect(24, 22, 25, 17, b);
-                rect(137, 43, 28, 28, '#ff579d');
+            }
+            ellipse(996, 784, 327, 57, '#080a2485');
+            // A tilted text belt, drawn behind and in front of the rotating sphere.
+            transformed(936, 245, -.18, 1, () => {
+                const belt = front => {
+                    const phrase = 'AROUND THE WORLD • ';
+                    const arc = Array.from({ length: 81 }, (_, j) => {
+                        const theta = j * Math.PI / 80;
+                        return [310 * Math.cos(theta), (front ? 111 : -111) * Math.sin(theta)];
+                    });
+                    line(arc, front ? b : a, 43); line(arc, '#100c2e', 38);
+                    for (let j = 0; j < phrase.length * 5; j++) {
+                        const theta = TAU * (j / (phrase.length * 5) - at / 20);
+                        const u = Math.sin(theta), v = Math.cos(theta);
+                        if ((u > 0) !== front) continue;
+                        transformed(-310 * v, 111 * u, Math.atan2(111 * v, 310 * u), 1, () => {
+                            g.scale(.38 + .62 * Math.abs(u), 1);
+                            text(phrase[j % phrase.length], 0, 9, 25, front ? c : a, 'Arial', 'center');
+                        });
+                    }
+                };
+                belt(false);
+                transformed(0, 0, .18, 1, () => {
+                    rect(-3, -255, 6, 108, '#78b5d1'); rect(-12, -166, 24, 16, c);
+                });
+                glow(0, 0, 255 + bass * 35, b, .56);
+                ellipse(0, 0, 154, 154, '#07132b', c, 3);
+                // Project latitude/longitude tiles; two banks of lights reflected in the facets.
+                const step = TAU / 36;
+                const point = (lon, lat) => [152 * Math.sin(lon) * Math.cos(lat), 152 * Math.sin(lat)];
+                for (let row = -9; row < 9; row++) for (let col = -10; col < 10; col++) {
+                    const lat = row * step, lon = col * step + t * .46 % step;
+                    if (Math.abs(lon + step / 2) > Math.PI / 2) continue;
+                    const shine = Math.cos(lon * 5 + lat * 1.5) * Math.sin(4 * lat + .9);
+                    const fleck = noise(row * 53 + col - Math.floor(t * .46 / step));
+                    const ice = lon + .4 * lat < .15;
+                    const color = shine + fleck > 1.08 ? c : ice ? a : b;
+                    path([point(lon, lat), point(lon + step, lat), point(lon + step, lat + step), point(lon, lat + step)],
+                        rgba(color, .13 + fleck * .46 + Math.abs(shine) * .41), '#0a122d', 1.5);
+                }
+                glow(-80, -68, 108, c, .81); glow(93, 0, 100, b, .75);
+                belt(true);
+                for (let i = 0; i < 6; i++) {
+                    const x = [-84, 105, 45, -147, -24, 162][i], y = [-79, -15, -124, 44, 60, -41][i];
+                    const size = 8 + Math.max(0, Math.sin(t * 3 + i * 2.6)) * (19 + 22 * air);
+                    glow(x, y, size * 2, c, .65);
+                    path([[x, y - size], [x + 4, y - 4], [x + size, y], [x + 4, y + 4], [x, y + size], [x - 4, y + 4], [x - size, y], [x - 4, y - 4]], '#fff');
+                }
             });
+            // The resident DJ: split chrome shell, dark glass and a live spectrum in the visor.
+            transformed(1126, 460, 0, 1, () => {
+                path([[-53, 41], [-129, 89], [-163, 204], [143, 226], [126, 97], [57, 41]], '#07091b', '#36204e', 5);
+                line([[-160, 188], [-125, 91], [-49, 49]], a, 8);
+                line([[144, 196], [122, 96], [62, 49]], b, 9);
+                path([[-56, 50], [-19, 144], [-92, 85]], '#203a55'); path([[48, 52], [89, 89], [10, 151]], '#592958');
+                transformed(-3, -8 + 12 * bass, -.14 + .07 * Math.sin(t * 3.7) + bass * .13, 1, () => {
+                    const chrome = g.createLinearGradient(-87, -60, 86, 12);
+                    [a, c, '#31547f', '#0b1833', '#acdef3', b, '#551744'].forEach((color, i) => chrome.addColorStop(i / 6, color));
+                    ellipse(0, 0, 92, 92, chrome, '#060c21', 6);
+                    path([[-87, 9], [-71, 62], [-38, 89], [24, 85], [75, 38], [80, 0]], chrome, '#0a1530', 5);
+                    path([[-89, -27], [-41, -44], [61, -33], [65, 12], [7, 43], [-76, 33], [-95, 12]], '#06061d', a, 4);
+                    path([[-87, -23], [-41, -38], [54, -29], [-45, -17], [-84, 1]], '#205077');
+                    line([[-73, 26], [2, 35], [52, 12]], b, 3);
+                    for (let j = 0; j < 15; j++) {
+                        const h = 4 + (10 + bass * 20) * (.5 + .5 * Math.sin(1.4 * j + t * 6));
+                        rect(-72 + j * 7, 7 - h / 2, 4, h, j > 9 ? b : c);
+                    }
+                    ellipse(73, 1, 29, 46, chrome, '#03081c', 5); ellipse(75, 2, 19, 32, '#0d0d27', b, 3);
+                    ellipse(75, 2, 9, 17, b); glow(75, 2, 38, b, .39 + bass * .49);
+                    for (let i = 0; i < 5; i++) rect(-45 + i * 8, 54, 5, 14, '#081226');
+                });
+            });
+            // Brushed metal console; the highlights stay put while the record turns.
+            transformed(965, 691, -.095, 1, () => {
+                rect(-251, -106, 502, 242, '#050c1a'); rect(-249, 114, 498, 5, a);
+                gradient(-251, -119, 502, 228, '#447797', '#11233d');
+                rect(-251, -119, 502, 4, c); rect(247, -119, 4, 228, b);
+                transformed(-87, -2, 0, 1, () => {
+                    g.scale(1, .74);
+                    ellipse(0, 0, 144, 144, '#081122', a, 5);
+                    for (let j = 0; j < 16; j++) ellipse(0, 0, 43 + j * 6, 43 + j * 6, null, '#2a344f', 2);
+                    path([[-38, -16], [-136, -24], [-107, -83]], '#a3f3ff46');
+                    path([[38, 16], [136, 24], [107, 83]], '#ff75bf55');
+                    transformed(0, 0, t * 2.1, 1, () => {
+                        ellipse(0, 0, 39, 39, a); text('DP', 0, 22, 23, '#051934', 'Arial', 'center');
+                        ellipse(0, 0, 5, 5, c); rect(-12, -28, 24, 4, '#14234a');
+                        for (let j = 0; j < 36; j++) ellipse(137 * Math.cos(j * TAU / 36), 137 * Math.sin(j * TAU / 36), 3, 3, c);
+                    });
+                });
+                ellipse(98, -76, 23, 23, '#11233b', c, 4);
+                const arm = [[98, -79], [87, 5], [7, 32]];
+                line(arm, '#070920', 15); line(arm, c, 8); rect(-6, 23, 32, 20, b);
+                rect(141, -98, 89, 121, '#061325');
+                for (let j = 0; j < 6; j++) {
+                    const h = (34 + 65 * bass) * (.69 + .31 * Math.cos(j * 1.5 + t * 5));
+                    rect(151 + 13 * j, 12 - h, 7, h, j < 4 ? a : b);
+                }
+                for (let j = 0; j < 4; j++) ellipse(86 + j * 42, 74, 13, 13, '#080c22', c, 3);
+                rect(-238, 66, 34, 33, '#ff579d'); glow(-220, 82, 45, b, .4 + bass * .4);
+            });
+            // Articulated gloves ride the vinyl and the gain knob.
+            const scratch = 14 * Math.sin(t * 4.2) * (.32 + bass);
+            path([[1006, 546], [939, 545], [871 + scratch, 608], [916 + scratch, 635], [972, 599], [1012, 596]], '#101128', '#020518', 5);
+            line([[1006, 546], [939, 545], [872 + scratch, 608]], a, 5);
+            path([[1230, 559], [1278, 568], [1335, 666], [1319, 701], [1220, 740], [1194, 691], [1258, 650]], '#101128', '#020518', 5);
+            line([[1247, 555], [1278, 568], [1335, 666], [1319, 701], [1220, 740]], b, 6);
+            line([[1300, 669], [1229, 701]], '#542148', 13);
+            const glove = color => {
+                rect(-24, -18, 48, 40, '#131b35'); rect(-23, -19, 46, 7, color);
+                gradient(-23, -7, 46, 17, '#b0dafa', '#344567');
+                for (let i = 0; i < 4; i++) {
+                    const x = -19 + i * 12, end = 36 + 9 * Math.sin(i);
+                    line([[x, 13], [x, 24], [x - 3, end]], '#07091b', 11);
+                    line([[x, 14], [x, 23], [x - 3, end - 5]], color, 5);
+                }
+            };
+            transformed(888 + scratch, 619, .56, 1, () => glove(a));
+            transformed(1208, 713, 1.07 + bass * .22, 1, () => glove(b));
         },
         circuit() {
             gradient(0, 0, 1440, 900, '#102536', '#080e17');
