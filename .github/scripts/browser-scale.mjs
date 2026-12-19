@@ -322,6 +322,18 @@ section('concert mode is a canvas the size of the screen');
     });
     expect(near(stage.w, 2560, 4) && near(stage.h, 1440, 4), 'the stage fills 2560x1440', Math.round(stage.w) + 'x' + Math.round(stage.h));
     expect(stage.winampBottom <= stage.height && stage.winampHeight > 100, 'and winamp is on it', Math.round(stage.winampBottom) + ' of ' + stage.height);
+    // a long word ("wonderland") used to break in the middle and leave one letter on a line of its own
+    const broken = await p.evaluate(async () => {
+        const out = [];
+        for (let i = 0; i < tracks.length; i++) {
+            loadTrack(i);
+            await new Promise(r => setTimeout(r, 60));
+            const t = document.querySelector('.music-stage-title'), fs = parseFloat(getComputedStyle(t).fontSize);
+            for (const w of t.children) if (w.offsetLeft + w.offsetWidth > t.clientWidth + 1 || w.offsetHeight > fs * 1.6) out.push(w.textContent.trim());
+        }
+        return out;
+    });
+    expect(!broken.length, 'every concert title keeps its words whole', broken.join(', ') || 'all fit');
     await p.screenshot({ path: path.join(SHOTS, 'scale-concert.png') });
     await p.keyboard.press('Escape');
     await ctx.close();

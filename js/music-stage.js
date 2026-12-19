@@ -78,7 +78,21 @@
         }
         if (canvas) { canvas.style.removeProperty('opacity'); canvas.style.removeProperty('transform'); }
     }
+    // a long word never breaks in the middle: the title shrinks until its widest word fits the column
+    function fitTitle() {
+        const title = hud && hud.querySelector('.music-stage-title');
+        if (!title) return;
+        title.style.removeProperty('font-size');
+        const room = title.clientWidth;
+        if (!room) return;
+        let widest = 0;
+        for (const word of title.children) widest = Math.max(widest, word.offsetWidth);
+        if (widest <= room) return;
+        const size = parseFloat(getComputedStyle(title).fontSize);
+        title.style.fontSize = Math.floor(size * room / widest * 0.97) + 'px';
+    }
     function reveal() {
+        fitTitle();
         cancelReveal();
         if (!concert || !playing || !motionOn() || document.hidden || !window.Motion) return;
         const { animate, stagger } = window.Motion;
@@ -116,6 +130,7 @@
         if (animateOn()) raf = requestAnimationFrame(tick);
     }
     function resize() {
+        fitTitle();
         if (!canvas || !ctx) return;
         width = document.documentElement.clientWidth || window.innerWidth;
         height = window.innerHeight;
