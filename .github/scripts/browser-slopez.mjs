@@ -109,15 +109,16 @@ try {
         await page.keyboard.press('f');
         s = await st(frame);
         ok(s.fast && await frame.locator('#btn-fast').getAttribute('aria-pressed') === 'true', 'f turns on fast mode');
-        // in fast mode the skier can hit a tree in the same 700 ms and get up facing downhill again,
-        // so a crash gets another try once it is back on its skis
+        // the brake only works with skis on the snow: in the air or in a crash the key is ignored.
+        // in fast mode the skier can be mid-jump when the key lands, or hit a tree or a ramp in the
+        // 700 ms after it, so wait for the snow first and try again if a jump or a crash got in the way
         for (let tries = 0; tries < 3; tries++) {
-            const c0 = (await st(frame)).crashes;
+            await frame.waitForFunction(() => SLOPEZ_ENGINE.state.mode === 'ski', null, { timeout: 5000 }).catch(() => { });
+            const s0 = await st(frame);
             await page.keyboard.press('ArrowUp');
             await page.waitForTimeout(700);
             s = await st(frame);
-            if (s.crashes === c0 && s.mode === 'ski') break;
-            await frame.waitForFunction(() => SLOPEZ_ENGINE.state.mode === 'ski', null, { timeout: 5000 }).catch(() => { });
+            if (s.crashes === s0.crashes && s.jumps === s0.jumps && s.mode === 'ski') break;
         }
         ok(Math.abs(s.d) === 4 && s.v < 0.5, 'up turns sideways and stops', s);
         await page.keyboard.press('f');
