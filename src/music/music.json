@@ -748,13 +748,14 @@
             "fontStyle": "Arial, Helvetica, sans-serif"
         },
         "effect": "aperture_radio",
-        "bg": "A late-night radio in a white test bay: paired teal and pink rift doors, cool laboratory haze and a clean test-chamber grid.",
+        "bg": "An Aperture Science test chamber: white portable panels, a blue and an orange portal, the Weighted Companion Cube and the little 85.2 FM radio playing on the floor.",
         "stage": {
-            "label": "RIFT FM / TEST BAY 00",
+            "label": "APERTURE SCIENCE / TEST CHAMBER 00",
             "speed": 0.7,
             "font": "Arial, Helvetica, sans-serif",
             "mode": "portal",
-            "description": "Two linked rift doors. One plain crate. The test continues."
+            "colors": ["#3baeff", "#ff9b3b", "#e0f4ff"],
+            "description": "One radio, two portals, one cube you will grow attached to. 85.2 FM."
         },
         "memes": [
             "please remain on the dance floor until testing is complete",
@@ -777,13 +778,13 @@
             "fontStyle": "Georgia, Times New Roman, serif"
         },
         "effect": "winter_wonderland",
-        "bg": "Paradise under nuclear winter: dark pine silhouettes, cold mountains, falling snow and warm amber concert lamps cutting through an eerie turquoise haze.",
+        "bg": "POSTAL 2: Paradise Lost in the Nuclear Winter zone: the Postal Dude in his trench coat and shades with a gas can, Champ at his feet, the WELCOME TO PARADISE sign, the trailer, Christmas lights and a bombed water tower under a green fallout glow.",
         "stage": {
-            "label": "PARADISE / NUCLEAR WINTER RADIO",
+            "label": "PARADISE / ELEVEN YEARS LATER",
             "speed": 0.55,
             "font": "Georgia, Times New Roman, serif",
             "mode": "winter",
-            "description": "Snowfall, frozen pines and the last streetlight in Paradise."
+            "description": "Eleven years in a coma, one dog to find, one gas can. Snow forecast: forever."
         },
         "memes": [
             "paradise weather forecast: snow, static, questionable decisions",
@@ -893,13 +894,14 @@
             "fontStyle": "Georgia, Times New Roman, serif"
         },
         "effect": "lane_war",
-        "bg": "A dusk battlefield seen from the side: a dial-up desk on the left, a server tower on the right, two lines of trolls marching into each other in the middle.",
+        "bg": "Age of War from the side: a player base on the left and an enemy base on the right with big health bars and turrets, a dirt lane where cavemen, knights, musketeers, tanks and laser troopers clash, a meteor shower overhead and the gold, XP and unit-button HUD.",
         "stage": {
-            "label": "AGE OF TROLL / THE LANE AT DUSK",
+            "label": "AGE OF WAR / EVOLVE",
             "speed": 1.0,
             "font": "Georgia, Times New Roman, serif",
             "mode": "lanewar",
-            "description": "Two bases. One lane. Nobody remembers who started it."
+            "colors": ["#e0a23c", "#4ccf3a", "#ffe9b0"],
+            "description": "Club to laser in one song. Spend the gold, hold the lane, save the meteors for the drop."
         },
         "memes": [
             "somewhere a flash game is loading at 56k and it is worth the wait",
