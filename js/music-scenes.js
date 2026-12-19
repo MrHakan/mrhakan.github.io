@@ -1885,50 +1885,251 @@
             text('ULTRACHURCH', 1040, 865, 21, rgba(b, .5), 'Georgia', 'center');
         },
         lanewar() {
-            gradient(0, 0, 1440, 660, '#25150f', '#8a4a1f');
-            glow(1000, 470, 300 + bass * 90, a, 0.5 + bass * 0.25);
-            ellipse(1000, 480, 92 + bass * 10, 92 + bass * 10, rgba(c, 0.85));
-            path([[560, 660], [700, 520], [820, 590], [960, 490], [1110, 590], [1240, 510], [1440, 640], [1440, 660]], '#3a2114');
-            rect(0, 640, 1440, 260, '#20140c');
-            rect(0, 640, 1440, 6, rgba(b, 0.55));
-            for (let i = 0; i < 14; i++) rect(600 + i * 62 - (t * 18 % 62), 690 + (i % 2) * 42, 30, 5, '#3a2616');
-            // the dial-up desk, and its modem, which is the whole army's morale
-            rect(628, 586, 150, 10, '#6c4d33'); rect(638, 596, 10, 44, '#4a3423'); rect(758, 596, 10, 44, '#4a3423');
-            rect(654, 526, 88, 60, '#c0c0c0'); rect(662, 533, 72, 44, '#0a1f12');
-            text('56K', 698, 561, 18, rgba(b, 0.5 + air * 0.5), 'monospace', 'center');
-            for (let i = 0; i < 3; i++) ellipse(760, 516, 8 + i * 12 + bass * 8, 8 + i * 12 + bass * 8, null, rgba(b, 0.4 - i * 0.1), 2);
-            // the server tower across the lane, blinking at nobody
-            rect(1296, 438, 78, 202, '#b8b8b8'); rect(1304, 448, 62, 30, '#70767d');
-            for (let i = 0; i < 5; i++) {
-                rect(1306, 490 + i * 26, 58, 16, '#8b9199');
-                rect(1352, 494 + i * 26, 8, 8, noise(i + Math.floor(t * 3)) > 0.5 - air * 0.4 ? '#ff5a3c' : '#4a1712');
+            const ink = '#211729', red = '#fb5141', stone = '#a18272';
+            // The site's taskbar lane and keycap battlements, weathered by a few millennia.
+            function block(x, y, w, h, face) {
+                rect(x, y, w, h, ink); rect(x + 2, y + 2, w - 5, h - 5, face);
+                line([[x + 2, y + h - 4], [x + 2, y + 2], [x + w - 4, y + 2]], '#fff3bbd1', 3);
+                line([[x + 5, y + h - 5], [x + w - 5, y + h - 5], [x + w - 5, y + 4]], '#351f32a8', 5);
             }
-            // two lines of trolls who have never once discussed this
-            const clash = 1000 + Math.sin(t * 0.25) * 34;
-            for (let i = 0; i < 6; i++) {
-                const hop = Math.abs(Math.sin(t * 5 + i)) * (5 + bass * 16);
-                const ours = 790 + (t * 26 + i * 40) % Math.max(40, clash - 810);
-                ellipse(ours, 620 - hop, 17, 17, '#f4c430', '#5b3b0c', 3);
-                rect(ours - 7, 613 - hop, 5, 5, '#2a1b08'); rect(ours + 3, 613 - hop, 5, 5, '#2a1b08');
-                line([[ours - 8, 627 - hop], [ours, 631 - hop], [ours + 9, 625 - hop]], '#2a1b08', 2);
-                const theirs = 1280 - (t * 23 + i * 42) % Math.max(40, 1270 - clash);
-                ellipse(theirs, 620 - hop, 17, 17, '#d9533f', '#4e120a', 3);
-                rect(theirs - 8, 613 - hop, 5, 5, '#2a0b07'); rect(theirs + 2, 613 - hop, 5, 5, '#2a0b07');
-                line([[theirs - 8, 630 - hop], [theirs + 8, 630 - hop]], '#2a0b07', 2);
+            function valley() {
+                gradient(0, 0, 1440, 225, '#102839', '#955364');
+                gradient(0, 225, 1440, 276, '#955364', '#ff8a3e');
+                gradient(0, 501, 1440, 399, '#ff8a3e', '#371e3e');
+                glow(959, 398, 514, '#ff772d', .86); glow(959, 398, 318, '#ffca4a', .91);
+                // Scalloped thunderheads, picked out in copper along the bottoms.
+                for (let i = 0; i < 29; i++) {
+                    const x = noise(i + 1) * 1550, y = 49 + noise(i) * 244 - 117 * Math.max(0, 1 - Math.abs(x - 960) / 346);
+                    for (let j = 0; j < 32; j++) {
+                        const dx = noise(41 * i + j) * 280 - 140, h = (160 - Math.abs(dx)) * noise(j + 43) * .44;
+                        const top = y - h + 16 * Math.sin(j);
+                        ellipse(x + dx, top + 4, 31 + h, h + 4, '#ffa34465');
+                        ellipse(x + dx, top, 34 + h, h + 4, y < 130 ? '#262338fa' : '#673449ec');
+                    }
+                }
+                gradient(0, 40, 1440, 317, '#ff724000', '#ff88499c');
+                ellipse(960, 366, 144, 144, '#fff7be'); glow(960, 371, 221, '#fff991', .51);
+                for (let i = 0; i < 120; i++) {
+                    const x = noise(i + 187) * 1430, y = 224 + noise(i) * 232;
+                    rect(x, y, 15 + noise(i + 32) * 207, 1 + noise(i + 56) ** 4 * 9, i % 2 ? '#ffd37277' : '#fff8b16b');
+                }
+                for (let k = 0; k < 4; k++) {
+                    const ridge = [], color = ['#da6941', '#a1473c', '#693042', '#371f35'][k];
+                    for (let i = 0; i <= 144; i++) {
+                        const x = i * 10, y = 423 + 53 * k + Math.sin(x * .019 + k) * 38 + 13 * Math.cos(x * .057) - 15 * noise(i + k);
+                        ridge.push([x, y]);
+                        if (k === 2) for (let j = 0; j < 3; j++) {
+                            const h = noise(i * 3 + j) * 42;
+                            path([[x - 10, y + 9], [x + 3 * j, y - h], [x + 15, y + 9]], color);
+                        }
+                    }
+                    path([...ridge, [1440, 690], [0, 690]], color);
+                    for (let i = 1; i < ridge.length; i++) {
+                        const [x, y] = ridge[i];
+                        path([ridge[i - 1], [x, y], [x - 43, y + 66]], '#ffc16a26');
+                    }
+                    const y = 415 + k * 53;
+                    gradient(0, y, 1440, 104, '#ffbc5b00', '#ffad58be');
+                }
+                glow(962, 428, 244, '#ffdf71', .56);
+                for (let i = 0; i < 77; i++) {
+                    const x = 469 + i * 13, h = 521 + noise(i) * 79;
+                    line([[x, 645], [x + 23, h]], '#56213499', 3);
+                    if (!(i % 7)) path([[x + 23, h], [x - 40, h + 15], [x - 4, h + 20], [x + 18, h + 30]], '#602637ab');
+                }
+                for (let y = 0; y < 620; y += 6) for (let x = y % 12; x < 1440; x += 12) rect(x, y, 2, 2, '#21152d21');
+                gradient(0, 630, 1440, 270, '#6e3837', '#120f22');
+                for (let x = 0; x < 1440; x += 152) {
+                    rect(x, 676, 43, 230, ink); rect(x + 8, 676, 9, 201, '#593039');
+                    line([[x + 16, 787], [x + 91, 675], [x + 166, 787]], ink, 29);
+                    block(x, 630, 152, 52, '#765259');
+                    for (let j = 0; j < 7; j++) rect(x + 15 + 18 * j, 644, 11, 20, '#382533');
+                }
+                rect(0, 625, 1440, 7, a); rect(0, 625, 1440, 3, c);
+                // The 56K cave has a glowing CRT for a gate and two fossil tusks.
+                const crag = [[91, 631], [289, 516], [368, 380], [447, 356], [481, 302], [563, 317], [601, 383], [652, 399], [704, 485], [699, 552], [741, 629]];
+                path(crag, '#4b3038', ink, 6);
+                for (let j = 1; j < crag.length; j++) {
+                    const [x, y] = crag[j];
+                    path([crag[j - 1], [x, y], [x - 73, y + 68]], ['#6d4141', '#995139', '#432639'][j % 3]);
+                    line([crag[j - 1], [x, y]], a, 4);
+                }
+                path([[456, 628], [484, 502], [552, 456], [648, 471], [694, 525], [708, 628]], '#120f22', '#ab603e', 8);
+                glow(596, 577, 114, b, .72);
+                block(528, 512, 115, 85, '#ceb592'); rect(540, 524, 90, 55, '#102820');
+                text('56K', 585, 562, 33, b, 'monospace', 'center');
+                rect(501, 597, 181, 12, '#af6140'); rect(520, 609, 15, 17, ink); rect(658, 609, 15, 17, ink);
+                for (const x of [488, 690]) {
+                    const side = x === 488 ? 1 : -1;
+                    path([[x - 14, 625], [x - 12, 567], [x + 48 * side, 467], [x + 12, 572], [x + 14, 625]], '#eac58e', ink, 4);
+                }
+                // Server keep: a stack of drive bays and two red-tiled spires.
+                for (const [x, y, w] of [[1360, 285, 82], [1276, 237, 95], [1204, 446, 83]]) {
+                    for (let j = y; j < 627; j += 25) {
+                        block(x, j, w, Math.min(26, 634 - j), stone);
+                        rect(x + w * (j % 2 ? .69 : .37), j, 3, 24, '#372133a8');
+                    }
+                    block(x - 9, y - 10, w + 18, 46, '#d2ac7e');
+                    for (let j = 0; j < 4; j++) block(x - 9 + j * (w - 4) / 3, y - 29, 22, 24, '#e3c799');
+                    if (x > 1250) {
+                        for (let j = 0; j < 9; j++) {
+                            const half = w * .54 - j * 5, u = x + w / 2;
+                            rect(u - half, y - 38 - j * 11, half * 2, 12, ink);
+                            rect(u - half + 3, y - 38 - j * 11, half * 1.52, 8, j % 2 ? '#c12432' : '#fa5536');
+                            rect(u - half + 3, y - 38 - j * 11, 5, 9, a);
+                        }
+                    }
+                    if (x === 1276) for (let i = 0; i < 5; i++) {
+                        const v = 287 + i * 35;
+                        block(x + 11, v, 74, 33, '#65505a'); rect(x + 18, v + 8, 42, 7, ink);
+                    } else for (let i = 0; i < 2; i++) {
+                        rect(x + 19 + 32 * i, y + 56, 15, 42, ink); rect(x + 22 + 32 * i, y + 59, 8, 23, a);
+                    }
+                }
+                g.beginPath(); g.arc(1319, 558, 47, Math.PI, TAU); g.lineTo(1366, 627); g.lineTo(1272, 627);
+                g.fillStyle = ink; g.fill(); g.strokeStyle = '#f1ba7c'; g.lineWidth = 6; g.stroke();
+                for (let i = 0; i < 7; i++) rect(1279 + 12 * i, 542, 6, 82, '#592939');
+                glow(1316, 590, 93, red, .64);
+                for (const x of [466, 697, 1261, 1371]) {
+                    rect(x - 4, 504, 8, 35, ink); block(x - 14, 497, 28, 14, stone);
+                }
+                for (const x of [580, 1324]) rect(x, x === 580 ? 194 : 46, 6, 154, ink);
+                // Broken spears in the foreground frame a plate bolted to the bridge.
+                for (let i = 0; i < 178; i++) {
+                    const x = noise(i) * 1500, y = 890 - Math.abs(x - 963) * .33 - noise(i + 72) * 68;
+                    if (y < 653) continue;
+                    path([[x - 72, 906], [x - 32, y + 25], [x, y], [x + 51, y + 7], [x + 128, 911]], '#161122');
+                    line([[x - 32, y + 25], [x, y], [x + 33, y + 4]], '#73363b', 3);
+                }
+                for (const [x, tilt] of [[567, -.5], [662, .39], [1290, -.33], [1352, .56]]) transformed(x, 847, tilt, 1, () => {
+                    rect(-6, -187, 12, 320, '#100e1c'); path([[-15, -174], [0, -224], [15, -174], [0, -158]], '#100e1c');
+                    rect(-12, -159, 24, 7, '#713236');
+                });
+                block(735, 699, 446, 58, '#73545a'); rect(746, 709, 423, 36, ink);
+                text('DIAL-UP VS THE INTERNET', 958, 736, 25, c, 'monospace', 'center');
+                for (const x of [756, 1157]) ellipse(x, 727, 5, 5, stone);
+                g.save(); g.globalCompositeOperation = 'lighter';
+                for (let j = 0; j < 18; j++) transformed(960, 375, j * .087 + .69, 1, () => {
+                    const light = g.createLinearGradient(59, 0, 361, 0);
+                    light.addColorStop(0, '#ffcb6877'); light.addColorStop(1, '#ff934000');
+                    path([[58, 0], [362, -27 * noise(j)], [362, 21 * noise(j)]], light);
+                });
+                glow(972, 362, 255, '#ff982f', .36);
+                glow(685, 445, 157, '#ff7136', .34); glow(1257, 308, 182, '#ff7837', .38);
+                g.restore();
             }
-            // where they meet
-            glow(clash, 610, 70 + bass * 90, c, 0.3 + bass * 0.5);
-            for (let i = 0; i < 5; i++) {
-                const spin = t * 2.4 + i * 1.3, reach = 18 + (noise(i) * 34) * (0.5 + bass);
-                star(clash + Math.cos(spin) * reach, 604 + Math.sin(spin) * reach, 7 + air * 15, c, spin);
+            const field = layer('lanewar-valley', 1440, 900, valley);
+            if (field) g.drawImage(field, 0, 0); else valley();
+            for (const [x, y, color] of [[581, 199, b], [1325, 49, red]]) {
+                const flap = 13 * Math.sin(t * 4) + 9 * air;
+                path([[x, y], [x - 48, y + 5], [x - 116, y + flap], [x - 89, y + 23 + flap], [x - 107, y + 45 + flap], [x - 41, y + 53], [x, y + 44]], color, ink, 4);
+                path([[x - 15, y + 11], [x - 48, y + 25], [x - 15, y + 34]], ink);
             }
-            // the arrows that have never hit anything
-            for (let i = 0; i < 6; i++) {
-                const go = (t * 0.4 + noise(i + 9)) % 1, x = 790 + go * (clash - 790);
-                const y = 600 - Math.sin(go * Math.PI) * (130 + air * 90);
-                line([[x - 12, y + 2], [x + 12, y - 2]], rgba(c, 0.75), 2);
+            for (let j = 0; j < 5; j++) rect(1342, 298 + j * 35, 9, 9, noise(j + Math.floor(t * 5)) < .47 + air * .42 ? red : ink);
+            for (let j = 0; j < 11; j++) {
+                const x = 1570 - (t * 48 + j * 39) % 1800, y = 177 + 32 * Math.sin(j) + 23 * Math.sin(t + j);
+                const wing = 9 * Math.sin(t * 6 + j);
+                if (x < 1210) line([[x - 13, y + wing], [x, y + 4], [x + 12, y + wing]], ink, 3);
             }
-            text('DIAL-UP VS THE INTERNET', 900, 742, 24, rgba(c, 0.6), 'Georgia', 'center');
+            g.save(); g.globalCompositeOperation = 'lighter';
+            for (const x of [466, 697, 1261, 1371]) {
+                const flicker = Math.sin(t * 13 + x), y = x < 800 ? 505 : 509;
+                const tip = y - 32 - flicker * 7 - air * 9;
+                glow(x, y, 77 + 23 * air, '#ff5e17', .81 + flicker * .13);
+                path([[x, y], [x - 11, y - 14], [x + flicker * 8, tip], [x + 8, y - 13]], a);
+                ellipse(x, y - 9, 6, 10, c);
+            }
+            glow(585, 555, 89, b, .24 + air * .31); g.restore();
+            const clash = 961 + Math.sin(t * .73) * 24, shot = t * .58 % 1;
+            glow(clash, 498, 198 + bass * 67, c, .23 + bass * .48);
+            // Mounted ballista and spring-loaded mortar. Projectiles follow their own tangents.
+            for (const s of [1, -1]) {
+                const left = s === 1, x = left ? 621 : 1240, y = left ? 359 : 398;
+                transformed(x, y, -.56 * s, 1, () => {
+                    g.scale(s, 1);
+                    if (left) {
+                        line([[24, -41], [-36, 0], [24, 41]], c, 3);
+                        line([[24, -41], [45, 0], [24, 41]], ink, 9); rect(-42, -6, 114, 13, ink);
+                    } else {
+                        g.translate(-19 * Math.max(0, 1 - shot * 7), 0);
+                        block(-12, -16, 84, 32, '#4c3947'); block(55, -20, 23, 40, '#665564');
+                        glow(74, 1, 101, '#ff8c2d', Math.max(0, 1 - shot * 6));
+                    }
+                    ellipse(0, 0, 28, 28, '#6a3c3c', ink, 7); ellipse(0, 0, 12, 12, a, ink, 4);
+                });
+                for (let j = 0; j < (left ? 4 : 1); j++) {
+                    const p = (shot + j * .25) % 1, h = left ? 650 + 156 * noise(j) : 1020;
+                    const u = x + s * 59, v = y - 38;
+                    const dx = clash + s * (left ? 68 : 0) - u, dy = 578 - v;
+                    transformed(u + p * dx, v + p * (dy - h * (1 - p)), Math.atan2(dy + h * (2 * p - 1), dx), 1, () => {
+                        g.scale(Math.min(1, .22 + p * 11), 1);
+                        if (left) {
+                            line([[-19, 0], [19, 0]], ink, 4); path([[25, 0], [10, -7], [10, 7]], ink);
+                            path([[-21, 0], [-31, -8], [-18, -8], [-10, 0], [-18, 8], [-31, 8]], '#327147');
+                        } else {
+                            path([[-102, 18], [-11, -10], [2, 11]], '#ff5424'); path([[-64, 10], [0, -6], [0, 7]], c);
+                            glow(-16, 0, 53, a, .87); ellipse(0, 0, 13, 13, ink, '#fff2ac', 3);
+                        }
+                    });
+                }
+            }
+            // Three generations of tiny tusked foot soldiers. March in from the gates,
+            // swing once at the front and fly backwards out of the dust.
+            g.lineJoin = 'round';
+            for (const s of [1, -1]) for (let i = 0; i < 4; i++) {
+                const phase = (t * .72 + i + (s < 0 ? .43 : 0)) % 4, out = Math.max(0, phase - 3.45) / .55;
+                const stride = Math.sin(t * 11 + i * 2), size = Math.min(1, .56 + phase, 1.38 - out * 1.38);
+                const x = clash - s * (49 + Math.max(0, 3.16 - phase) * 88 + out * 119);
+                const y = 624 - out * (269 - out * 108) - Math.abs(stride) * (4 + bass * 6);
+                const age = i % 3, team = s > 0 ? b : red;
+                ellipse(x, 627, 38 * size, 6, '#221023aa');
+                transformed(x, y, s * (.05 * stride - out * 4), size, () => {
+                    g.scale(s, 1);
+                    for (const leg of [-1, 1]) {
+                        const foot = leg * (11 + stride * 13);
+                        line([[leg * 10, -38], [foot, -7], [foot + 11, -7]], ink, 15);
+                    }
+                    path([[-26, -60], [18, -62], [26, -22], [-31, -22]], age ? '#534254' : '#a95933', ink, 5);
+                    rect(-24, -36, 45, 8, team);
+                    path([[-25, -79], [-43, -90], [-35, -64], [-21, -53], [-9, -42], [23, -42], [33, -63], [26, -84], [4, -95]], team, ink, 5);
+                    path([[-16, -54], [27, -62], [20, -49], [2, -45]], ink);
+                    path([[11, -49], [19, -67], [22, -50]], c);
+                    ellipse(15, -72, 7, 6, c); rect(16, -75, 5, 7, ink);
+                    line([[1, -83], [21, -76]], ink, 5);
+                    if (age === 0) path([[-28, -80], [-34, -99], [-19, -94], [-22, -111], [8, -101], [3, -112], [25, -90]], '#63313a', ink, 4);
+                    if (age === 1) {
+                        path([[-32, -75], [-28, -95], [-6, -106], [22, -98], [33, -83]], stone, ink, 5);
+                        path([[-24, -87], [-41, -96], [-44, -118], [-33, -104], [-16, -99]], c, ink, 4);
+                    }
+                    if (age === 2) {
+                        block(-32, -104, 64, 26, stone); rect(-19, -82, 53, 19, ink); rect(2, -78, 29, 6, c);
+                        rect(-21, -127, 4, 26, ink); ellipse(-19, -127, 6, 6, team);
+                    }
+                    const swing = Math.sin(Math.min(1, Math.max(0, phase - 2.66) * 1.45) * Math.PI);
+                    transformed(24, -37, .29 + .17 * stride + swing * (1.1 + bass * .3), 1, () => {
+                        rect(-4, -57, 9, 78, ink);
+                        if (!age) path([[-5, -29], [-16, -77], [2, -85], [16, -79], [7, -29]], '#884a34', ink, 5);
+                        if (age === 1) {
+                            path([[-8, -19], [-8, -81], [0, -99], [9, -81], [9, -19]], c, ink, 4); rect(-18, -24, 36, 8, a);
+                        }
+                        if (age === 2) { block(-14, -75, 31, 61, '#58485c'); rect(-9, -70, 20, 7, team); }
+                        ellipse(0, 0, 12, 11, team, ink, 4);
+                    });
+                });
+            }
+            const power = Math.max(bass, Math.max(0, 1 - shot * 5)), blast = .21 + power * .92;
+            transformed(clash, 585, 0, blast, () => {
+                g.globalCompositeOperation = 'lighter'; glow(0, 0, 143, '#ff5219', .96);
+                for (let i = 0; i < 27; i++) {
+                    const p = (noise(i) + t * 1.64) % 1, x = (noise(i + 81) - .5) * 312, y = -76 - noise(i + 3) * 209;
+                    line([[x * p, y * p + 106 * p * p], [x * (p + .07), y * (p + .07) + 106 * p * p]], rgba(c, 1 - p), 3 + air * 4);
+                }
+                star(0, -12, 68, '#ff622d', t * 2, 9); star(0, -12, 47, c, -t, 7);
+            });
+            for (let i = 0; i < 69; i++) {
+                const p = (t * .21 + noise(i)) % 1, x = 392 + 1105 * noise(i + 12) + p * 81;
+                rect(x, 905 - p * 357, 3, 5 + air * 6, rgba(a, 1 - p));
+            }
         },
         villain() {
             const ink = '#0d0a17', green = '#29966e', pine = '#114c47', mint = '#7be5aa';
