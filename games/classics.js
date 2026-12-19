@@ -8,7 +8,11 @@ const NET_CLASSICS = {
     kartz: { title: 'kartz 98', icon: 'style', start: 'startKartz', loading: 'dealing the cards...' },
     tavla: { title: 'tavla 98', icon: 'casino', start: 'startTavla', loading: 'setting up the board...' },
     lavatide: { title: 'lava & tide 98', icon: 'castle', start: 'startLavaTide', loading: 'lighting the temple...' },
-    popz: { title: 'popz 98', icon: 'celebration', start: 'startPopz', loading: 'inflating the bubbles...' }
+    popz: { title: 'popz 98', icon: 'celebration', start: 'startPopz', loading: 'inflating the bubbles...' },
+    hearts: { title: 'hearts 98', icon: 'favorite', start: 'startHearts', loading: 'passing the queen...' },
+    bombz: { title: 'bombz 98', icon: 'power_settings_new', start: 'startBombz', loading: 'lighting the fuses...' },
+    lobz: { title: 'lobz 98', icon: 'public', start: 'startLobz', loading: 'piling up the hills...' },
+    bowman: { title: 'bowman 98', icon: 'emoji_events', start: 'startBowman', loading: 'checking the wind...' }
 };
 function openNetClassic(id) {
     const g = NET_CLASSICS[id];
@@ -25,6 +29,12 @@ const FRAMED_CLASSICS = {
     learntoglide: { key: 'learntoglide', title: 'learn to glide 98', icon: 'rocket_launch', src: 'games/learn-to-glide/', loading: 'waxing the ramp...' },
     blockroll: { key: 'blockroll', title: 'block roll 98', icon: 'flag', src: 'games/block-roll/', loading: 'stacking the tiles...' },
     deepdrill: { key: 'deepdrill', title: 'deep drill 98', icon: 'storage', src: 'games/deep-drill/', loading: 'fuelling the drill...' },
+    freecell: { key: 'freecell', title: 'freecell 98', icon: 'style', src: 'games/freecell/', loading: 'dealing face up...' },
+    spider: { key: 'spider', title: 'spider solitaire 98', icon: 'bug_report', src: 'games/spider/', loading: 'shuffling both decks...' },
+    skifree: { key: 'skifree', title: 'skifree 98', icon: 'ac_unit', src: 'games/skifree/', loading: 'waking the yeti...' },
+    jezzball: { key: 'jezzball', title: 'jezzball 98', icon: 'bolt', src: 'games/jezzball/', loading: 'splitting the room...' },
+    linesled: { key: 'linesled', title: 'line sled 98', icon: 'brush', src: 'games/line-sled/', loading: 'sharpening the pencil...' },
+    chainz: { key: 'chainz', title: 'chainz 98', icon: 'palette', src: 'games/chainz/', loading: 'counting my marbles...' },
     bridge3d: { key: 'bridge3d', title: 'bridge3d', icon: 'explore', src: 'bridge3d/', width: 1280, loading: 'stepping onto the bridge...' }
 };
 function bridge3dQuery(opts) {

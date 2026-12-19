@@ -192,6 +192,27 @@ jobs:
             - name: Check battleship
               run: node .github/scripts/check-battleship.mjs
 
+            - name: Check freecell
+              run: node .github/scripts/check-freecell.mjs
+            - name: Check spider solitaire
+              run: node .github/scripts/check-spider.mjs
+            - name: Check hearts
+              run: node .github/scripts/check-hearts.mjs
+            - name: Check skifree
+              run: node .github/scripts/check-skifree.mjs
+            - name: Check jezzball
+              run: node .github/scripts/check-jezzball.mjs
+            - name: Check bombz
+              run: node .github/scripts/check-bombz.mjs
+            - name: Check lobz
+              run: node .github/scripts/check-lobz.mjs
+            - name: Check bowman
+              run: node .github/scripts/check-bowman.mjs
+            - name: Check line sled
+              run: node .github/scripts/check-linesled.mjs
+            - name: Check chainz
+              run: node .github/scripts/check-chainz.mjs
+
             - name: Check the trophy room and the manifest
               run: node .github/scripts/check-trophies.mjs
 
@@ -487,6 +508,39 @@ jobs:
             - name: Dig in deep drill
               if: matrix.group == 'desktop'
               run: node .github/scripts/browser-deepdrill.mjs
+
+            # Ten more classics (placeholders until each game lands): the two lighter
+            # lanes take them, arena first since it had the fewest steps.
+            - name: Open freecell
+              if: matrix.group == 'arena'
+              run: node .github/scripts/browser-freecell.mjs
+            - name: Open spider solitaire
+              if: matrix.group == 'arena'
+              run: node .github/scripts/browser-spider.mjs
+            - name: Open hearts
+              if: matrix.group == 'arena'
+              run: node .github/scripts/browser-hearts.mjs
+            - name: Open skifree
+              if: matrix.group == 'arena'
+              run: node .github/scripts/browser-skifree.mjs
+            - name: Open jezzball
+              if: matrix.group == 'worlds'
+              run: node .github/scripts/browser-jezzball.mjs
+            - name: Open bombz
+              if: matrix.group == 'arena'
+              run: node .github/scripts/browser-bombz.mjs
+            - name: Open lobz
+              if: matrix.group == 'worlds'
+              run: node .github/scripts/browser-lobz.mjs
+            - name: Open bowman
+              if: matrix.group == 'worlds'
+              run: node .github/scripts/browser-bowman.mjs
+            - name: Open line sled
+              if: matrix.group == 'arena'
+              run: node .github/scripts/browser-linesled.mjs
+            - name: Open chainz
+              if: matrix.group == 'worlds'
+              run: node .github/scripts/browser-chainz.mjs
 
             - name: Keep the screenshots
               if: always()

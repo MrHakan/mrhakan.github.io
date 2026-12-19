@@ -1740,6 +1740,47 @@
             scripts: ['games/battleship/battleship-sim.js', 'games/battleship/battleship.js']
         },
         {
+            id: 'hearts',
+            name: 'hearts 98',
+            icon: 'favorite',
+            min: 1, max: 4,
+            blurb: 'the windows 98 card game: pass three, duck the queen of spades, or shoot the moon. four seats, bots fill the empty ones',
+            options: [
+                { key: 'to', label: 'play to', values: [['100', '100 points'], ['50', '50 points']] }
+            ],
+            scripts: ['games/hearts/hearts-sim.js', 'games/hearts/hearts.js']
+        },
+        {
+            id: 'bombz',
+            name: 'bombz 98',
+            icon: 'power_settings_new',
+            min: 1, max: 4,
+            blurb: 'drop bombs in a maze of crates, blow up walls and friends, grab fire and speed. last one standing wins the round',
+            options: [
+                { key: 'rounds', label: 'first to', values: [['3', '3 wins'], ['5', '5 wins']] }
+            ],
+            scripts: ['games/bombz/bombz-sim.js', 'games/bombz/bombz.js']
+        },
+        {
+            id: 'lobz',
+            name: 'lobz 98',
+            icon: 'public',
+            min: 1, max: 4,
+            blurb: 'turn-based artillery on a hill you can blow apart: angle, power, wind, and a few silly shells',
+            options: [
+                { key: 'map', label: 'terrain', values: [['hills', 'rolling hills'], ['islands', 'islands'], ['canyon', 'canyon']] }
+            ],
+            scripts: ['games/lobz/lobz-sim.js', 'games/lobz/lobz.js']
+        },
+        {
+            id: 'bowman',
+            name: 'bowman 98',
+            icon: 'emoji_events',
+            min: 1, max: 2,
+            blurb: 'two archers, two hills, one arrow each turn. pull back, mind the wind, aim for the head',
+            scripts: ['games/bowman/bowman-sim.js', 'games/bowman/bowman.js']
+        },
+        {
             id: 'bridge3d',
             name: 'bridge3d',
             icon: 'explore',

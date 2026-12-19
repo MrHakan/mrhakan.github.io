@@ -1572,3 +1572,43 @@ its game pickers while `NP.inviteLink(code, 'bridge3d')` still produces
 Saves: `bridge3d.input` and `bridge3d.fx` (backed up in My Documents). Tests:
 `browser-bridge3d.mjs` stubs `/bridge3d/` and checks the Games menu popup, the
 `?app=bridge3d&room=CODE` deep link, and the `join/bridge3d/?lobby=` redirect.
+
+## freecell 98
+
+`/?app=freecell` frames `freecell/index.html?embed=1`. The four free cells are still being built.
+
+## spider solitaire 98
+
+`/?app=spider` frames `spider/index.html?embed=1`. Both decks are still being shuffled.
+
+## hearts 98
+
+`/?app=hearts` and `join/hearts/` open the placeholder for a four-seat table, playing to 100 or 50 points.
+
+## skifree 98
+
+`/?app=skifree` frames `skifree/index.html?embed=1`. The slope is still being built.
+
+## jezzball 98
+
+`/?app=jezzball` frames `jezzball/index.html?embed=1`. The walls are still being built.
+
+## bombz 98
+
+`/?app=bombz` and `join/bombz/` open the placeholder for up to four players, first to three or five wins.
+
+## lobz 98
+
+`/?app=lobz` and `join/lobz/` open the artillery placeholder for up to four players on hills, islands or a canyon.
+
+## bowman 98
+
+`/?app=bowman` and `join/bowman/` open the placeholder for a two-archer duel.
+
+## line sled 98
+
+`/?app=linesled` frames `line-sled/index.html?embed=1`. The track editor is still being built.
+
+## chainz 98
+
+`/?app=chainz` frames `chainz/index.html?embed=1`. The marble run is still being built.
