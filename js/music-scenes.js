@@ -1565,26 +1565,210 @@
             line([[770, 602], [1310, 602]], '#adcabf24', 2);
         },
         retro() {
-            gradient(0, 0, 1440, 900, '#402d28', '#171a22');
-            transformed(1010, 395, -0.025, 1, () => {
-                rect(-340, -263, 680, 493, '#6c4d33'); g.strokeStyle = '#c8ab6b'; g.lineWidth = 3; g.strokeRect(-327, -250, 654, 467);
-                rect(-302, -226, 500, 411, '#211b29');
-                for (let i = 0; i < 20; i++) gradient(-299 + i * 25, -222, 25, 398, i % 2 ? '#67372e' : '#3f2730', '#271d29');
-                for (let i = 0; i < 3; i++) {
-                    const x = -230 + i * 160;
-                    path([[x, -213], [x + 4, -213], [-40 + i * 50, 115], [-150 + i * 50, 115]], rgba(c, 0.09 + bass * 0.02));
+            const ink = '#301928', brass = '#e7b476';
+            function box(x, y, w, h, r, fill, stroke, weight = 2) {
+                g.beginPath(); g.roundRect(x, y, w, h, r);
+                if (fill) { g.fillStyle = fill; g.fill(); }
+                if (stroke) { g.lineWidth = weight; g.strokeStyle = stroke; g.stroke(); }
+            }
+            function sheen(x, w, colors) {
+                const metal = g.createLinearGradient(x, 0, x + w, 0);
+                colors.forEach((color, i) => metal.addColorStop(i / (colors.length - 1), color));
+                return metal;
+            }
+            function tube(fill, width) {
+                g.beginPath(); g.moveTo(-245, -213);
+                for (let i = 0; i < 2; i++) {
+                    const s = i ? -1 : 1;
+                    g.quadraticCurveTo(0, -238 * s, 245 * s, -213 * s);
+                    g.quadraticCurveTo(280 * s, -209 * s, 285 * s, -174 * s);
+                    g.quadraticCurveTo(307 * s, 0, 285 * s, 174 * s);
+                    g.quadraticCurveTo(280 * s, 209 * s, 245 * s, 213 * s);
                 }
-                ellipse(-52, 111, 196, 32, '#9e855b66');
-                dancer(-52, 105, 1.3, '#d6d0bb', t * 0.75, false);
-                line([[-30, 91], [-30, -45]], '#171a20', 4); ellipse(-30, -47, 7, 13, '#1d2429');
-                text('LIVE • 1976', -273, -185, 16, c);
-                for (let i = 0; i < 2; i++) { ellipse(267, -116 + i * 98, 30, 30, '#332d26', '#beaa79', 3); line([[267, -136 + i * 98], [279, -116 + i * 98]], '#c6b88e', 4); }
-                for (let i = 0; i < 12; i++) line([[235, 82 + i * 6], [301, 82 + i * 6]], '#3e3429', 2);
-                for (let i = 0; i < 80; i++) line([[-298, -221 + i * 5], [196, -221 + i * 5]], '#0c12231f');
-                rect(-270, 235, 50, 24, '#292627'); rect(212, 235, 50, 24, '#292627');
-                text('COLOR BROADCAST', -52, 168, 13, b, 'Arial', 'center');
+                g.closePath(); g.lineWidth = width; g.strokeStyle = fill; g.stroke();
+            }
+            function room() {
+                gradient(0, 0, 1440, 725, '#3a2325', '#171826');
+                // Block-printed wallpaper, lit through the pleats of a silk shade.
+                for (let j = 0; j < 10; j++) for (let i = 0; i < 19; i++) {
+                    const x = i * 84 + j % 2 * 42, y = j * 78;
+                    ellipse(x, y, 38, 69, '#99563965', '#dc90543a', 3);
+                    ellipse(x, y, 28, 56, '#201925a0'); ellipse(x, y + 11, 18, 38, '#db843630');
+                }
+                gradient(0, 658, 1440, 51, '#59312a', '#1f1320');
+                gradient(0, 709, 1440, 191, '#693526', '#170e1b');
+                glow(484, 270, 499, '#ff8825', .62);
+                path([[404, 312], [559, 312], [782, 712], [184, 712]], '#ffae3833');
+                ellipse(483, 740, 94, 15, '#110d16'); ellipse(483, 734, 70, 9, '#bd7139');
+                rect(475, 264, 16, 471, sheen(475, 16, [ink, a, '#311820', '#0a1017']));
+                for (let i = 0; i < 4; i++) ellipse(483, 364 + i * 31, 25 - i * 4, 19, '#522923', '#e18640');
+                for (let i = -12; i < 12; i++) {
+                    const v = i * 7;
+                    path([[483 + v, 131], [491 + v, 131], [496 + v * 1.7, 315], [483 + v * 1.7, 315]], i % 2 ? '#ffac47' : '#d37027');
+                }
+                glow(483, 248, 217, '#ffea8b', .94); ellipse(483, 315, 142, 9, c, a, 4);
+                line([[405, 320], [405, 406]], brass, 2); ellipse(405, 409, 6, 9, a);
+                for (let i = 0; i < 10; i++) {
+                    ellipse(982, 838, 629 - 54 * i, 98 - 8 * i, ['#b84d29', '#d89a4a', '#522531', '#20605b'][i % 4]);
+                }
+                for (let i = 0; i < 3000; i++) {
+                    const x = noise(i) * 1440, y = noise(i + 48) * 160 + 740;
+                    line([[x, y], [x + 5, y - 5]], i % 2 ? '#1c0f1a44' : '#ffe29f34', 2);
+                }
+                ellipse(1019, 770, 428, 58, '#110b19b0');
+                for (const s of [-1, 1]) {
+                    const x = 995 + s * 268;
+                    path([[x - 24, 684], [x + 24, 684], [x + s * 54 + 10, 821], [x + s * 54 - 10, 821]], '#220f16', '#6d3924', 4);
+                    rect(x + s * 53 - 12, 807, 24, 18, brass);
+                    const rod = [[1000, 146], [1000 + s * 255, -10]];
+                    line(rod, '#160f1c', 10); line(rod, '#dfab74', 3);
+                }
+                ellipse(1000, 148, 90, 30, '#211720', '#c4874d', 4);
+                // Walnut veneer, brass inlay and the recessed tuning panel.
+                box(597, 151, 805, 572, 35, '#24131b');
+                box(590, 140, 804, 565, 28, sheen(590, 804, ['#b65e2e', '#66321e', '#93492b', '#4b281c']), '#e39a58', 4);
+                for (let j = 0; j < 870; j++) {
+                    const x = 604 + noise(j) * 771, y = 155 + noise(j + 71) * 539;
+                    line([[x, y], [x + 3 * Math.sin(j), Math.min(697, y + 49)], [x, Math.min(697, y + 164)]], j % 2 ? '#2a141338' : '#ffad5824', 1 + noise(j + 12) * 3);
+                }
+                box(615, 166, 751, 508, 23, '#130f1a', brass, 4);
+                box(623, 174, 628, 492, 48, sheen(623, 628, ['#96654e', '#47313a', '#c29567', '#36252a']));
+                transformed(937, 420, 0, 1, () => { tube('#271621', 29); tube('#bb946c', 12); tube('#141624', 7); });
+                box(1259, 177, 96, 487, 10, '#392425', '#975e42', 2);
+                for (const y of [245, 362]) transformed(1307, y, 0, 1, () => {
+                    ellipse(0, 5, 44, 45, '#160f14');
+                    for (let j = 0; j < 24; j++) transformed(0, 0, j * TAU / 24, 1, () => rect(-1, -43, 2, j % 3 ? 4 : 8, c));
+                    ellipse(0, 0, 33, 33, sheen(-33, 66, [brass, c, '#91634b', '#34242a', brass]));
+                    ellipse(0, 0, 26, 26, '#271e24', '#17121c');
+                    g.rotate(y === 245 ? .83 : -.72);
+                    box(-6, -24, 12, 48, 4, '#875c41', '#c09569'); rect(-2, -28, 4, 17, c);
+                });
+                for (let j = 0; j < 3; j++) rect(1271 + 26 * j, 427, 21, 20, j ? brass : '#b83722');
+                for (let i = 0; i < 22; i++) {
+                    rect(1271, 468 + i * 8, 72, 5, '#110d17'); rect(1271, 473 + i * 8, 72, 1, '#ce8859');
+                }
+                text('COLOR BROADCAST', 937, 695, 15, c, 'Arial', 'center');
+                const shade = g.createRadialGradient(925, 368, 240, 925, 368, 690);
+                shade.addColorStop(0, '#130d1900'); shade.addColorStop(1, '#100b1bd9'); rect(0, 0, 1440, 900, shade);
+                g.save(); g.globalCompositeOperation = 'lighter';
+                glow(490, 273, 188, a, .47); glow(493, 312, 91, c, .4); g.restore();
+                // A rubber plant in silhouette, just in front of the lamp.
+                for (let i = 0; i < 14; i++) transformed(199 + i * 11, 940, -.66 + i * .111, .61 + noise(i) * .46, () => {
+                    const h = 149 + noise(i + 60) * 327;
+                    line([[0, 0], [0, -h]], '#0d1019', 6);
+                    g.beginPath(); g.moveTo(0, -h + 120); g.quadraticCurveTo(-110, -h, 0, -h - 109);
+                    g.quadraticCurveTo(76, -h, 0, -h + 120); g.fillStyle = '#10141b'; g.fill();
+                    line([[0, -h + 120], [-7, -h]], '#46312c', 3);
+                });
+            }
+            const cabinet = layer('retro-room', 1440, 900, room);
+            if (cabinet) g.drawImage(cabinet, 0, 0); else room();
+            g.save(); g.globalCompositeOperation = 'lighter';
+            glow(931, 409, 447, b, .12 + bass * .16);
+            transformed(939, 825, 0, 1, () => { g.scale(1, .25); glow(0, 0, 343, b, .22 + bass * .21); });
+            for (let i = 0; i < 42; i++) ellipse(349 + noise(i) * 246 + Math.sin(i + t) * 29, (noise(i + 9) * 705 + t * 19) % 705, 2, 2, rgba(a, .29 + air * .41));
+            g.restore();
+            g.translate(937, 420); tube('#91dbca', 3); g.clip();
+            function studio() {
+                for (let j = -8; j < 8; j++) rect(j * 38, -230, 39, 312, sheen(j * 38, 38, ['#4a1826', '#ab3827', '#e46c32', '#842225', '#431327']));
+                gradient(-300, -230, 600, 310, '#31081b77', '#49162905');
+                glow(0, -64, 233, a, .69);
+                for (const r of [223, 202, 183]) {
+                    ellipse(0, 26, r, r, null, '#3b1f28', 20);
+                    ellipse(0, 26, r, r, null, r === 202 ? b : a, 11);
+                    ellipse(0, 26, r - 3, r - 3, null, c, 3);
+                }
+                gradient(-300, 72, 600, 160, '#0e424a', '#18162e');
+                for (let i = -8; i <= 8; i++) line([[i * 39, 72], [i * 113, 230]], '#51f1cc69', 2);
+                for (let i = 0; i < 4; i++) ellipse(0, 101, 378 - i * 43, 61 - i * 8, '#194247', i % 2 ? c : b, 5);
+                for (let j = 0; j < 35; j++) {
+                    const p = Math.PI * (j / 34 + 1), x = Math.cos(p) * 222, y = 26 + Math.sin(p) * 222;
+                    glow(x, y, 20, a, .85); ellipse(x, y, 5, 5, '#fffee1');
+                }
+            }
+            const set = layer('retro-studio', 600, 460, () => transformed(300, 230, 0, 1, studio));
+            if (set) g.drawImage(set, -300, -230); else studio();
+            for (const s of [-1, 1]) {
+                const x = s * (125 + 86 * Math.sin(t * 1.7)), lamp = s * 253;
+                path([[lamp, -211], [lamp + 17, -211], [x + 84, 98], [x - 84, 98]], rgba(c, .16 + bass * .23));
+                ellipse(x, 98, 84, 16, rgba(c, .36)); glow(lamp, -183, 86, c, .74);
+                star(s * 197, -73, 9 + 23 * air, '#ffffea', t, 4);
+            }
+            // Our house tenor: corkscrew curls, a waxed moustache and a huge mint dinner jacket.
+            const sway = Math.sin(t * 2.4), note = .5 + .5 * Math.sin(t * 12);
+            g.lineJoin = 'round'; g.lineCap = 'round';
+            transformed(18 * sway, 7 - 11 * bass, sway * .066, 1, () => {
+                const skin = '#ffb06e', shadow = '#c85c42';
+                for (const s of [-1, 1]) transformed(s * 80, 38, s * (.32 + .33 * Math.sin(t * 3 + s) - bass * .58), 1, () => {
+                    g.scale(s, 1);
+                    path([[-22, -9], [45, 25], [82, -36], [121, -15], [86, 86], [54, 94], [-23, 57]], '#308e87', ink, 6);
+                    path([[0, -6], [54, 36], [84, -39], [109, -22], [65, 71]], b);
+                    path([[74, -30], [87, -53], [134, -30], [120, -6]], c, ink, 4);
+                    transformed(112, -53, .31, 1, () => {
+                        ellipse(0, -6, 22, 26, skin, ink, 4);
+                        for (let j = 0; j < 4; j++) {
+                            const finger = [[-16 + j * 11, -13], [-24 + j * 17, -42 - 12 * Math.sin(j)]];
+                            line(finger, ink, 15); line(finger, skin, 10);
+                        }
+                        line([[-13, -7], [-31, -17]], ink, 16); line([[-13, -7], [-31, -17]], skin, 11);
+                    });
+                });
+                path([[-108, 187], [-101, 39], [-91, 18], [-31, -6], [31, -6], [91, 18], [101, 39], [108, 187]], b, ink, 6);
+                path([[-61, 6], [0, 133], [61, 6]], c, ink, 4);
+                for (const s of [-1, 1]) {
+                    path([[s * 43, 1], [s * 82, 21], [s * 54, 39], [s * 78, 51], [0, 135]], '#27736d', ink, 3);
+                    path([[0, 25], [s * 34, 9], [s * 29, 45]], '#ad2436', ink, 4);
+                }
+                ellipse(0, 27, 11, 12, '#ef4543', ink, 3);
+                transformed(0, -65, -.15 * sway - .1 * air, 1, () => {
+                    for (let i = 0; i < 12; i++) {
+                        const p = 2.91 + i * .33;
+                        ellipse(65 * Math.cos(p), -19 + 56 * Math.sin(p), 27, 26, '#522332', ink, 4);
+                    }
+                    for (const s of [-1, 1]) ellipse(s * 60, 3, 19, 21, shadow, ink, 5);
+                    ellipse(0, 1, 63, 75, skin, ink, 5);
+                    ellipse(-2, -63, 40, 19, ink); ellipse(25, -53, 24, 21, ink);
+                    for (const s of [-1, 1]) {
+                        ellipse(s * 42, 9, 13, 9, '#f27c59');
+                        line([[s * 13, -12], [s * 24, -18], [s * 36, -12]], ink, 5);
+                        line([[s * 17, -28 - air * 9], [s * 28, -33 - air * 9], [s * 39, -30 - air * 9]], ink, 7);
+                    }
+                    const open = 13 + 8 * note + air * 7;
+                    ellipse(0, 32, 31 - note * 7, open, ink); ellipse(0, 32 + open * .61, 14, open * .28, '#fa6563');
+                    ellipse(0, 23, 23, 6, c);
+                    for (const s of [-1, 1]) {
+                        g.beginPath(); g.moveTo(0, 6); g.bezierCurveTo(s * 20, -4, s * 33, 24, s * 51, 8);
+                        g.quadraticCurveTo(s * 32, 38, 0, 17); g.fillStyle = ink; g.fill();
+                    }
+                    ellipse(0, 2, 16, 12, '#ea744b', ink, 3); ellipse(-5, -3, 6, 3, c);
+                });
             });
-            text('ЭДУАРД ХИЛЬ', 1000, 742, 24, rgba(c, 0.6), 'Georgia', 'center');
+            transformed(-87, 45, -.13, 1, () => {
+                rect(-6, 0, 12, 150, ink); box(-23, -33, 46, 68, 19, sheen(-23, 46, ['#4a5861', c, '#765e46', brass]), ink, 5);
+                for (let j = -3; j < 4; j++) rect(-14, j * 7, 28, 4, ink);
+            });
+            // A loss of vertical hold rolls a test strip through the quieter breaks.
+            for (const start of [24.85, 60.85, 95.8, 143.55]) {
+                const p = (at - start) / 1.05;
+                if (p < 0 || p > 1) continue;
+                const y = -423 + p * 650;
+                [c, a, b, '#56b659', '#ca507b', '#d33d25', '#3647a2', ink].forEach((color, i) => {
+                    rect(-300 + 75 * i, y, 75, 177, color); rect(-300 + 75 * i, y + 177, 75, 17, i % 2 ? c : ink);
+                });
+            }
+            box(-247, -190, 140, 31, 15, '#331824d9'); ellipse(-229, -175, 6, 6, '#ff6046');
+            text('LIVE • 1976', -215, -169, 17, c, 'Arial');
+            box(-227, 113, 454, 76, 36, '#132732f5', a, 4);
+            text('TROLOLO (VOCALISE)', 0, 149, 30, c, 'Georgia', 'center');
+            text('ЭДУАРД ХИЛЬ', 0, 175, 19, b, 'Georgia', 'center');
+            for (let i = -45; i <= 45; i++) rect(-300, i * 5, 600, 1.5, '#13152a34');
+            const roll = (t * 93) % 520 - 295;
+            gradient(-300, roll, 600, 59, '#ffffff00', '#edfff817');
+            const edge = g.createRadialGradient(0, -7, 124, 0, 0, 344);
+            edge.addColorStop(0, '#f8fff500'); edge.addColorStop(.7, '#0c23352b'); edge.addColorStop(1, '#011427ca');
+            rect(-300, -230, 600, 460, edge);
+            path([[-290, -207], [-90, -226], [-273, 90]], '#fff7de1a');
+            line([[-274, -128], [-268, -178], [-247, -195], [-182, -201]], '#fffce559', 6);
         },
         karaoke() {
             gradient(0, 0, 1440, 900, '#25101e', '#0b1420');
