@@ -745,7 +745,7 @@
             "backgroundColor": "#08131f",
             "fontStyle": "Arial, Helvetica, sans-serif"
         },
-        "effect": "aperture_radio",
+        "effect": "rift_radio",
         "bg": "A late-night radio in a white test bay: paired teal and pink rift doors, cool laboratory haze and a clean test-chamber grid.",
         "stage": {
             "label": "RIFT FM / TEST BAY 00",
