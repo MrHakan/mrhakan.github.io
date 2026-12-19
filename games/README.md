@@ -2012,7 +2012,45 @@ out). `ARROWZ_PREVIEW=1 node .github/scripts/browser-arrowz.mjs` makes
 
 ## line sled 98
 
-`/?app=linesled` frames `line-sled/index.html?embed=1`. The track editor is still being built.
+`/?app=linesled` frames `line-sled/index.html?embed=1`, a Line Rider homage:
+draw a track, press play, and a sledder rides it with verlet physics (ten
+points and their sticks for the sled and rider, a scarf for show). He lets go
+when a bind stretches too far, and the sled snaps when a bar stays bent or
+folds over, as in the original. Lines are normal (blue), accelerate (red,
+pushes the way it was drawn) or scenery (green, nothing hits it), and every
+line collides from both sides.
+
+- The whole game is one page with its CSS and two inline scripts, so the
+  sw.js precache of `/games/line-sled/` covers everything.
+  `<script id="linesled-sim">` (`LineSledSim`) has no DOM: a fixed 40 Hz
+  step, six solver passes, a 64-unit line grid, swept collisions so a fast
+  point cannot skip a line, the track format, named save slots, the undo
+  history and three demo tracks (first run, the lid, bad idea). It only uses
+  `+ - * /` and `sqrt`, so a track rides the same in every browser and in
+  node. The second script is the editor, the camera and the canvas;
+  `LS_ENGINE` is the test hook.
+- Tools: pencil (q), straight line (w, snaps to line ends unless alt is
+  held), eraser (e), pan (r, or right-drag), zoom (t, wheel, + and -).
+  1/2/3 pick the line type. Space plays and pauses, y plays from the top, u
+  stops and rewinds, i plants a flag that play starts from. Ctrl+z/ctrl+shift+z
+  undo and redo, with one drag counting as one step. On a phone, two fingers
+  pan and pinch. It pauses on `{type:'game-pause'}` and when the tab hides.
+- `linesled_ride` unlocks after 15 seconds still on the sled, with at least 5
+  of them on the snow (falling forever does not count).
+- Saves: `mrhakan98-linesled-save` (the track being drawn and its flag),
+  `-tracks` (up to 20 named slots), `-prefs` (tool, line type, how-to seen),
+  `-stats` (rides, crashes, best clean time). A track exports as a
+  compact JSON string (`{"v":1,"name":..,"l":[type,x1,y1,x2,y2,...]}`,
+  coordinates to one decimal), and the same string imports it back.
+- `check-linesled.mjs` runs the sim in a vm. It checks ride hashes after 400
+  steps on each demo, that first run and the lid qualify and bad idea crashes
+  and breaks, collisions from above and below, no tunnelling at 300 units a
+  step, walls, red lines both ways, the track format, slots and undo.
+  `browser-linesled.mjs` opens it from the start menu, draws with real mouse
+  drags, rides, pauses from the desktop, saves, loads, exports and imports,
+  earns the trophy on a demo, checks the browser's ride hash matches node's,
+  and draws with a real finger on a 390px phone. If you retune the physics or a
+  demo, the stored hashes in the check move on purpose: update them there.
 
 ## chainz 98
 
