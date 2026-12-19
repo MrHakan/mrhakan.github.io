@@ -392,6 +392,9 @@ try {
 } catch (e) {
     failures++;
     console.log('  FAIL  the test itself fell over: ' + (e && e.stack || e));
+    // what every open page looked like when it fell over, for the CI artifact
+    let n = 0;
+    for (const c of browser.contexts()) for (const pg of c.pages()) await pg.screenshot({ path: SHOTS + '/hz-fell-over-' + (n++) + '.png' }).catch(() => { });
 }
 await browser.close();
 server.close();
