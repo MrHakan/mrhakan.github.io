@@ -3334,7 +3334,8 @@
             g.restore();
         },
         winter() {
-            const night = '#091927', ice = '#a4cdd7', fire = '#ff6d31';
+            // POSTAL 2: Paradise Lost. Eleven years after the bomb, Paradise is a nuclear winter.
+            const night = '#091927', ice = '#a4cdd7', fire = '#ff6d31', rad = '#8cff4a';
             const haze = (x, y, w, h, color, power) => transformed(x, y, 0, 1, () => {
                 g.scale(1, h / w); glow(0, 0, w, color, power);
             });
@@ -3359,44 +3360,47 @@
                     }
                 });
             }
+            // Paradise's water tower, still standing after the blast, with a bite out of the tank.
             function tower() {
                 const iron = '#162735';
                 for (let j = 0; j < 3; j++) {
                     const w = 49 + j * 9, y = 282 + j * 74;
                     for (const s of [-1,1]) {
                         line([[s*w,y],[-s*(w+9),y+74]], iron, 3);
-                        line([[s*w,y],[s*(w+9),y+74]], iron, 8);
+                        line([[s*w,y],[s*(w+9),y+74 + (s > 0 && j === 1 ? 14 : 0)]], iron, 8);
                     }
                     rect(-w, y, w*2, 5, iron);
                 }
                 rect(-6, 293, 12, 213, iron);
                 path([[-78,201],[78,201],[75,274],[31,310],[-32,310],[-75,274]], iron);
-                gradient(-74, 198, 149, 71, '#314359', '#10202e', true);
+                gradient(-74, 198, 149, 71, '#3a4c5c', '#10202e', true);
                 for (let j = -3; j < 4; j++) rect(j * 21, 206, 2, 60, '#65829944');
-                path([[-89,204],[0,157],[89,204]], iron); line([[-85,200],[0,157],[83,199]], ice, 5);
+                g.font = '900 21px Impact, Arial'; g.fillStyle = '#c9d6d8'; g.textAlign = 'center'; g.fillText('PARADISE', -8, 246, 120);
+                // Blast hole: torn steel petals around a black wound.
+                path([[22,204],[44,214],[40,228],[66,236],[52,252],[70,266],[34,262],[20,248],[8,232],[18,222]], '#04090f');
+                for (const [x0, y0, x1, y1] of [[44,214,58,200],[66,236,86,230],[70,266,88,276],[20,248,4,262]]) line([[x0,y0],[x1,y1]], '#7d8d96', 3);
+                path([[-89,204],[0,157],[60,186],[48,196],[89,204]], iron); line([[-85,200],[0,157],[52,184]], ice, 5);
                 rect(-3, 130, 6, 34, iron); rect(-91, 269, 182, 7, iron);
-                rect(-91, 265, 182, 4, ice); rect(-90, 247, 180, 3, iron);
+                rect(-91, 265, 120, 4, ice); rect(-90, 247, 180, 3, iron);
                 for (let j = -6; j <= 6; j++) rect(j * 15, 247, 2, 21, iron);
                 for (const x of [83,94]) rect(x, 271, 3, 212, iron);
                 for (let j = 0; j < 19; j++) rect(83, 277 + 11*j, 12, 2, iron);
-                line([[73,278],[33,311],[9,311]], '#fb9a62', 2);
             }
-            function trailer() {
+            function trailer(lit) {
                 for (const x of [65,108]) ellipse(x, -13, 19, 19, night, '#536878', 5);
                 rect(0, -122, 254, 98, '#304451');
-                gradient(3, -135, 248, 105, '#70909e', '#203042');
+                gradient(3, -135, 248, 105, '#8a9aa0', '#26333d');
                 for (let j = 0; j < 15; j++) rect(3, -130 + j * 7, 248, 2, '#12233266');
-                rect(0, -73, 254, 9, '#813f3d'); rect(0, -64, 254, 2, b);
-                rect(178,-125,47,100,night); rect(182,-122,39,94,'#446071');
+                rect(0, -73, 254, 9, '#7a3a34'); rect(0, -64, 254, 2, '#c9b78a');
+                rect(178,-125,47,100,night); rect(182,-122,39,94,'#4a5a62');
                 rect(215,-69,5,5,ice); rect(168,-26,65,9,ice); rect(164,-17,75,9,night);
                 for (const x of [19,99,188]) {
                     const w = x === 188 ? 27 : 61;
-                    rect(x-4,-115,w+8,44,night); gradient(x,-111,w,36,'#e0804b', x === 99 ? '#ffdc8b' : '#64545a');
+                    rect(x-4,-115,w+8,44,night); gradient(x,-111,w,36,'#e0804b', lit && x === 99 ? '#ffdc8b' : '#64545a');
                     rect(x+w*.5,-111,4,36,night); rect(x,-98,w,3,night);
-                    glow(x+w*.5,-92,66,c,x === 99 ? .39 : .11);
+                    if (lit) glow(x+w*.5,-92,66,'#ffc27a',x === 99 ? .45 : .12);
                 }
                 rect(54,-158,31,23,night); rect(62,-179,6,27,night); rect(39,-176,52,3,night);
-                ellipse(180,-137,33,16,'#233246');
                 rect(-5,-142,264,10,night); rect(-6,-150,266,13,ice);
                 for (let i = 0; i < 13; i++) ellipse(5 + 20*i,-148,18,4 + noise(i) * 9,ice);
                 for (let i = 0; i < 28; i++) {
@@ -3404,14 +3408,85 @@
                     path([[x,-141],[x+5,-141],[x+1,-132+noise(i)*19]], '#9ebccc');
                 }
             }
+            // The Postal Dude: shaved head, black shades, goatee, long brown leather trench coat.
+            function dude() {
+                const coat = '#5b3a20', lit = '#a26a3a', dark = '#2b1a0e', skin = '#d8a684';
+                ellipse(10, 4, 92, 12, '#06101c99');
+                // Boots and jeans under the hem.
+                for (const s of [-1, 1]) {
+                    rect(s * 18 - 14, -84, 28, 74, '#262b33'); rect(s * 18 - 14 + (s > 0 ? 20 : 0), -84, 6, 70, '#3a414b');
+                    path([[s * 18 - 17, -16], [s * 18 + 17 + s * 10, -16], [s * 18 + 19 + s * 12, 2], [s * 18 - 19, 2]], '#111317');
+                }
+                // The coat: flared tails, open front, black tee showing.
+                path([[-58, -296], [58, -296], [66, -200], [82, -74], [34, -64], [0, -120], [-34, -64], [-82, -74], [-66, -200]], coat, dark, 3);
+                path([[-20, -296], [20, -296], [16, -140], [-16, -140]], '#17181b');
+                path([[-22, -298], [-8, -298], [-4, -200], [-26, -130], [-40, -70], [-32, -64], [-12, -130]], dark);
+                path([[22, -298], [8, -298], [4, -200], [26, -130], [40, -70], [32, -64], [12, -130]], '#4a2e18');
+                line([[66, -200], [82, -74]], lit, 4); line([[-66, -200], [-82, -74]], '#7a4c2a', 2);
+                rect(-60, -196, 120, 9, dark); rect(-7, -198, 14, 13, '#8d7a55');
+                // Collar turned up against the cold, wide lapels.
+                path([[-56, -298], [-26, -318], [-10, -280], [-30, -236]], '#6b4527', dark, 2);
+                path([[56, -298], [26, -318], [10, -280], [30, -236]], '#7d522d', dark, 2);
+                // Arms: left hangs, right holds the red gas can.
+                path([[-58, -294], [-80, -278], [-88, -150], [-64, -146], [-58, -250]], '#4d311b', dark, 2);
+                line([[-80, -278], [-88, -150]], '#6b4527', 2);
+                rect(-90, -158, 28, 9, dark); ellipse(-76, -138, 11, 13, '#b98a6c');
+                path([[58, -294], [80, -278], [90, -160], [66, -156], [58, -250]], '#6a4426', dark, 2);
+                line([[80, -278], [90, -160]], lit, 4);
+                rect(64, -166, 28, 9, dark); ellipse(78, -148, 11, 12, skin);
+                transformed(84, -108, .04, 1, () => {
+                    path([[-24, -30], [26, -30], [28, 50], [-26, 50]], '#c0281c', '#3b0906', 3);
+                    path([[-24, -30], [-8, -46], [14, -46], [26, -30]], '#a51f16', '#3b0906', 2);
+                    rect(-10, -52, 12, 8, '#d9b54a'); rect(-14, -42, 22, 6, '#222');
+                    for (const y of [-6, 22]) line([[-22, y], [24, y]], '#8a1a12', 3);
+                    line([[-22, -26], [-22, 44]], '#ff7a5c', 2);
+                    text('GAS', 2, 15, 13, '#ffe7c2', 'Arial', 'center');
+                });
+                // Neck, shaved head, ears, goatee and black shades.
+                rect(-11, -318, 22, 22, '#c48f6d');
+                ellipse(-29, -338, 6, 10, '#c48f6d'); ellipse(29, -338, 6, 10, '#c48f6d');
+                ellipse(0, -342, 28, 35, skin);
+                g.beginPath(); g.ellipse(0, -342, 28, 35, 0, -Math.PI * .9, -Math.PI * .1); g.strokeStyle = '#a9785c'; g.lineWidth = 3; g.stroke();
+                ellipse(8, -364, 11, 7, '#f6d2b4');
+                ellipse(-14, -330, 10, 16, '#c08b6c55');
+                path([[-28, -350], [28, -350], [26, -336], [5, -334], [0, -341], [-5, -334], [-26, -336]], '#07080a');
+                line([[-22, -346], [-8, -346]], '#5c6a78', 2); line([[8, -346], [20, -346]], '#5c6a78', 2);
+                line([[-26, -350], [-30, -344]], '#07080a', 3); line([[26, -350], [30, -344]], '#07080a', 3);
+                path([[-5, -332], [5, -332], [2, -322], [-2, -322]], '#c08b6c');
+                path([[-12, -318], [12, -318], [9, -306], [0, -298], [-9, -306]], '#3a2414');
+                line([[-11, -320], [11, -320]], '#3a2414', 4); line([[-5, -315], [5, -315]], '#7a3e30', 2.5);
+                // Snow on the shoulders and head.
+                for (const s of [-1, 1]) ellipse(s * 44, -297, 18, 4, '#e2f4f7');
+                ellipse(-4, -376, 12, 3, '#e2f4f7');
+            }
+            // Champ: brown mutt, darker saddle, red collar, nose to the snow, tail up.
+            function champ() {
+                const fur = '#9b6a3b', saddle = '#4a2e18';
+                ellipse(0, 4, 64, 9, '#06101c99');
+                for (const [x, d] of [[-34, 0], [-22, 4], [26, 2], [38, -2]]) {
+                    path([[x - 6, -42], [x + 6, -42], [x + 5 + d, -2], [x - 5 + d, -2]], x < 0 ? fur : '#7c522c');
+                    ellipse(x + d, -2, 7, 4, '#2a1a0e');
+                }
+                path([[46, -58], [58, -84], [66, -96], [62, -76], [52, -50]], fur, saddle, 2);
+                ellipse(4, -52, 48, 19, fur);
+                path([[-30, -66], [34, -70], [44, -56], [-24, -58]], saddle);
+                ellipse(-6, -42, 26, 9, '#c59a68');
+                path([[-38, -60], [-52, -82], [-74, -82], [-86, -70], [-82, -60], [-60, -58], [-44, -44]], fur, saddle, 2);
+                path([[-56, -82], [-50, -102], [-42, -80]], saddle);
+                ellipse(-86, -66, 4, 3.5, '#111');
+                ellipse(-64, -74, 2.6, 2.6, '#111');
+                line([[-48, -76], [-38, -54]], '#c8261c', 5); ellipse(-40, -54, 3, 3, '#e4c24a');
+            }
             function town() {
-                gradient(0,0,1440,410,'#081425','#528797');
-                gradient(0,330,1440,216,'#aabfb400','#ed7950');
-                glow(928,437,383,fire,.9); haze(897,422,481,117,'#ffcf7d',.86);
+                gradient(0,0,1440,410,'#081425','#4d7f86');
+                gradient(0,330,1440,216,'#aabfb400','#9fbf7a');
+                // Sickly green over the blast zone, amber from the lights still burning in town.
+                glow(860,440,420,'#7cff5a',.42); haze(897,430,481,117,'#d8ff9a',.5);
+                glow(1180,470,260,fire,.35);
                 for (let j = 0; j < 300; j++) {
                     const x = noise(j) * 1490, y = 22 + noise(j+33) * 269 + 44 * Math.cos(x*.012);
                     const r = 50 + 155 * noise(j+12);
-                    haze(x,y+25,r,r*.45,y > 253 ? '#fa8c65' : a,.21);
+                    haze(x,y+25,r,r*.45,y > 253 ? '#9ad37a' : a,.18);
                     haze(x,y,r,r*.49,'#10233a',.74);
                 }
                 for (let j = 0; j < 3; j++) {
@@ -3421,15 +3496,22 @@
                         edge.push([x,425 + j*37 - rim*(115 + 49*Math.sin(x*.021+j)) - noise(i+j)*23]);
                     }
                     path([...edge,[1440,600],[0,600]], ['#40556a','#264357','#192f43'][j]);
-                    haze(867,450+j*32,484,114,'#ff975a',.62-j*.13);
+                    haze(867,450+j*32,484,114,'#a8ff7a',.38-j*.1);
                 }
                 transformed(787,0,0,1,tower);
+                // The ruined skyline: gutted blocks with a few rooms still lit, and pines.
+                for (let i = 0; i < 14; i++) {
+                    const x = 560 + i * 64 + noise(i) * 20, w = 40 + noise(i + 5) * 40, h = 40 + noise(i + 9) * 90;
+                    if (Math.abs(x - 790) < 60) continue;
+                    const top = [[x, 521 - h], [x + w * .3, 521 - h + noise(i + 2) * 30], [x + w * .55, 521 - h - 8], [x + w * .8, 521 - h + 24 * noise(i + 3)], [x + w, 521 - h + 30]];
+                    path([[x, 521], ...top, [x + w, 521]], '#142538');
+                    for (let k = 0; k < 6; k++) if (noise(i * 7 + k) > .55) rect(x + 6 + (k % 3) * (w / 3.4), 521 - h + 22 + Math.floor(k / 3) * 22, 6, 8, k % 2 ? '#ffcf7d' : '#b7ff8a');
+                }
                 for (let i = 0; i < 146; i++) {
-                    const x = i*10, h = 24 + noise(i)*83 + Math.min(121,Math.abs(x-883)*.24);
+                    const x = i*10, h = 18 + noise(i)*60 + Math.min(121,Math.abs(x-883)*.24) * (x > 560 ? .4 : 1);
                     path([[x-16,521],[x,521-h],[x+17,521]], '#172b3e');
                 }
                 gradient(0,391,1440,153,'#60bfdf00','#6a93a4');
-                // Receding tyre ruts in blue slush. The plough never came back.
                 gradient(0,520,1440,380,'#abc3c9','#17344e');
                 const road = (u, side) => [868 - 344*u*u + side*(24*u+342*u*u), 520 + u*382];
                 for (const d of [1,.84,.46,.37,.28]) {
@@ -3442,20 +3524,19 @@
                     rect(x,y,4+noise(i+21)*58*u,1+u*2,i%3 ? '#b9e4ee35' : '#14263959');
                 }
                 for (const [x,h] of [[567,313],[690,205],[994,172],[1176,211],[1318,295]]) pine(x,552,h);
-                for (const [x,y,s] of [[732,546,.4],[914,558,.47],[619,580,.65],[1090,586,.91],[386,654,1.17]]) {
+                // The trailer park, and the Dude's own trailer in front with lights on the roof.
+                for (const [x,y,s] of [[732,546,.4],[914,558,.47],[1090,586,.6]]) {
                     haze(x + 109*s, y, 194*s, 32*s, night, .84);
-                    transformed(x,y,0,s,trailer);
+                    transformed(x,y,0,s,() => trailer(false));
                 }
+                haze(560, 668, 240, 40, night, .9);
+                transformed(420,668,0,1.05,() => trailer(true));
                 haze(858,532,359,76,b,.3);
                 for (let i = 0; i < 3; i++) {
                     g.beginPath(); g.moveTo(90, -61 + i*26); g.quadraticCurveTo(690,490+i*14,1244,197 + i*27);
                     g.lineWidth = i ? 2 : 4; g.strokeStyle = '#0d1d2b'; g.stroke();
                 }
-                for (let i = 0; i < 25; i++) {
-                    const u = (i+7)/32, x = 90 + 1200*u - 46*u*u, y = -9 + 1054*u - 794*u*u;
-                    rect(x,y,3,10,night); ellipse(x+1,y+11,3.5,6,i%4 ? c : a); glow(x,y+12,19, i%4 ? fire : a,.56);
-                }
-                pine(365,749,723); pine(1400,676,619);
+                pine(365,749,723);
                 for (let j = 0; j < 3; j++) {
                     const x = 1246 + 5*j;
                     rect(x,145,6,594,j ? night : '#a18c68');
@@ -3475,50 +3556,81 @@
                     snow.addColorStop(0,['#8cbaca','#4c778f','#30536b'][j]); snow.addColorStop(1,'#0f243b');
                     path([...edge,[1440,990],[0,990]],snow); line(edge,'#b3ddea88',4);
                 }
-                // The optimistic end of the road. Most of the posts are under the drift.
-                transformed(1076,613,-.092,1,() => {
-                    for (const x of [-126,117]) { rect(x,57,19,127,night); rect(x,58,5,123,'#466076'); }
-                    rect(-183,-100,366,197,night); rect(-179,-101,358,185,b);
-                    gradient(-171,-93,342,169,'#20525b','#092631');
-                    text('WELCOME TO',0,-52,23,b,'Arial','center');
-                    g.font = '900 65px Impact, Arial'; g.fillStyle = '#ffe09a'; g.fillText('THAWLESS',0,15,311);
-                    text('POPULATION:  ?_',0,55,20,b,'monospace','center');
-                    for (let j = 0; j < 380; j++) rect(noise(j)*355-178,noise(j+21)*182-99,1+noise(j+8)*7,2,'#152b36a1');
+                // The town sign, half buried. Somebody kept the paint fresh.
+                transformed(1238,580,-.06,.8,() => {
+                    for (const x of [-126,117]) { rect(x,57,19,147,night); rect(x,58,5,143,'#466076'); }
+                    rect(-183,-100,366,197,night); rect(-179,-101,358,185,'#e9e1c4');
+                    gradient(-171,-93,342,169,'#2f6b3f','#173b24');
+                    text('WELCOME TO',0,-52,25,'#f3ecd2','Georgia','center');
+                    g.font = '900 70px Georgia, Times New Roman'; g.fillStyle = '#f3ecd2'; g.textAlign = 'center'; g.fillText('PARADISE',0,18,320);
+                    text('NUCLEAR WINTER ZONE',0,56,16,'#ffd36a','Arial','center');
+                    for (let j = 0; j < 380; j++) rect(noise(j)*355-178,noise(j+21)*182-99,1+noise(j+8)*7,2,'#0d1f1499');
                     for (let i = 0; i < 25; i++) {
                         const x = i*15-180;
-                        ellipse(x,-104,17,9+noise(i)*11,'#bbcfd1');
+                        ellipse(x,-104,17,9+noise(i)*11,'#d3e2e2');
                         if (Math.abs(x)>128) path([[x-8,-101],[x+4,-101],[x,-78+noise(i)*35]],ice);
                     }
                 });
-                for (let j = 0; j < 33; j++) {
-                    const x = 1267 + noise(j+65)*167, h = 42 + noise(j)*105, lean = 95*noise(j+3)-50;
-                    line([[x,756],[x+lean*.2,706],[x+lean,752-h]], night, 3);
-                    line([[x+lean*.2,706],[x+lean*.7+23,684]], '#324357', 2);
-                }
                 const bank = Array.from({length:91}, (_,j) => [j*16,806-138*Math.cos((j*16-1240)*.006) - noise(j)*4]);
                 const snow = g.createLinearGradient(0,710,0,900); snow.addColorStop(0,'#789db1'); snow.addColorStop(1,night);
                 path([...bank,[1440,960],[0,960]], snow); line(bank,ice,4);
-                gradient(0,774,1440,126,'#05112300','#06131fbb');
+                gradient(0,820,1440,80,'#05112300','#06131fbb');
                 for (let j = 0; j < 3800; j++) rect(noise(j)*1440,noise(j+20)*900,1.7,1.5,j%2 ? '#ecfafa25' : '#07142540');
             }
-            const street = layer('winter', 1440, 900, town);
+            const street = layer('winter-paradise', 1440, 900, town);
             if (street) g.drawImage(street,0,0); else town();
+            // The Dude and Champ sit above the lamp's additive light so they keep their colours.
+            const figures = () => {
+                transformed(800 - 700, 792 - 340, 0, 1, () => { g.scale(-1.1, 1.1); champ(); });
+                transformed(985 - 700, 800 - 340, 0, 1.06, dude);
+            };
+            const cast = layer('winter-dude', 420, 520, figures);
             const flicker = noise(Math.floor(t*24)), fault = Math.sin(t*1.9) > .9 && flicker < .57;
             const light = fault ? .09 : .57 + bass*.34 + flicker*.09;
             g.save(); g.globalCompositeOperation = 'lighter';
-            haze(893,407,329,97,fire,.08 + bass*.29);
+            // Radiation glow from the blast zone pulses with the bass.
+            haze(860,450,420,120,rad,.1 + bass*.32);
+            glow(830,240,120 + bass*60,rad,.06 + bass*.2);
             const beacon = Math.max(0, Math.cos(t*3)) ** 8;
             ellipse(787,130,5,5,fire); glow(787,130,11+beacon*48,'#ff2e18',beacon);
-            const beam = g.createLinearGradient(0,215,0,737);
+            const beam = g.createLinearGradient(0,215,0,800);
             beam.addColorStop(0,rgba(c,light*.6)); beam.addColorStop(1,rgba(c,0));
-            path([[1027,215],[1095,215],[1344,737],[781,737]],beam);
+            path([[1027,215],[1095,215],[1300,800],[780,800]],beam);
             glow(1062,215,169+85*bass,'#ff923b',light*.75); glow(1062,215,63,c,light);
-            haze(1062,218,122,8,b,light); haze(1058,700,283,127,c,light*.23);
+            haze(1062,218,122,8,b,light); haze(1010,780,240,60,c,light*.25);
+            // Christmas lights on the wire and along the trailer roof, each one flickering on air.
+            for (let i = 0; i < 25; i++) {
+                const u = (i+7)/32, x = 90 + 1200*u - 46*u*u, y = -9 + 1054*u - 794*u*u + 12;
+                const on = noise(i * 3 + Math.floor(t * (3 + air * 9))) > .25 - air * .2;
+                const col = ['#ff3b3b','#ffd04a','#4aff7a','#4ab8ff'][i % 4];
+                ellipse(x+1,y,3.5,5.5,on ? col : '#2a2f36');
+                if (on) glow(x+1,y,16 + air*14,col,.55);
+            }
+            for (let i = 0; i < 12; i++) {
+                const x = 420 + 12 + i * 23, y = 668 - 158 * 1.05;
+                const on = noise(i * 5 + 40 + Math.floor(t * (2 + air * 8))) > .3 - air * .2;
+                const col = ['#ff3b3b','#4aff7a','#ffd04a','#4ab8ff'][i % 4];
+                ellipse(x,y + (i % 2) * 4,3,4.5,on ? col : '#2a2f36');
+                if (on) glow(x,y + (i % 2) * 4,13 + air*10,col,.5);
+            }
             for (let i = 0; i < 6; i++) {
                 const x = (t*(71+11*i)+noise(i)*2200)%2200-380;
-                haze(x,523+noise(i+25)*101,363,34,a,.08+.1*air);
+                haze(x,523+noise(i+25)*101,363,34,a,.06+.1*air);
             }
             g.restore();
+            if (cast) g.drawImage(cast, 700, 340);
+            else transformed(700, 340, 0, 1, figures);
+            g.save(); g.globalCompositeOperation = 'lighter';
+            glow(1000, 420, 130, c, light * .16); glow(840, 720, 80, c, light * .08);
+            g.restore();
+            // Breath steam from the Dude and from Champ.
+            for (const [x0, y0, dir, k] of [[985 + 10, 800 - 1.06 * 312, 1, 0], [800 + 88 * 1.1, 792 - 66 * 1.1, 1, 7]]) {
+                for (let i = 0; i < 4; i++) {
+                    const p = (t * .45 + i / 4 + k * .13) % 1;
+                    const x = x0 + dir * (8 + p * 46), y = y0 - p * 26 + Math.sin(p * 5 + i) * 4;
+                    ellipse(x, y, 6 + p * 18, 4 + p * 10, rgba('#e8f6ff', (1 - p) * .45));
+                }
+            }
             const flurry = layer('winter-ash', 480, 450, () => {
                 for (let i = 0; i < 135; i++) {
                     const r = 1 + noise(i) * 1.5;

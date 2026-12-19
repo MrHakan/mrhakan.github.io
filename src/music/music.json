@@ -776,13 +776,13 @@
             "fontStyle": "Georgia, Times New Roman, serif"
         },
         "effect": "winter_wonderland",
-        "bg": "Paradise under nuclear winter: dark pine silhouettes, cold mountains, falling snow and warm amber concert lamps cutting through an eerie turquoise haze.",
+        "bg": "POSTAL 2: Paradise Lost in the Nuclear Winter zone: the Postal Dude in his trench coat and shades with a gas can, Champ at his feet, the WELCOME TO PARADISE sign, the trailer, Christmas lights and a bombed water tower under a green fallout glow.",
         "stage": {
-            "label": "PARADISE / NUCLEAR WINTER RADIO",
+            "label": "PARADISE / ELEVEN YEARS LATER",
             "speed": 0.55,
             "font": "Georgia, Times New Roman, serif",
             "mode": "winter",
-            "description": "Snowfall, frozen pines and the last streetlight in Paradise."
+            "description": "Eleven years in a coma, one dog to find, one gas can. Snow forecast: forever."
         },
         "memes": [
             "paradise weather forecast: snow, static, questionable decisions",
