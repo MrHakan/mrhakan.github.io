@@ -1462,35 +1462,184 @@
             [0, 1, 2].forEach(i => star(760 + i * 250, 140 + i * 60 + Math.sin(t + i) * 8, 19 + i * 8, i % 2 ? '#111' : b, 0.2));
         },
         portal() {
-            gradient(0, 0, 1440, 900, '#243c49', '#0a1823');
-            for (let row = 0; row < 6; row++) for (let col = 0; col < 8; col++) {
-                const x = 570 + col * 119, y = 75 + row * 109;
-                rect(x, y, 112, 102, (row + col) % 3 ? '#324853' : '#29414e');
-                rect(x + 7, y + 7, 98, 2, '#ffffff10');
-            }
-            text('00', 1230, 220, 111, '#c6dfe326', 'Arial');
-            perspective(c, 685);
-            [a, b].forEach((color, i) => {
-                const x = i ? 1240 : 780, y = i ? 376 : 330;
-                glow(x, y, 150, color, 0.32 + bass * 0.08);
-                ellipse(x, y, 69, 144, '#061727', color, 7);
-                g.save(); g.beginPath(); g.ellipse(x, y, 65, 140, 0, 0, TAU); g.clip();
-                gradient(x - 70, y - 142, 140, 284, '#2a4356', '#071322');
-                for (let j = 0; j < 8; j++) line([[x - 70, y - 110 + j * 35 + Math.sin(t) * 3], [x + 70, y - 110 + j * 35 + Math.sin(t) * 3]], rgba(i ? a : b, 0.35));
-                path([[x - 70, y + 80], [x + 70, y + 10], [x + 70, y + 140], [x - 70, y + 140]], '#030c16'); g.restore();
-                for (let j = 0; j < 14; j++) {
-                    const angle = j / 14 * TAU, pulse = 1 + Math.sin(t * 2 + j) * 0.03;
-                    line([[x + Math.cos(angle) * 73 * pulse, y + Math.sin(angle) * 148 * pulse], [x + Math.cos(angle + 0.055) * 77, y + Math.sin(angle + 0.055) * 151]], color, 2);
+            const ink = '#122333', doors = [[735, '#15fbc2'], [1155, '#ff389b']];
+            const pool = (x, y, w, h, color, power) => transformed(x, y, 0, 1, () => {
+                g.scale(1, h / w); glow(0, 0, w, color, power);
+            });
+            // One vanishing point for the service galleries, ceiling rails and polished floor.
+            function lab() {
+                const project = (x, y, z) => [945 + (x - 945) * z, 350 + (y - 350) * z];
+                gradient(0, 0, 1440, 592, '#405565', '#e1f3ff');
+                gradient(0, 592, 1440, 308, '#c7dce4', '#405266');
+                for (const side of [-1, 1]) {
+                    const edge = 945 + side * 420;
+                    path([[edge, 110], project(edge, 110, 3), project(edge, 592, 3), [edge, 592]], '#8b9daa');
+                    for (let y = 110; y <= 590; y += 120) line([[edge, y], project(edge, y, 3)], '#425569', 3);
+                    for (const z of [1.03, 1.24, 1.56, 2.09]) {
+                        line([project(edge, 110, z), project(edge, 592, z)], '#485767', 4);
+                        line([project(edge, 126, z), project(edge, 576, z)], c, 2);
+                    }
+                    for (const d of [98, 322]) {
+                        const x = 945 + side * d;
+                        for (const y of [110, 592]) {
+                            const strip = [project(x - 31, y, 1), project(x + 31, y, 1), project(x + 31, y, 2.4), project(x - 31, y, 2.4)];
+                            path(strip, y === 110 ? ink : '#ffffff24');
+                            if (y === 110) {
+                                path([project(x - 21, y, 1.03), project(x + 21, y, 1.03), project(x + 21, y, 2), project(x - 21, y, 2)], '#fff');
+                                glow(x, 67, 129, c, .62);
+                            }
+                        }
+                    }
                 }
+                for (let i = -8; i <= 8; i++) line([project(945 + i * 140, 592, 1), project(945 + i * 140, 592, 2.4)], '#1b364e88', 2);
+                for (const z of [1, 1.15, 1.36, 1.67, 2.16]) {
+                    const y = project(0, 592, z)[1];
+                    rect(0, y, 1440, 2, '#2f4058aa'); rect(0, y + 2, 1440, 1, '#ffffff77');
+                }
+                rect(520, 96, 850, 496, ink);
+                for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
+                    const x = 525 + i * 140, y = 110 + 118 * j;
+                    gradient(x, y, 138, 116, '#ffffff', '#c0d0da');
+                    rect(x, y, 138, 2, c);
+                    for (const u of [7, 131]) for (const v of [7, 109]) ellipse(x + u, y + v, 1.6, 1.6, '#697d8b');
+                }
+                gradient(525, 110, 840, 470, '#30445400', '#23374865');
+                for (const x of [535, 1345]) {
+                    rect(x, 124, 10, 439, ink); rect(x + 2, 136, 6, 413, '#fff');
+                    pool(x, 315, 84, 331, c, .7);
+                }
+                // One-way glass, empty consoles and a backlit enamel bay marker.
+                rect(808, 118, 274, 105, '#6c8493'); rect(815, 123, 260, 93, ink);
+                gradient(822, 131, 246, 76, '#0a1827', '#3e708a');
+                for (let i = 0; i < 3; i++) {
+                    const x = 827 + i * 83;
+                    rect(x, 135, 67, 4, c); rect(x + 19, 181, 39, 28, ink);
+                    rect(x + 23, 185, 30, 3, a); rect(x + 68, 130, 6, 79, ink);
+                    path([[x, 131], [x + 41, 131], [x + 68, 207], [x + 37, 207]], '#e1faff17');
+                }
+                rect(884, 253, 124, 148, '#4b6171'); rect(884, 248, 122, 145, ink);
+                rect(893, 257, 104, 25, a); text('BAY', 945, 276, 18, ink, 'monospace', 'center');
+                text('00', 945, 358, 84, '#f8ffff', 'Arial', 'center');
+                for (let i = 0; i < 16; i++) rect(894 + 6 * i, 372, 3, 9, i < 3 ? b : '#718596');
+                for (let i = 0; i < 4; i++) rect(894, 515 + 10 * i, 102, 5, '#374c56');
+                for (const [x, color] of doors) {
+                    pool(x, 385, 228, 335, color, .69);
+                    pool(x, 606, 228, 114, color, .66);
+                    pool(x, 578, 178, 14, '#efffff', .94);
+                }
+            }
+            const gate = [[-98,-129],[-52,-179],[52,-179],[98,-129],[98,134],[58,178],[-58,178],[-98,134]];
+            function view(i, depth) {
+                const color = doors[i][1], other = doors[1 - i][1];
+                path(gate, ink, ink, 27); path(gate, null, color, 18); path(gate, null, '#ffffff', 6);
+                if (!depth) return;
+                g.save(); g.clip();
+                // Through each opening the opposite jamb repeats, successively further away.
+                gradient(-100, -180, 200, 360, '#041425', '#68818d');
+                for (const s of [-1, 1]) {
+                    for (let y = -3; y <= 3; y++) line([[0,-40],[s * 145, -40 + y * 74]], '#142338', 3);
+                    for (const w of [55, 77, 114]) {
+                        line([[s*w,-145],[s*w,120]], '#102635', 4);
+                        line([[s*w,-125],[s*w,89]], rgba(other, .55), 2);
+                    }
+                    line([[s*28,-100],[s*68,-186]], c, 6);
+                    line([[s*28,57],[s*82,180]], other, 4);
+                }
+                for (const y of [69, 89, 120, 165]) rect(-101, y, 202, 3, '#152337');
+                pool(0, 76, 111, 126, other, .75);
+                transformed(0, -19, 0, .49, () => view(1 - i, depth - 1));
+                path(gate, null, rgba(color, .35), 19); g.restore();
+            }
+            function room() {
+                lab();
+                for (const [i, [x]] of doors.entries()) {
+                    transformed(x, 802, 0, 1, () => {
+                        g.scale(1, -1); g.globalAlpha = .21; view(i, 1);
+                    });
+                    transformed(x, 382, 0, 1, () => view(i, 3));
+                }
+                for (let i = 0; i < 650; i++) rect(noise(i) * 1440, 600 + noise(i + 31) * 300, 3 + noise(i + 10) * 52, 1, '#d9fbff30');
+                gradient(0, 683, 1440, 217, '#15243900', '#101e32bc');
+                gradient(0, 0, 712, 900, '#071425e0', '#0c263600', true);
+                // An unmarked ribbed transport trunk, two latches and stamped handles.
+                pool(664, 709, 228, 55, ink, .93);
+                path([[519,586],[596,554],[803,554],[767,586]], '#b6ccd5', ink, 4);
+                path([[767,586],[803,554],[803,657],[767,713]], '#334458', ink, 4);
+                gradient(519, 586, 248, 127, '#718291', '#263347');
+                for (const y of [587, 613, 701]) {
+                    rect(519, y, 248, 9, ink); rect(519, y, 248, 3, '#bad7e1');
+                    line([[767,y],[803,554 + (y - 587) * .84]], '#68d6bc', 4);
+                }
+                for (let i = 0; i < 7; i++) {
+                    const x = 541 + 32 * i;
+                    rect(x, 634, 11, 56, '#1a2a3b'); rect(x, 634, 3, 56, '#8ca2ae');
+                    line([[x,578],[x + 55 - i * 5, 561]], '#67798b', 5);
+                }
+                for (const x of [558, 704]) {
+                    rect(x, 601, 24, 41, ink); gradient(x + 3, 604, 18, 28, c, '#526375'); rect(x + 6, 627, 12, 3, ink);
+                }
+                path([[772,621],[797,597],[797,619],[772,648]], ink);
+                line([[522,585],[767,585],[803,554]], doors[0][1], 3);
+                pool(1009, 764, 209, 47, '#071423', .98);
+                g.beginPath(); g.moveTo(1085,742); g.bezierCurveTo(1261,708,1350,747,1227,782);
+                g.bezierCurveTo(1091,823,1262,859,1490,791); g.lineWidth = 6; g.strokeStyle = ink; g.stroke();
+            }
+            const plate = layer('portal', 1440, 900, room);
+            if (plate) g.drawImage(plate, 0, 0); else room();
+            g.save(); g.globalCompositeOperation = 'lighter';
+            for (const [i, [x, color]] of doors.entries()) {
+                pool(x, 608, 159 + bass * 60, 54 + bass * 61, color, .21 + bass * .49);
+                transformed(x, 382, 0, 1, () => {
+                    for (const side of [-1, 1]) pool(side * 94, 0, 51 + bass * 36, 255, color, .33 + .59 * bass);
+                    for (let j = 0; j < 4; j++) {
+                        const phase = (j + t) % 4 / 4, u = i ? 1 - phase : phase;
+                        transformed(0, -19 * u, 0, 1.16 - u * .66, () => path(gate, null, rgba(color, Math.sin(u * Math.PI) * (.4 + bass * .6)), 3));
+                    }
+                    for (let j = 0; j < 39; j++) {
+                        const p = (noise(j) + t * .54) % 1, u = (j % 2 ? 1 : -1) * (99 + p * noise(j + 17) * 67);
+                        const v = noise(j + 3) * 257 - 116 - p * 68;
+                        rect(u, v, 3, 2 + 12 * air, rgba(color, 1 - p));
+                    }
+                });
+            }
+            // The same transmission comes back out of the far end, tail and all.
+            for (let j = 21; j >= 0; j--) {
+                const p = (at * .38 + 1.27 - j * .009) % 1, arc = Math.sin(p * Math.PI);
+                const x = 1155 - 420 * p, y = 350 + 130 * arc, r = arc * (13 + bass * 10) * (1 - j / 22);
+                const color = doors[p < .5 ? 1 : 0][1];
+                if (j === 0) {
+                    glow(x, y, 23 + r * 3, color, arc);
+                    pool(x, 694, 110, 23, color, arc * .43);
+                }
+                ellipse(x, y, r, r, rgba(j < 3 ? '#ffffff' : color, .9 - j * .04));
+            }
+            g.restore();
+            // Bakelite portable: woven grille, brass dial, telescoping whip and a live meter.
+            transformed(1000, 761, .013 * Math.sin(t * 6) * bass, 1, () => {
+                const body = (x, y, w, h, r, color) => {
+                    g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = color; g.fill();
+                };
+                line([[-89,-121],[-153,-239]], ink, 6); line([[-88,-121],[-152,-239]], c, 2);
+                ellipse(-153,-239,6,6,ink);
+                for (let i = 0; i < 3; i++) {
+                    const p = (i + t * 2) % 3 / 3;
+                    ellipse(-153, -239, 9 + p * 68, 9 + p * 68, null, rgba('#ffffff', (1 - p) * (.58 + air * .42)), 3 + bass * 3);
+                }
+                g.beginPath(); g.roundRect(-59, -165, 118, 59, 13); g.strokeStyle = ink; g.lineWidth = 11; g.stroke();
+                rect(-43, -171, 86, 3, '#805535');
+                body(-102,-142,226,134,19,'#58281e'); body(-116,-133,227,129,17,'#291f22');
+                body(-113,-130,221,120,15,b); body(-106,-123,207,105,11,'#783527');
+                body(-99,-117,126,92,7,'#271e24');
+                for (let j = 0; j < 14; j++) rect(-95,-111 + 6*j,118,2,'#cf8953');
+                for (let j = 0; j < 23; j++) rect(-93 + j*5,-113,1.4,84,'#eab87588');
+                rect(34,-114,60,38,ink);
+                for (let j = 0; j < 10; j++) rect(39 + 5*j,-82,3,-5 - (bass * 20 + 4) * (.5 + .5 * Math.sin(t * 8 + j)), j < 7 ? b : c);
+                for (const x of [48, 80]) {
+                    ellipse(x,-48,15,16,ink); ellipse(x,-51,12,12,'#ffda98'); rect(x,-61,2,8,ink);
+                }
+                glow(66,-94,64,b,.23 + .58 * bass);
             });
-            transformed(1000, 568 + Math.sin(t * 0.8) * 5, -0.05, 1, () => {
-                path([[-66, -30], [0, -70], [66, -30], [0, 11]], '#b5c6c9', '#6b8895', 3);
-                path([[-66, -30], [0, 11], [0, 83], [-66, 41]], '#738e9e', '#c4d9df', 3);
-                path([[0, 11], [66, -30], [66, 41], [0, 83]], '#5e7f91', '#c4d9df', 3);
-                ellipse(-32, 25, 15, 21, '#cc7899'); ellipse(32, 25, 15, 21, '#cc7899');
-                text('♥', -33, 32, 20, '#ecd2df', 'Arial', 'center'); text('♥', 32, 32, 20, '#ecd2df', 'Arial', 'center');
-            });
-            text('APERTURE / RADIO ACTIVE', 997, 763, 16, rgba(c, 0.55), 'monospace', 'center');
+            text('RADIO ACTIVE', 1000, 818, 19, c, 'monospace', 'center');
         },
         winter() {
             gradient(0, 0, 1440, 900, '#1f4053', '#0b1d2a');
