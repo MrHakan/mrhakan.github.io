@@ -7,7 +7,7 @@
  * train, on a plane, or on a dial-up connection that dropped mid-download.
  */
 
-const CACHE = 'mrhakan98-v70';
+const CACHE = 'mrhakan98-v71';
 
 // what it takes to boot the desktop with the cable out. The install waits for these.
 const PRECACHE = [
@@ -194,6 +194,8 @@ const PRECACHE_LATER = [
     '/games/age-of-troll/age-of-troll.js',
     '/links.html',
     '/guestbook.html',
+    '/js/board.js',
+    '/embed/online.html',
     '/404.html',
     '/css/giscus-win98.css',
     '/feed.json',

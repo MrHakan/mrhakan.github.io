@@ -1,0 +1,16 @@
+{
+    "name": "site-board",
+    "main": "src/index.js",
+    "compatibility_date": "2026-11-01",
+    "workers_dev": true,
+    "preview_urls": false,
+    "observability": { "enabled": false },
+    "d1_databases": [
+        {
+            "binding": "DB",
+            "database_name": "site-board",
+            "database_id": "43fec8b1-6255-4f7b-9c5b-128439d137a8"
+        }
+    ],
+    "triggers": { "crons": ["17 * * * *"] }
+}
