@@ -177,6 +177,7 @@ const PRECACHE_LATER = [
     '/games/echoes/echoes-world.js',
     '/games/echoes/echoes-data.js',
     '/games/echoes/echoes.js',
+    '/games/echoes/echoes.css',
     '/games/netplay.js',
     '/games/party/party.js',
     '/games/party/messenger.js',
