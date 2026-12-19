@@ -3,9 +3,1262 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#008080">
 <title>skifree 98</title>
 <meta name="description" content="Ski down the mountain, dodge the trees and see how far you get before the yeti catches up.">
+<meta property="og:title" content="skifree 98">
+<meta property="og:description" content="Ski down the mountain, dodge the trees and see how far you get before the yeti catches up.">
+<link rel="canonical" href="https://mrhakan.github.io/games/skifree/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%23fff'/%3E%3Cpath d='M7 1h3v2H7zM6 4h5v5H6zM4 13l9-3v1l-9 3z' fill='%231830c8'/%3E%3Cpath d='M7 1h3v1H7z' fill='%23e01818'/%3E%3C/svg%3E">
 <script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embedded = 'true';</script>
+<style>
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{margin:0;padding:16px 12px;background:#008080;color:#111;font:13px Tahoma,'MS Sans Serif',Verdana,sans-serif}
+button{font:inherit;color:#111;background:#c0c0c0;border:2px outset #fff;padding:5px 10px;cursor:pointer;touch-action:manipulation}
+button:active:not(:disabled){border-style:inset}
+button:disabled{color:#808080;text-shadow:1px 1px 0 #fff;cursor:default}
+button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+button[aria-pressed=true]{border-style:inset;background:#dfffd6}
+kbd{font:11px 'Courier New',monospace;background:#fff;border:1px solid #808080;padding:0 3px}
+main{max-width:900px;margin:0 auto;background:#c0c0c0;border:2px outset #fff;box-shadow:6px 6px 0 #004747;display:flex;flex-direction:column}
+.titlebar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:4px 8px;display:flex;gap:8px;align-items:center}
+.titlebar h1{font-size:13px;margin:0;flex:1}
+.menubar{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 8px;border-bottom:1px solid #808080;font-size:12px}
+.menubar a{color:#000080}
+.hud{display:flex;flex-wrap:wrap;gap:4px;padding:5px 6px}
+.field{flex:1 1 84px;background:#fff;border:2px inset #fff;padding:2px 6px;white-space:nowrap;display:flex;justify-content:space-between;gap:6px;min-width:0;overflow:hidden}
+.field span{color:#555;font-size:11px;align-self:center}
+.field b{font:bold 15px 'Courier New',monospace}
+.field.warn{background:#ffe0e0}
+.field.warn b{color:#c00000}
+.stage{position:relative;margin:0 6px;background:#fff;border:2px inset #fff;height:clamp(240px,calc(100svh - 196px),640px);min-height:0;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair;outline:none}
+.overlay{position:absolute;inset:0;display:flex;padding:8px;background:rgba(0,0,40,.35);overflow:auto}
+.overlay[hidden]{display:none}
+.panel{background:#c0c0c0;border:2px outset #fff;box-shadow:2px 2px 0 #000;width:min(430px,100%);margin:auto;flex:none}
+.panel .bar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:3px 6px}
+.panel .body{padding:10px 12px;line-height:1.45}
+.panel h2{font-size:18px;margin:0 0 6px}
+.panel p{margin:0 0 8px}
+.panel ul{margin:0 0 8px;padding-left:18px}
+.panel .row{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.panel .primary{font-weight:bold;min-width:110px}
+.panel table{border-collapse:collapse;margin:0 0 6px;font-size:12px}
+.panel td{padding:1px 10px 1px 0}
+.panel td+td{font:bold 12px 'Courier New',monospace;text-align:right}
+.controls{display:flex;gap:4px;padding:5px 6px}
+.controls button{flex:1 1 0;min-width:0;padding:7px 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statusbar{display:flex;gap:4px;padding:0 6px 5px;font-size:11px}
+.statusbar>span{border:1px inset #fff;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statusbar>span:first-child{flex:1;min-width:0}
+@media(max-width:520px){body{padding:6px}.field{flex-basis:70px;padding:1px 4px}.field b{font-size:13px}.field span{font-size:10px}.panel h2{font-size:15px}.panel .body{padding:8px}.controls button{font-size:12px}}
+@media(pointer:coarse){button{min-height:40px}}
+html[data-embedded]{height:100%}
+html[data-embedded] body{padding:0;height:100%;background:#c0c0c0}
+html[data-embedded] main{max-width:none;height:100%;border:0;box-shadow:none}
+html[data-embedded] .titlebar,html[data-embedded] .menubar{display:none}
+html[data-embedded] .stage{flex:1 1 0;height:auto;min-height:150px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
-<body><p>skifree 98 is still being built.</p></body>
+<body>
+<main>
+<header class="titlebar"><h1>skifree 98</h1></header>
+<nav class="menubar" aria-label="game navigation"><a href="../../">&larr; back to the desktop</a><span>offline · no account · records stay in this browser</span></nav>
+<div class="hud" aria-label="run figures">
+  <div class="field"><span>dist</span><b id="dist">0m</b></div>
+  <div class="field"><span>time</span><b id="time">0:00.0</b></div>
+  <div class="field" id="speed-field"><span>speed</span><b id="speed">0</b></div>
+  <div class="field"><span>style</span><b id="style">0</b></div>
+</div>
+<div class="stage" id="stage">
+  <canvas id="slope" width="640" height="480" tabindex="-1" role="img" aria-label="the slope: a skier, trees, rocks, ramps and flags, seen from above"></canvas>
+  <div class="overlay" id="overlay"></div>
+</div>
+<div class="controls">
+  <button type="button" id="btn-fast" aria-pressed="false" title="fast mode (f)">fast</button>
+  <button type="button" data-trick="1" title="spread eagle, in the air (1)">spread</button>
+  <button type="button" data-trick="2" title="backflip, in the air (2)">flip</button>
+  <button type="button" data-trick="3" title="helicopter, in the air (3)">heli</button>
+  <button type="button" data-trick="4" title="ski grab, in the air (4)">grab</button>
+  <button type="button" id="btn-pause" title="pause (p / esc)">pause</button>
+</div>
+<div class="statusbar"><span id="status" role="status" aria-live="polite">waxing the skis...</span><span id="best">best: 0m</span></div>
+</main>
+<script id="skifree-sim">
+// skifree 98 - the rules. No DOM, no clock, no Math.random: a fixed 60 Hz tick
+// and a slope built chunk by chunk from hash(seed, cx, cy), so the same seed is
+// the same mountain whichever way you ski it, and Node can test all of it.
+(function (root) {
+'use strict';
+
+const DT = 1 / 60;
+const M = 10;                          // world units in a metre
+const CHUNK = 256;                     // the slope is built in squares this big
+const HEAD = Math.PI / 8;              // one turn: 22.5 degrees, four a side
+const VMAX = 3.6, VFAST = 5.4;         // top speed straight down, units a tick
+const ACC = 0.035, ACC_FAST = 0.055, DRAG = 0.09;
+const GRAV = 0.08;
+const YETI_AT = 2000 * M;
+const YETI_V = 4.6, YETI_STEP = 0.15, YETI_CAP = 5.2, YETI_ACC = 0.06, CATCH_R = 12;
+const EAT_TICKS = 210;
+const SLALOM = { x: -480, y0: 40 * M, gates: 20, gap: 30 * M, half: 30, sway: 60, lane: 220 };
+SLALOM.y1 = SLALOM.y0 + (SLALOM.gates + 1) * SLALOM.gap;
+const FREE = { x0: 300, x1: 700, y0: 40 * M, y1: 700 * M };
+const MISS_PENALTY = 5;
+
+// hit boxes: half width and depth at the base, and how high a jump has to be
+const TYPES = {
+    tree: { hw: 4, hh: 4, top: 30, crash: 50 },
+    bigtree: { hw: 6, hh: 5, top: 46, crash: 50 },
+    deadtree: { hw: 3, hh: 3, top: 26, crash: 50 },
+    stump: { hw: 5, hh: 4, top: 6, crash: 40 },
+    rock: { hw: 6, hh: 4, top: 6, crash: 40 },
+    mogul: { hw: 8, hh: 4, top: 0 },
+    ramp: { hw: 10, hh: 5, top: 0 },
+    dog: { hw: 6, hh: 3, top: 8, crash: 30 },
+    skier: { hw: 4, hh: 3, top: 16, crash: 45 },
+    flag: null, banner: null, sign: null
+};
+const TRICKS = [null,
+    { name: 'spread eagle', t: 24, pts: 20 },
+    { name: 'backflip', t: 52, pts: 60 },
+    { name: 'helicopter', t: 40, pts: 40 },
+    { name: 'ski grab', t: 26, pts: 25 }];
+
+// ---------- seeded numbers ----------
+function hash(seed, a, b) {
+    let h = (seed >>> 0) ^ 0x9e3779b9;
+    h = Math.imul(h ^ Math.imul(a | 0, 0x27d4eb2d), 0x85ebca6b); h ^= h >>> 13;
+    h = Math.imul(h ^ Math.imul(b | 0, 0x165667b1), 0xc2b2ae35); h ^= h >>> 16;
+    return h >>> 0;
+}
+function rng(seed) {
+    let a = seed >>> 0;
+    return function () {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+
+// ---------- the mountain ----------
+function zoneAt(x, y) {
+    if (y > -320 && y < 240 && x > -170 && x < 170) return 'start';
+    if (y > SLALOM.y0 - 140 && y < SLALOM.y1 + 140 && Math.abs(x - SLALOM.x) < SLALOM.lane - 40) return 'slalom';
+    if (x >= FREE.x0 && x <= FREE.x1 && y >= FREE.y0 && y <= FREE.y1) return 'free';
+    return 'open';
+}
+function gateX(i) { return SLALOM.x + (i % 2 ? SLALOM.sway : -SLALOM.sway); }
+function gateY(i) { return SLALOM.y0 + (i + 1) * SLALOM.gap; }
+const inChunk = (x, y, x0, y0) => x >= x0 && x < x0 + CHUNK && y >= y0 && y < y0 + CHUNK;
+
+function make(id, type, x, y, extra) {
+    const o = { id, type, x, y, hx: x, hy: y };
+    return extra ? Object.assign(o, extra) : o;
+}
+// the course markings: the same on every mountain
+function courses(out, cx, cy) {
+    const x0 = cx * CHUNK, y0 = cy * CHUNK;
+    const put = (id, type, x, y, extra) => { if (inChunk(x, y, x0, y0)) out.push(make(id, type, x, y, extra)); };
+    put('sign-l', 'sign', -70, -60, { text: '\u2190 slalom' });
+    put('sign-r', 'sign', 70, -60, { text: 'freestyle \u2192' });
+    put('sign-y', 'sign', 0, YETI_AT - 300, { text: 'yeti country' });
+    if (x0 + CHUNK > SLALOM.x - 200 && x0 < SLALOM.x + 200 && y0 + CHUNK > SLALOM.y0 - 10 && y0 < SLALOM.y1 + 10) {
+        put('sl-start', 'banner', SLALOM.x, SLALOM.y0, { text: 'slalom start', w: 180 });
+        put('sl-end', 'banner', SLALOM.x, SLALOM.y1, { text: 'finish', w: 180 });
+        for (let i = 0; i < SLALOM.gates; i++) {
+            const gx = gateX(i), gy = gateY(i), c = i % 2 ? 'B' : 'R';
+            put('g' + i + 'a', 'flag', gx - SLALOM.half, gy, { color: c, gate: i, side: -1 });
+            put('g' + i + 'b', 'flag', gx + SLALOM.half, gy, { color: c, gate: i, side: 1 });
+        }
+    }
+    if (x0 + CHUNK > FREE.x0 - 10 && x0 < FREE.x1 + 10 && y0 + CHUNK > FREE.y0 - 10 && y0 < FREE.y1 + 10) {
+        put('fs-top', 'banner', (FREE.x0 + FREE.x1) / 2, FREE.y0, { text: 'freestyle', w: FREE.x1 - FREE.x0 });
+        for (let y = FREE.y0 + 200; y <= FREE.y1; y += 200) {
+            put('fl' + y, 'flag', FREE.x0, y, { color: 'Y', side: 1 });
+            put('fr' + y, 'flag', FREE.x1, y, { color: 'Y', side: -1 });
+        }
+    }
+}
+const OPEN = [['tree', 34], ['bigtree', 12], ['deadtree', 6], ['stump', 10], ['rock', 12], ['mogul', 12], ['ramp', 5], ['dog', 4], ['skier', 5]];
+const FREESTYLE = [['ramp', 38], ['mogul', 56], ['rock', 3], ['stump', 3]];
+function pick(table, roll) {
+    let sum = 0;
+    for (let i = 0; i < table.length; i++) sum += table[i][1];
+    let r = roll * sum;
+    for (let i = 0; i < table.length; i++) { r -= table[i][1]; if (r < 0) return table[i][0]; }
+    return table[table.length - 1][0];
+}
+// every object in one chunk: a pure function of (seed, cx, cy)
+function chunk(seed, cx, cy, empty) {
+    const out = [];
+    courses(out, cx, cy);
+    if (empty) return out;
+    const x0 = cx * CHUNK, y0 = cy * CHUNK;
+    const r = rng(hash(seed, cx, cy));
+    const depth = Math.max(0, y0 / M);
+    const tries = 7 + Math.min(5, Math.floor(depth / 600));
+    for (let i = 0; i < tries; i++) {
+        const x = Math.floor(x0 + r() * CHUNK), y = Math.floor(y0 + r() * CHUNK);
+        const roll = r(), extra = r();
+        const zone = zoneAt(x, y);
+        if (zone === 'start' || zone === 'slalom') continue;
+        const type = pick(zone === 'free' ? FREESTYLE : OPEN, roll);
+        let near = false;
+        for (let j = 0; j < out.length && !near; j++) near = Math.abs(out[j].x - x) < 26 && Math.abs(out[j].y - y) < 22;
+        if (near) continue;
+        const id = cx + ':' + cy + ':' + i;
+        if (type === 'dog') out.push(make(id, type, x, y, { vx: extra < 0.5 ? -0.5 : 0.5, bark: 0 }));
+        else if (type === 'skier') out.push(make(id, type, x, y, { vy: 1.5 + extra * 1.1, phase: Math.floor(extra * 240), down: 0, d: 1, look: extra < 0.5 ? 1 : 2, gone: false }));
+        else out.push(make(id, type, x, y));
+    }
+    return out;
+}
+
+// ---------- a run ----------
+function create(seed, opts) {
+    const s = {
+        seed: seed >>> 0, empty: !!(opts && opts.empty), tick: 0, phase: 'play',
+        x: 0, y: 0, prevY: 0, z: 0, vz: 0, v: 0, d: 0, lean: 1, fast: false,
+        mode: 'ski', timer: 0, ignore: null, maxY: 0,
+        air: { t: 0, cur: 0, ct: 0, done: [], free: false, small: false },
+        style: 0, crashes: 0, jumps: 0, tricks: 0, eatT: 0,
+        slalom: { state: 'none', t0: 0, next: 0, missed: 0, time: 0 },
+        yeti: null, events: [],
+        chunks: new Map(), loaded: [], ccx: NaN, ccy: NaN
+    };
+    loadChunks(s);
+    return s;
+}
+function loadChunks(s) {
+    const cx = Math.floor(s.x / CHUNK), cy = Math.floor(s.y / CHUNK);
+    if (cx === s.ccx && cy === s.ccy) return;
+    s.ccx = cx; s.ccy = cy;
+    const keep = new Map();
+    s.loaded.length = 0;
+    for (let j = cy - 2; j <= cy + 3; j++) for (let i = cx - 3; i <= cx + 3; i++) {
+        const k = i + ',' + j;
+        const c = s.chunks.get(k) || chunk(s.seed, i, j, s.empty);
+        keep.set(k, c);
+        s.loaded.push(c);
+    }
+    s.chunks = keep;
+}
+const ev = (s, k, extra) => { s.events.push(extra ? Object.assign({ k }, extra) : { k }); };
+
+// ---------- steering ----------
+const canSteer = s => s.phase === 'play' && s.mode === 'ski';
+function turn(s, dir) {
+    if (!canSteer(s)) return false;
+    dir = dir < 0 ? -1 : 1;
+    s.lean = dir;
+    if (Math.abs(s.d + dir) <= 4) s.d += dir;
+    else if (s.v < 0.6) { s.x += dir * 4; s.v = 0; }        // sideways and stopped: side-step
+    return true;
+}
+function straight(s) { if (!canSteer(s)) return false; s.d = 0; return true; }
+function brake(s) { if (!canSteer(s)) return false; s.d = s.d < 0 ? -4 : s.d > 0 ? 4 : 4 * s.lean; return true; }
+function aim(s, d) {
+    if (!canSteer(s)) return false;
+    d = Math.max(-4, Math.min(4, Math.round(d)));
+    if (d) s.lean = d < 0 ? -1 : 1;
+    s.d = d;
+    return true;
+}
+// a pointer at (dx, dy) from the skier's feet, as a heading
+function headingFrom(dx, dy) {
+    const a = Math.atan2(dx, dy);
+    return Math.max(-4, Math.min(4, Math.round(a / HEAD)));
+}
+function setFast(s, on) { s.fast = !!on; return s.fast; }
+function trick(s, k) {
+    if (s.phase !== 'play' || s.mode !== 'air' || s.air.cur || !TRICKS[k]) return false;
+    s.air.cur = k; s.air.ct = 0;
+    return true;
+}
+function topSpeed(d, fast) { return Math.abs(d) >= 4 ? 0 : (fast ? VFAST : VMAX) * Math.cos(d * HEAD); }
+
+// ---------- scoring ----------
+// style for one landing: a little for the air time, the tricks in full the
+// first time and half for a repeat, a bonus for mixing, double in the
+// freestyle area
+function scoreJump(airTicks, tricks, free, small) {
+    let pts = small ? 2 : 5 + Math.floor(airTicks / 10);
+    const seen = [];
+    for (let i = 0; i < tricks.length; i++) {
+        const t = TRICKS[tricks[i]];
+        if (!t) continue;
+        pts += seen.indexOf(tricks[i]) < 0 ? t.pts : Math.floor(t.pts / 2);
+        if (seen.indexOf(tricks[i]) < 0) seen.push(tricks[i]);
+    }
+    if (seen.length >= 2) pts += 15 * (seen.length - 1);
+    return free ? pts * 2 : pts;
+}
+const inFree = (x, y) => x >= FREE.x0 && x <= FREE.x1 && y >= FREE.y0 && y <= FREE.y1;
+
+// ---------- collisions ----------
+function hits(s, o) {
+    const t = TYPES[o.type];
+    if (!t || o.gone) return false;
+    return s.x + 4 > o.x - t.hw && s.x - 4 < o.x + t.hw && s.y + 1 > o.y - t.hh && s.y - 3 < o.y;
+}
+function crash(s, o, ticks) {
+    s.mode = 'crash'; s.timer = ticks; s.v = 0; s.z = 0; s.vz = 0;
+    s.air.cur = 0; s.crashes++;
+    if (o) {
+        s.ignore = o.id;
+        if (o.type === 'dog') o.bark = 40;
+        if (o.type === 'skier') o.down = 70;
+    }
+    ev(s, 'crash', { what: o ? o.type : 'landing' });
+}
+function takeOff(s, vz, small) {
+    s.mode = 'air'; s.z = 0.01; s.vz = vz;
+    s.air.t = 0; s.air.cur = 0; s.air.ct = 0; s.air.done = [];
+    s.air.free = inFree(s.x, s.y); s.air.small = small;
+    s.jumps++;
+    ev(s, 'jump', { small });
+}
+function land(s) {
+    s.z = 0; s.vz = 0;
+    if (s.air.cur) { crash(s, null, 70); return; }      // landed mid-trick: on your head
+    s.mode = 'ski';
+    const pts = scoreJump(s.air.t, s.air.done, s.air.free, s.air.small);
+    s.style += pts; s.tricks += s.air.done.length;
+    ev(s, 'land', { pts, tricks: s.air.done.length, free: s.air.free });
+}
+function collide(s) {
+    let still = false;
+    for (let c = 0; c < s.loaded.length; c++) {
+        const objs = s.loaded[c];
+        for (let i = 0; i < objs.length; i++) {
+            const o = objs[i];
+            if (!hits(s, o)) continue;
+            if (o.id === s.ignore) { still = true; continue; }
+            if (o.type === 'ramp') {
+                if (s.mode === 'ski' && s.v > 0.6) { takeOff(s, 1.2 + s.v * 0.35, false); s.ignore = o.id; still = true; }
+                continue;
+            }
+            if (o.type === 'mogul') {
+                if (s.mode !== 'ski') continue;
+                if (s.v > 2.6) takeOff(s, 0.9 + s.v * 0.12, true);
+                else s.v *= 0.8;
+                s.ignore = o.id; still = true;
+                continue;
+            }
+            if (s.mode === 'air' && s.z > TYPES[o.type].top) continue;
+            if (o.type === 'skier' && o.down) continue;
+            if (s.mode === 'crash') continue;
+            crash(s, o, TYPES[o.type].crash);
+            still = true;
+        }
+    }
+    if (!still) s.ignore = null;
+}
+
+// ---------- the other people on the hill ----------
+function movers(s) {
+    for (let c = 0; c < s.loaded.length; c++) {
+        const objs = s.loaded[c];
+        for (let i = 0; i < objs.length; i++) {
+            const o = objs[i];
+            if (o.type === 'dog') {
+                if (o.bark > 0) { o.bark--; continue; }
+                o.x += o.vx;
+                if (Math.abs(o.x - o.hx) > 50) o.vx = -o.vx;
+            } else if (o.type === 'skier' && !o.gone) {
+                if (o.down > 0) { o.down--; continue; }
+                const ph = (s.tick + o.phase) / 40, cs = Math.cos(ph);
+                o.d = cs > 0 ? (cs > 0.6 ? 2 : 1) : (cs < -0.6 ? -2 : -1);
+                o.x = o.hx + Math.sin(ph) * 34; o.y += o.vy;
+                if (o.y - o.hy > 900) o.gone = true;
+            }
+        }
+    }
+}
+
+// ---------- the slalom ----------
+function slalom(s) {
+    const sl = s.slalom, py = s.prevY, y = s.y;
+    const across = line => py < line && y >= line;
+    const onCourse = Math.abs(s.x - SLALOM.x) < 90;
+    if (sl.state !== 'run') {
+        if (across(SLALOM.y0) && onCourse) {
+            sl.state = 'run'; sl.t0 = s.tick; sl.next = 0; sl.missed = 0; sl.time = 0;
+            ev(s, 'slalom', { what: 'start' });
+        }
+        return;
+    }
+    while (sl.next < SLALOM.gates && y >= gateY(sl.next)) {
+        const ok = Math.abs(s.x - gateX(sl.next)) <= SLALOM.half;
+        if (!ok) sl.missed++;
+        ev(s, 'gate', { ok, i: sl.next });
+        sl.next++;
+    }
+    if (Math.abs(s.x - SLALOM.x) > SLALOM.lane || y < SLALOM.y0 - 60) { sl.state = 'dnf'; ev(s, 'slalom', { what: 'dnf' }); return; }
+    if (across(SLALOM.y1)) {
+        if (onCourse) {
+            sl.state = 'done';
+            sl.time = Math.round(((s.tick - sl.t0) * DT + sl.missed * MISS_PENALTY) * 100) / 100;
+            ev(s, 'slalom', { what: 'finish', time: sl.time, missed: sl.missed });
+        } else { sl.state = 'dnf'; ev(s, 'slalom', { what: 'dnf' }); }
+    }
+}
+
+// ---------- the yeti ----------
+function yetiTop(maxY) { return Math.min(YETI_CAP, YETI_V + YETI_STEP * Math.floor(Math.max(0, maxY - YETI_AT) / (1000 * M))); }
+function spawnYeti(s, dx, dy) {
+    s.yeti = { x: s.x + dx, y: s.y + dy, v: 0, t: 0, mode: 'chase', face: dx > 0 ? -1 : 1 };
+    ev(s, 'yeti');
+    return s.yeti;
+}
+// one tick of the chase, pure pursuit: returns the gap that is left
+function yetiStep(yt, tx, ty, top) {
+    const dx = tx - yt.x, dy = ty - yt.y, gap = Math.hypot(dx, dy);
+    if (gap < 1e-6) return 0;
+    const want = gap > 600 ? top * 1.5 : top;         // out of sight it closes in
+    yt.v = yt.v < want ? Math.min(want, yt.v + YETI_ACC) : want;
+    const step = Math.min(yt.v, gap);
+    yt.x += dx / gap * step; yt.y += dy / gap * step;
+    yt.face = dx < 0 ? -1 : 1;
+    yt.t++;
+    return gap - step;
+}
+function yeti(s) {
+    if (!s.yeti) {
+        if (s.y >= YETI_AT) spawnYeti(s, (hash(s.seed, 7, 7) & 1 ? 1 : -1) * 260, -200);
+        return;
+    }
+    const yt = s.yeti;
+    const gap = yetiStep(yt, s.x, s.y - 2, yetiTop(s.maxY));
+    if (gap < CATCH_R && s.z < 10) {
+        s.mode = 'eaten'; s.v = 0; s.z = 0; s.eatT = 0; s.air.cur = 0;
+        yt.mode = 'eat'; yt.x = s.x; yt.y = s.y + 1;
+        ev(s, 'caught');
+    }
+}
+
+// ---------- the tick ----------
+function tick(s) {
+    s.events.length = 0;
+    if (s.phase !== 'play') return;
+    s.tick++;
+    if (s.mode === 'eaten') {
+        s.eatT++;
+        if (s.yeti) s.yeti.t++;
+        if (s.eatT >= EAT_TICKS) { s.phase = 'over'; ev(s, 'over'); }
+        return;
+    }
+    s.prevY = s.y;
+    const a = s.d * HEAD;
+    if (s.mode === 'crash') {
+        s.v = 0;
+        if (--s.timer <= 0) { s.mode = 'ski'; ev(s, 'up'); }
+    } else if (s.mode === 'ski') {
+        const top = topSpeed(s.d, s.fast);
+        if (s.v < top) s.v = Math.min(top, s.v + (s.fast ? ACC_FAST : ACC));
+        else s.v = Math.max(top, s.v - DRAG);
+        s.x += s.v * Math.sin(a); s.y += s.v * Math.cos(a);
+    } else if (s.mode === 'air') {
+        s.x += s.v * Math.sin(a); s.y += s.v * Math.cos(a);
+        s.air.t++;
+        if (s.air.cur && ++s.air.ct >= TRICKS[s.air.cur].t) {
+            s.air.done.push(s.air.cur);
+            ev(s, 'trick', { k: s.air.cur });
+            s.air.cur = 0; s.air.ct = 0;
+        }
+        s.z += s.vz; s.vz -= GRAV;
+        if (s.z <= 0) land(s);
+    }
+    if (s.y > s.maxY) s.maxY = s.y;
+    loadChunks(s);
+    movers(s);
+    collide(s);
+    slalom(s);
+    yeti(s);
+}
+
+const metres = y => Math.max(0, Math.floor(y / M));
+const kmh = v => Math.round(v * 60 / M * 3.6);
+
+const api = {
+    DT, M, CHUNK, HEAD, VMAX, VFAST, GRAV, YETI_AT, YETI_V, YETI_CAP, CATCH_R, EAT_TICKS, SLALOM, FREE, TYPES, TRICKS, MISS_PENALTY,
+    hash, rng, chunk, zoneAt, gateX, gateY, create, tick, turn, straight, brake, aim, headingFrom, setFast, trick,
+    topSpeed, scoreJump, hits, yetiTop, yetiStep, spawnYeti, inFree, metres, kmh
+};
+root.SkiFreeSim = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+// skifree 98 - the page: pixel art drawn from strings once, the camera,
+// keys / mouse / touch, sounds, records and the overlays. The rules are in
+// the script above.
+(function () {
+'use strict';
+const S = window.SkiFreeSim;
+const $ = id => document.getElementById(id);
+const canvas = $('slope'), ctx = canvas.getContext('2d');
+const stage = $('stage'), overlay = $('overlay');
+const KEY = 'mrhakan98-skifree-';
+const TEST = new URLSearchParams(location.search).get('test') === '1';
+
+// ---------- records (storage may be blocked) ----------
+function loadJson(name, fallback) {
+    try { const v = JSON.parse(localStorage.getItem(KEY + name) || 'null'); return v && typeof v === 'object' ? Object.assign(fallback, v) : fallback; } catch (_) { return fallback; }
+}
+function saveJson(name, v) { try { localStorage.setItem(KEY + name, JSON.stringify(v)); } catch (_) { /* records are optional */ } }
+const stats = loadJson('stats', { bestDist: 0, bestTime: 0, bestStyle: 0, bestSlalom: 0, runs: 0, meals: 0 });
+const prefs = loadJson('prefs', { fast: false });
+// achievements live on the desktop around this frame; alone, there are none
+function achieve(id) { try { if (window.parent !== window && window.parent.unlockAchievement) window.parent.unlockAchievement(id); } catch (e) { /* no desktop */ } }
+
+// ---------- sound: tiny beeps, silent when the desktop says so ----------
+let audio = null;
+function soundOn() { try { return localStorage.getItem('sound-enabled') !== 'false'; } catch (_) { return true; } }
+function beep(freq, dur, type, vol, slide) {
+    if (!soundOn()) return;
+    try {
+        if (!audio) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; audio = new AC(); }
+        if (audio.state === 'suspended') audio.resume();
+        const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+        o.type = type || 'square'; o.frequency.setValueAtTime(freq, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+        g.gain.setValueAtTime(vol || 0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (_) { /* no audio, no problem */ }
+}
+
+// ---------- pixel art: strings in, little canvases out ----------
+const PAL = {
+    K: '#000000', W: '#ffffff', w: '#dfe4ee', g: '#9a9aa6', d: '#55555f', R: '#e01818', r: '#8c1010',
+    B: '#1838c8', b: '#10186c', S: '#f4c48c', G: '#18a028', H: '#0a6414', N: '#9a6224', n: '#5a3510',
+    Y: '#f0d000', O: '#f08000', P: '#ff7a9a', x: '#202028'
+};
+function paint(rows, swap, flip) {
+    const h = rows.length, w = rows[0].length;
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        let ch = rows[y][x];
+        if (ch === '.') continue;
+        if (swap && swap[ch]) ch = swap[ch];
+        g.fillStyle = PAL[ch]; g.fillRect(flip ? w - 1 - x : x, y, 1, 1);
+    }
+    return c;
+}
+const rot90 = rows => { const h = rows.length, w = rows[0].length, out = []; for (let x = 0; x < w; x++) { let line = ''; for (let y = h - 1; y >= 0; y--) line += rows[y][x]; out.push(line); } return out; };
+const ART = {
+    front: [
+        '...KKK...',
+        '..KRRRK..',
+        '..KSSSK..',
+        '...SSS...',
+        '..BBBBB..',
+        '.SBBBBBS.',
+        'K.BBBBB.K',
+        'K.BBBBB.K',
+        'K..bbb..K',
+        'K..b.b..K',
+        'K..b.b..K',
+        '...x.x...'],
+    three: [
+        '...KKK...',
+        '..KRRRK..',
+        '..KSSSSK.',
+        '...SSS...',
+        '..BBBB...',
+        '.SBBBBBS.',
+        'K.BBBB..K',
+        'K.BBBB..K',
+        '.K.bbb..K',
+        '.K.b.b...',
+        '...b.b...',
+        '...x.x...'],
+    side: [
+        '..KKK....',
+        '.KRRRK...',
+        '.KSSSSK..',
+        '..SSSK...',
+        '..BBB....',
+        '.BBBBS...',
+        '.BBBB.K..',
+        '.BBBB..K.',
+        '..bbb...K',
+        '..bb.b...',
+        '..b..b...',
+        '..x..x...'],
+    spread: [
+        '...KKK...',
+        '..KRRRK..',
+        'S.KSSSK.S',
+        '.S.SSS.S.',
+        '..BBBBB..',
+        '..BBBBB..',
+        '..BBBBB..',
+        '..bbbbb..',
+        '.bb...bb.',
+        'bb.....bb',
+        'x.......x',
+        '.........'],
+    grab: [
+        '.........',
+        '.........',
+        '..KKK....',
+        '.KRRRK...',
+        '.KSSSSK..',
+        '..SSS....',
+        '.BBBBB...',
+        'BBBBBBB..',
+        '.bbbbbS..',
+        '..bb.b...',
+        '..x..x...',
+        '.........'],
+    tree: [
+        '.....G.....',
+        '....GGG....',
+        '...GGHGG...',
+        '..GGGGGHG..',
+        '....GGG....',
+        '...GGGHG...',
+        '..GGHGGGG..',
+        '.GGGGGGHGG.',
+        '...GGGGG...',
+        '..GGGGGHG..',
+        '.GGHGGGGGG.',
+        'GGGGGGGHGGG',
+        '.HHHHHHHHH.',
+        '.....N.....',
+        '.....n.....'],
+    bigtree: [
+        '.......G.......',
+        '......GGG......',
+        '.....GGHGG.....',
+        '....GGGGGHG....',
+        '...GGHGGGGGG...',
+        '.....GGGGG.....',
+        '....GGGGHGG....',
+        '...GGHGGGGGG...',
+        '..GGGGGGGHGGG..',
+        '.GGGHGGGGGGGGG.',
+        '....GGGGGGG....',
+        '...GGGGHGGGG...',
+        '..GGHGGGGGGHG..',
+        '.GGGGGGGHGGGGG.',
+        'GGGHGGGGGGGGHGG',
+        '.....GGGGG.....',
+        '...GGGGGGHGG...',
+        '.GGGHGGGGGGGGG.',
+        'GGGGGGGGHGGGGGG',
+        '.HHHHHHHHHHHHH.',
+        '......NNn......',
+        '......NNn......',
+        '......NNn......'],
+    deadtree: [
+        '..n.....n..',
+        '...n...n...',
+        'n...n.n..n.',
+        '.n..NNn.n..',
+        '..n.NNnn...',
+        '...nNNn....',
+        '....NNn..n.',
+        'n...NNn.n..',
+        '.n..NNnn...',
+        '..nnNNn....',
+        '....NNn....',
+        '....NNn....',
+        '...wNNnw...'],
+    stump: [
+        '..nnnnnn..',
+        '.NnNNNNnN.',
+        '.NNNnNNNN.',
+        '.NnNNNNnN.',
+        'wwwwwwwwww'],
+    rock: [
+        '...dddd.....',
+        '..dgggggd...',
+        '.dggWgggggd.',
+        'dgggggggggdd',
+        'wwwwwwwwwwww'],
+    mogul: [
+        '....wwwwwww.....',
+        '..wwWWWWWWWgg...',
+        '.wWWWWWWWWWWggg.',
+        'wggggggggggggggw'],
+    ramp: [
+        '....wwwwwwwwwwwww....',
+        '...wWWWWWWWWWWWWWw...',
+        '..wWWWWWWWWWWWWWWWw..',
+        '.wWWWWWWWWWWWWWWWWWw.',
+        'OOOOOOOOOOOOOOOOOOOOO',
+        'nNNNNNNNNNNNNNNNNNNNn',
+        'nnnnnnnnnnnnnnnnnnnnn'],
+    dogA: [
+        '.........nn.',
+        'n........NNK',
+        '.NNNNNNNNNN.',
+        '.NNNNNNNNN..',
+        '.N.N...N.N..',
+        '.N.N...N.N..'],
+    dogB: [
+        '.........nn.',
+        '.n.......NNK',
+        '.NNNNNNNNNN.',
+        '.NNNNNNNNN..',
+        '..N.N.N.N...',
+        '..N.N.N.N...'],
+    yeti: {
+        // a big lad, put together from parts: head, body with arms, legs
+        head: [
+            '........KKKKKK........',
+            '.......KWWWWWWK.......',
+            '......KWWWWWWWWK......',
+            '......KWKKWWKKWK......',
+            '......KWWWWWWWWK......',
+            '......KWWKKKKWWK......',
+            '......KWWWWWWWWK......',
+            '.......KWWWWWWK.......'],
+        open: [
+            '........KKKKKK........',
+            '.......KWWWWWWK.......',
+            '......KWWWWWWWWK......',
+            '......KWKKWWKKWK......',
+            '......KWWWWWWWWK......',
+            '......KWKKKKKKWK......',
+            '......KWKRRRRKWK......',
+            '.......KKKKKKKK.......'],
+        down: [
+            '....KKKKWWWWWWKKKK....',
+            '...KWWWWWWWWWWWWWWK...',
+            '..KWWWWWWWWWWWWWWWWK..',
+            '.KWWWKWWWWWWWWWWKWWWK.',
+            '.KWWK.KWWWWWWWWK.KWWK.',
+            '.KWWK.KWWWWWWWWK.KWWK.',
+            '.KWWK.KWWWWWWWWK.KWWK.',
+            '..KWWKKWWWWWWWWKKWWK..',
+            '..KKK.KWWWWWWWWK.KKK..',
+            '......KWWWWWWWWK......',
+            '......KWWWKKWWWK......'],
+        up: [
+            '..KWWKKKWWWWWWKKKWWK..',
+            '...KWWWWWWWWWWWWWWK...',
+            '....KWWWWWWWWWWWWK....',
+            '......KWWWWWWWWK......',
+            '......KWWWWWWWWK......',
+            '......KWWWWWWWWK......',
+            '......KWWWWWWWWK......',
+            '......KWWWWWWWWK......',
+            '......KWWWWWWWWK......',
+            '......KWWWWWWWWK......',
+            '......KWWWKKWWWK......'],
+        arms: [
+            '.KKK..............KKK.',
+            '.KWK..............KWK.',
+            '.KWWK............KWWK.',
+            '..KWK............KWK..',
+            '..KWWK..........KWWK..',
+            '...KWK..........KWK...',
+            '...KWWK........KWWK...',
+            '....KWK........KWK....'],
+        legsA: [
+            '.....KWWWK..KWWWK.....',
+            '.....KWWWK..KWWWK.....',
+            '....KWWWK....KWWWK....',
+            '....KWWWK....KWWWK....',
+            '...KWWWWK....KWWWWK...',
+            '...KKKKKK....KKKKKK...'],
+        legsB: [
+            '.....KWWWK..KWWWK.....',
+            '....KWWWK....KWWK.....',
+            '...KWWWK.....KWWK.....',
+            '..KWWWWK.....KWWWK....',
+            '..KKKKKK.....KWWWK....',
+            '.............KKKKK....']
+    }
+};
+// the skier and two kinds of local, every heading drawn once with its skis
+const LOOKS = [null, { R: 'G', B: 'O', b: 'n' }, { R: 'Y', B: 'G', b: 'b' }];
+const SK = { w: 24, h: 22, fx: 12, fy: 17 };    // the feet sit at (fx, fy)
+function skis(g, a, spread) {
+    g.fillStyle = PAL.x;
+    for (const side of [-1, 1]) {
+        const b = spread ? a + side * 0.7 : a;
+        const dx = Math.sin(b), dy = Math.cos(b) * 0.6, ox = Math.cos(a) * 2 * side, oy = Math.sin(a) * 0.5 * side;
+        for (let t = -5; t <= 7; t++) g.fillRect(Math.round(SK.fx + ox + t * dx - 0.5), Math.round(SK.fy + oy + t * dy - 0.5), 1, 1);
+    }
+}
+function composite(body, swap, flip, a, spread) {
+    const c = document.createElement('canvas'); c.width = SK.w; c.height = SK.h;
+    const g = c.getContext('2d');
+    skis(g, flip ? -a : a, spread);
+    const b = paint(body, swap, flip);
+    g.drawImage(b, SK.fx - Math.floor(b.width / 2), SK.fy - b.height + 1);
+    return c;
+}
+const SPR = {};
+function buildSprites() {
+    for (let look = 0; look < LOOKS.length; look++) {
+        const swap = LOOKS[look], set = { head: [], spread: null, grab: [], crash: null };
+        for (let d = -4; d <= 4; d++) {
+            const ad = Math.abs(d), body = ad <= 1 ? ART.front : ad === 2 ? ART.three : ART.side;
+            set.head[d + 4] = composite(body, swap, d < 0, ad * S.HEAD, false);
+        }
+        set.spread = composite(ART.spread, swap, false, 0, true);
+        set.grab[0] = composite(ART.grab, swap, true, Math.PI / 2, false);
+        set.grab[1] = composite(ART.grab, swap, false, Math.PI / 2, false);
+        // down in the snow: the body on its side and the skis crossed
+        const c = document.createElement('canvas'); c.width = SK.w; c.height = SK.h;
+        const g = c.getContext('2d');
+        g.fillStyle = PAL.x;
+        for (let t = -6; t <= 6; t++) { g.fillRect(SK.fx + t, SK.fy - 2 + Math.round(t * 0.4), 1, 1); g.fillRect(SK.fx + t, SK.fy - 2 - Math.round(t * 0.4), 1, 1); }
+        const lying = paint(rot90(ART.front), swap, false);
+        g.drawImage(lying, SK.fx - 6, SK.fy - lying.height + 2);
+        set.crash = c;
+        SPR['skier' + look] = set;
+    }
+    for (const k of ['tree', 'bigtree', 'deadtree', 'stump', 'rock', 'mogul', 'ramp', 'dogA', 'dogB']) SPR[k] = paint(ART[k]);
+    for (const k of ['dogA', 'dogB']) SPR[k + 'L'] = paint(ART[k], null, true);
+    const Y = ART.yeti;
+    // arms up: the arm strings laid over the head rows
+    const overlay = (base, top) => base.map((row, i) => top[i] ? [...row].map((ch, j) => top[i][j] !== '.' ? top[i][j] : ch).join('') : row);
+    const yetiArt = {
+        yetiA: [...Y.head, ...Y.down, ...Y.legsA],
+        yetiB: [...Y.head, ...Y.down, ...Y.legsB],
+        yetiUp: [...overlay(Y.head, Y.arms), ...Y.up, ...Y.legsA],
+        yetiChomp: [...overlay(Y.open, Y.arms), ...Y.up, ...Y.legsA]
+    };
+    for (const k in yetiArt) { SPR[k] = paint(yetiArt[k]); SPR[k + 'L'] = paint(yetiArt[k], null, true); }
+}
+
+// ---------- state ----------
+let state = null, mode = 'title', paused = false, timeScale = 1;
+let runSeed = 0, recorded = false, newBest = false;
+function newGame(seed, opts) {
+    runSeed = seed === undefined ? (Math.random() * 4294967296) >>> 0 : seed >>> 0;
+    state = S.create(runSeed, opts);
+    S.setFast(state, prefs.fast);
+    recorded = false; newBest = false;
+    trailN = 0; trailHead = 0; aimer = null; mouseFrom = null;
+    mode = 'play'; paused = false;
+    hideOverlay();
+    setStatus('down the hill. slalom on the left, freestyle on the right.');
+    syncFast();
+    hudCache.dist = hudCache.time = hudCache.speed = hudCache.style = '';
+    updateHud();
+}
+
+// ---------- the camera and drawing ----------
+let cssW = 640, cssH = 480, dpr = 1, unit = 2, scale = 2, vw = 320, vh = 240;
+function fit() {
+    dpr = Math.max(1, Math.min(3, window.devicePixelRatio || 1));
+    cssW = Math.max(1, stage.clientWidth); cssH = Math.max(1, stage.clientHeight);
+    const want = Math.min(cssW / 320, cssH / 280);
+    // whole device pixels per world unit, so the pixel art stays square
+    unit = Math.max(Math.ceil(1.5 * dpr), Math.min(Math.floor(3 * dpr), Math.floor(want * dpr)));
+    scale = unit / dpr;
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    vw = canvas.width / unit; vh = canvas.height / unit;
+    draw();
+}
+const SKIER_Y = 0.34;
+let camX = 0, camY = 0;
+// tracks in the snow: a ring of points, no allocation per frame
+const TRAIL = 360, trail = new Float32Array(TRAIL * 3);
+let trailN = 0, trailHead = 0;
+function trailPush(x, y, a) {
+    trail[trailHead * 3] = x; trail[trailHead * 3 + 1] = y; trail[trailHead * 3 + 2] = a;
+    trailHead = (trailHead + 1) % TRAIL; if (trailN < TRAIL) trailN++;
+}
+const vis = [], SKIER_REF = { type: '@skier', y: 0 }, YETI_REF = { type: '@yeti', y: 0 };
+const byY = (a, b) => a.y - b.y;
+function blit(img, x, y) { ctx.drawImage(img, Math.round(x - img.width / 2), Math.round(y - img.height + 1)); }
+function label(text, x, y, size) {
+    ctx.font = 'bold ' + (size || 7) + 'px Tahoma, Verdana, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(text, x, y);
+}
+const HELI = [0, 1, 2, 3, 4, 3, 2, 1, 0, -1, -2, -3, -4, -3, -2, -1];
+function drawSkier(set, x, y, z, d, s) {
+    const yy = Math.round(y - z), xx = Math.round(x);
+    if (z > 0.5) { ctx.fillStyle = 'rgba(80,90,120,.28)'; ctx.fillRect(xx - 5, Math.round(y) - 1, 11, 3); }
+    let img = set.head[d + 4];
+    if (s && s.mode === 'crash') img = set.crash;
+    else if (s && s.mode === 'air' && s.air.cur) {
+        const k = s.air.cur, p = s.air.ct / S.TRICKS[k].t;
+        if (k === 1) img = set.spread;
+        else if (k === 4) img = set.grab[d < 0 ? 0 : 1];
+        else if (k === 3) img = set.head[HELI[Math.floor(p * 32) % 16] + 4];
+        else {
+            ctx.save();
+            ctx.translate(xx, yy - 8);
+            ctx.rotate(-p * Math.PI * 2);
+            ctx.drawImage(img, -SK.fx, 8 - SK.fy);
+            ctx.restore();
+            return;
+        }
+    }
+    ctx.drawImage(img, xx - SK.fx, yy - SK.fy);
+}
+function drawFlag(o) {
+    const x = Math.round(o.x), y = Math.round(o.y);
+    ctx.fillStyle = PAL.d; ctx.fillRect(x, y - 14, 1, 15);
+    ctx.fillStyle = PAL[o.color];
+    for (let i = 0; i < 4; i++) ctx.fillRect(o.side > 0 ? x + 1 : x - 6 + i, y - 14 + i, 6 - i, 1);
+}
+function drawBanner(o) {
+    const x0 = Math.round(o.x - o.w / 2), x1 = Math.round(o.x + o.w / 2), y = Math.round(o.y);
+    ctx.fillStyle = 'rgba(90,100,140,.25)'; ctx.fillRect(x0, y, x1 - x0, 1);
+    ctx.fillStyle = PAL.d; ctx.fillRect(x0, y - 26, 1, 27); ctx.fillRect(x1, y - 26, 1, 27);
+    ctx.fillStyle = PAL.b; ctx.fillRect(x0, y - 25, x1 - x0, 1);
+    const bw = Math.min(90, o.w - 10);
+    ctx.fillStyle = PAL.R; ctx.fillRect(Math.round(o.x - bw / 2), y - 30, bw, 11);
+    ctx.fillStyle = '#fff'; label(o.text, Math.round(o.x), y - 24, 8);
+}
+function drawSign(o) {
+    const x = Math.round(o.x), y = Math.round(o.y);
+    ctx.font = 'bold 7px Tahoma, Verdana, sans-serif';
+    const w = Math.ceil(ctx.measureText(o.text).width) + 8;
+    ctx.fillStyle = PAL.n; ctx.fillRect(x, y - 10, 2, 11); ctx.fillRect(x + 1 - Math.round(w / 2), y - 22, w, 12);
+    ctx.fillStyle = PAL.Y; ctx.fillRect(x + 2 - Math.round(w / 2), y - 21, w - 2, 10);
+    ctx.fillStyle = '#000'; label(o.text, x + 1, y - 16);
+}
+function drawYeti(s) {
+    const yt = s.yeti, x = Math.round(yt.x), y = Math.round(yt.y);
+    if (yt.mode !== 'eat') {
+        const f = (yt.t >> 3) & 1, left = yt.face < 0;
+        blit(f ? (left ? SPR.yetiBL : SPR.yetiB) : (left ? SPR.yetiAL : SPR.yetiA), x, y);
+        return;
+    }
+    // the classic lunch: grab, hold up, chomp, chomp, a little dance
+    const t = s.eatT, img = SPR.skier0.head[4], top = SK.fy - 11, mouth = y - 18;
+    if (t < 30) {
+        blit(SPR.yetiUp, x, y);
+        ctx.drawImage(img, x - SK.fx, y - 21 - SK.fy - Math.min(6, t >> 2));
+    } else if (t < 120) {
+        const open = ((t - 30) >> 3) & 1;
+        blit(open ? SPR.yetiChomp : SPR.yetiUp, x, y);
+        // in he goes, feet first
+        const rows = 12 - Math.floor((t - 30) / 90 * 13);
+        if (rows > 0) ctx.drawImage(img, 0, top, SK.w, rows, x - SK.fx, mouth - rows, SK.w, rows);
+    } else {
+        const f = ((t - 120) >> 3) & 1;
+        blit(f ? SPR.yetiUp : (((t - 120) >> 4) & 1 ? SPR.yetiBL : SPR.yetiB), x, y - (f ? 3 : 0));
+        if (t > 140 && t < 185) { ctx.fillStyle = '#000'; label('burp', x + 20, y - 26, 8); }
+    }
+}
+function draw() {
+    if (!SPR.skier0) return;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const s = state;
+    camX = Math.round(s ? s.x : 0) - Math.round(vw / 2); camY = Math.round(s ? s.y : 0) - Math.round(vh * SKIER_Y);
+    ctx.setTransform(unit, 0, 0, unit, -camX * unit, -camY * unit);
+    if (!s) { drawSkier(SPR.skier0, 0, 0, 0, 0, null); return; }
+    // tracks
+    ctx.fillStyle = PAL.w;
+    for (let i = 0; i < trailN; i++) {
+        const j = ((trailHead - 1 - i + TRAIL) % TRAIL) * 3, tx = trail[j], ty = trail[j + 1];
+        if (ty < camY - 4 || ty > camY + vh + 4) continue;
+        const a = trail[j + 2], ox = Math.round(Math.cos(a) * 2), oy = Math.round(Math.sin(a));
+        ctx.fillRect(Math.round(tx) - ox, Math.round(ty) + oy, 1, 2);
+        ctx.fillRect(Math.round(tx) + ox, Math.round(ty) - oy, 1, 2);
+    }
+    // everything on screen, far to near
+    vis.length = 0;
+    const L = camX - 60, R = camX + vw + 60, T = camY - 20, B = camY + vh + 60;
+    for (let c = 0; c < s.loaded.length; c++) {
+        const objs = s.loaded[c];
+        for (let i = 0; i < objs.length; i++) {
+            const o = objs[i];
+            if (o.gone) continue;
+            const reach = o.type === 'banner' ? o.w / 2 : 0;
+            if (o.x + reach < L || o.x - reach > R || o.y < T || o.y > B) continue;
+            vis.push(o);
+        }
+    }
+    SKIER_REF.y = s.y; vis.push(SKIER_REF);
+    if (s.yeti) { YETI_REF.y = s.yeti.y; vis.push(YETI_REF); }
+    vis.sort(byY);
+    const tk = s.tick;
+    for (let i = 0; i < vis.length; i++) {
+        const o = vis[i];
+        switch (o.type) {
+            case '@skier': if (s.mode !== 'eaten') drawSkier(SPR.skier0, s.x, s.y, s.z, s.d, s); break;
+            case '@yeti': drawYeti(s); break;
+            case 'flag': drawFlag(o); break;
+            case 'banner': drawBanner(o); break;
+            case 'sign': drawSign(o); break;
+            case 'dog': {
+                const f = o.bark > 0 ? 0 : (tk >> 3) & 1;
+                blit(o.vx < 0 ? (f ? SPR.dogBL : SPR.dogAL) : (f ? SPR.dogB : SPR.dogA), o.x, o.y);
+                if (o.bark > 0) { ctx.fillStyle = '#000'; label('woof', Math.round(o.x), Math.round(o.y) - 11); }
+                break;
+            }
+            case 'skier': {
+                const set = SPR['skier' + o.look];
+                ctx.drawImage(o.down > 0 ? set.crash : set.head[o.d + 4], Math.round(o.x) - SK.fx, Math.round(o.y) - SK.fy);
+                break;
+            }
+            default: if (SPR[o.type]) blit(SPR[o.type], o.x, o.y + 1);
+        }
+    }
+}
+
+// ---------- the hud ----------
+const hudCache = { dist: '', time: '', speed: '', style: '' };
+function clock(ticks) {
+    const t = Math.floor(ticks * S.DT * 10), m = Math.floor(t / 600), sec = Math.floor(t / 10) % 60;
+    return m + ':' + (sec < 10 ? '0' : '') + sec + '.' + (t % 10);
+}
+function setText(id, key, v) { if (hudCache[key] !== v) { hudCache[key] = v; $(id).textContent = v; } }
+let warned = false;
+function updateHud() {
+    const s = state;
+    if (!s) return;
+    setText('dist', 'dist', S.metres(s.y) + 'm');
+    setText('time', 'time', clock(s.tick));
+    setText('speed', 'speed', S.kmh(s.mode === 'ski' || s.mode === 'air' ? s.v : 0) + (s.fast ? 'f' : ''));
+    setText('style', 'style', String(s.style));
+    const warn = !!s.yeti && s.mode !== 'eaten';
+    if (warn !== warned) { warned = warn; $('speed-field').classList.toggle('warn', warn); }
+}
+let status = '';
+function setStatus(t) { if (t !== status) { status = t; $('status').textContent = t; } }
+function showBest() {
+    let t = 'best: ' + stats.bestDist + 'm';
+    if (stats.bestTime) t += ' · ' + clock(stats.bestTime * 60).replace(/\.\d$/, '');
+    if (stats.bestSlalom) t += ' · slalom ' + stats.bestSlalom.toFixed(2) + 's';
+    $('best').textContent = t;
+}
+// a run goes into the records as it goes, and is counted once when it ends
+function record(final) {
+    const s = state;
+    if (!s || recorded) return;
+    if (final) recorded = true;
+    const dist = S.metres(s.maxY), time = Math.floor(s.tick * S.DT);
+    let changed = false;
+    if (dist > stats.bestDist) { stats.bestDist = dist; changed = true; newBest = true; }
+    if (time > stats.bestTime) { stats.bestTime = time; changed = true; }
+    if (s.style > stats.bestStyle) { stats.bestStyle = s.style; changed = true; }
+    if (s.slalom.state === 'done' && (!stats.bestSlalom || s.slalom.time < stats.bestSlalom)) { stats.bestSlalom = s.slalom.time; changed = true; }
+    if (final) { stats.runs++; if (s.mode === 'eaten') stats.meals++; changed = true; }
+    if (changed) { saveJson('stats', stats); showBest(); }
+}
+
+// ---------- events from the rules ----------
+const TRICK_WORD = ['', 'spread eagle', 'backflip', 'helicopter', 'ski grab'];
+const OUCH = { tree: 'a tree', bigtree: 'a big tree', deadtree: 'a dead tree', stump: 'a stump', rock: 'a rock' };
+function drain() {
+    const ev = state.events;
+    for (let i = 0; i < ev.length; i++) {
+        const e = ev[i];
+        switch (e.k) {
+            case 'crash':
+                beep(120, 0.18, 'sawtooth', 0.05, 60);
+                setStatus(e.what === 'landing' ? 'landed on my head. the trick was not finished.' : e.what === 'dog' ? 'tripped over a dog. it seems fine with it.' : e.what === 'skier' ? 'took out a local. we are both fine. probably.' : 'met ' + (OUCH[e.what] || 'something') + '. ow.');
+                break;
+            case 'jump': beep(e.small ? 520 : 440, 0.08, 'triangle', 0.04, e.small ? 700 : 880); break;
+            case 'trick': beep(990, 0.05, 'square', 0.03); setStatus(TRICK_WORD[e.k] + '!'); break;
+            case 'land':
+                if (e.tricks) { beep(660, 0.06, 'square', 0.03); beep(990, 0.1, 'square', 0.03); setStatus('landed it. +' + e.pts + ' style' + (e.free ? ', doubled in the freestyle area.' : '.')); }
+                break;
+            case 'gate': beep(e.ok ? 880 : 200, 0.05, 'square', 0.03); if (!e.ok) setStatus('missed gate ' + (e.i + 1) + '. +' + S.MISS_PENALTY + 's.'); break;
+            case 'slalom':
+                if (e.what === 'start') setStatus('slalom started. between the flags, please.');
+                else if (e.what === 'finish') { setStatus('slalom done in ' + e.time.toFixed(2) + 's' + (e.missed ? ', ' + e.missed + ' gates missed' : '') + '.'); beep(1320, 0.2, 'square', 0.04); record(false); }
+                else setStatus('left the slalom course. the clock gave up on me.');
+                break;
+            case 'yeti': setStatus('something large is coming down the hill. press f.'); beep(90, 0.5, 'sawtooth', 0.06, 70); break;
+            case 'caught':
+                setStatus('the yeti caught me.');
+                beep(200, 0.3, 'sawtooth', 0.06, 80);
+                achieve('skifree_yeti');
+                record(false);
+                break;
+            case 'over': record(true); showOver(); break;
+        }
+    }
+}
+
+// ---------- the loop ----------
+let last = 0, acc = 0, trailTick = 0;
+function step() {
+    applyAim();
+    S.tick(state);
+    if (state.mode === 'ski' && state.v > 0.3 && (++trailTick & 1)) trailPush(state.x, state.y, state.d * S.HEAD);
+    if (state.mode === 'eaten' && state.eatT > 30 && state.eatT < 120 && (state.eatT - 30) % 16 === 0) beep(160, 0.06, 'square', 0.05);
+    if (state.events.length) drain();
+}
+function frame(t) {
+    const dt = Math.min(0.25, (t - last) / 1000 || 0); last = t;
+    if (state && mode === 'play' && !paused) {
+        acc += dt * timeScale;
+        let n = 0;
+        while (acc >= S.DT && n < 600 && mode === 'play') { acc -= S.DT; step(); n++; }
+        if (n >= 600) acc = 0;
+        updateHud();
+    } else acc = 0;
+    draw();
+    requestAnimationFrame(frame);
+}
+
+// ---------- input ----------
+const playing = () => state && mode === 'play' && !paused;
+let aimer = null;                        // where the mouse or finger points, from the skier
+function applyAim() {
+    if (!aimer || state.mode !== 'ski') return;
+    if (Math.abs(aimer.dx) + Math.abs(aimer.dy) < 6) return;
+    S.aim(state, S.headingFrom(aimer.dx, aimer.dy));
+}
+// the skier never moves on screen, so the pointer is an offset from it
+function pointerAim(e) {
+    const r = canvas.getBoundingClientRect();
+    aimer = aimer || { dx: 0, dy: 0 };
+    aimer.dx = (e.clientX - r.left) / scale - Math.round(vw / 2);
+    aimer.dy = (e.clientY - r.top) / scale - Math.round(vh * SKIER_Y);
+}
+let mouseFrom = null, dragging = null;
+canvas.addEventListener('pointerdown', e => {
+    if (!playing()) return;
+    e.preventDefault();
+    dragging = e.pointerId;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* fine */ }
+    pointerAim(e);
+});
+canvas.addEventListener('pointermove', e => {
+    if (!playing()) return;
+    if (dragging === e.pointerId) { pointerAim(e); return; }
+    if (e.pointerType !== 'mouse') return;
+    // a resting mouse steers only once it has actually moved
+    if (!mouseFrom) { mouseFrom = { x: e.clientX, y: e.clientY }; return; }
+    if (aimer || Math.abs(e.clientX - mouseFrom.x) + Math.abs(e.clientY - mouseFrom.y) > 6) pointerAim(e);
+});
+function endDrag(e) {
+    if (dragging !== e.pointerId) return;
+    dragging = null;
+    if (e.pointerType !== 'mouse') aimer = null;     // a lifted finger keeps the heading
+}
+canvas.addEventListener('pointerup', endDrag);
+canvas.addEventListener('pointercancel', endDrag);
+canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && dragging === null) { aimer = null; mouseFrom = null; } });
+function keysTakeOver() { aimer = null; mouseFrom = null; }
+function toggleFast() {
+    if (!state) return;
+    prefs.fast = S.setFast(state, !state.fast);
+    saveJson('prefs', prefs);
+    syncFast();
+    setStatus(state.fast ? 'fast mode. the yeti hates this.' : 'back to cruising.');
+}
+function syncFast() { $('btn-fast').setAttribute('aria-pressed', String(!!(state && state.fast))); }
+function doTrick(k) { if (playing() && S.trick(state, k)) beep(740, 0.04, 'square', 0.025); }
+addEventListener('keydown', e => {
+    const k = e.key;
+    if (playing()) {
+        let used = true;
+        if (k === 'ArrowLeft' || k === 'a' || k === 'A') { keysTakeOver(); S.turn(state, -1); }
+        else if (k === 'ArrowRight' || k === 'd' || k === 'D') { keysTakeOver(); S.turn(state, 1); }
+        else if (k === 'ArrowDown' || k === 's' || k === 'S') { keysTakeOver(); S.straight(state); }
+        else if (k === 'ArrowUp' || k === 'w' || k === 'W') { keysTakeOver(); S.brake(state); }
+        else if (k === 'f' || k === 'F') { if (!e.repeat) toggleFast(); }
+        else if (k >= '1' && k <= '4') doTrick(+k);
+        else if (k === 'p' || k === 'P' || k === 'Escape') pause();
+        else used = false;
+        if (used) e.preventDefault();
+        return;
+    }
+    if (paused && (k === 'p' || k === 'P' || k === 'Escape')) { resume(); e.preventDefault(); return; }
+    if ((k === 'Enter' || k === ' ') && !overlay.hidden) {
+        const focused = document.activeElement;
+        if (focused && focused.tagName === 'BUTTON' && overlay.contains(focused)) return;
+        const b = overlay.querySelector('.primary'); if (b) b.click();
+        e.preventDefault();
+    }
+});
+$('btn-fast').addEventListener('click', () => { if (state && mode === 'play') toggleFast(); });
+document.querySelectorAll('[data-trick]').forEach(b => b.addEventListener('click', () => doTrick(+b.dataset.trick)));
+$('btn-pause').addEventListener('click', () => (paused ? resume() : pause()));
+// the desktop minimises the window, or the player looks away: hold still
+addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'game-pause') pause(); });
+addEventListener('blur', () => pause());
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+addEventListener('pagehide', () => { if (state && mode === 'play') record(false); });
+
+// ---------- overlays ----------
+function panel(title, html, buttons) {
+    overlay.innerHTML = '<div class="panel" role="dialog" aria-label="' + title + '"><div class="bar">' + title + '</div><div class="body">' + html + '<div class="row"></div></div></div>';
+    const row = overlay.querySelector('.row');
+    buttons.forEach((b, i) => {
+        const el = document.createElement('button');
+        el.type = 'button'; el.textContent = b[0];
+        if (i === buttons.length - 1) el.className = 'primary';
+        el.addEventListener('click', b[1]);
+        row.appendChild(el);
+    });
+    overlay.hidden = false;
+    const p = overlay.querySelector('.primary');
+    if (p) try { p.focus({ preventScroll: true }); } catch (_) { /* old browser */ }
+}
+function hideOverlay() { overlay.hidden = true; overlay.innerHTML = ''; try { canvas.focus({ preventScroll: true }); } catch (_) { /* fine */ } }
+function showTitle() {
+    mode = 'title';
+    panel('skifree 98', '<h2>skifree 98</h2>' +
+        '<p>an endless mountain, a pair of skis, and something large and hungry that lives at 2000 m.</p>' +
+        '<ul><li><kbd>\u2190</kbd> <kbd>\u2192</kbd> turn, <kbd>\u2193</kbd> straight down, <kbd>\u2191</kbd> stop</li>' +
+        '<li>mouse: point where to go. phone: drag from the skier</li>' +
+        '<li><kbd>f</kbd> fast mode. ramps and moguls throw you in the air, where <kbd>1</kbd>-<kbd>4</kbd> are tricks. land one half done and you land on your head</li>' +
+        '<li>slalom to the left, freestyle area (double style) to the right</li></ul>' +
+        '<p>if the yeti shows up: fast mode, straight line, no trees. that is all the advice I have.</p>',
+        [['start skiing', () => newGame()]]);
+}
+function pause() {
+    if (!state || mode !== 'play' || paused) return;
+    paused = true;
+    record(false);
+    panel('paused', '<h2>paused</h2><p>the mountain waits. so does the yeti, presumably.</p>', [['new run', () => { record(true); newGame(); }], ['resume', resume]]);
+}
+function resume() { if (!paused) return; paused = false; last = performance.now(); hideOverlay(); }
+function showOver() {
+    const s = state;
+    mode = 'over';
+    const rows = [['distance', S.metres(s.maxY) + 'm'], ['time', clock(s.tick)], ['style', s.style], ['jumps', s.jumps], ['crashes', s.crashes],
+        ['slalom', s.slalom.state === 'done' ? s.slalom.time.toFixed(2) + 's' : s.slalom.state === 'none' ? 'skipped' : 'not finished']];
+    panel('lunch', '<h2>the yeti says thanks</h2><p>caught at ' + S.metres(s.y) + 'm after ' + clock(s.tick) + '.' + (newBest ? ' a new record, which I will not be needing.' : '') + '</p>' +
+        '<table>' + rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('') + '</table>',
+        [['same slope', () => newGame(runSeed)], ['ski again', () => newGame()]]);
+}
+
+buildSprites();
+showBest();
+if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(stage); else addEventListener('resize', fit);
+fit();
+showTitle();
+requestAnimationFrame(t => { last = t; frame(t); });
+
+// a small hook for the tests; the cheats only exist under ?test=1
+const hook = {
+    sim: S,
+    get state() { return state; },
+    ui: () => ({ mode, paused, overlay: !overlay.hidden, scale, unit, vw, vh, stats: Object.assign({}, stats) })
+};
+if (TEST) Object.assign(hook, {
+    newGame(seed, opts) { newGame(seed, opts); },
+    setTimeScale(x) { x = Number(x); timeScale = Number.isFinite(x) ? Math.max(0, Math.min(50, x)) : 1; },
+    // put the skier on the yeti line, stopped, with the yeti right behind
+    forceYeti(gap) {
+        if (!state || mode !== 'play') return false;
+        const s = state;
+        s.y = s.prevY = S.YETI_AT + 50; s.maxY = Math.max(s.maxY, s.y); s.v = 0; s.d = 4; s.mode = 'ski'; s.z = 0;
+        s.events.length = 0;
+        S.spawnYeti(s, 0, -(gap || 40));
+        drain();
+        return true;
+    }
+});
+window.SKIFREE_ENGINE = hook;
+})();
+</script>
+</body>
 </html>
