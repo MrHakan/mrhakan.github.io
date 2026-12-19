@@ -220,10 +220,11 @@ try {
         // the bots to the end
         await p.evaluate(() => { HEARTS_ENGINE.auto(true); HEARTS_ENGINE.ff(400); });
         await p.waitForSelector(W + ' .hz-panel[aria-label="the game is over"]', { timeout: 120000 });
-        const fin = await st(p, s => ({ scores: s.scores, winners: s.winners, to: s.to, hands: s.history.length }));
+        const fin = await st(p, s => ({ scores: s.scores, winners: s.winners, to: s.to, hands: s.history.length, moons: s.history.filter(r => r.moon === 0).length }));
         expect(Math.max(...fin.scores) >= fin.to && fin.winners.every(w => fin.scores[w] === Math.min(...fin.scores)), 'the game ends at 100 and the lowest score wins', JSON.stringify(fin));
         const stats = await p.evaluate(() => HEARTS_ENGINE.stats());
-        expect(stats.played === 1 && stats.moons === 1 && stats.hands === fin.hands && stats.won === (fin.winners.includes(0) ? 1 : 0), 'stats: one game, its hands, one moon', JSON.stringify(stats));
+        // my seat plays on auto after the set-up moon, so it can shoot another one on its own
+        expect(stats.played === 1 && fin.moons >= 1 && stats.moons === fin.moons && stats.hands === fin.hands && stats.won === (fin.winners.includes(0) ? 1 : 0), 'stats: one game, its hands, and every moon i shot', JSON.stringify(stats));
         const ach = await p.evaluate(() => window.__ach);
         expect(fin.winners.includes(0) ? ach.includes('hearts_win') : !ach.includes('hearts_win'), 'hearts_win only for a win', ach.join());
         expect(!ach.includes('hearts_online'), 'and never hearts_online alone with the bots');
@@ -391,6 +392,9 @@ try {
 } catch (e) {
     failures++;
     console.log('  FAIL  the test itself fell over: ' + (e && e.stack || e));
+    // what every open page looked like when it fell over, for the CI artifact
+    let n = 0;
+    for (const c of browser.contexts()) for (const pg of c.pages()) await pg.screenshot({ path: SHOTS + '/hz-fell-over-' + (n++) + '.png' }).catch(() => { });
 }
 await browser.close();
 server.close();
