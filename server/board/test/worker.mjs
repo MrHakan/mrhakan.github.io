@@ -58,8 +58,14 @@ class FakeD1 {
 let clock = Date.parse('2026-12-19T10:00:00Z');
 Date.now = () => clock;
 const verifyCalls = [];
+// api.github.com answers with whatever the gist section below sets
+const github = { calls: [], answer: () => { throw Error('github is not set up'); } };
 // tokens of the form "pass:<hostname>:<action>" pass, anything else fails
 globalThis.fetch = async (url, init) => {
+    if (String(url).startsWith('https://api.github.com/')) {
+        github.calls.push({ url: String(url), headers: { ...init.headers } });
+        return github.answer(init.headers);
+    }
     if (!String(url).startsWith('https://challenges.cloudflare.com/turnstile/v0/siteverify')) throw Error('unexpected fetch ' + url);
     const form = new URLSearchParams(init.body);
     verifyCalls.push(Object.fromEntries(form));
@@ -72,7 +78,23 @@ globalThis.fetch = async (url, init) => {
 };
 
 const SECRET = '0x4AAAAAAA-real-looking-secret';
-const env = { DB: new FakeD1(), TURNSTILE_SECRET: SECRET, RATE_SALT: 'salt-for-tests', ADMIN_TOKEN: 'admin-token-for-tests' };
+// the gist the Worker may read is its own var, and the site points at the same one
+const WRANGLER = JSON.parse(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, ''));
+const SITE_JSON = JSON.parse(readFileSync(new URL('../../../data/site.json', import.meta.url), 'utf8'));
+const GIST = WRANGLER.vars && WRANGLER.vars.SHOUTS_GIST;
+const env = { DB: new FakeD1(), TURNSTILE_SECRET: SECRET, RATE_SALT: 'salt-for-tests', ADMIN_TOKEN: 'admin-token-for-tests', SHOUTS_GIST: GIST };
+// caches.default, one data centre's worth: keeps a response for its max-age
+const edge = new Map();
+globalThis.caches = { default: {
+    async match(key) {
+        const hit = edge.get(String(key));
+        return hit && hit.until > Date.now() ? new Response(hit.body) : undefined;
+    },
+    async put(key, res) {
+        const age = Number((/max-age=(\d+)/.exec(res.headers.get('Cache-Control') || '') || [])[1]);
+        if (age > 0) edge.set(String(key), { body: await res.text(), until: Date.now() + age * 1000 });
+    }
+} };
 const SITE = 'https://mrhakan.github.io';
 async function call(method, path, { body, origin = SITE, ip = '203.0.113.7', headers = {}, raw } = {}) {
     const h = { ...headers };
@@ -323,6 +345,119 @@ section('paging');
     expect(page.join() === ids.slice(2, 4).join(), 'before=<id> continues where the last page stopped', page.join());
     const capped = (await call('GET', '/guestbook?limit=999')).json.entries.length;
     expect(capped <= 100 && capped > 4, 'and a page is at most 100 entries', capped);
+}
+
+// ===================================================================
+section('the shoutbox gist, through the edge cache');
+// ===================================================================
+{
+    clock = Date.parse('2026-12-22T09:00:00Z');
+    expect(/^[0-9a-f]{20,64}$/.test(GIST || '') && GIST === SITE_JSON.boards.shouts,
+        'wrangler.jsonc\'s SHOUTS_GIST is data/site.json\'s boards.shouts', GIST + ' vs ' + SITE_JSON.boards.shouts);
+    const path = '/shouts/gist/' + GIST;
+    const comment = (id, body, login = 'lokumisadog') => ({
+        id, body, created_at: '2026-11-05T16:06:15Z', html_url: 'https://gist.github.com/MrHakan/' + GIST + '#gistcomment-' + id,
+        author_association: 'NONE', url: 'https://api.github.com/gists/' + GIST + '/comments/' + id,
+        user: { login, id: 1, avatar_url: 'https://avatars.githubusercontent.com/u/1?v=4', type: 'User', site_admin: false }
+    });
+    let thread = [comment(10, 'name: lokumisadog\n\nAlagar is the goat'), comment(11, 'x'.repeat(70000), 'spammer')];
+    const gh = (status, body, headers = {}) => () => new Response(body === undefined ? null : JSON.stringify(body), { status, headers });
+    const ok = () => gh(200, thread, { ETag: 'W/"v' + thread.length + '"', 'Content-Type': 'application/json' })();
+    github.answer = ok;
+    const asked = () => github.calls.length;
+
+    let r = await call('GET', path);
+    const first = github.calls[0] || { headers: {} };
+    expect(r.status === 200 && r.headers.get('X-Cache') === 'miss' && asked() === 1, 'a cold read asks GitHub once', JSON.stringify({ status: r.status, cache: r.headers.get('X-Cache'), asked: asked() }));
+    expect(first.url === 'https://api.github.com/gists/' + GIST + '/comments?per_page=100' && /site-board/.test(first.headers['User-Agent'])
+        && first.headers.Accept === 'application/vnd.github+json' && !first.headers.Authorization && !first.headers['If-None-Match'],
+        'the same url the wall used, with a User-Agent and without a token when none is set', JSON.stringify(first));
+    expect(r.headers.get('Access-Control-Allow-Origin') === SITE && r.headers.get('Cache-Control') === 'no-store' && /json/.test(r.headers.get('Content-Type')),
+        'served to the site with its cors header');
+    const c = r.json && r.json[0];
+    expect(Array.isArray(r.json) && r.json.length === 2 && c.body === thread[0].body && c.user.login === 'lokumisadog' && /avatars/.test(c.user.avatar_url)
+        && /#gistcomment-10$/.test(c.html_url) && c.created_at === thread[0].created_at && c.id === 10,
+        'in GitHub\'s own shape, so the wall reads it the same way', JSON.stringify(c));
+    expect(!('author_association' in c) && !('url' in c) && Object.keys(c.user).join() === 'login,avatar_url' && r.json[1].body.length === 1000,
+        'only the fields the wall uses, and a huge comment cut to 1000 characters', JSON.stringify(Object.keys(c)) + ' ' + r.json[1].body.length);
+
+    r = await call('GET', path, { origin: 'http://127.0.0.1:8420' });
+    expect(r.status === 200 && r.headers.get('X-Cache') === 'hit' && asked() === 1 && r.headers.get('Access-Control-Allow-Origin') === 'http://127.0.0.1:8420',
+        'the next read is a cache hit, GitHub is not asked, and the cors header is per origin', JSON.stringify({ cache: r.headers.get('X-Cache'), asked: asked() }));
+    edge.clear();
+    clock += 30000;
+    r = await call('GET', path);
+    expect(r.status === 200 && r.headers.get('X-Cache') === 'hit' && asked() === 1 && r.json.length === 2,
+        'another data centre within the minute reads D1, not GitHub', JSON.stringify({ cache: r.headers.get('X-Cache'), asked: asked() }));
+
+    clock += 31000;
+    github.answer = gh(304);
+    r = await call('GET', path);
+    expect(r.status === 200 && r.headers.get('X-Cache') === 'revalidated' && asked() === 2 && github.calls[1].headers['If-None-Match'] === 'W/"v2"' && r.json.length === 2,
+        'a minute later GitHub is asked again with the ETag, and a 304 keeps the copy', JSON.stringify(github.calls[1].headers));
+
+    clock += 61000;
+    github.answer = gh(502, { message: 'bad gateway' });
+    r = await call('GET', path);
+    expect(r.status === 200 && r.headers.get('X-Cache') === 'stale' && asked() === 3 && r.json.length === 2 && r.json[0].body === thread[0].body,
+        'GitHub erroring serves the last good copy', JSON.stringify({ status: r.status, cache: r.headers.get('X-Cache') }));
+    edge.clear();
+    r = await call('GET', path);
+    expect(r.status === 200 && asked() === 3, 'and does not ask again for a minute, even from another data centre', asked());
+
+    clock += 61000;
+    github.answer = () => { throw new TypeError('network down'); };
+    r = await call('GET', path);
+    expect(r.status === 200 && r.headers.get('X-Cache') === 'stale' && asked() === 4, 'so does GitHub not answering at all');
+
+    clock += 61000;
+    const reset = Math.floor(clock / 1000) + 600;
+    github.answer = gh(403, { message: 'API rate limit exceeded' }, { 'X-RateLimit-Remaining': '0', 'X-RateLimit-Reset': String(reset) });
+    r = await call('GET', path);
+    expect(r.status === 200 && r.headers.get('X-Cache') === 'stale' && r.json.length === 2 && asked() === 5, 'a rate limit (403) serves the stale copy too');
+    edge.clear();
+    clock += 5 * 60000;
+    github.answer = ok;
+    r = await call('GET', path);
+    expect(r.status === 200 && asked() === 5, 'and GitHub is left alone until the limit resets', asked());
+    clock += 6 * 60000;
+    thread = [...thread, comment(12, 'name: deckhand\n\na new shout')];
+    r = await call('GET', path);
+    expect(r.status === 200 && r.headers.get('X-Cache') === 'miss' && asked() === 6 && r.json.length === 3 && r.json[2].body === 'name: deckhand\n\na new shout',
+        'after the reset a new shout comes through', JSON.stringify({ cache: r.headers.get('X-Cache'), asked: asked() }));
+
+    clock += 61000;
+    env.GITHUB_TOKEN = 'token-for-tests';
+    r = await call('GET', path);
+    const authed = github.calls.at(-1).headers.Authorization;
+    delete env.GITHUB_TOKEN;
+    expect(r.status === 200 && authed === 'Bearer token-for-tests' && !JSON.stringify(r.json).includes('token-for-tests'),
+        'an optional GITHUB_TOKEN goes to GitHub, never to the browser', authed);
+
+    const sofar = asked();
+    for (const p of ['/shouts/gist/' + 'ab'.repeat(16), '/shouts/gist/' + GIST.toUpperCase(), '/shouts/gist/' + GIST + '/x', '/shouts/gist/', '/shouts/gist/..%2Fusers']) {
+        r = await call('GET', p);
+        expect(r.status === 404 && asked() === sofar, 'another gist id is refused without asking GitHub: ' + p.slice(13, 30), r.status);
+    }
+    env.SHOUTS_GIST = undefined;
+    r = await call('GET', path);
+    env.SHOUTS_GIST = GIST;
+    expect(r.status === 404 && asked() === sofar, 'and with no SHOUTS_GIST set, every id is');
+    r = await call('GET', path, { origin: 'https://evil.example' });
+    expect(r.status === 403 && !r.headers.get('Access-Control-Allow-Origin') && asked() === sofar, 'another site is refused, like every route');
+    r = await call('OPTIONS', path);
+    expect(r.status === 204 && r.headers.get('Access-Control-Allow-Methods') === 'GET', 'its preflight allows GET alone');
+    for (const p of [path, '/shouts']) {
+        r = await call('POST', p, { body: { name: 'bob', message: 'hi', turnstile: token('shouts') } });
+        expect(r.status === 405 && r.headers.get('Allow') === 'GET', 'POST ' + p.slice(0, 14) + ' is still a 405: a shout is a GitHub comment', r.status);
+    }
+
+    // a brand new D1 and GitHub down: nothing to serve, so the wall goes to GitHub itself
+    const empty = { ...env, DB: new FakeD1() };
+    edge.clear();
+    github.answer = gh(500, { message: 'oops' });
+    const res = await worker.fetch(new Request('https://site-board.mrhakan.workers.dev' + path, { headers: { Origin: SITE } }), empty);
+    expect(res.status === 503 && (await res.json()).error === 'unavailable', 'with no copy yet and GitHub down it is a 503', res.status);
 }
 
 console.log(`\n${checks - failures}/${checks} checks passed`);
