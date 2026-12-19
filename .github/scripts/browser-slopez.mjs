@@ -110,13 +110,18 @@ try {
         s = await st(frame);
         ok(s.fast && await frame.locator('#btn-fast').getAttribute('aria-pressed') === 'true', 'f turns on fast mode');
         // the brake only works with skis on the snow: in the air or in a crash the key is ignored.
-        // in fast mode the skier can be mid-jump when the key lands, or hit a tree or a ramp in the
-        // 700 ms after it, so wait for the snow first and try again if a jump or a crash got in the way
+        // in fast mode the skier can be mid-jump when the key lands, or hit a tree or a ramp while
+        // stopping, so wait for the snow first and try again if a jump or a crash got in the way.
+        // stopping is not instant: from boost speed (5.4) the drag (0.09 a tick) needs 55 ticks,
+        // more than 0.9 s, so wait for the stop itself rather than a fixed time
         for (let tries = 0; tries < 3; tries++) {
             await frame.waitForFunction(() => SLOPEZ_ENGINE.state.mode === 'ski', null, { timeout: 5000 }).catch(() => { });
             const s0 = await st(frame);
             await page.keyboard.press('ArrowUp');
-            await page.waitForTimeout(700);
+            await frame.waitForFunction(([c, j]) => {
+                const q = SLOPEZ_ENGINE.state;
+                return q.crashes !== c || q.jumps !== j || q.mode !== 'ski' || (Math.abs(q.d) === 4 && q.v < 0.5);
+            }, [s0.crashes, s0.jumps], { timeout: 5000 }).catch(() => { });
             s = await st(frame);
             if (s.crashes === s0.crashes && s.jumps === s0.jumps && s.mode === 'ski') break;
         }

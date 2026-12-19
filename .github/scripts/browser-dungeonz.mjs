@@ -184,6 +184,8 @@ try {
         await p.click('.dz-dungeon[data-dungeon="bin"]');
         await p.evaluate(() => startDungeonz('solo', { seed: 1000, dungeon: 'bin' }));
         await live(p);
+        // the renderer counts what it drew in its last frame: wait for the first one before reading it
+        await p.waitForFunction(() => DZ_ENGINE.state().R.stats().drawCalls > 0, null, { timeout: 10000 }).catch(() => { });
         const r = await state(p, g => ({ w: g.cv.width, h: g.cv.height, css: g.cv.getBoundingClientRect().width, ir: getComputedStyle(g.cv).imageRendering, st: g.R.stats(), seats: g.seats.map(q => q.bot), cards: !!g.cardsShown }));
         expect(r.h === 240, 'the dungeon really is 240 lines tall', r.w + 'x' + r.h);
         expect(r.css > r.w * 1.5 && r.ir === 'pixelated', 'and blown up with no smoothing', r.css + 'px, ' + r.ir);
@@ -219,11 +221,27 @@ try {
         expect(Math.hypot(at1[0] - at0[0], at1[1] - at0[1]) > 2, 'W walks', JSON.stringify(at0) + ' to ' + JSON.stringify(at1));
         const m = await middle(p);
         await p.mouse.move(m.x, m.y);
+        // count every bolt of mine that a sim step leaves in the air. A bolt can hit something a few
+        // ticks out and be gone before the next one is due (the staff fires every 0.33 s), so one look
+        // at the air after a fixed time can fall in the gap between two bolts and see none
+        await p.evaluate(() => {
+            const g = DZ_ENGINE.state(), old = new Set(g.s.proj.map(q => q.id)), mine = window.__myBolts = new Set();
+            const step = window.__realStep = DZ_SIM.step;
+            DZ_SIM.step = function (s) {
+                const r = step.apply(this, arguments);
+                for (const q of s.proj) if (q.o === 0 && q.kind === 'bolt' && !old.has(q.id)) mine.add(q.id);
+                return r;
+            };
+        });
         await p.mouse.down();
-        await p.waitForTimeout(400);
-        const shots = await state(p, g => g.s.proj.filter(q => q.o === 0 && q.kind === 'bolt').length);
+        const fired = await p.waitForFunction(() => window.__myBolts.size > 0, null, { timeout: 5000 }).then(() => true, () => false);
+        const shots = await p.evaluate(() => {
+            const g = DZ_ENGINE.state(), h = g.s.heroes[0];
+            DZ_SIM.step = window.__realStep;
+            return { bolts: window.__myBolts.size, wantFire: g.wantFire, paused: g.paused, stance: g.stance, noLock: !!g.noLock, firing: h.firing, fireCd: h.fireCd, phase: g.s.phase, tick: g.s.tick };
+        });
         await p.mouse.up();
-        expect(shots > 0, 'holding the button fires the staff', shots + ' bolts in the air');
+        expect(fired, 'holding the button fires the staff', fired ? shots.bolts + ' bolts' : JSON.stringify(shots));
         // ---- E, and a triangle drawn with the mouse ----
         await p.keyboard.press('e');
         await p.waitForFunction(() => DZ_ENGINE.state().stance, null, { timeout: 3000 });
@@ -523,6 +541,11 @@ try {
             return b;
         };
         const hm = await meter(host), gm = await meter(guest);
+        // what the host said is awake in each snapshot, by tick, to hold the guest against below
+        await host.evaluate(() => {
+            const real = DZ_SIM.snapshot, said = window.__saidAwake = new Map();
+            DZ_SIM.snapshot = function () { const d = real.apply(this, arguments); said.set(d.k, d.m.length); return d; };
+        });
         // a crowd awake, so this is the expensive part of a run
         await host.evaluate(() => {
             const s = DZ_ENGINE.state().s;
@@ -545,9 +568,14 @@ try {
         expect(hm.frames / seconds <= 12 && gm.frames / seconds <= 12, 'and neither of them is rude to the relay', (hm.frames / seconds).toFixed(1) + ' and ' + (gm.frames / seconds).toFixed(1) + ' events a second');
         const age = await guest.evaluate(() => performance.now() - DZ_ENGINE.state().lastSnap);
         expect(age < 2000, 'and the guest is still hearing about it', Math.round(age) + 'ms');
-        const awakeH = await state(host, g => g.s.minions.filter(m => m.state === 1).length);
-        const awakeG = await state(guest, g => g.s.minions.filter(m => m.state === 1).length);
-        expect(Math.abs(awakeH - awakeG) <= 4, 'with both screens roughly agreeing what is awake', awakeH + ' and ' + awakeG);
+        // the guest only knows what is awake from the host's snapshots, five a second over the relays,
+        // and a room waking up changes the host's count at once: read a moment apart, the two pages
+        // can differ by a whole room. So the guest is held against what the host said in the very
+        // snapshot the guest applied last (its tick and its minions read together)
+        const seen = await state(guest, g => ({ k: g.snapTick, n: g.s.minions.filter(m => m.state === 1).length }));
+        const said = await host.evaluate(k => window.__saidAwake.get(k), seen.k);
+        const awakeNow = await state(host, g => g.s.minions.filter(m => m.state === 1).length);
+        expect(said !== undefined && Math.abs(said - seen.n) <= 4, 'with both screens roughly agreeing what is awake', (said === undefined ? 'no snapshot from the host at tick ' + seen.k : said) + ' and ' + seen.n + ' at tick ' + seen.k + ' (the host has ' + awakeNow + ' awake now)');
         await host.screenshot({ path: SHOTS + '/dz-relay-host.png' });
         await host.evaluate(() => localStorage.removeItem('test-direct'));
         await host.close();
