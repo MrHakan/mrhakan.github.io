@@ -151,7 +151,7 @@
             "fontStyle": "Courier New"
         },
         "effect": "matrix_digital_rain",
-        "bg": "The Matrix digital rain code, falling green japanese characters on black background, cyberpunk aesthetic, glitchy digital distortion",
+        "bg": "The Matrix rooftop in bullet time: Neo in the long black coat and small oval sunglasses bending back as Agent Smith fires, bullets dragging rings of bent air past his chest, spent brass in the air, a green-cast night city, mirrored katakana digital rain falling behind the towers and through the shot.",
         "memes": [
             "the lobby scene song, you know the one",
             "every slow-motion bullet dodge needs exactly this bpm",
@@ -182,10 +182,15 @@
             "certified 'the plot just got serious' string section"
         ],
         "stage": {
-            "label": "ROOF ACCESS / NIGHT BUILD",
+            "label": "THE MATRIX / ROOFTOP / BULLET TIME",
             "mode": "matrix",
             "speed": 0.85,
-            "description": "Falling code over a glass city. Someone on the roof is typing the streets awake."
+            "description": "Bullet time on the roof. Neo leans back, the coat takes its time, and the code keeps falling anyway.",
+            "colors": [
+                "#43ff33",
+                "#e0fcd9",
+                "#00990b"
+            ]
         }
     },
     {
