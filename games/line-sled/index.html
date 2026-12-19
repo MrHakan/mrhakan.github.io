@@ -6,6 +6,1093 @@
 <title>line sled 98</title>
 <meta name="description" content="Draw a track, send a sled down it and find out which of your jumps needs a better landing.">
 <script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embedded = 'true';</script>
+<meta name="theme-color" content="#008080">
+<style>
+*{box-sizing:border-box}
+html{overflow-x:clip;height:100%}
+body{margin:0;padding:12px 8px;height:100%;background:#008080;color:#111;font:12px Tahoma,'MS Sans Serif',Verdana,sans-serif;overflow:hidden}
+button{font:inherit;color:#111;background:#c0c0c0;border:2px outset #fff;padding:3px 8px;cursor:pointer;touch-action:manipulation;min-height:28px}
+button:active,button[aria-pressed="true"]{border-style:inset;background:#d4d0c8}
+button[aria-pressed="true"]{font-weight:bold}
+button:disabled{color:#7b7b7b;cursor:default;text-shadow:1px 1px 0 #fff}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px dotted #000;outline-offset:-4px}
+input,textarea{font:12px 'Courier New',monospace;border:2px inset #eee;background:#fff;color:#111;padding:3px 5px}
+main{display:flex;flex-direction:column;height:100%;max-width:1100px;margin:0 auto;background:#c0c0c0;border:2px outset #eee;box-shadow:5px 6px 0 #004747}
+.titlebar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:4px 8px;font-weight:bold;display:flex;gap:8px;align-items:center}
+.titlebar h1{font-size:13px;margin:0;flex:1}
+.titlebar a{color:#fff;font-weight:normal}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:4px 6px;border-bottom:1px solid #808080}
+.group{display:flex;gap:2px;flex-wrap:wrap}
+.sw{display:inline-block;width:10px;height:10px;border:1px solid #000;margin-right:5px;vertical-align:-1px}
+.sw0{background:#1450e6}.sw1{background:#d81818}.sw2{background:#16a016}
+.stage{position:relative;flex:1;min-height:0;margin:4px 6px;border:2px inset #eee;background:#fff}
+.stage canvas{outline:none;position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:#fff}
+.stage[data-tool="pan"] canvas{cursor:grab}
+.stage[data-tool="zoom"] canvas{cursor:zoom-in}
+.stage[data-tool="pencil"] canvas,.stage[data-tool="line"] canvas{cursor:crosshair}
+.stage[data-tool="eraser"] canvas{cursor:cell}
+.dlg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;background:#00000055;overflow:auto;z-index:2}
+.dlg[hidden]{display:none}
+.box{background:#c0c0c0;border:2px outset #fff;box-shadow:2px 2px 0 #000;width:min(560px,100%);max-height:100%;overflow:auto}
+.box h2{margin:0;font-size:13px;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;padding:3px 6px;position:sticky;top:0}
+.box .in{padding:8px 10px}
+.box p{margin:4px 0 8px;line-height:1.4}
+.box h3{font-size:12px;margin:10px 0 4px}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px}
+.row.end{justify-content:flex-end}
+.row input{flex:1;min-width:0}
+ul.how{margin:4px 0 8px;padding-left:18px;line-height:1.5}
+ul.slots{list-style:none;margin:4px 0;padding:0;border:2px inset #eee;background:#fff;max-height:150px;overflow:auto}
+ul.slots li{display:flex;gap:6px;align-items:center;padding:2px 4px;border-bottom:1px solid #ddd}
+ul.slots li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ul.slots li small{color:#555}
+ul.slots li.none{color:#555;font-style:italic}
+textarea{width:100%;height:70px;resize:vertical;word-break:break-all}
+kbd{font:11px 'Courier New',monospace;background:#fff;border:1px solid #808080;padding:0 3px}
+.status{display:flex;flex-wrap:wrap;gap:2px 6px;margin:0;padding:3px 6px;border-top:1px solid #fff;box-shadow:inset 0 1px 0 #808080;min-height:24px;font-size:12px}
+.status span{border:1px inset #eee;padding:1px 6px;background:#d4d0c8;white-space:nowrap}
+.status #st-msg{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.status .crash{color:#a00000;font-weight:bold}
+html[data-embedded] body{padding:0;background:#c0c0c0}
+html[data-embedded] .titlebar{display:none}
+html[data-embedded] main{max-width:none;border:0;box-shadow:none}
+@media (max-width:640px){
+ body{padding:0}main{border:0;box-shadow:none}
+ .toolbar{gap:3px 6px;padding:3px 4px}
+ button{padding:2px 6px;min-height:32px}
+ .stage{margin:3px}
+ .status{font-size:11px}
+ .status #st-msg{flex-basis:100%}
+}
+</style>
 </head>
-<body><p>line sled 98 is still being built.</p></body>
+<body>
+<main>
+<header class="titlebar"><h1>line sled 98</h1><span>SLED.EXE</span><a href="../../">desktop</a></header>
+<div class="toolbar" role="toolbar" aria-label="line sled tools">
+  <div class="group" aria-label="drawing tools">
+    <button type="button" data-tool="pencil" title="pencil (q)" aria-pressed="true">pencil</button>
+    <button type="button" data-tool="line" title="straight line (w)" aria-pressed="false">line</button>
+    <button type="button" data-tool="eraser" title="eraser (e)" aria-pressed="false">eraser</button>
+    <button type="button" data-tool="pan" title="pan (r)" aria-pressed="false">pan</button>
+    <button type="button" data-tool="zoom" title="zoom (t), shift-click zooms out" aria-pressed="false">zoom</button>
+  </div>
+  <div class="group" aria-label="line type">
+    <button type="button" data-type="0" title="normal line (1)" aria-pressed="true"><span class="sw sw0"></span>normal</button>
+    <button type="button" data-type="1" title="accelerate line (2)" aria-pressed="false"><span class="sw sw1"></span>accel</button>
+    <button type="button" data-type="2" title="scenery line, nothing hits it (3)" aria-pressed="false"><span class="sw sw2"></span>scenery</button>
+  </div>
+  <div class="group" aria-label="history">
+    <button type="button" id="undo" title="undo (ctrl+z)" disabled>undo</button>
+    <button type="button" id="redo" title="redo (ctrl+shift+z)" disabled>redo</button>
+  </div>
+  <div class="group" aria-label="ride">
+    <button type="button" id="play" title="play or pause (space)">play</button>
+    <button type="button" id="stop" title="stop and rewind (u)">stop</button>
+    <button type="button" id="flag" title="flag: play from here next time (i)">flag</button>
+  </div>
+  <div class="group" aria-label="files">
+    <button type="button" id="tracks" title="save, load, export and import tracks">tracks</button>
+    <button type="button" id="help" title="how to play (h)">help</button>
+  </div>
+</div>
+<div class="stage" id="stage" data-tool="pencil">
+  <canvas id="view" tabindex="0" role="img" aria-label="the track and the sled"></canvas>
+  <div class="dlg" id="dlg-help" hidden><div class="box" role="dialog" aria-labelledby="help-t"><h2 id="help-t">how to play</h2><div class="in">
+    <p>draw a track under the sled, press play and watch. if he falls off, that was the track's fault.</p>
+    <ul class="how">
+      <li><kbd>q</kbd> pencil, <kbd>w</kbd> straight line (snaps to line ends, hold <kbd>alt</kbd> not to), <kbd>e</kbd> eraser, <kbd>r</kbd> pan, <kbd>t</kbd> zoom (shift-click zooms out).</li>
+      <li><kbd>1</kbd> normal line, <kbd>2</kbd> accelerate line (red, pushes the way it was drawn), <kbd>3</kbd> scenery (green, nothing hits it).</li>
+      <li><kbd>space</kbd> play and pause, <kbd>y</kbd> play from the very start, <kbd>u</kbd> stop and rewind, <kbd>i</kbd> plant a flag mid-ride so play starts there (press it when stopped to pull the flag out).</li>
+      <li><kbd>ctrl</kbd>+<kbd>z</kbd> undo, <kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>z</kbd> redo, arrows pan, <kbd>+</kbd> <kbd>-</kbd> or the wheel zoom, <kbd>home</kbd> back to the sled.</li>
+      <li>right-drag pans with any tool. on a phone, two fingers pan and pinch.</li>
+      <li>ride 15 seconds without falling off for a trophy. lines work from both sides.</li>
+    </ul>
+    <div class="row end"><button type="button" id="help-ok">got it</button></div>
+  </div></div></div>
+  <div class="dlg" id="dlg-tracks" hidden><div class="box" role="dialog" aria-labelledby="tracks-t"><h2 id="tracks-t">tracks</h2><div class="in">
+    <div class="row"><input id="slot-name" maxlength="32" aria-label="track name" placeholder="track name"><button type="button" id="slot-save">save</button></div>
+    <ul class="slots" id="slot-list" aria-label="saved tracks"></ul>
+    <h3>demo tracks</h3>
+    <div class="row" id="demo-list"></div>
+    <h3>export / import</h3>
+    <textarea id="io" aria-label="track as text" spellcheck="false" placeholder="press export, or paste a track here and press import"></textarea>
+    <div class="row"><button type="button" id="io-export">export</button><button type="button" id="io-copy">copy</button><button type="button" id="io-import">import</button></div>
+    <div class="row end"><button type="button" id="new-track">new track</button><button type="button" id="tracks-close">close</button></div>
+  </div></div></div>
+</div>
+<p class="status" id="status" aria-live="polite"><span id="st-time">0:00.00</span><span id="st-speed">0 u/s</span><span id="st-lines">0 lines</span><span id="st-msg">sharpening the pencil...</span></p>
+</main>
+<script id="linesled-sim">
+// line sled 98 rules: tracks, the rider and the physics, no DOM. A fixed
+// 40 Hz verlet step with only + - * / and sqrt, so the same track gives the
+// same ride in every browser and in node (check-linesled.mjs runs this block).
+(function (root) {
+    'use strict';
+    const STEP_HZ = 40;
+    const GRAVITY = 0.175;
+    const SKIN = 0.5;          // a point rests this far off a line
+    const EXT = 0.5;           // lines catch a point a little past their ends
+    const BAND = 0.05;         // still touching if this close after the push
+    const ACCEL = 0.1;         // red lines add this much speed per step per point
+    const ITERATIONS = 6;
+    const ENDURANCE = 0.057;   // a bind that stretches past this lets go
+    const SLED_BREAK = 0.45;   // a sled bar bent this far snaps
+    const CELL = 64;
+    const MAX_LINES = 20000;
+    const NORMAL = 0, ACCELERATE = 1, SCENERY = 2;
+
+    const PEG = 0, TAIL = 1, NOSE = 2, STRING = 3, BUTT = 4, SHOULDER = 5, HAND1 = 6, HAND2 = 7, FOOT1 = 8, FOOT2 = 9;
+    const BODY = 10, NPOINTS = 15;
+    const START = [0, 0, 0, 5, 15, 5, 17.5, 0, 5, 0, 5, -5.5, 11.5, -5, 11.5, -5, 10, 5, 10, 5,
+        3, -5.5, 1, -5.5, -1, -5.5, -3, -5.5, -5, -5.5];
+    const FRICTION = [0.8, 0, 0, 0, 0.8, 0.8, 0.1, 0.1, 0, 0];
+    // kind: 0 sled bar, 1 bind (rider to sled, lets go), 2 bone, 3 repel, 4 scarf
+    const STICKS = [
+        [PEG, TAIL, 0], [TAIL, NOSE, 0], [NOSE, STRING, 0], [STRING, PEG, 0], [PEG, NOSE, 0], [STRING, TAIL, 0],
+        [PEG, BUTT, 1], [TAIL, BUTT, 1], [NOSE, BUTT, 1],
+        [SHOULDER, BUTT, 2], [SHOULDER, HAND1, 2], [SHOULDER, HAND2, 2], [BUTT, FOOT1, 2], [BUTT, FOOT2, 2],
+        [SHOULDER, PEG, 1], [STRING, HAND1, 1], [STRING, HAND2, 1], [FOOT1, NOSE, 1], [FOOT2, NOSE, 1],
+        [SHOULDER, FOOT1, 3], [SHOULDER, FOOT2, 3],
+        [SHOULDER, 10, 4], [10, 11, 4], [11, 12, 4], [12, 13, 4], [13, 14, 4]
+    ];
+    const KEEP_WHEN_BROKEN = [0, 2]; // peg-tail and nose-string: two halves of a sled
+
+    // ------------------------------------------------------------ tracks
+    function round1(v) { return Math.round(v * 10) / 10; }
+    function makeLine(t, x1, y1, x2, y2) {
+        x1 = round1(+x1); y1 = round1(+y1); x2 = round1(+x2); y2 = round1(+y2);
+        if (![x1, y1, x2, y2].every(Number.isFinite)) return null;
+        if (Math.abs(x1) > 1e7 || Math.abs(y1) > 1e7 || Math.abs(x2) > 1e7 || Math.abs(y2) > 1e7) return null;
+        if (Math.abs(x2 - x1) + Math.abs(y2 - y1) < 0.5) return null;
+        return { t: t === ACCELERATE || t === SCENERY ? t : NORMAL, x1, y1, x2, y2 };
+    }
+    function cleanName(name) {
+        return String(name == null ? '' : name).replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 32);
+    }
+    function makeTrack(name, lines) { return { name: cleanName(name) || 'untitled', lines: lines || [] }; }
+    function encode(track) {
+        const flat = [];
+        for (const l of track.lines) flat.push(l.t, l.x1, l.y1, l.x2, l.y2);
+        return JSON.stringify({ v: 1, name: cleanName(track.name) || 'untitled', l: flat });
+    }
+    function decode(text) {
+        let o;
+        try { o = JSON.parse(String(text)); } catch (_) { return null; }
+        if (!o || o.v !== 1 || !Array.isArray(o.l) || o.l.length % 5 || o.l.length > MAX_LINES * 5) return null;
+        const lines = [];
+        for (let i = 0; i < o.l.length; i += 5) {
+            if (!o.l.slice(i, i + 5).every(v => typeof v === 'number')) return null;
+            const l = makeLine(o.l[i], o.l[i + 1], o.l[i + 2], o.l[i + 3], o.l[i + 4]);
+            if (l) lines.push(l);
+        }
+        return makeTrack(typeof o.name === 'string' ? o.name : '', lines);
+    }
+
+    // ------------------------------------------------------------ the ride
+    function segDist2(px, py, x1, y1, x2, y2) {
+        const dx = x2 - x1, dy = y2 - y1, l2 = dx * dx + dy * dy;
+        let u = l2 ? ((px - x1) * dx + (py - y1) * dy) / l2 : 0;
+        u = u < 0 ? 0 : u > 1 ? 1 : u;
+        const ex = x1 + dx * u - px, ey = y1 + dy * u - py;
+        return ex * ex + ey * ey;
+    }
+    function cellKey(cx, cy) { return cx * 1048576 + cy; }
+
+    class Ride {
+        constructor(track, opts) {
+            opts = opts || {};
+            const segs = ((track && track.lines) || []).filter(l => l.t !== SCENERY);
+            const n = this.n = segs.length;
+            this.x1 = new Float64Array(n); this.y1 = new Float64Array(n);
+            this.dx = new Float64Array(n); this.dy = new Float64Array(n);
+            this.nx = new Float64Array(n); this.ny = new Float64Array(n);
+            this.tx = new Float64Array(n); this.ty = new Float64Array(n);
+            this.il2 = new Float64Array(n); this.ext = new Float64Array(n);
+            this.type = new Uint8Array(n);
+            this.grid = new Map();
+            const M = SKIN + EXT + 1, R = CELL * 0.7072 + M;
+            for (let k = 0; k < n; k++) {
+                const l = segs[k], dx = l.x2 - l.x1, dy = l.y2 - l.y1, len = Math.sqrt(dx * dx + dy * dy);
+                this.x1[k] = l.x1; this.y1[k] = l.y1; this.dx[k] = dx; this.dy[k] = dy;
+                this.tx[k] = dx / len; this.ty[k] = dy / len; this.nx[k] = -dy / len; this.ny[k] = dx / len;
+                this.il2[k] = 1 / (len * len); this.ext[k] = EXT / len; this.type[k] = l.t;
+                const cx0 = Math.floor((Math.min(l.x1, l.x2) - M) / CELL), cx1 = Math.floor((Math.max(l.x1, l.x2) + M) / CELL);
+                const cy0 = Math.floor((Math.min(l.y1, l.y2) - M) / CELL), cy1 = Math.floor((Math.max(l.y1, l.y2) + M) / CELL);
+                for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) {
+                    if (segDist2((cx + 0.5) * CELL, (cy + 0.5) * CELL, l.x1, l.y1, l.x2, l.y2) > R * R) continue;
+                    const key = cellKey(cx, cy);
+                    let cell = this.grid.get(key);
+                    if (!cell) this.grid.set(key, cell = []);
+                    cell.push(k);
+                }
+            }
+            this.stamp = new Int32Array(n); this.qid = 0; this.cand = new Int32Array(Math.max(1, n));
+            this.px = new Float64Array(NPOINTS); this.py = new Float64Array(NPOINTS);
+            this.qx = new Float64Array(NPOINTS); this.qy = new Float64Array(NPOINTS);
+            this.sx = new Float64Array(NPOINTS); this.sy = new Float64Array(NPOINTS);
+            this.hit = new Int32Array(BODY); this.pen = new Float64Array(BODY);
+            this.sa = new Uint8Array(STICKS.length); this.sb = new Uint8Array(STICKS.length);
+            this.kind = new Uint8Array(STICKS.length); this.rest = new Float64Array(STICKS.length);
+            this.on = new Uint8Array(STICKS.length);
+            const ox = +opts.x || 0, oy = +opts.y || 0;
+            const vx = opts.vx == null ? 0.4 : +opts.vx, vy = +opts.vy || 0;
+            for (let i = 0; i < NPOINTS; i++) {
+                this.px[i] = this.sx[i] = START[i * 2] + ox; this.py[i] = this.sy[i] = START[i * 2 + 1] + oy;
+                this.qx[i] = this.px[i] - vx; this.qy[i] = this.py[i] - vy;
+            }
+            STICKS.forEach((s, i) => {
+                const dx = START[s[1] * 2] - START[s[0] * 2], dy = START[s[1] * 2 + 1] - START[s[0] * 2 + 1];
+                this.sa[i] = s[0]; this.sb[i] = s[1]; this.kind[i] = s[2]; this.on[i] = 1;
+                this.rest[i] = Math.sqrt(dx * dx + dy * dy) * (s[2] === 3 ? 0.5 : 1);
+            });
+            this.steps = 0; this.crashed = false; this.crashStep = -1; this.sledBroken = false;
+            this.contactSteps = 0; this.distance = 0; this.touching = false;
+        }
+        query(minx, miny, maxx, maxy) {
+            const cx0 = Math.floor(minx / CELL), cx1 = Math.floor(maxx / CELL);
+            const cy0 = Math.floor(miny / CELL), cy1 = Math.floor(maxy / CELL);
+            const qid = ++this.qid, stamp = this.stamp, cand = this.cand;
+            let count = 0;
+            if ((cx1 - cx0 + 1) * (cy1 - cy0 + 1) > 256) {
+                for (let k = 0; k < this.n; k++) cand[count++] = k; // absurd speed: just try them all
+                return count;
+            }
+            for (let cx = cx0; cx <= cx1; cx++) for (let cy = cy0; cy <= cy1; cy++) {
+                const cell = this.grid.get(cellKey(cx, cy));
+                if (!cell) continue;
+                for (let j = 0; j < cell.length; j++) {
+                    const k = cell[j];
+                    if (stamp[k] === qid) continue;
+                    stamp[k] = qid;
+                    let p = count++;
+                    while (p > 0 && cand[p - 1] > k) { cand[p] = cand[p - 1]; p--; } // keep line order
+                    cand[p] = k;
+                }
+            }
+            return count;
+        }
+        within(k, x, y) {
+            const u = ((x - this.x1[k]) * this.dx[k] + (y - this.y1[k]) * this.dy[k]) * this.il2[k];
+            return u >= -this.ext[k] && u <= 1 + this.ext[k];
+        }
+        collide(i) {
+            const sx = this.sx[i], sy = this.sy[i];
+            let px = this.px[i], py = this.py[i];
+            const M = SKIN + EXT;
+            const count = this.query(Math.min(sx, px) - M, Math.min(sy, py) - M, Math.max(sx, px) + M, Math.max(sy, py) + M);
+            if (!count) return;
+            for (let pass = 0; pass < 2; pass++) {
+                let moved = false;
+                for (let c = 0; c < count; c++) {
+                    const k = this.cand[c];
+                    const x1 = this.x1[k], y1 = this.y1[k], nx = this.nx[k], ny = this.ny[k];
+                    const d0 = (sx - x1) * nx + (sy - y1) * ny;
+                    // the side the point started the step on is the side it stays on
+                    const side = d0 > 1e-9 ? 1 : d0 < -1e-9 ? -1 : ((px - sx) * nx + (py - sy) * ny <= 0 ? 1 : -1);
+                    const sd1 = side * ((px - x1) * nx + (py - y1) * ny);
+                    if (sd1 >= SKIN + BAND) continue;
+                    const sd0 = side * d0;
+                    // where it touches: the end point while it only sinks into the skin, the
+                    // crossing itself once it went through, so a fast point cannot skip a line
+                    // and a point coming round the end of one is not dragged back through it
+                    let inside = false;
+                    if (sd1 >= 0) {
+                        inside = this.within(k, px, py);
+                        if (!inside && sd0 > SKIN) { const t = (sd0 - SKIN) / (sd0 - sd1); inside = this.within(k, sx + (px - sx) * t, sy + (py - sy) * t); }
+                    } else {
+                        const t = sd0 / (sd0 - sd1);
+                        inside = this.within(k, sx + (px - sx) * t, sy + (py - sy) * t);
+                    }
+                    if (!inside) continue;
+                    if (sd1 < SKIN) {
+                        const push = SKIN - sd1;
+                        px += nx * side * push; py += ny * side * push;
+                        if (push > this.pen[i]) this.pen[i] = push;
+                        moved = true;
+                    }
+                    this.hit[i] = k;
+                }
+                if (!moved) break;
+            }
+            this.px[i] = px; this.py[i] = py;
+        }
+        solve() {
+            const px = this.px, py = this.py;
+            for (let s = 0; s < STICKS.length; s++) {
+                if (!this.on[s]) continue;
+                const a = this.sa[s], b = this.sb[s], kind = this.kind[s], rest = this.rest[s];
+                const dx = px[b] - px[a], dy = py[b] - py[a];
+                const L = Math.sqrt(dx * dx + dy * dy);
+                if (L === 0) continue;
+                if (kind === 3 && L >= rest) continue;
+                const d = (L - rest) / L * 0.5;
+                if (kind === 1 && d > rest * ENDURANCE * 0.5) { this.crash(); continue; }
+                if (kind === 4) { px[b] -= dx * d * 2; py[b] -= dy * d * 2; continue; }
+                px[a] += dx * d; py[a] += dy * d; px[b] -= dx * d; py[b] -= dy * d;
+            }
+        }
+        crash() {
+            if (this.crashed) return;
+            this.crashed = true; this.crashStep = this.steps;
+            for (let s = 0; s < STICKS.length; s++) if (this.kind[s] === 1) this.on[s] = 0;
+        }
+        breakSled() {
+            this.sledBroken = true;
+            for (let s = 0; s < STICKS.length; s++) if (this.kind[s] === 0 && KEEP_WHEN_BROKEN.indexOf(s) < 0) this.on[s] = 0;
+            this.crash();
+        }
+        step() {
+            const px = this.px, py = this.py, qx = this.qx, qy = this.qy;
+            for (let i = 0; i < NPOINTS; i++) {
+                let vx = px[i] - qx[i], vy = py[i] - qy[i];
+                if (i >= BODY) { vx *= 0.9; vy *= 0.9; }
+                this.sx[i] = qx[i] = px[i]; this.sy[i] = qy[i] = py[i];
+                px[i] += vx; py[i] += vy + (i >= BODY ? GRAVITY * 0.5 : GRAVITY);
+            }
+            this.hit.fill(-1); this.pen.fill(0);
+            for (let it = 0; it < ITERATIONS; it++) {
+                this.solve();
+                if (this.n) for (let i = 0; i < BODY; i++) this.collide(i);
+            }
+            for (let i = 0; i < BODY; i++) {
+                const k = this.hit[i];
+                if (k < 0) continue;
+                const tx = this.tx[k], ty = this.ty[k];
+                const vt = (px[i] - qx[i]) * tx + (py[i] - qy[i]) * ty;
+                let f = FRICTION[i] * this.pen[i];
+                if (f > Math.abs(vt)) f = Math.abs(vt);
+                if (vt < 0) f = -f;
+                qx[i] += tx * f; qy[i] += ty * f;
+                if (this.type[k] === ACCELERATE) { qx[i] -= tx * ACCEL; qy[i] -= ty * ACCEL; }
+            }
+            if (!this.sledBroken) {
+                // a bar still bent this far once the solver has settled: the sled snapped
+                for (let s = 0; s < STICKS.length; s++) {
+                    if (this.kind[s] !== 0) continue;
+                    const a = this.sa[s], b = this.sb[s], dx = px[b] - px[a], dy = py[b] - py[a];
+                    const L = Math.sqrt(dx * dx + dy * dy), rest = this.rest[s];
+                    if (L - rest > rest * SLED_BREAK || rest - L > rest * SLED_BREAK) { this.breakSled(); break; }
+                }
+            }
+            if (!this.sledBroken) {
+                const cross = (px[NOSE] - px[TAIL]) * (py[PEG] - py[TAIL]) - (py[NOSE] - py[TAIL]) * (px[PEG] - px[TAIL]);
+                if (cross > 0) this.breakSled(); // folded inside out
+            }
+            this.touching = this.hit[PEG] >= 0 || this.hit[TAIL] >= 0 || this.hit[NOSE] >= 0 || this.hit[STRING] >= 0;
+            if (!this.crashed && this.touching) this.contactSteps++;
+            const mx = px[PEG] - this.sx[PEG], my = py[PEG] - this.sy[PEG];
+            this.distance += Math.sqrt(mx * mx + my * my);
+            this.steps++;
+        }
+        run(n) { for (let i = 0; i < n; i++) this.step(); return this; }
+        speed() { // units per second, measured at the rider's seat
+            const mx = this.px[BUTT] - this.sx[BUTT], my = this.py[BUTT] - this.sy[BUTT];
+            return Math.sqrt(mx * mx + my * my) * STEP_HZ;
+        }
+        // a ride that counts: 15 seconds still on the sled, at least 5 of them on the snow
+        qualifies() { return !this.crashed && this.steps >= 15 * STEP_HZ && this.contactSteps >= 5 * STEP_HZ; }
+        hash() {
+            const buf = new Float64Array(NPOINTS * 2);
+            for (let i = 0; i < NPOINTS; i++) { buf[i * 2] = this.px[i]; buf[i * 2 + 1] = this.py[i]; }
+            const bytes = new Uint8Array(buf.buffer);
+            let h = 0x811c9dc5;
+            for (let i = 0; i < bytes.length; i++) { h ^= bytes[i]; h = Math.imul(h, 0x01000193) >>> 0; }
+            return h.toString(16).padStart(8, '0') + ':' + this.steps + ':' + (this.crashed ? 'c' : '-') + (this.sledBroken ? 'b' : '-');
+        }
+    }
+
+    // ------------------------------------------------------------ the editor's history
+    class Editor {
+        constructor(track) { this.load(track || makeTrack()); }
+        load(track) {
+            this.name = track.name || 'untitled'; this.lines = track.lines.slice();
+            this.undoStack = []; this.redoStack = []; this.version = (this.version || 0) + 1;
+        }
+        track() { return { name: this.name, lines: this.lines.slice() }; }
+        record(ops, gesture) {
+            if (!ops.length) return false;
+            const top = this.undoStack[this.undoStack.length - 1];
+            if (gesture && top && top.gesture === gesture) top.ops.push(...ops);
+            else { this.undoStack.push({ ops, gesture: gesture || null }); if (this.undoStack.length > 300) this.undoStack.shift(); }
+            this.redoStack = []; this.version++;
+            return true;
+        }
+        add(lines, gesture) {
+            const ops = [];
+            for (const l of lines) {
+                if (!l || this.lines.length >= MAX_LINES) continue;
+                ops.push({ add: true, i: this.lines.length, line: l }); this.lines.push(l);
+            }
+            return this.record(ops, gesture);
+        }
+        erase(lines, gesture) {
+            const ops = [];
+            for (const l of lines) {
+                const i = this.lines.indexOf(l);
+                if (i < 0) continue;
+                this.lines.splice(i, 1); ops.push({ add: false, i, line: l });
+            }
+            return this.record(ops, gesture);
+        }
+        replace(track) {
+            const ops = [];
+            for (let i = this.lines.length - 1; i >= 0; i--) ops.push({ add: false, i, line: this.lines[i] });
+            this.lines = [];
+            for (const l of track.lines.slice(0, MAX_LINES)) { ops.push({ add: true, i: this.lines.length, line: l }); this.lines.push(l); }
+            this.name = track.name || this.name;
+            if (!ops.length) { this.version++; return true; }
+            return this.record(ops);
+        }
+        undo() {
+            const a = this.undoStack.pop();
+            if (!a) return false;
+            for (let j = a.ops.length - 1; j >= 0; j--) {
+                const op = a.ops[j];
+                if (op.add) this.lines.splice(op.i, 1); else this.lines.splice(op.i, 0, op.line);
+            }
+            this.redoStack.push(a); this.version++;
+            return true;
+        }
+        redo() {
+            const a = this.redoStack.pop();
+            if (!a) return false;
+            for (const op of a.ops) { if (op.add) this.lines.splice(op.i, 0, op.line); else this.lines.splice(op.i, 1); }
+            a.gesture = null; this.undoStack.push(a); this.version++;
+            return true;
+        }
+    }
+
+    // ------------------------------------------------------------ saved tracks
+    const TRACKS_KEY = 'mrhakan98-linesled-tracks';
+    const MAX_SLOTS = 20;
+    function slots(storage) {
+        function read() {
+            try {
+                const v = JSON.parse(storage.getItem(TRACKS_KEY) || '[]');
+                return Array.isArray(v) ? v.filter(s => s && typeof s.name === 'string' && typeof s.data === 'string') : [];
+            } catch (_) { return []; }
+        }
+        function write(list) { try { storage.setItem(TRACKS_KEY, JSON.stringify(list)); return true; } catch (_) { return false; } }
+        return {
+            list: () => read().map(s => ({ name: s.name, lines: s.n | 0, at: +s.at || 0 })),
+            save(name, track, at) {
+                name = cleanName(name);
+                if (!name) return false;
+                const list = read().filter(s => s.name !== name);
+                list.unshift({ name, data: encode({ name, lines: track.lines }), n: track.lines.length, at: +at || 0 });
+                if (list.length > MAX_SLOTS) list.length = MAX_SLOTS;
+                return write(list);
+            },
+            load(name) { const s = read().find(x => x.name === name); return s ? decode(s.data) : null; },
+            remove(name) { const list = read(), next = list.filter(s => s.name !== name); return next.length !== list.length && write(next); }
+        };
+    }
+
+    // ------------------------------------------------------------ demo tracks
+    function builder() {
+        const lines = [];
+        let lx = null, ly = null;
+        const b = {
+            lines,
+            at(x, y) { lx = x; ly = y; return b; },
+            to(x, y, t) { const l = makeLine(t || NORMAL, lx, ly, x, y); if (l) lines.push(l); lx = x; ly = y; return b; },
+            // quadratic curve from the pen through control (cx, cy) to (x, y)
+            curve(cx, cy, x, y, n, t) {
+                const x0 = lx, y0 = ly;
+                for (let i = 1; i <= n; i++) {
+                    const u = i / n, a = (1 - u) * (1 - u), m = 2 * (1 - u) * u, z = u * u;
+                    b.to(a * x0 + m * cx + z * x, a * y0 + m * cy + z * y, t);
+                }
+                return b;
+            },
+            line(x1, y1, x2, y2, t) { const l = makeLine(t || NORMAL, x1, y1, x2, y2); if (l) lines.push(l); return b; },
+            tree(x, y, h) { // scenery: a pine with its feet on (x, y)
+                const w = h * 0.35;
+                b.line(x, y, x, y - h * 0.25, SCENERY);
+                b.at(x - w, y - h * 0.25).to(x, y - h, SCENERY).to(x + w, y - h * 0.25, SCENERY).to(x - w, y - h * 0.25, SCENERY);
+                b.at(x - w * 0.75, y - h * 0.55).to(x + w * 0.75, y - h * 0.55, SCENERY);
+                return b;
+            }
+        };
+        return b;
+    }
+    function demoFirstRun() {
+        const b = builder();
+        b.at(-40, 6).to(20, 6).curve(110, 6, 230, 80, 10).to(560, 290)
+            .curve(700, 384, 860, 360, 14).to(960, 345);
+        b.at(1180, 366).curve(1380, 412, 1560, 540, 12).curve(1650, 600, 1850, 615, 8)
+            .to(2100, 640, ACCELERATE).to(2400, 660, ACCELERATE)
+            .curve(2700, 680, 3000, 770, 10).to(3600, 960).curve(3800, 1025, 4100, 1035, 10)
+            .to(12000, 1060).curve(12700, 1062, 12760, -500, 24);
+        b.tree(-70, 6, 60).tree(-110, 6, 40).tree(1100, 470, 70).tree(1140, 480, 45).tree(4300, 1038, 80).tree(4360, 1039, 55);
+        b.at(940, 345).to(940, 315, SCENERY).to(965, 322, SCENERY).to(940, 330, SCENERY);
+        return makeTrack('first run', b.lines);
+    }
+    function demoCeiling() {
+        const b = builder();
+        b.at(-40, 6).to(20, 6).curve(110, 6, 230, 80, 10).to(500, 260, ACCELERATE).curve(640, 350, 800, 350, 12)
+            .curve(950, 350, 1050, 300, 8).curve(1150, 250, 1300, 300, 8)
+            .curve(1450, 350, 1700, 360, 10).to(3000, 400)
+            .curve(3300, 410, 3600, 560, 10).to(4200, 900, ACCELERATE).curve(4500, 1060, 4900, 1060, 12).to(20000, 1100);
+        // the lid: drawn over the crest, it keeps a rider who wants to fly on the snow from underneath
+        b.at(1000, 296).curve(1150, 228, 1300, 280, 10).curve(1450, 330, 1640, 338, 10);
+        b.line(1000, 296, 1000, 200, SCENERY).line(1640, 338, 1640, 240, SCENERY);
+        b.tree(-80, 6, 50).tree(2200, 375, 70).tree(2260, 377, 50).tree(5200, 1066, 80);
+        return makeTrack('the lid', b.lines);
+    }
+    function demoBadIdea() {
+        const b = builder();
+        b.at(-40, 6).to(20, 6).curve(110, 6, 250, 140, 10).to(600, 490, ACCELERATE).curve(720, 610, 900, 610, 12)
+            .to(1150, 610).curve(1260, 610, 1320, 520, 8); // the kicker
+        b.at(1500, 1100).to(4000, 1100); // the floor, a long way down
+        b.at(1080, 610).to(1080, 570, SCENERY).to(1110, 570, SCENERY).to(1110, 590, SCENERY).to(1080, 590, SCENERY);
+        b.tree(-80, 6, 50).tree(3000, 1100, 90).tree(3060, 1100, 60);
+        return makeTrack('bad idea', b.lines);
+    }
+    const DEMOS = [demoFirstRun, demoCeiling, demoBadIdea];
+
+    root.LineSledSim = {
+        STEP_HZ, GRAVITY, SKIN, NORMAL, ACCELERATE, SCENERY, MAX_LINES, TRACKS_KEY, MAX_SLOTS,
+        POINTS: { PEG, TAIL, NOSE, STRING, BUTT, SHOULDER, HAND1, HAND2, FOOT1, FOOT2, BODY, NPOINTS },
+        round1, makeLine, makeTrack, cleanName, encode, decode,
+        createRide: (track, opts) => new Ride(track, opts),
+        createEditor: track => new Editor(track),
+        slots,
+        demos: () => DEMOS.map(f => f())
+    };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script>
+// line sled 98 page: the editor, the camera, the canvas and the saves.
+// LS_ENGINE is the test hook.
+(function () {
+    'use strict';
+    const S = window.LineSledSim;
+    const P = S.POINTS;
+    const SAVE_KEY = 'mrhakan98-linesled-save', PREFS_KEY = 'mrhakan98-linesled-prefs', STATS_KEY = 'mrhakan98-linesled-stats';
+    const COLORS = ['#1450e6', '#d81818', '#16a016'];
+    const TOOLS = ['pencil', 'line', 'eraser', 'pan', 'zoom'];
+    const MAX_SEEK = S.STEP_HZ * 60 * 10;
+    const $ = id => document.getElementById(id);
+    const stage = $('stage'), canvas = $('view'), g = canvas.getContext('2d');
+
+    function load(key) { try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : null; } catch (_) { return null; } }
+    function store(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) { /* storage blocked: draw on */ } }
+    function achieve(id) {
+        try { if (window.parent !== window && window.parent.unlockAchievement) window.parent.unlockAchievement(id); } catch (e) { /* no desktop */ }
+    }
+    let storage = null;
+    try { storage = window.localStorage; } catch (_) { storage = null; }
+    const slots = S.slots(storage || { getItem: () => null, setItem: () => { throw new Error('blocked'); } });
+
+    // ------------------------------------------------------------ state
+    const prefs = Object.assign({ tool: 'pencil', type: 0, help: false }, load(PREFS_KEY) || {});
+    const stats = Object.assign({ rides: 0, crashes: 0, best: 0 }, load(STATS_KEY) || {});
+    const saved = load(SAVE_KEY);
+    let firstVisit = !saved;
+    const startTrack = (saved && typeof saved.t === 'string' && S.decode(saved.t)) || S.demos()[0];
+    const editor = S.createEditor(startTrack);
+    let tool = TOOLS.indexOf(prefs.tool) >= 0 ? prefs.tool : 'pencil';
+    let lineType = [0, 1, 2].indexOf(prefs.type) >= 0 ? prefs.type : 0;
+    let mode = 'edit';             // edit | play | pause
+    let ride = null, rideVersion = -1;
+    let flagStep = saved && Number.isInteger(saved.f) && saved.f > 0 ? Math.min(saved.f, MAX_SEEK) : -1;
+    let flagPos = null;
+    let acc = 0, last = 0, speedMul = 1;
+    let awarded = false, crashNoted = false;
+    const cam = { x: 60, y: 20, z: 2 };
+    let W = 0, H = 0, dpr = 1;
+    let dirty = true, saveTimer = 0, message = '';
+
+    // ------------------------------------------------------------ ride control
+    function freshRide() { ride = S.createRide({ lines: editor.lines }); rideVersion = editor.version; crashNoted = false; return ride; }
+    function seek(n) {
+        freshRide();
+        n = Math.min(n, MAX_SEEK);
+        while (ride.steps < n) ride.step();
+    }
+    function ensureRide() {
+        if (ride && rideVersion === editor.version) return;
+        if (mode === 'edit' || !ride) freshRide();
+        else seek(ride.steps); // edited while paused: the same moment on the new track
+        if (flagStep > 0) placeFlag();
+    }
+    function placeFlag() {
+        if (flagStep <= 0) { flagPos = null; return; }
+        const r = S.createRide({ lines: editor.lines }).run(Math.min(flagStep, MAX_SEEK));
+        flagPos = { x: r.px[P.BUTT], y: r.py[P.BUTT] };
+    }
+    function play(fromStart) {
+        closeDialogs();
+        if (mode === 'play') return;
+        if (mode === 'edit' || fromStart) {
+            if (!fromStart && flagStep > 0) { seek(flagStep); say('playing from the flag'); } else { freshRide(); say('off he goes...'); }
+            stats.rides++; store(STATS_KEY, stats);
+            awarded = false;
+        } else ensureRide();
+        mode = 'play'; acc = 0; last = performance.now();
+        syncButtons(); dirty = true;
+    }
+    function pause(why) {
+        if (mode !== 'play') return;
+        mode = 'pause'; syncButtons(); dirty = true;
+        say(why || 'paused. draw, scroll, or press space.');
+    }
+    function stop() {
+        const was = mode;
+        mode = 'edit'; freshRide();
+        cam.x = 60; cam.y = 20;
+        if (was !== 'edit') say('rewound to the start');
+        syncButtons(); dirty = true;
+    }
+    function toggleFlag() {
+        if (mode !== 'edit' && ride && ride.steps > 0) {
+            flagStep = ride.steps; placeFlag(); say('flag planted at ' + clock(flagStep) + '. play starts here now');
+        } else if (flagStep > 0) {
+            flagStep = -1; flagPos = null; say('flag pulled out. play starts at the top');
+        } else say('play, pause, then plant the flag');
+        queueSave(); syncButtons(); dirty = true;
+    }
+    function stepRide() {
+        ride.step();
+        if (!awarded && ride.qualifies()) {
+            awarded = true;
+            achieve('linesled_ride');
+            say('15 seconds on the sled. i meant to do that');
+        }
+        if (ride.crashed && !crashNoted) {
+            crashNoted = true;
+            stats.crashes++;
+            say(ride.sledBroken ? 'the sled broke. so did the dignity' : 'he fell off. the track will be hearing from my lawyer');
+        }
+        const clean = (ride.crashed ? ride.crashStep : ride.steps) / S.STEP_HZ;
+        if (clean > stats.best + 0.5 || (ride.crashed && clean > stats.best)) { stats.best = Math.round(clean * 10) / 10; store(STATS_KEY, stats); }
+    }
+
+    // ------------------------------------------------------------ editing
+    function edited() {
+        ensureRide(); syncButtons(); queueSave(); dirty = true;
+    }
+    function undo() { if (editor.undo()) { say('undone'); edited(); } }
+    function redo() { if (editor.redo()) { say('redone'); edited(); } }
+    function queueSave() {
+        clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveNow, 300);
+    }
+    function saveNow() {
+        clearTimeout(saveTimer);
+        store(SAVE_KEY, { t: S.encode(editor.track()), f: flagStep });
+    }
+    function setTool(t) {
+        tool = t; prefs.tool = t; store(PREFS_KEY, prefs);
+        stage.dataset.tool = t;
+        cancelGesture(); syncButtons(); dirty = true;
+    }
+    function setType(t) { lineType = t; prefs.type = t; store(PREFS_KEY, prefs); syncButtons(); }
+
+    // ------------------------------------------------------------ camera
+    function toScreen(x, y) { return { x: (x - cam.x) * cam.z + W / 2, y: (y - cam.y) * cam.z + H / 2 }; }
+    function toWorld(sx, sy) { return { x: (sx - W / 2) / cam.z + cam.x, y: (sy - H / 2) / cam.z + cam.y }; }
+    function zoomAt(sx, sy, factor) {
+        const before = toWorld(sx, sy);
+        cam.z = Math.max(0.1, Math.min(10, cam.z * factor));
+        const after = toWorld(sx, sy);
+        cam.x += before.x - after.x; cam.y += before.y - after.y;
+        dirty = true;
+    }
+    function follow(x, y) {
+        const s = toScreen(x, y), mx = W * 0.3, my = H * 0.3;
+        if (s.x < mx) cam.x -= (mx - s.x) / cam.z; else if (s.x > W - mx) cam.x += (s.x - (W - mx)) / cam.z;
+        if (s.y < my) cam.y -= (my - s.y) / cam.z; else if (s.y > H - my) cam.y += (s.y - (H - my)) / cam.z;
+    }
+    function home() {
+        ensureRide();
+        cam.x = ride.px[P.BUTT]; cam.y = ride.py[P.BUTT]; dirty = true;
+    }
+
+    // ------------------------------------------------------------ pointers
+    const pointers = new Map();
+    let gesture = null, pinch = null, hover = null, gestureId = 0;
+    function local(e) { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    function snap(w, alt) {
+        if (alt) return w;
+        const r = 10 / cam.z;
+        let best = null, bd = r * r;
+        for (const l of editor.lines) {
+            for (let k = 0; k < 2; k++) {
+                const x = k ? l.x2 : l.x1, y = k ? l.y2 : l.y1, d = (x - w.x) * (x - w.x) + (y - w.y) * (y - w.y);
+                if (d < bd) { bd = d; best = { x, y }; }
+            }
+        }
+        return best || w;
+    }
+    function cancelGesture() { gesture = null; dirty = true; }
+    function eraseAlong(a, b) {
+        const r = 8 / cam.z, hits = [];
+        const len = Math.hypot(b.x - a.x, b.y - a.y), n = Math.max(1, Math.ceil(len / (r * 0.5)));
+        for (const l of editor.lines) {
+            for (let i = 0; i <= n; i++) {
+                const x = a.x + (b.x - a.x) * i / n, y = a.y + (b.y - a.y) * i / n;
+                if (segDist(x, y, l) <= r) { hits.push(l); break; }
+            }
+        }
+        if (hits.length && editor.erase(hits, gesture.id)) edited();
+    }
+    function segDist(px, py, l) {
+        const dx = l.x2 - l.x1, dy = l.y2 - l.y1, l2 = dx * dx + dy * dy;
+        let u = l2 ? ((px - l.x1) * dx + (py - l.y1) * dy) / l2 : 0;
+        u = u < 0 ? 0 : u > 1 ? 1 : u;
+        return Math.hypot(l.x1 + dx * u - px, l.y1 + dy * u - py);
+    }
+    canvas.addEventListener('pointerdown', e => {
+        canvas.focus({ preventScroll: true });
+        try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* synthetic pointer */ }
+        const p = local(e);
+        pointers.set(e.pointerId, p);
+        if (mode === 'play') pause('paused to draw. space carries on');
+        if (pointers.size === 2) { // second finger: pan and pinch instead
+            cancelGesture();
+            const [a, b] = [...pointers.values()];
+            pinch = { cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) || 1 };
+            return;
+        }
+        if (pointers.size > 2) return;
+        const w = toWorld(p.x, p.y);
+        const t = e.button === 1 || e.button === 2 ? 'pan' : tool;
+        gesture = { tool: t, id: ++gestureId, start: p, last: p, moved: false, shift: e.shiftKey || e.button === 2 };
+        if (t === 'pencil') { const s = snap(w, e.altKey); gesture.points = [s]; }
+        else if (t === 'line') { gesture.a = snap(w, e.altKey); gesture.b = gesture.a; }
+        else if (t === 'eraser') eraseAlong(w, w);
+        dirty = true;
+    });
+    canvas.addEventListener('pointermove', e => {
+        const p = local(e);
+        hover = p;
+        if (tool === 'eraser') dirty = true;
+        if (!pointers.has(e.pointerId)) return;
+        pointers.set(e.pointerId, p);
+        if (pinch && pointers.size >= 2) {
+            const [a, b] = [...pointers.values()];
+            const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2, d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
+            cam.x -= (cx - pinch.cx) / cam.z; cam.y -= (cy - pinch.cy) / cam.z;
+            zoomAt(cx, cy, d / pinch.d);
+            pinch = { cx, cy, d };
+            return;
+        }
+        if (!gesture) return;
+        const w = toWorld(p.x, p.y);
+        if (Math.hypot(p.x - gesture.start.x, p.y - gesture.start.y) > 3) gesture.moved = true;
+        if (gesture.tool === 'pencil') {
+            const pts = gesture.points, q = pts[pts.length - 1];
+            if (Math.hypot(w.x - q.x, w.y - q.y) * cam.z >= 7) pts.push(w);
+            gesture.tip = w;
+        } else if (gesture.tool === 'line') gesture.b = w;
+        else if (gesture.tool === 'eraser') eraseAlong(toWorld(gesture.last.x, gesture.last.y), w);
+        else if (gesture.tool === 'pan') { cam.x -= (p.x - gesture.last.x) / cam.z; cam.y -= (p.y - gesture.last.y) / cam.z; }
+        else if (gesture.tool === 'zoom' && gesture.moved) zoomAt(gesture.start.x, gesture.start.y, Math.pow(1.01, gesture.last.y - p.y));
+        gesture.last = p;
+        dirty = true;
+    });
+    function pointerEnd(e, cancelled) {
+        if (!pointers.has(e.pointerId)) return;
+        pointers.delete(e.pointerId);
+        if (pinch) { if (pointers.size < 2) pinch = null; gesture = null; return; }
+        const gst = gesture;
+        gesture = null; dirty = true;
+        if (!gst || cancelled) return;
+        const p = local(e), w = toWorld(p.x, p.y);
+        if (gst.tool === 'pencil') {
+            const pts = gst.points;
+            const end = snap(w, e.altKey), q = pts[pts.length - 1];
+            if (Math.hypot(end.x - q.x, end.y - q.y) * cam.z >= 2) pts.push(end);
+            const lines = [];
+            for (let i = 1; i < pts.length; i++) { const l = S.makeLine(lineType, pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y); if (l) lines.push(l); }
+            if (editor.add(lines)) { say(lines.length + (lines.length === 1 ? ' line' : ' lines') + ' of ' + ['snow', 'go-faster snow', 'scenery'][lineType]); edited(); }
+        } else if (gst.tool === 'line') {
+            const b = snap(w, e.altKey), l = S.makeLine(lineType, gst.a.x, gst.a.y, b.x, b.y);
+            if (l && editor.add([l])) { say('one straight line'); edited(); }
+        } else if (gst.tool === 'zoom' && !gst.moved) zoomAt(p.x, p.y, gst.shift ? 1 / 1.5 : 1.5);
+    }
+    canvas.addEventListener('pointerup', e => pointerEnd(e, false));
+    canvas.addEventListener('pointercancel', e => pointerEnd(e, true));
+    canvas.addEventListener('pointerleave', () => { hover = null; if (tool === 'eraser') dirty = true; });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    canvas.addEventListener('wheel', e => {
+        e.preventDefault();
+        const p = local(e);
+        zoomAt(p.x, p.y, Math.pow(1.0015, -e.deltaY * (e.deltaMode === 1 ? 33 : 1)));
+    }, { passive: false });
+
+    // ------------------------------------------------------------ keys
+    function dialogOpen() { return !$('dlg-help').hidden || !$('dlg-tracks').hidden; }
+    window.addEventListener('keydown', e => {
+        const k = e.key.toLowerCase();
+        if (k === 'escape') { if (dialogOpen()) closeDialogs(); else cancelGesture(); return; }
+        if (dialogOpen() || /^(input|textarea)$/i.test(e.target.tagName)) return;
+        const mod = e.ctrlKey || e.metaKey;
+        if (mod && k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); return; }
+        if (mod && k === 'y') { e.preventDefault(); redo(); return; }
+        if (mod || e.altKey) return;
+        const toolKey = { q: 'pencil', w: 'line', e: 'eraser', r: 'pan', t: 'zoom' }[k];
+        if (toolKey) { setTool(toolKey); return; }
+        if (k === '1' || k === '2' || k === '3') { setType(+k - 1); return; }
+        if (k === ' ' || k === 'spacebar') { e.preventDefault(); if (mode === 'play') pause(); else play(false); return; }
+        if (k === 'y') { play(true); return; }
+        if (k === 'u') { stop(); return; }
+        if (k === 'i') { toggleFlag(); return; }
+        if (k === 'h' || k === '?') { openHelp(); return; }
+        if (k === 'home') { e.preventDefault(); home(); return; }
+        if (k === '+' || k === '=') { zoomAt(W / 2, H / 2, 1.25); return; }
+        if (k === '-' || k === '_') { zoomAt(W / 2, H / 2, 0.8); return; }
+        const pan = { arrowleft: [-1, 0], arrowright: [1, 0], arrowup: [0, -1], arrowdown: [0, 1] }[k];
+        if (pan) { e.preventDefault(); cam.x += pan[0] * 60 / cam.z; cam.y += pan[1] * 60 / cam.z; dirty = true; }
+    });
+
+    // ------------------------------------------------------------ buttons and dialogs
+    document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+    document.querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => setType(+b.dataset.type)));
+    $('undo').addEventListener('click', undo);
+    $('redo').addEventListener('click', redo);
+    $('play').addEventListener('click', () => { if (mode === 'play') pause(); else play(false); });
+    $('stop').addEventListener('click', stop);
+    $('flag').addEventListener('click', toggleFlag);
+    $('help').addEventListener('click', openHelp);
+    $('help-ok').addEventListener('click', () => { closeDialogs(); prefs.help = true; store(PREFS_KEY, prefs); });
+    $('tracks').addEventListener('click', openTracks);
+    $('tracks-close').addEventListener('click', closeDialogs);
+    function openHelp() { pause(); closeDialogs(); $('dlg-help').hidden = false; $('help-ok').focus(); }
+    function closeDialogs() {
+        const was = dialogOpen();
+        $('dlg-help').hidden = true; $('dlg-tracks').hidden = true;
+        if (was) canvas.focus({ preventScroll: true });
+    }
+    function openTracks() {
+        pause(); closeDialogs();
+        $('slot-name').value = editor.name;
+        renderSlots();
+        $('dlg-tracks').hidden = false;
+        $('slot-name').focus();
+    }
+    function button(text, fn, label) {
+        const b = document.createElement('button');
+        b.type = 'button'; b.textContent = text; if (label) b.setAttribute('aria-label', label);
+        b.addEventListener('click', fn);
+        return b;
+    }
+    function renderSlots() {
+        const ul = $('slot-list');
+        ul.textContent = '';
+        const list = slots.list();
+        if (!list.length) { const li = document.createElement('li'); li.className = 'none'; li.textContent = 'nothing saved yet'; ul.appendChild(li); }
+        for (const s of list) {
+            const li = document.createElement('li'), name = document.createElement('span'), meta = document.createElement('small');
+            name.textContent = s.name; meta.textContent = s.lines + ' lines';
+            li.append(name, meta,
+                button('load', () => loadTrack(slots.load(s.name), 'loaded ' + s.name), 'load ' + s.name),
+                button('delete', () => { slots.remove(s.name); renderSlots(); say('deleted ' + s.name); }, 'delete ' + s.name));
+            ul.appendChild(li);
+        }
+    }
+    function loadTrack(track, why) {
+        if (!track) { say('that track would not load'); return false; }
+        mode = 'edit';
+        flagStep = -1; flagPos = null;
+        editor.replace(track); edited(); freshRide();
+        closeDialogs(); cam.x = 60; cam.y = 20; syncButtons();
+        say(why + '. ctrl+z brings the old one back');
+        return true;
+    }
+    S.demos().forEach((t, i) => $('demo-list').appendChild(button(t.name, () => loadTrack(S.demos()[i], 'demo: ' + t.name))));
+    $('slot-save').addEventListener('click', () => {
+        const name = S.cleanName($('slot-name').value);
+        if (!name) { say('a track needs a name'); $('slot-name').focus(); return; }
+        editor.name = name;
+        if (slots.save(name, editor.track(), Date.now())) { say('saved ' + name); queueSave(); } else say('the browser would not let me save');
+        renderSlots();
+    });
+    $('slot-name').addEventListener('keydown', e => { if (e.key === 'Enter') $('slot-save').click(); });
+    $('io-export').addEventListener('click', () => { $('io').value = S.encode(editor.track()); $('io').select(); say('exported ' + editor.lines.length + ' lines'); });
+    $('io-copy').addEventListener('click', () => {
+        if (!$('io').value) $('io').value = S.encode(editor.track());
+        $('io').select();
+        const done = () => say('copied. paste it somewhere safe');
+        try { navigator.clipboard.writeText($('io').value).then(done, () => { document.execCommand('copy'); done(); }); }
+        catch (_) { try { document.execCommand('copy'); done(); } catch (e) { say('select it and copy it yourself, sorry'); } }
+    });
+    $('io-import').addEventListener('click', () => {
+        const t = S.decode($('io').value.trim());
+        if (!t) { say('that is not a track. or it is, and i cannot read it'); return; }
+        loadTrack(t, 'imported ' + t.name);
+    });
+    $('new-track').addEventListener('click', () => loadTrack(S.makeTrack('untitled', []), 'a blank page. draw under the sled'));
+    window.addEventListener('message', e => { if (e.data && e.data.type === 'game-pause') pause(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); saveNow(); } });
+    window.addEventListener('pagehide', saveNow);
+
+    function syncButtons() {
+        document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
+        document.querySelectorAll('[data-type]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.type === lineType)));
+        $('undo').disabled = !editor.undoStack.length;
+        $('redo').disabled = !editor.redoStack.length;
+        $('play').textContent = mode === 'play' ? 'pause' : 'play';
+        $('flag').setAttribute('aria-pressed', String(flagStep > 0));
+    }
+    function say(text) { message = text; }
+    function clock(steps) {
+        const t = steps / S.STEP_HZ, m = Math.floor(t / 60), s = t - m * 60;
+        return m + ':' + (s < 10 ? '0' : '') + s.toFixed(2);
+    }
+    let shown = '';
+    function status() {
+        const crashed = ride && ride.crashed;
+        const text = [clock(ride ? ride.steps : 0), Math.round(ride && mode !== 'edit' ? ride.speed() : 0) + ' u/s', editor.lines.length + (editor.lines.length === 1 ? ' line' : ' lines'), message, crashed].join('|');
+        if (text === shown) return;
+        shown = text;
+        $('st-time').textContent = clock(ride ? ride.steps : 0);
+        $('st-speed').textContent = Math.round(ride && mode !== 'edit' ? ride.speed() : 0) + ' u/s';
+        $('st-lines').textContent = editor.lines.length + (editor.lines.length === 1 ? ' line' : ' lines');
+        $('st-time').classList.toggle('crash', !!crashed);
+        $('st-msg').textContent = message;
+    }
+
+    // ------------------------------------------------------------ drawing
+    function resize() {
+        const r = stage.getBoundingClientRect();
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        W = Math.max(1, Math.round(r.width - 4)); H = Math.max(1, Math.round(r.height - 4));
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        dirty = true;
+    }
+    new ResizeObserver(resize).observe(stage);
+    function drawLines(view) {
+        const wpx = Math.max(2, 1.2 / cam.z);
+        g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = wpx;
+        for (let t = 2; t >= 0; t--) {
+            g.strokeStyle = COLORS[t];
+            g.beginPath();
+            for (const l of editor.lines) {
+                if (l.t !== t) continue;
+                if (Math.max(l.x1, l.x2) < view.x0 || Math.min(l.x1, l.x2) > view.x1 || Math.max(l.y1, l.y2) < view.y0 || Math.min(l.y1, l.y2) > view.y1) continue;
+                g.moveTo(l.x1, l.y1); g.lineTo(l.x2, l.y2);
+            }
+            g.stroke();
+        }
+        if (cam.z < 0.6) return;
+        // accelerate lines: little chevrons pointing the way they push
+        g.strokeStyle = '#8a0000'; g.lineWidth = Math.max(1, 1 / cam.z);
+        g.beginPath();
+        for (const l of editor.lines) {
+            if (l.t !== 1) continue;
+            const mx = (l.x1 + l.x2) / 2, my = (l.y1 + l.y2) / 2;
+            if (mx < view.x0 || mx > view.x1 || my < view.y0 || my > view.y1) continue;
+            const len = Math.hypot(l.x2 - l.x1, l.y2 - l.y1), tx = (l.x2 - l.x1) / len, ty = (l.y2 - l.y1) / len;
+            if (len * cam.z < 14) continue;
+            g.moveTo(mx - tx * 3 - ty * 3, my - ty * 3 + tx * 3); g.lineTo(mx, my); g.lineTo(mx - tx * 3 + ty * 3, my - ty * 3 - tx * 3);
+        }
+        g.stroke();
+    }
+    function drawRider(r, a) {
+        const X = i => r.sx[i] + (r.px[i] - r.sx[i]) * a, Y = i => r.sy[i] + (r.py[i] - r.sy[i]) * a;
+        const seg = (i, j, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(X(i), Y(i)); g.lineTo(X(j), Y(j)); g.stroke(); };
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        // scarf
+        g.strokeStyle = '#d81818'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(X(P.SHOULDER), Y(P.SHOULDER));
+        for (let i = P.BODY; i < P.NPOINTS; i++) g.lineTo(X(i), Y(i));
+        g.stroke();
+        // sled
+        const wood = '#7a4a16';
+        if (!r.sledBroken) {
+            g.strokeStyle = wood; g.lineWidth = 1.3; g.beginPath();
+            g.moveTo(X(P.PEG), Y(P.PEG)); g.lineTo(X(P.TAIL), Y(P.TAIL)); g.lineTo(X(P.NOSE), Y(P.NOSE));
+            const cx = X(P.NOSE) + (X(P.NOSE) - X(P.TAIL)) * 0.18, cy = Y(P.NOSE) + (Y(P.NOSE) - Y(P.TAIL)) * 0.18;
+            g.quadraticCurveTo(cx, cy, X(P.STRING), Y(P.STRING));
+            g.stroke();
+            seg(P.PEG, P.STRING, 0.6, '#a0703a');
+        } else { seg(P.PEG, P.TAIL, 1.3, wood); seg(P.NOSE, P.STRING, 1.3, wood); }
+        if (!r.crashed) seg(P.STRING, P.HAND1, 0.4, '#555');
+        // rider: legs, body, arms, head
+        seg(P.BUTT, P.FOOT2, 2, '#202a50'); seg(P.BUTT, P.FOOT1, 2.2, '#2b376a');
+        seg(P.HAND2, P.SHOULDER, 1.5, '#1b3a8c');
+        seg(P.BUTT, P.SHOULDER, 3.4, '#2350b8');
+        seg(P.SHOULDER, P.HAND1, 1.6, '#2a5ccc');
+        let dx = X(P.SHOULDER) - X(P.BUTT), dy = Y(P.SHOULDER) - Y(P.BUTT);
+        const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
+        const hx = X(P.SHOULDER) + dx * 3, hy = Y(P.SHOULDER) + dy * 3;
+        g.fillStyle = '#f2c9a0'; g.strokeStyle = '#000'; g.lineWidth = 0.4;
+        g.beginPath(); g.arc(hx, hy, 2.6, 0, Math.PI * 2); g.fill(); g.stroke();
+        g.fillStyle = '#d81818'; g.beginPath(); g.arc(hx + dx * 1.6, hy + dy * 1.6, 1.8, Math.PI, 0); g.fill(); // hat
+        g.fillStyle = '#000'; g.beginPath(); g.arc(hx - dy * 1.2, hy + dx * 1.2, 0.45, 0, Math.PI * 2); g.fill(); // eye
+    }
+    function drawFlag(x, y) {
+        g.strokeStyle = '#333'; g.lineWidth = Math.max(0.6, 1 / cam.z);
+        g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x, y - 18); g.stroke();
+        g.fillStyle = '#d81818'; g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x + 10, y - 14); g.lineTo(x, y - 10); g.fill();
+    }
+    function render(alpha) {
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+        const view = { x0: cam.x - W / 2 / cam.z - 4, x1: cam.x + W / 2 / cam.z + 4, y0: cam.y - H / 2 / cam.z - 4, y1: cam.y + H / 2 / cam.z + 4 };
+        g.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (W / 2 - cam.x * cam.z), dpr * (H / 2 - cam.y * cam.z));
+        // where it starts
+        g.strokeStyle = '#c8c8c8'; g.lineWidth = Math.max(0.5, 1 / cam.z);
+        g.beginPath(); g.moveTo(-6, 0); g.lineTo(6, 0); g.moveTo(0, -6); g.lineTo(0, 6); g.stroke();
+        drawLines(view);
+        if (gesture && gesture.tool === 'pencil') {
+            g.strokeStyle = COLORS[lineType]; g.globalAlpha = 0.7; g.lineWidth = Math.max(2, 1.2 / cam.z);
+            g.beginPath(); g.moveTo(gesture.points[0].x, gesture.points[0].y);
+            for (const q of gesture.points) g.lineTo(q.x, q.y);
+            if (gesture.tip) g.lineTo(gesture.tip.x, gesture.tip.y);
+            g.stroke(); g.globalAlpha = 1;
+        } else if (gesture && gesture.tool === 'line') {
+            g.strokeStyle = COLORS[lineType]; g.globalAlpha = 0.7; g.lineWidth = Math.max(2, 1.2 / cam.z);
+            g.beginPath(); g.moveTo(gesture.a.x, gesture.a.y); g.lineTo(gesture.b.x, gesture.b.y); g.stroke(); g.globalAlpha = 1;
+        }
+        if (flagPos) drawFlag(flagPos.x, flagPos.y);
+        if (ride) drawRider(ride, alpha);
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        if (tool === 'eraser' && hover) {
+            g.strokeStyle = '#000'; g.lineWidth = 1; g.setLineDash([3, 3]);
+            g.beginPath(); g.arc(hover.x, hover.y, 8, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+        }
+        if (mode !== 'play' && ride && ride.crashed && ride.steps) {
+            g.fillStyle = '#a00000'; g.font = 'bold 12px Tahoma, sans-serif'; g.fillText('crashed at ' + clock(ride.crashStep), 8, 18);
+        }
+    }
+    function frame(now) {
+        requestAnimationFrame(frame);
+        let alpha = 1;
+        if (mode === 'play') {
+            acc += Math.min(0.25, (now - last) / 1000) * speedMul;
+            last = now;
+            ensureRide();
+            const dt = 1 / S.STEP_HZ;
+            while (acc >= dt) { stepRide(); acc -= dt; if (ride.steps >= MAX_SEEK * 6) { pause('that is enough sledding for one ride'); break; } }
+            alpha = mode === 'play' ? acc / dt : 1;
+            follow(ride.sx[P.BUTT] + (ride.px[P.BUTT] - ride.sx[P.BUTT]) * alpha, ride.sy[P.BUTT] + (ride.py[P.BUTT] - ride.sy[P.BUTT]) * alpha);
+            dirty = true;
+        } else if (!ride) ensureRide();
+        if (dirty) { dirty = false; render(alpha); }
+        status();
+    }
+
+    window.LS_ENGINE = {
+        mode: () => mode, ride: () => ride, editor, cam, tool: () => tool, type: () => lineType,
+        flag: () => flagStep, awarded: () => awarded, stats: () => Object.assign({}, stats),
+        toScreen, toWorld, play, pause, stop, setSpeed: v => { speedMul = Math.max(0.1, Math.min(20, +v || 1)); },
+        save: saveNow, loadTrack
+    };
+
+    resize();
+    stage.dataset.tool = tool;
+    freshRide();
+    syncButtons();
+    say(firstVisit ? 'a demo track to start with. press play' : 'your track is where you left it');
+    if (flagStep > 0) placeFlag();
+    if (firstVisit && !prefs.help) openHelp();
+    last = performance.now();
+    requestAnimationFrame(frame);
+})();
+</script>
+</body>
 </html>
