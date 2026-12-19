@@ -316,7 +316,7 @@ function appActions() {
         spider: () => openClassic('spider'),
         hearts: () => openClassic('hearts'),
         slopez: () => openClassic('slopez'),
-        jezzball: () => openClassic('jezzball'),
+        splitz: () => openClassic('splitz'),
         bombz: () => openClassic('bombz'),
         lobz: () => openClassic('lobz'),
         bowman: () => openClassic('bowman'),

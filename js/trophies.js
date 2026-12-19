@@ -166,8 +166,8 @@
         },
         {
             id: 'classics', name: '2000s classics', icon: 'tile',
-            has: /^(okey|kartz|tavla|popz|lavatide|goldclaw|pizzashift|learntoglide|blockroll|deepdrill|battleship|freecell|spider|hearts|slopez|jezzball|bombz|lobz|bowman|linesled|chainz)(_|$)/,
-            windows: /^(okey|kartz|tavla|popz|lava & tide|gold claw|pizza shift|learn to glide|block roll|deep drill|battleship|freecell|spider solitaire|hearts|slopez|jezzball|bombz|lobz|bowman|line sled|chainz) 98$/,
+            has: /^(okey|kartz|tavla|popz|lavatide|goldclaw|pizzashift|learntoglide|blockroll|deepdrill|battleship|freecell|spider|hearts|slopez|splitz|bombz|lobz|bowman|linesled|chainz)(_|$)/,
+            windows: /^(okey|kartz|tavla|popz|lava & tide|gold claw|pizza shift|learn to glide|block roll|deep drill|battleship|freecell|spider solitaire|hearts|slopez|splitz|bombz|lobz|bowman|line sled|chainz) 98$/,
             records() {
                 const o = k => obj(json(k)) || {};
                 const kartz = o('mrhakan98-kartz-stats');

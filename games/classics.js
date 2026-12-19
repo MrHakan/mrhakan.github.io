@@ -32,7 +32,7 @@ const FRAMED_CLASSICS = {
     freecell: { key: 'freecell', title: 'freecell 98', icon: 'style', src: 'games/freecell/', loading: 'dealing face up...' },
     spider: { key: 'spider', title: 'spider solitaire 98', icon: 'bug_report', src: 'games/spider/', loading: 'shuffling both decks...' },
     slopez: { key: 'slopez', title: 'slopez 98', icon: 'ac_unit', src: 'games/slopez/', loading: 'packing the snow...' },
-    jezzball: { key: 'jezzball', title: 'jezzball 98', icon: 'bolt', src: 'games/jezzball/', loading: 'splitting the room...' },
+    splitz: { key: 'splitz', title: 'splitz 98', icon: 'bolt', src: 'games/splitz/', loading: 'charging the sparks...' },
     linesled: { key: 'linesled', title: 'line sled 98', icon: 'brush', src: 'games/line-sled/', loading: 'sharpening the pencil...' },
     chainz: { key: 'chainz', title: 'chainz 98', icon: 'palette', src: 'games/chainz/', loading: 'counting my marbles...' },
     bridge3d: { key: 'bridge3d', title: 'bridge3d', icon: 'explore', src: 'bridge3d/', width: 1280, loading: 'stepping onto the bridge...' }

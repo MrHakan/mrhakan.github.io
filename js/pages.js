@@ -253,7 +253,7 @@ const SITE_MAP = [
             ['spider solitaire 98 (one to four suits)', "openClassic('spider')"],
             ['hearts 98 (shoot the moon)', "openClassic('hearts')"],
             ['slopez 98 (outrun the avalanche)', "openClassic('slopez')"],
-            ['jezzball 98 (wall off the atoms)', "openClassic('jezzball')"],
+            ['splitz 98 (fence in the sparks)', "openClassic('splitz')"],
             ['bombz 98 (last one standing)', "openClassic('bombz')"],
             ['lobz 98 (turn-based artillery)', "openClassic('lobz')"],
             ['bowman 98 (archery duel)', "openClassic('bowman')"],

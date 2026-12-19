@@ -1745,57 +1745,58 @@ minimising and by `p`, lets the snow roll in, forces a burial through
 `?test=1` and checks the desktop's `unlockAchievement('slopez_buried')` call and
 the stored record, then steers by touch on a 390x844 phone.
 
-## jezzball 98
+## splitz 98
 
-`jezzball/index.html` is a framed single-player game after Microsoft JezzBall
-(Entertainment Pack, 1992): `games/classics.js` opens it through
-`frame-window.js` as `?embed=1` from `startMenuAction('jezzball')` or
-`/?app=jezzball`, and the page also works on its own. The room is the original
-28 x 20 = 560 squares. Level n has n+1 atoms (50 from level 49 on) bouncing
-diagonally, n+1 lives and 150, 180, 200, 230, 250... seconds. A click starts a
-wall on that square: the red half grows left/up, the blue half right/down, and
-each solidifies on its own when it reaches a wall. An atom touching a half that
-is still growing breaks that half and costs a life; the other half carries on.
-Every empty area no atom can reach is taken. More than 75% (421 squares) clears
-the level; no lives or no time left is game over.
+`splitz/index.html` is a framed single-player board game: `games/classics.js`
+opens it through `frame-window.js` as `?embed=1` from `startMenuAction('splitz')`
+or `/?app=splitz`, and the page also works on its own (precached both ways in
+`sw.js`). Glowing glass sparks in five colours ricochet diagonally across a
+dark 30 x 20 board; a tap or click fires a beam that grows both ways from the
+tapped square, a gold half left or up and a cyan half right or down. A half
+that reaches a wall sets into a pale seam, and every piece of the board no
+spark can reach lights up teal and is yours. A spark touching a half before it
+sets burns it out and costs a shield. Space, a right click, a two-finger tap or
+the button turns the beam; the arrows move a keyboard cursor and enter fires.
+On a portrait phone the board stands on its side so the squares stay big, and
+the turn button always means across or down as you see it.
 
-Score, after the original: each square taken is worth atoms + 5 (7 on level 1);
-a cleared level adds (1500 + 250 x level) per life left, (3000 + 500 x level)
-spread over the squares from 80% to 90%, (9000 + 1500 x level) over the squares
-past 90%, and the time left in tenths of a second.
+The rules are its own. Stage 1 has two sparks and one more comes every second
+stage; the target is 70% of the board on stage 1 and two points more a stage up
+to 84%, and the clock is 120 s plus 20 s a stage up to 240. Shields are for the
+whole game: three to start, one back for every stage claimed, five at most.
+From stage 3 sparks split: a spark that has bounced off walls 14 times (10 on
+stage 4, 8 after that) splits in two, the new one heading away from the same
+wall the other way along it, and neither splits again (at most 30 on a board).
+A claim scores `(3 + sparks) x squares + squares^2 / 40`, so one bold cut beats
+many timid ones, and a claimed stage adds 10 x stage for every square past the
+target, 5 a second left on the clock and 500 x stage when no shield was lost on
+it. Reaching stage 5 tells the desktop `splitz_stage5`.
 
-Controls: click builds, right click / `space` / the toggle button turns the
-wall; arrows move a keyboard cursor and `enter` builds; on a phone a tap builds
-and a two finger tap turns. `p`/`esc` pause, `F2` is a new game. When the frame
-is taller than wide (a portrait phone) the room is drawn on its side, with walls
-and arrows still turning the way the player sees them.
+The `<script id="splitz-sim">` block is the DOM-free rules (`SplitzSim`): a
+fixed 60 Hz tick, integer positions (64 units a square, 5 a tick on each axis,
+beams 12), unit-step mirror bounces that never tunnel, a flood fill from every
+spark, and a seeded generator, so a seed and a list of taps replay exactly.
+The second script draws it (the floor cached until the grid changes, sparks
+from a prerendered sheet, a spark about to split flickering white and a fresh
+split ringed), and handles input, sound and saves. It pauses on
+`{type: 'game-pause'}` and a hidden tab, and is silent when `sound-enabled` is
+`false`. `window.SPLITZ` exposes `state`, `ui()` and `cellPos(c, r)`; under
+`?test=1` it adds `newGame(seed, stage)`, `freeze`, `place(sparks)` and
+`setTime`. Saves: `mrhakan98-splitz-stats` (best score, stage, best cut,
+games), `mrhakan98-splitz-save` (the stage to continue, score and shields) and
+`mrhakan98-splitz-prefs` (beam direction).
 
-Everything is inline in the one precached page. `<script id="jezzball-sim">` is
-the DOM-free rules (`window.JezzballSim`): integer positions (64 units a
-square), a fixed 60 Hz tick, a seeded generator in the state, atoms moved one
-unit per axis at a time so a blocked step reflects exactly and nothing tunnels,
-atoms bouncing off each other, and a flood fill over 4-connected empty squares
-seeded from every square an atom covers (a growing wall is not a wall yet).
-The second script draws it (a pre-rendered floor layer redrawn only when the
-grid changes, an 8-frame pixel-art atom), handles input and saves. It pauses on
-`{type: 'game-pause'}` and a hidden tab and is silent when `sound-enabled` is
-`false`. Reaching level 5 unlocks `jezzball_level5`. Saves:
-`mrhakan98-jezzball-stats` (best score, best level, games),
-`mrhakan98-jezzball-save` (the level to continue from) and
-`mrhakan98-jezzball-prefs` (wall direction). `window.JEZZBALL` (state, ui,
-cellPos) is always there; `?test=1` adds newGame(seed, level), freeze, place and
-setTime, and `?seed=` fixes the rooms.
-
-`check-jezzball.mjs` loads the inline rules in Node and covers levels, lives and
-times, seeded replays, exact reflections off edges, corners and walls, no
-tunnelling through one-square walls, atom-atom bounces, the flood fill
-(diagonal gaps, straddling atoms, growing walls), every wall hit rule, the 75%
-line, the bonuses against the original's numbers and 200 seeded bot games.
-`browser-jezzball.mjs` opens it from the start menu, clears level 1 with real
-clicks, a right click, keys and the toggle button, plays a level 2 wall with
-moving atoms, pauses from the desktop, reaches level 5 for the achievement,
-runs out of time, checks the standalone page, and plays on a phone with taps and
-a two finger tap.
+`check-splitz.mjs` loads the rules in Node: the stage tables, determinism,
+mirror bounces off edges, corners and walls, no tunnelling and no sparks
+passing through each other, splitting (when, which way, only once, the cap, in
+a pocket), the flood fill, beams anchoring and burning out half by half,
+shields and the clock, the claim score and stage bonus, and 200 seeded bot
+games checked for invariants all the way. `browser-splitz.mjs` opens it from
+the start menu and claims stage 1 with real clicks, a right click, the keyboard
+cursor and the toggle button, plays real moving sparks, watches a spark split
+on stage 3, pauses from the desktop and with `p`, reaches stage 5 for the
+achievement, runs the clock dry, checks the saves and the standalone page, and
+plays a 390 x 844 phone with taps and a two-finger tap.
 
 ## bombz 98
 

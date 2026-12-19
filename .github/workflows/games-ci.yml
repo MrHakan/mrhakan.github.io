@@ -200,8 +200,8 @@ jobs:
               run: node .github/scripts/check-hearts.mjs
             - name: Check slopez
               run: node .github/scripts/check-slopez.mjs
-            - name: Check jezzball
-              run: node .github/scripts/check-jezzball.mjs
+            - name: Check splitz
+              run: node .github/scripts/check-splitz.mjs
             - name: Check bombz
               run: node .github/scripts/check-bombz.mjs
             - name: Check lobz
@@ -523,9 +523,9 @@ jobs:
             - name: Open slopez
               if: matrix.group == 'arena'
               run: node .github/scripts/browser-slopez.mjs
-            - name: Open jezzball
+            - name: Open splitz
               if: matrix.group == 'worlds'
-              run: node .github/scripts/browser-jezzball.mjs
+              run: node .github/scripts/browser-splitz.mjs
             - name: Open bombz
               if: matrix.group == 'arena'
               run: node .github/scripts/browser-bombz.mjs

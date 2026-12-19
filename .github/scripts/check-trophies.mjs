@@ -134,7 +134,7 @@ expect(newOnes.every(id => ACHIEVEMENTS[id].name === ACHIEVEMENTS[id].name.toLow
     const classic = ['okey_win', 'okey_101', 'kartz_win', 'tavla', 'tavla_mars', 'popz_10', 'popz_win', 'lavatide_win', 'lavatide_all',
         'goldclaw_win', 'pizzashift_win', 'learntoglide_win', 'blockroll_10', 'blockroll_win', 'deepdrill_win',
         'battleship_win', 'battleship_hard', 'battleship_online',
-        'freecell_win', 'spider_win', 'spider_four', 'hearts_win', 'hearts_moon', 'hearts_online', 'slopez_buried', 'jezzball_level5',
+        'freecell_win', 'spider_win', 'spider_four', 'hearts_win', 'hearts_moon', 'hearts_online', 'slopez_buried', 'splitz_stage5',
         'bombz_win', 'bombz_online', 'lobz_win', 'lobz_online', 'bowman_win', 'bowman_headshot', 'bowman_online', 'linesled_ride', 'chainz_level5'];
     const missing = classic.filter(id => !ACHIEVEMENTS[id]);
     expect(!missing.length, 'the classics have their achievements', missing.join(', '));
