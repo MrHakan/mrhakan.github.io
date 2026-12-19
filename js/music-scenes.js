@@ -925,23 +925,142 @@
             text('RIGHT NOW.', 1000, 765, 65, rgba(c, 0.22), 'Impact', 'center');
         },
         line() {
-            gradient(0, 0, 1440, 900, '#143584', '#111d45');
-            g.beginPath(); g.moveTo(450, 540); g.bezierCurveTo(700, 540, 700, 650, 870, 650); g.bezierCurveTo(1120, 650, 1190, 510, 1500, 510);
-            g.strokeStyle = b; g.lineWidth = 4; g.stroke();
-            transformed(1010, 605 + Math.sin(t * 1.6) * 5, 0, 1.5, () => {
-                const step = Math.sin(t * 4) * (24 + bass * 12);
-                g.beginPath(); g.moveTo(-70, 0); g.lineTo(-step, 0); g.lineTo(-7, -38); g.lineTo(-4, -66);
-                g.bezierCurveTo(-28, -78, -22, -104, -5, -102); g.bezierCurveTo(16, -105, 10, -84, 30, -81);
-                g.lineTo(14, -77); g.lineTo(10, -65); g.lineTo(6, -38); g.lineTo(27, -54); g.lineTo(45, -45);
-                g.moveTo(6, -38); g.lineTo(step, 0); g.lineTo(70, 0); g.strokeStyle = b; g.lineWidth = 3; g.stroke();
-            });
-            for (let i = 0; i < 3; i++) {
-                transformed(810 + i * 190, 250 + i % 2 * 60 + Math.sin(t + i) * 7, -0.06, 1, () => {
-                    g.strokeStyle = rgba(b, 0.42); g.lineWidth = 2; g.strokeRect(-65, -38, 130, 70);
-                    line([[10, 32], [21, 47], [35, 32]], rgba(b, 0.42)); text('BLA', 0, 13, 30, b, 'Arial', 'center');
-                });
+            g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
+            const beat = (at + .32) * 132.91 / 60, step = Math.floor(beat), u = beat - step;
+            const swing = Math.cos(beat * Math.PI), lift = Math.sin(u * Math.PI);
+            const blue = '#45f2ff', pink = '#ff46bd';
+            const night = () => {
+                gradient(0, 0, 1440, 900, '#19077a', '#056bff');
+                glow(935, 486, 640, '#009fff', .92); glow(1326, 556, 455, '#b325ff', .89);
+                for (let i = 0; i < 900; i++) {
+                    const r = noise(i + 1) ** 4 * 3 + .6;
+                    ellipse(noise(i) * 1440, noise(i + 14) * 620, r, r, rgba(a, .23 + noise(i + 76) * .5));
+                }
+                for (let i = 0; i < 64; i++) {
+                    const angle = TAU * i / 64;
+                    transformed(964, 439, angle, 1, () => path([[218 + noise(i) * 211, 0], [1200, -38], [1200, 23]], '#badaff0d'));
+                }
+            };
+            const sky = layer('line-sky', 1440, 900, night);
+            if (sky) g.drawImage(sky, 0, 0); else night();
+            const color = Math.sin(beat * Math.PI / 4) * .5 + .5;
+            rect(0, 0, 1440, 900, rgba('#b200bd', color * (.36 + bass * .38)));
+            g.save(); g.globalCompositeOperation = 'lighter';
+            glow(954, 438, 416 + 138 * bass, color < .5 ? blue : pink, .13 + bass * .21);
+            for (let i = 0; i < 4; i++) {
+                const p = (t * .25 + i / 4) % 1, r = 148 + p * 465;
+                ellipse(954, 438, r, r, null, rgba(a, .32 * (1 - p)), 2 + 6 * bass);
             }
-            text('a little line. a lot of attitude.', 1040, 738, 15, rgba(c, 0.65), 'monospace', 'center');
+            for (let i = 0; i < 31; i++) {
+                const x = 1490 - (noise(i) * 1330 + t * 41) % 1330, y = noise(i + 71) * 500 + 65;
+                if (Math.abs(x - 977) < 225 && y > 98) continue;
+                const r = 4 + Math.max(0, Math.sin(t * 3 + i)) ** 3 * (13 + 12 * air);
+                star(x, y, r, i % 2 ? c : a, .2 * Math.sin(t + i), 4);
+                glow(x, y, r * 2, i % 2 ? pink : a, .46);
+            }
+            g.restore();
+            // Echoes of the line recede into mist at different speeds.
+            for (let j = 0; j < 3; j++) {
+                const ridge = Array.from({ length: 81 }, (_, i) => {
+                    const x = i * 18, phase = x * .009 + t * (.25 + j * .32) + 5 * j;
+                    return [x, 452 + j * 54 + 53 * Math.sin(phase) + 25 * Math.cos(phase * 1.83)];
+                });
+                path([...ridge, [1440, 900], [0, 900]], ['#5935c945', '#1124bf65', '#13107984'][j]);
+                line(ridge, rgba(a, .51 - j * .1), 3);
+            }
+            // One tread per kick. Only the planted shoe joins the ground; the
+            // free foot loops out and back, so the pen never has to lift.
+            const center = 943, width = 92, shift = (.5 - u) * width;
+            const point = i => {
+                const k = (step + i + 12) % 12;
+                return [center + shift + width * i, k < 5 ? 685 - k * 22 : 641 - 44 * Math.cos((k - 4) * Math.PI * 3 / 8)];
+            };
+            const [foot, floor] = point(0), [last, low] = point(-1), [next, high] = point(1);
+            const free = last + (next - last) * u, toe = low + (high - low) * u - lift * (59 + 12 * bass);
+            const body = (floor + toe) / 2 - 202 + 9 * bass;
+            const terrain = (start, end) => {
+                for (let i = start; i < end; i++) {
+                    const [x, y] = point(i), [nx, ny] = point(i + 1);
+                    if ((step + i + 12) % 12 < 4) { g.lineTo(x + 50, y); g.lineTo(x + 50, ny); g.lineTo(nx, ny); }
+                    else g.bezierCurveTo(x + 52, y, nx - 45, ny, nx, ny);
+                }
+            };
+            g.beginPath(); g.moveTo(...point(-12)); terrain(-12, 7);
+            g.lineTo(1630, 900); g.lineTo(-300, 900); g.closePath();
+            const ink = g.createLinearGradient(0, 570, 0, 900);
+            ink.addColorStop(0, '#272aad'); ink.addColorStop(.52, '#150965'); ink.addColorStop(1, '#080d32');
+            g.fillStyle = ink; g.fill();
+            for (let i = 1; i < 8; i++) {
+                g.save(); g.translate(-i * 12, i * 16 + i * i * 2);
+                g.beginPath(); g.moveTo(...point(-12)); terrain(-12, 7);
+                g.strokeStyle = rgba(i % 2 ? blue : pink, (.43 + bass * .38) * (1 - i / 8)); g.lineWidth = 3; g.stroke(); g.restore();
+            }
+            const tube = (size, core) => {
+                for (const [width, paint] of [[size * 4, '#54cbff29'], [size * 2, '#91edff66'], [size, core]]) {
+                    g.lineWidth = width; g.strokeStyle = paint; g.stroke();
+                }
+            };
+            g.lineCap = 'round'; g.lineJoin = 'round';
+            glow(foot, floor, 116, blue, .65 - .4 * u);
+            for (let i = 0; i < 6; i++) {
+                const side = i % 2 ? 1 : -1, reach = side * (35 + u * (42 + 21 * i));
+                line([[foot + reach, floor - 11 - u * 52], [foot + reach * 1.26, floor - 26 - u * 64]], rgba(c, 1 - u), 5);
+            }
+            const shoe = (x, y) => {
+                g.lineTo(x - 13, y); g.lineTo(x + 29, y);
+                g.bezierCurveTo(x + 42, y - 14, x + 15, y - 27, x, y - 17);
+                g.quadraticCurveTo(x - 16, y - 24, x - 13, y);
+            };
+            glow(center, body, 102, '#281395', .96);
+            g.beginPath(); g.moveTo(...point(-12)); terrain(-12, 0); shoe(foot, floor);
+            const hip = step % 2 ? 21 : -21, knee = (foot + center + hip) / 2;
+            g.quadraticCurveTo(knee, floor - 56, center + hip, body + 72);
+            g.lineTo(center - 21, body + 72);
+            // A little walking receiver. His aerial is also the speech balloon.
+            g.save(); g.translate(center, body);
+            g.quadraticCurveTo(-77, 75, -81, 26);
+            const back = -136 - swing * 26, front = 137 - swing * 25;
+            g.quadraticCurveTo(-110, 8, back, 51 + swing * 21);
+            g.bezierCurveTo(back - 32, 89 + swing * 21, back - 44, 34 + swing * 21, back, 51 + swing * 21);
+            g.quadraticCurveTo(-110, 8, -81, 26);
+            g.bezierCurveTo(-93, -59, -88, -69, -19, -75);
+            g.quadraticCurveTo(-69, -141, -91, -106);
+            g.bezierCurveTo(-110, -75, -45, -97, -61, -133);
+            const talk = 1 + .07 * bass + .03 * lift;
+            g.save(); g.translate(46, -222 + swing * 7); g.rotate(-.08 + .045 * swing); g.scale(talk, talk);
+            g.lineTo(-65, 58);
+            g.bezierCurveTo(-235, 59, -235, -81, -49, -84);
+            g.bezierCurveTo(77, -98, 193, -73, 187, 3);
+            g.bezierCurveTo(181, 67, 75, 79, -21, 62); g.lineTo(-86, 98); g.lineTo(-65, 58);
+            g.restore();
+            g.lineTo(-61, -133); g.bezierCurveTo(-45, -97, -110, -75, -91, -106);
+            g.quadraticCurveTo(-69, -141, -19, -75);
+            g.bezierCurveTo(62, -84, 88, -76, 85, 8);
+            const wave = -15 + 42 * swing - bass * 32;
+            g.quadraticCurveTo(126, 55, front, wave);
+            g.bezierCurveTo(front - 13, wave - 42, front + 43, wave - 24, front, wave);
+            g.quadraticCurveTo(126, 55, 85, 8);
+            g.quadraticCurveTo(87, 66, 21, 72); g.restore();
+            const bend = (center + free - hip) / 2 + 49 * lift;
+            g.lineTo(center - hip, body + 72);
+            g.quadraticCurveTo(bend, toe - 56, free - 13, toe); shoe(free, toe);
+            g.quadraticCurveTo(bend, toe - 56, center - hip, body + 72);
+            g.lineTo(center + hip, body + 72); g.quadraticCurveTo(knee, floor - 56, foot - 13, floor);
+            g.lineTo(foot, floor); terrain(0, 7); tube(7.5, b);
+            transformed(center + 18, body - 7, -.065, 1, () => {
+                for (const x of [-23, 32]) ellipse(x, -13, 7, 16 - 14 * Math.max(0, Math.cos(t * 2.2 + 1)) ** 90, b);
+                g.beginPath(); g.moveTo(-15, 15); g.quadraticCurveTo(6, 40 + bass * 20, 25, 13); tube(7, b);
+            });
+            transformed(center + 46, body - 222 + swing * 7, -.08 + .045 * swing, talk, () => {
+                for (const side of [-1, 1]) transformed(78 * side, -6 - swing * side * 6, side * .051, 1 + side * swing * .06, () => {
+                    g.beginPath(); g.moveTo(-58, 25); g.lineTo(-54, -27);
+                    g.bezierCurveTo(-14, -36, -10, -3, -51, -3); g.bezierCurveTo(-7, -8, -13, 29, -58, 25);
+                    g.moveTo(-6, -26); g.lineTo(-10, 25); g.lineTo(14, 23);
+                    g.moveTo(25, 24); g.lineTo(46, -26); g.lineTo(61, 25); g.moveTo(34, 6); g.lineTo(53, 6);
+                    tube(10, side * swing > .3 ? c : b);
+                });
+            });
+            text('A LITTLE LINE. A LOT OF ATTITUDE.', 971, 793, 19, c, 'monospace', 'center');
         },
         dust() {
             // Cross-light from a break in the storm. The ridges lose contrast into the sand.
