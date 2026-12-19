@@ -232,7 +232,16 @@ try {
         await q.screenshot({ path: path.join(SHOTS, 'lobz-phone-menu.png') });
         await q.tap(W + ' [data-act=start]');
         await q.evaluate(() => LOBZ_ENGINE.speed(6));
-        ok(await myTurnOrOver(q), 'and starts a match by a tap');
+        let mine = await myTurnOrOver(q);
+        const started = await q.evaluate(() => !!(LOBZ_ENGINE.state() && LOBZ_ENGINE.state().st));
+        // the tap's match has a random seed, and when the bot shoots first it can end a one-unit
+        // match before my turn (seed 1089 does, about 1 in 120): the tap still started it, so the
+        // rest of the phone checks go on in a seeded match that reaches my turn
+        if (started && !mine) {
+            await q.evaluate(() => { LOBZ_ENGINE.startLocal({ seed: 1000 }); LOBZ_ENGINE.speed(6); });
+            mine = await myTurnOrOver(q);
+        }
+        ok(started && mine, 'and starts a match by a tap');
         const lay = await q.evaluate(sel => {
             const win = document.querySelector(sel).getBoundingClientRect();
             const bar = document.getElementById('taskbar')?.getBoundingClientRect().top ?? innerHeight;
