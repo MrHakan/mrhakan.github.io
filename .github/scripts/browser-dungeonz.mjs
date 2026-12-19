@@ -539,6 +539,11 @@ try {
             return b;
         };
         const hm = await meter(host), gm = await meter(guest);
+        // what the host said is awake in each snapshot, by tick, to hold the guest against below
+        await host.evaluate(() => {
+            const real = DZ_SIM.snapshot, said = window.__saidAwake = new Map();
+            DZ_SIM.snapshot = function () { const d = real.apply(this, arguments); said.set(d.k, d.m.length); return d; };
+        });
         // a crowd awake, so this is the expensive part of a run
         await host.evaluate(() => {
             const s = DZ_ENGINE.state().s;
@@ -561,9 +566,14 @@ try {
         expect(hm.frames / seconds <= 12 && gm.frames / seconds <= 12, 'and neither of them is rude to the relay', (hm.frames / seconds).toFixed(1) + ' and ' + (gm.frames / seconds).toFixed(1) + ' events a second');
         const age = await guest.evaluate(() => performance.now() - DZ_ENGINE.state().lastSnap);
         expect(age < 2000, 'and the guest is still hearing about it', Math.round(age) + 'ms');
-        const awakeH = await state(host, g => g.s.minions.filter(m => m.state === 1).length);
-        const awakeG = await state(guest, g => g.s.minions.filter(m => m.state === 1).length);
-        expect(Math.abs(awakeH - awakeG) <= 4, 'with both screens roughly agreeing what is awake', awakeH + ' and ' + awakeG);
+        // the guest only knows what is awake from the host's snapshots, five a second over the relays,
+        // and a room waking up changes the host's count at once: read a moment apart, the two pages
+        // can differ by a whole room. So the guest is held against what the host said in the very
+        // snapshot the guest applied last (its tick and its minions read together)
+        const seen = await state(guest, g => ({ k: g.snapTick, n: g.s.minions.filter(m => m.state === 1).length }));
+        const said = await host.evaluate(k => window.__saidAwake.get(k), seen.k);
+        const awakeNow = await state(host, g => g.s.minions.filter(m => m.state === 1).length);
+        expect(said !== undefined && Math.abs(said - seen.n) <= 4, 'with both screens roughly agreeing what is awake', (said === undefined ? 'no snapshot from the host at tick ' + seen.k : said) + ' and ' + seen.n + ' at tick ' + seen.k + ' (the host has ' + awakeNow + ' awake now)');
         await host.screenshot({ path: SHOTS + '/dz-relay-host.png' });
         await host.evaluate(() => localStorage.removeItem('test-direct'));
         await host.close();
