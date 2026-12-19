@@ -2703,77 +2703,567 @@
             [0, 1, 2].forEach(i => star(760 + i * 250, 140 + i * 60 + Math.sin(t + i) * 8, 19 + i * 8, i % 2 ? '#111' : b, 0.2));
         },
         portal() {
-            gradient(0, 0, 1440, 900, '#243c49', '#0a1823');
-            for (let row = 0; row < 6; row++) for (let col = 0; col < 8; col++) {
-                const x = 570 + col * 119, y = 75 + row * 109;
-                rect(x, y, 112, 102, (row + col) % 3 ? '#324853' : '#29414e');
-                rect(x + 7, y + 7, 98, 2, '#ffffff10');
-            }
-            text('00', 1230, 220, 111, '#c6dfe326', 'Arial');
-            perspective(c, 685);
-            [a, b].forEach((color, i) => {
-                const x = i ? 1240 : 780, y = i ? 376 : 330;
-                glow(x, y, 150, color, 0.32 + bass * 0.08);
-                ellipse(x, y, 69, 144, '#061727', color, 7);
-                g.save(); g.beginPath(); g.ellipse(x, y, 65, 140, 0, 0, TAU); g.clip();
-                gradient(x - 70, y - 142, 140, 284, '#2a4356', '#071322');
-                for (let j = 0; j < 8; j++) line([[x - 70, y - 110 + j * 35 + Math.sin(t) * 3], [x + 70, y - 110 + j * 35 + Math.sin(t) * 3]], rgba(i ? a : b, 0.35));
-                path([[x - 70, y + 80], [x + 70, y + 10], [x + 70, y + 140], [x - 70, y + 140]], '#030c16'); g.restore();
-                for (let j = 0; j < 14; j++) {
-                    const angle = j / 14 * TAU, pulse = 1 + Math.sin(t * 2 + j) * 0.03;
-                    line([[x + Math.cos(angle) * 73 * pulse, y + Math.sin(angle) * 148 * pulse], [x + Math.cos(angle + 0.055) * 77, y + Math.sin(angle + 0.055) * 151]], color, 2);
+            const ink = '#122333', doors = [[735, '#15fbc2'], [1155, '#ff389b']];
+            const pool = (x, y, w, h, color, power) => transformed(x, y, 0, 1, () => {
+                g.scale(1, h / w); glow(0, 0, w, color, power);
+            });
+            // One vanishing point for the service galleries, ceiling rails and polished floor.
+            function lab() {
+                const project = (x, y, z) => [945 + (x - 945) * z, 350 + (y - 350) * z];
+                gradient(0, 0, 1440, 592, '#405565', '#e1f3ff');
+                gradient(0, 592, 1440, 308, '#c7dce4', '#405266');
+                for (const side of [-1, 1]) {
+                    const edge = 945 + side * 420;
+                    path([[edge, 110], project(edge, 110, 3), project(edge, 592, 3), [edge, 592]], '#8b9daa');
+                    for (let y = 110; y <= 590; y += 120) line([[edge, y], project(edge, y, 3)], '#425569', 3);
+                    for (const z of [1.03, 1.24, 1.56, 2.09]) {
+                        line([project(edge, 110, z), project(edge, 592, z)], '#485767', 4);
+                        line([project(edge, 126, z), project(edge, 576, z)], c, 2);
+                    }
+                    for (const d of [98, 322]) {
+                        const x = 945 + side * d;
+                        for (const y of [110, 592]) {
+                            const strip = [project(x - 31, y, 1), project(x + 31, y, 1), project(x + 31, y, 2.4), project(x - 31, y, 2.4)];
+                            path(strip, y === 110 ? ink : '#ffffff24');
+                            if (y === 110) {
+                                path([project(x - 21, y, 1.03), project(x + 21, y, 1.03), project(x + 21, y, 2), project(x - 21, y, 2)], '#fff');
+                                glow(x, 67, 129, c, .62);
+                            }
+                        }
+                    }
                 }
+                for (let i = -8; i <= 8; i++) line([project(945 + i * 140, 592, 1), project(945 + i * 140, 592, 2.4)], '#1b364e88', 2);
+                for (const z of [1, 1.15, 1.36, 1.67, 2.16]) {
+                    const y = project(0, 592, z)[1];
+                    rect(0, y, 1440, 2, '#2f4058aa'); rect(0, y + 2, 1440, 1, '#ffffff77');
+                }
+                rect(520, 96, 850, 496, ink);
+                for (let i = 0; i < 6; i++) for (let j = 0; j < 4; j++) {
+                    const x = 525 + i * 140, y = 110 + 118 * j;
+                    gradient(x, y, 138, 116, '#ffffff', '#c0d0da');
+                    rect(x, y, 138, 2, c);
+                    for (const u of [7, 131]) for (const v of [7, 109]) ellipse(x + u, y + v, 1.6, 1.6, '#697d8b');
+                }
+                gradient(525, 110, 840, 470, '#30445400', '#23374865');
+                for (const x of [535, 1345]) {
+                    rect(x, 124, 10, 439, ink); rect(x + 2, 136, 6, 413, '#fff');
+                    pool(x, 315, 84, 331, c, .7);
+                }
+                // One-way glass, empty consoles and a backlit enamel bay marker.
+                rect(808, 118, 274, 105, '#6c8493'); rect(815, 123, 260, 93, ink);
+                gradient(822, 131, 246, 76, '#0a1827', '#3e708a');
+                for (let i = 0; i < 3; i++) {
+                    const x = 827 + i * 83;
+                    rect(x, 135, 67, 4, c); rect(x + 19, 181, 39, 28, ink);
+                    rect(x + 23, 185, 30, 3, a); rect(x + 68, 130, 6, 79, ink);
+                    path([[x, 131], [x + 41, 131], [x + 68, 207], [x + 37, 207]], '#e1faff17');
+                }
+                rect(884, 253, 124, 148, '#4b6171'); rect(884, 248, 122, 145, ink);
+                rect(893, 257, 104, 25, a); text('BAY', 945, 276, 18, ink, 'monospace', 'center');
+                text('00', 945, 358, 84, '#f8ffff', 'Arial', 'center');
+                for (let i = 0; i < 16; i++) rect(894 + 6 * i, 372, 3, 9, i < 3 ? b : '#718596');
+                for (let i = 0; i < 4; i++) rect(894, 515 + 10 * i, 102, 5, '#374c56');
+                for (const [x, color] of doors) {
+                    pool(x, 385, 228, 335, color, .69);
+                    pool(x, 606, 228, 114, color, .66);
+                    pool(x, 578, 178, 14, '#efffff', .94);
+                }
+            }
+            const gate = [[-98,-129],[-52,-179],[52,-179],[98,-129],[98,134],[58,178],[-58,178],[-98,134]];
+            function view(i, depth) {
+                const color = doors[i][1], other = doors[1 - i][1];
+                path(gate, ink, ink, 27); path(gate, null, color, 18); path(gate, null, '#ffffff', 6);
+                if (!depth) return;
+                g.save(); g.clip();
+                // Through each opening the opposite jamb repeats, successively further away.
+                gradient(-100, -180, 200, 360, '#041425', '#68818d');
+                for (const s of [-1, 1]) {
+                    for (let y = -3; y <= 3; y++) line([[0,-40],[s * 145, -40 + y * 74]], '#142338', 3);
+                    for (const w of [55, 77, 114]) {
+                        line([[s*w,-145],[s*w,120]], '#102635', 4);
+                        line([[s*w,-125],[s*w,89]], rgba(other, .55), 2);
+                    }
+                    line([[s*28,-100],[s*68,-186]], c, 6);
+                    line([[s*28,57],[s*82,180]], other, 4);
+                }
+                for (const y of [69, 89, 120, 165]) rect(-101, y, 202, 3, '#152337');
+                pool(0, 76, 111, 126, other, .75);
+                transformed(0, -19, 0, .49, () => view(1 - i, depth - 1));
+                path(gate, null, rgba(color, .35), 19); g.restore();
+            }
+            function room() {
+                lab();
+                for (const [i, [x]] of doors.entries()) {
+                    transformed(x, 802, 0, 1, () => {
+                        g.scale(1, -1); g.globalAlpha = .21; view(i, 1);
+                    });
+                    transformed(x, 382, 0, 1, () => view(i, 3));
+                }
+                for (let i = 0; i < 650; i++) rect(noise(i) * 1440, 600 + noise(i + 31) * 300, 3 + noise(i + 10) * 52, 1, '#d9fbff30');
+                gradient(0, 683, 1440, 217, '#15243900', '#101e32bc');
+                gradient(0, 0, 712, 900, '#071425e0', '#0c263600', true);
+                // An unmarked ribbed transport trunk, two latches and stamped handles.
+                pool(664, 709, 228, 55, ink, .93);
+                path([[519,586],[596,554],[803,554],[767,586]], '#b6ccd5', ink, 4);
+                path([[767,586],[803,554],[803,657],[767,713]], '#334458', ink, 4);
+                gradient(519, 586, 248, 127, '#718291', '#263347');
+                for (const y of [587, 613, 701]) {
+                    rect(519, y, 248, 9, ink); rect(519, y, 248, 3, '#bad7e1');
+                    line([[767,y],[803,554 + (y - 587) * .84]], '#68d6bc', 4);
+                }
+                for (let i = 0; i < 7; i++) {
+                    const x = 541 + 32 * i;
+                    rect(x, 634, 11, 56, '#1a2a3b'); rect(x, 634, 3, 56, '#8ca2ae');
+                    line([[x,578],[x + 55 - i * 5, 561]], '#67798b', 5);
+                }
+                for (const x of [558, 704]) {
+                    rect(x, 601, 24, 41, ink); gradient(x + 3, 604, 18, 28, c, '#526375'); rect(x + 6, 627, 12, 3, ink);
+                }
+                path([[772,621],[797,597],[797,619],[772,648]], ink);
+                line([[522,585],[767,585],[803,554]], doors[0][1], 3);
+                pool(1009, 764, 209, 47, '#071423', .98);
+                g.beginPath(); g.moveTo(1085,742); g.bezierCurveTo(1261,708,1350,747,1227,782);
+                g.bezierCurveTo(1091,823,1262,859,1490,791); g.lineWidth = 6; g.strokeStyle = ink; g.stroke();
+            }
+            const plate = layer('portal', 1440, 900, room);
+            if (plate) g.drawImage(plate, 0, 0); else room();
+            g.save(); g.globalCompositeOperation = 'lighter';
+            for (const [i, [x, color]] of doors.entries()) {
+                pool(x, 608, 159 + bass * 60, 54 + bass * 61, color, .21 + bass * .49);
+                transformed(x, 382, 0, 1, () => {
+                    for (const side of [-1, 1]) pool(side * 94, 0, 51 + bass * 36, 255, color, .33 + .59 * bass);
+                    for (let j = 0; j < 4; j++) {
+                        const phase = (j + t) % 4 / 4, u = i ? 1 - phase : phase;
+                        transformed(0, -19 * u, 0, 1.16 - u * .66, () => path(gate, null, rgba(color, Math.sin(u * Math.PI) * (.4 + bass * .6)), 3));
+                    }
+                    for (let j = 0; j < 39; j++) {
+                        const p = (noise(j) + t * .54) % 1, u = (j % 2 ? 1 : -1) * (99 + p * noise(j + 17) * 67);
+                        const v = noise(j + 3) * 257 - 116 - p * 68;
+                        rect(u, v, 3, 2 + 12 * air, rgba(color, 1 - p));
+                    }
+                });
+            }
+            // The same transmission comes back out of the far end, tail and all.
+            for (let j = 21; j >= 0; j--) {
+                const p = (at * .38 + 1.27 - j * .009) % 1, arc = Math.sin(p * Math.PI);
+                const x = 1155 - 420 * p, y = 350 + 130 * arc, r = arc * (13 + bass * 10) * (1 - j / 22);
+                const color = doors[p < .5 ? 1 : 0][1];
+                if (j === 0) {
+                    glow(x, y, 23 + r * 3, color, arc);
+                    pool(x, 694, 110, 23, color, arc * .43);
+                }
+                ellipse(x, y, r, r, rgba(j < 3 ? '#ffffff' : color, .9 - j * .04));
+            }
+            g.restore();
+            // Bakelite portable: woven grille, brass dial, telescoping whip and a live meter.
+            transformed(1000, 761, .013 * Math.sin(t * 6) * bass, 1, () => {
+                const body = (x, y, w, h, r, color) => {
+                    g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = color; g.fill();
+                };
+                line([[-89,-121],[-153,-239]], ink, 6); line([[-88,-121],[-152,-239]], c, 2);
+                ellipse(-153,-239,6,6,ink);
+                for (let i = 0; i < 3; i++) {
+                    const p = (i + t * 2) % 3 / 3;
+                    ellipse(-153, -239, 9 + p * 68, 9 + p * 68, null, rgba('#ffffff', (1 - p) * (.58 + air * .42)), 3 + bass * 3);
+                }
+                g.beginPath(); g.roundRect(-59, -165, 118, 59, 13); g.strokeStyle = ink; g.lineWidth = 11; g.stroke();
+                rect(-43, -171, 86, 3, '#805535');
+                body(-102,-142,226,134,19,'#58281e'); body(-116,-133,227,129,17,'#291f22');
+                body(-113,-130,221,120,15,b); body(-106,-123,207,105,11,'#783527');
+                body(-99,-117,126,92,7,'#271e24');
+                for (let j = 0; j < 14; j++) rect(-95,-111 + 6*j,118,2,'#cf8953');
+                for (let j = 0; j < 23; j++) rect(-93 + j*5,-113,1.4,84,'#eab87588');
+                rect(34,-114,60,38,ink);
+                for (let j = 0; j < 10; j++) rect(39 + 5*j,-82,3,-5 - (bass * 20 + 4) * (.5 + .5 * Math.sin(t * 8 + j)), j < 7 ? b : c);
+                for (const x of [48, 80]) {
+                    ellipse(x,-48,15,16,ink); ellipse(x,-51,12,12,'#ffda98'); rect(x,-61,2,8,ink);
+                }
+                glow(66,-94,64,b,.23 + .58 * bass);
             });
-            transformed(1000, 568 + Math.sin(t * 0.8) * 5, -0.05, 1, () => {
-                path([[-66, -30], [0, -70], [66, -30], [0, 11]], '#b5c6c9', '#6b8895', 3);
-                path([[-66, -30], [0, 11], [0, 83], [-66, 41]], '#738e9e', '#c4d9df', 3);
-                path([[0, 11], [66, -30], [66, 41], [0, 83]], '#5e7f91', '#c4d9df', 3);
-                ellipse(-32, 25, 15, 21, '#cc7899'); ellipse(32, 25, 15, 21, '#cc7899');
-                text('♥', -33, 32, 20, '#ecd2df', 'Arial', 'center'); text('♥', 32, 32, 20, '#ecd2df', 'Arial', 'center');
-            });
-            text('APERTURE / RADIO ACTIVE', 997, 763, 16, rgba(c, 0.55), 'monospace', 'center');
+            text('RADIO ACTIVE', 1000, 818, 19, c, 'monospace', 'center');
         },
         winter() {
-            gradient(0, 0, 1440, 900, '#1f4053', '#0b1d2a');
-            glow(1080, 230, 200, c, 0.1); ellipse(1080, 230, 65, 65, '#c7dbca70');
-            mountain(620, '#345260', 110, 6); mountain(750, '#1b3545', 50, 31);
-            for (let i = 0; i < 10; i++) {
-                const x = 530 + i * 100, h = 130 + noise(i) * 135;
-                for (let j = 0; j < 4; j++) path([[x, 700 - h + j * 38], [x - 27 - j * 12, 740 - h + j * 38], [x + 27 + j * 12, 740 - h + j * 38]], j % 2 ? '#193744' : '#9bbabc65');
-            }
-            line([[1240, 720], [1240, 270], [1200, 250], [1160, 270]], '#0a1b26', 11);
-            path([[1128, 270], [1190, 270], [1175, 323], [1143, 323]], '#f4c66b'); glow(1158, 300, 170, c, 0.2 + bass * 0.03);
-            transformed(880, 423, -0.055, 1, () => {
-                rect(-110, -72, 220, 115, '#b6bda8'); rect(-102, -64, 204, 99, '#31535a');
-                text('WELCOME TO', 0, -32, 16, '#cfddd0', 'Arial', 'center'); text('PARADISE', 0, 3, 35, '#f1d693', 'Impact', 'center');
-                text('POPULATION:  ?_', 0, 24, 12, '#cfddd0', 'monospace', 'center');
-                line([[-80, 43], [-80, 275]], '#243e46', 9); line([[80, 43], [80, 275]], '#243e46', 9);
+            const night = '#091927', ice = '#a4cdd7', fire = '#ff6d31';
+            const haze = (x, y, w, h, color, power) => transformed(x, y, 0, 1, () => {
+                g.scale(1, h / w); glow(0, 0, w, color, power);
             });
-            line([[600, 180], [790, 216], [1050, 190], [1370, 240]], '#122c36', 3);
-            for (let i = 0; i < 17; i++) ellipse(625 + i * 43, 196 + Math.sin(i * 0.55) * 22, 4, 7, i % 3 ? b : c);
-            for (let i = 0; i < 70; i++) {
-                const x = 400 + (noise(i) * 1150 + Math.sin(t * 0.2 + i) * 23), y = (noise(i + 13) * 930 + t * (13 + noise(i) * 18)) % 930;
-                ellipse(x, y, 1 + noise(i) * 2.3, 1 + noise(i) * 2.3, '#e9f3ea70');
+            g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
+            function pine(x, foot, height) {
+                transformed(x, foot - height, 0, height / 330, () => {
+                    path([[0,0],[8,330],[-8,330]], night);
+                    for (let i = 0; i < 23; i++) for (const s of [-1,1]) {
+                        const seed = x + i * s, y = 7 + 11 * i + noise(seed) * 9;
+                        const w = s * (8 + y * .33) * (.49 + noise(seed + 18) * .59), h = 20 + noise(seed + 7) * 33;
+                        const edge = [[0,y],[w*.38,y+h*.48],[w*.31,y+h*.32],[w*.72,y+h*.82],[w*.67,y+h*.6],[w,y+h]];
+                        path([...edge,[w*.69,y+h-3],[w*.79,y+h+9],[w*.43,y+h],[w*.49,y+h+12],[0,y+h-3]], night);
+                        for (let k = 1; k <= 14; k++) {
+                            const p = k / 14, u = p * w, v = y + h * p, len = 6 + noise(seed * 17 + k) * 17;
+                            path([[u,v-3],[u+s*len*.38,v+len],[u-s*6,v+3]], night);
+                            if (i % 3) line([[u,v],[u+s*6,v+len*.48]], '#77a9bf', 2.5);
+                        }
+                        if (i % 3 !== 2) {
+                            path([...edge,[w*.66,y+h],[w*.39,y+h*.72],[w*.21,y+h*.87],[0,y+14]], s === 1 ? '#548096' : '#31576d');
+                            line(edge, rgba(ice, .64), 2.7);
+                        }
+                    }
+                });
+            }
+            function tower() {
+                const iron = '#162735';
+                for (let j = 0; j < 3; j++) {
+                    const w = 49 + j * 9, y = 282 + j * 74;
+                    for (const s of [-1,1]) {
+                        line([[s*w,y],[-s*(w+9),y+74]], iron, 3);
+                        line([[s*w,y],[s*(w+9),y+74]], iron, 8);
+                    }
+                    rect(-w, y, w*2, 5, iron);
+                }
+                rect(-6, 293, 12, 213, iron);
+                path([[-78,201],[78,201],[75,274],[31,310],[-32,310],[-75,274]], iron);
+                gradient(-74, 198, 149, 71, '#314359', '#10202e', true);
+                for (let j = -3; j < 4; j++) rect(j * 21, 206, 2, 60, '#65829944');
+                path([[-89,204],[0,157],[89,204]], iron); line([[-85,200],[0,157],[83,199]], ice, 5);
+                rect(-3, 130, 6, 34, iron); rect(-91, 269, 182, 7, iron);
+                rect(-91, 265, 182, 4, ice); rect(-90, 247, 180, 3, iron);
+                for (let j = -6; j <= 6; j++) rect(j * 15, 247, 2, 21, iron);
+                for (const x of [83,94]) rect(x, 271, 3, 212, iron);
+                for (let j = 0; j < 19; j++) rect(83, 277 + 11*j, 12, 2, iron);
+                line([[73,278],[33,311],[9,311]], '#fb9a62', 2);
+            }
+            function trailer() {
+                for (const x of [65,108]) ellipse(x, -13, 19, 19, night, '#536878', 5);
+                rect(0, -122, 254, 98, '#304451');
+                gradient(3, -135, 248, 105, '#70909e', '#203042');
+                for (let j = 0; j < 15; j++) rect(3, -130 + j * 7, 248, 2, '#12233266');
+                rect(0, -73, 254, 9, '#813f3d'); rect(0, -64, 254, 2, b);
+                rect(178,-125,47,100,night); rect(182,-122,39,94,'#446071');
+                rect(215,-69,5,5,ice); rect(168,-26,65,9,ice); rect(164,-17,75,9,night);
+                for (const x of [19,99,188]) {
+                    const w = x === 188 ? 27 : 61;
+                    rect(x-4,-115,w+8,44,night); gradient(x,-111,w,36,'#e0804b', x === 99 ? '#ffdc8b' : '#64545a');
+                    rect(x+w*.5,-111,4,36,night); rect(x,-98,w,3,night);
+                    glow(x+w*.5,-92,66,c,x === 99 ? .39 : .11);
+                }
+                rect(54,-158,31,23,night); rect(62,-179,6,27,night); rect(39,-176,52,3,night);
+                ellipse(180,-137,33,16,'#233246');
+                rect(-5,-142,264,10,night); rect(-6,-150,266,13,ice);
+                for (let i = 0; i < 13; i++) ellipse(5 + 20*i,-148,18,4 + noise(i) * 9,ice);
+                for (let i = 0; i < 28; i++) {
+                    const x = noise(i+4)*250;
+                    path([[x,-141],[x+5,-141],[x+1,-132+noise(i)*19]], '#9ebccc');
+                }
+            }
+            function town() {
+                gradient(0,0,1440,410,'#081425','#528797');
+                gradient(0,330,1440,216,'#aabfb400','#ed7950');
+                glow(928,437,383,fire,.9); haze(897,422,481,117,'#ffcf7d',.86);
+                for (let j = 0; j < 300; j++) {
+                    const x = noise(j) * 1490, y = 22 + noise(j+33) * 269 + 44 * Math.cos(x*.012);
+                    const r = 50 + 155 * noise(j+12);
+                    haze(x,y+25,r,r*.45,y > 253 ? '#fa8c65' : a,.21);
+                    haze(x,y,r,r*.49,'#10233a',.74);
+                }
+                for (let j = 0; j < 3; j++) {
+                    const edge = [];
+                    for (let i = 0; i <= 180; i++) {
+                        const x = i*8, rim = Math.min(1, Math.abs(x-887)/514);
+                        edge.push([x,425 + j*37 - rim*(115 + 49*Math.sin(x*.021+j)) - noise(i+j)*23]);
+                    }
+                    path([...edge,[1440,600],[0,600]], ['#40556a','#264357','#192f43'][j]);
+                    haze(867,450+j*32,484,114,'#ff975a',.62-j*.13);
+                }
+                transformed(787,0,0,1,tower);
+                for (let i = 0; i < 146; i++) {
+                    const x = i*10, h = 24 + noise(i)*83 + Math.min(121,Math.abs(x-883)*.24);
+                    path([[x-16,521],[x,521-h],[x+17,521]], '#172b3e');
+                }
+                gradient(0,391,1440,153,'#60bfdf00','#6a93a4');
+                // Receding tyre ruts in blue slush. The plough never came back.
+                gradient(0,520,1440,380,'#abc3c9','#17344e');
+                const road = (u, side) => [868 - 344*u*u + side*(24*u+342*u*u), 520 + u*382];
+                for (const d of [1,.84,.46,.37,.28]) {
+                    const edge = Array.from({length:61}, (_,j) => road(j/60, d));
+                    const back = Array.from({length:61}, (_,j) => road(1-j/60,-d));
+                    path([...edge,...back], d === .84 || d === .37 ? '#a9d9dd42' : '#12314a66');
+                }
+                for (let i = 0; i < 1400; i++) {
+                    const u = noise(i), [x,y] = road(u, (noise(i+9)-.5)*2.3);
+                    rect(x,y,4+noise(i+21)*58*u,1+u*2,i%3 ? '#b9e4ee35' : '#14263959');
+                }
+                for (const [x,h] of [[567,313],[690,205],[994,172],[1176,211],[1318,295]]) pine(x,552,h);
+                for (const [x,y,s] of [[732,546,.4],[914,558,.47],[619,580,.65],[1090,586,.91],[386,654,1.17]]) {
+                    haze(x + 109*s, y, 194*s, 32*s, night, .84);
+                    transformed(x,y,0,s,trailer);
+                }
+                haze(858,532,359,76,b,.3);
+                for (let i = 0; i < 3; i++) {
+                    g.beginPath(); g.moveTo(90, -61 + i*26); g.quadraticCurveTo(690,490+i*14,1244,197 + i*27);
+                    g.lineWidth = i ? 2 : 4; g.strokeStyle = '#0d1d2b'; g.stroke();
+                }
+                for (let i = 0; i < 25; i++) {
+                    const u = (i+7)/32, x = 90 + 1200*u - 46*u*u, y = -9 + 1054*u - 794*u*u;
+                    rect(x,y,3,10,night); ellipse(x+1,y+11,3.5,6,i%4 ? c : a); glow(x,y+12,19, i%4 ? fire : a,.56);
+                }
+                pine(365,749,723); pine(1400,676,619);
+                for (let j = 0; j < 3; j++) {
+                    const x = 1246 + 5*j;
+                    rect(x,145,6,594,j ? night : '#a18c68');
+                }
+                line([[1256,240],[1201,158],[1109,136],[1062,164],[1062,197]], night, 14);
+                line([[1256,205],[1203,157],[1113,134]], '#89adc0', 4);
+                path([[1011,209],[1027,183],[1079,181],[1113,209]], night);
+                ellipse(1062,212,49,11,night); ellipse(1062,215,33,7,b);
+                path([[1014,198],[1029,177],[1051,173],[1079,176],[1098,189],[1037,187]], ice);
+                for (let j = 0; j < 3; j++) {
+                    const edge = [];
+                    for (let i = 0; i <= 80; i++) {
+                        const x = i*18, dx = Math.abs(x - 667);
+                        edge.push([x,817 + j*85 - Math.min(222,dx*.51) + 22*Math.sin(x*.014+j*2) - noise(i+j)*6]);
+                    }
+                    const snow = g.createLinearGradient(0,570+j*82,0,851+j*52);
+                    snow.addColorStop(0,['#8cbaca','#4c778f','#30536b'][j]); snow.addColorStop(1,'#0f243b');
+                    path([...edge,[1440,990],[0,990]],snow); line(edge,'#b3ddea88',4);
+                }
+                // The optimistic end of the road. Most of the posts are under the drift.
+                transformed(1076,613,-.092,1,() => {
+                    for (const x of [-126,117]) { rect(x,57,19,127,night); rect(x,58,5,123,'#466076'); }
+                    rect(-183,-100,366,197,night); rect(-179,-101,358,185,b);
+                    gradient(-171,-93,342,169,'#20525b','#092631');
+                    text('WELCOME TO',0,-52,23,b,'Arial','center');
+                    g.font = '900 65px Impact, Arial'; g.fillStyle = '#ffe09a'; g.fillText('THAWLESS',0,15,311);
+                    text('POPULATION:  ?_',0,55,20,b,'monospace','center');
+                    for (let j = 0; j < 380; j++) rect(noise(j)*355-178,noise(j+21)*182-99,1+noise(j+8)*7,2,'#152b36a1');
+                    for (let i = 0; i < 25; i++) {
+                        const x = i*15-180;
+                        ellipse(x,-104,17,9+noise(i)*11,'#bbcfd1');
+                        if (Math.abs(x)>128) path([[x-8,-101],[x+4,-101],[x,-78+noise(i)*35]],ice);
+                    }
+                });
+                for (let j = 0; j < 33; j++) {
+                    const x = 1267 + noise(j+65)*167, h = 42 + noise(j)*105, lean = 95*noise(j+3)-50;
+                    line([[x,756],[x+lean*.2,706],[x+lean,752-h]], night, 3);
+                    line([[x+lean*.2,706],[x+lean*.7+23,684]], '#324357', 2);
+                }
+                const bank = Array.from({length:91}, (_,j) => [j*16,806-138*Math.cos((j*16-1240)*.006) - noise(j)*4]);
+                const snow = g.createLinearGradient(0,710,0,900); snow.addColorStop(0,'#789db1'); snow.addColorStop(1,night);
+                path([...bank,[1440,960],[0,960]], snow); line(bank,ice,4);
+                gradient(0,774,1440,126,'#05112300','#06131fbb');
+                for (let j = 0; j < 3800; j++) rect(noise(j)*1440,noise(j+20)*900,1.7,1.5,j%2 ? '#ecfafa25' : '#07142540');
+            }
+            const street = layer('winter', 1440, 900, town);
+            if (street) g.drawImage(street,0,0); else town();
+            const flicker = noise(Math.floor(t*24)), fault = Math.sin(t*1.9) > .9 && flicker < .57;
+            const light = fault ? .09 : .57 + bass*.34 + flicker*.09;
+            g.save(); g.globalCompositeOperation = 'lighter';
+            haze(893,407,329,97,fire,.08 + bass*.29);
+            const beacon = Math.max(0, Math.cos(t*3)) ** 8;
+            ellipse(787,130,5,5,fire); glow(787,130,11+beacon*48,'#ff2e18',beacon);
+            const beam = g.createLinearGradient(0,215,0,737);
+            beam.addColorStop(0,rgba(c,light*.6)); beam.addColorStop(1,rgba(c,0));
+            path([[1027,215],[1095,215],[1344,737],[781,737]],beam);
+            glow(1062,215,169+85*bass,'#ff923b',light*.75); glow(1062,215,63,c,light);
+            haze(1062,218,122,8,b,light); haze(1058,700,283,127,c,light*.23);
+            for (let i = 0; i < 6; i++) {
+                const x = (t*(71+11*i)+noise(i)*2200)%2200-380;
+                haze(x,523+noise(i+25)*101,363,34,a,.08+.1*air);
+            }
+            g.restore();
+            const flurry = layer('winter-ash', 480, 450, () => {
+                for (let i = 0; i < 135; i++) {
+                    const r = 1 + noise(i) * 1.5;
+                    ellipse(480*noise(i+9),450*noise(i+81),r,r,'#dffeff8a');
+                }
+            });
+            if (flurry) {
+                const dx = (t*23 + 20*Math.sin(t))%480, dy = t*52%450;
+                for (let x = dx-480; x < 1440; x += 480) for (let y = dy-450; y < 900; y += 450) g.drawImage(flurry,x,y);
+            }
+            for (let i = 0; i < 214; i++) {
+                const z = noise(i+31), y = (noise(i+6)*965+t*(41+z*157))%965-38;
+                const x = (noise(i)*1590+t*(31+z*63))%1590-72 + 24*Math.sin(i+t*1.7);
+                const r = .8 + z**4*4.1, lit = y > 210 && Math.abs(x-1062) < 31+(y-210)*.47;
+                ellipse(x,y,r,r*(1+air),rgba(lit ? '#ffe4a1' : i%7 ? '#deffff' : night,.26 + z*.4 + air*.26));
+                if (lit && z>.72) glow(x,y,r*5,c,light*.48);
             }
         },
         sun() {
-            rect(0, 0, 1440, 900, '#4c1820');
-            const x = 1050, y = 335, rise = Math.sin(t * 0.15) * 8;
-            for (let i = 0; i < 22; i++) {
-                const angle = i / 22 * TAU;
-                path([[x, y], [x + Math.cos(angle) * 1150, y + Math.sin(angle) * 1150], [x + Math.cos(angle + 0.085) * 1150, y + Math.sin(angle + 0.085) * 1150]], i % 2 ? '#b53031' : '#f4b34b33');
-            }
-            ellipse(x, y + rise, 121 + bass * 4, 121 + bass * 4, '#ffcf76');
-            ellipse(x, y + rise, 102, 102, '#f4774b');
-            mountain(650, '#75252a', 110, 16); mountain(760, '#391922', 80, 23);
-            transformed(1050, 635, -0.04, 1, () => {
-                path([[-280, -52], [280, -52], [245, 52], [-260, 52]], '#f7c879');
-                text('RED SUN', 0, 16, 67, '#74262b', 'Impact', 'center');
+            const ink = '#421525', wine = '#88152a', red = '#db211d', paper = '#fff0be';
+            g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
+            // The first ten seconds pull the disc into register with the print.
+            const dawn = 1 - Math.min(1, at / 10), y = 279 + 137 * dawn ** 2 + 11 * Math.cos(.52 * t);
+            const chorus = Math.max(0, Math.min(1, (at - 116) / 2, (148 - at) / 3));
+            gradient(0, 0, 1440, 580, '#ef8636', b);
+            transformed(979, y, t * .046, 1, () => {
+                for (let j = 0; j < 27; j++) transformed(0, 0, j * TAU / 27, 1, () => {
+                    path([[0,0],[1160,-39],[1160,87 + bass * 42]], c);
+                    path([[0,0],[1160,-64],[1160,-43]], b);
+                    path([[164,0],[1160,13],[1160,36]], '#fffbd2');
+                });
             });
-            for (let i = 0; i < 5; i++) {
-                const x0 = 630 + i * 164; line([[x0, 750], [x0, 485]], '#461d24', 4);
-                path([[x0, 488], [x0 + 84, 500 + Math.sin(t * 0.8 + i) * 8], [x0 + 79, 555], [x0, 545]], '#ce3b36');
+            glow(979, y, 413 + bass * 140, paper, .42 + bass * .44);
+            function disc() {
+                ellipse(226,226,216,216,paper,red,4);
+                ellipse(226,226,206,206,red); g.clip();
+                gradient(20,20,412,412,'#bd0f26',a);
+                for (let j = 0; j < 38; j++) {
+                    const v = 194 + j * 6.5;
+                    rect(0,v,451,1 + 4 * (j/38)**3,'#ff962963');
+                }
+                for (let i = 0; i < 950; i++) rect(noise(i)*452,noise(i+11)*452,noise(i+9)**4*32+1,2,'#ffce632c');
             }
+            const solar = layer('sun-disc', 452, 452, disc);
+            transformed(979,y,0,1 + .055*bass + .05*chorus, () => {
+                if (solar) g.drawImage(solar,-226,-226); else transformed(-226,-226,0,1,disc);
+            });
+            // Flat layers of cloud with long, offset printing-plate tails.
+            for (const [x,v,s] of [[568,151,.84],[1136,307,.66],[613,365,.54],[1352,132,.38]]) {
+                transformed(x + 48 * Math.sin(t*.27 + v),v,0,s,() => {
+                    for (const d of [5,0]) {
+                        const color = d ? '#d66a31' : paper;
+                        path([[-245,d],[137,d-12],[236,d],[-25,d+8]],color);
+                        for (const [u,r] of [[-74,15],[-22,39],[25,22],[77,17]]) ellipse(u,d-6,r*1.56,r,color);
+                        rect(-110,d+16,248,4,color);
+                    }
+                });
+            }
+            function land() {
+                for (let row = 0; row < 4; row++) {
+                    const crest = x => 458 + row*54 + Math.cos(x*.008+row*2.8)*39 + Math.sin(x*.019+row)*13 - Math.abs(x-980)*.12;
+                    const edge = Array.from({length:145}, (_,j) => [j*10,crest(j*10)]);
+                    path([...edge,[1440,900],[0,900]],['#f09037','#d35728','#99272a',ink][row]);
+                    line(edge, row ? b : paper, 5);
+                    for (let j = 0; j < 146; j++) {
+                        const x = j*10, v = crest(x), d = (x-945)*.22 + (row%2 ? 21 : -21);
+                        path([[x,v+4],[x+6,v+4],[x+d,v+91]],rgba(c,.53-row*.08));
+                    }
+                    for (let j = 0; j < 4; j++) line(edge.map(([x,v]) => [x,v+17+j*13]),'#74142966',2);
+                }
+                for (let i = 0; i < 510; i++) {
+                    const x = noise(i) * 1440, v = 630 + 160*noise(i+23) + 38*Math.sin(x*.008);
+                    ellipse(x,v,6,6,b); ellipse(x,v,3,3,ink);
+                }
+            }
+            const field = layer('sun-fields',1440,620,() => { g.translate(0,-280); land(); });
+            if (field) g.drawImage(field,0,280); else land();
+            // The crease and the free edge travel at different speeds. A second colour
+            // plate follows the cloth to make the shadow turn with each fold.
+            function flag(x, foot, scale, angle) {
+                transformed(x,foot,angle,scale,() => {
+                    rect(-6,-361,12,403,ink); rect(-5,-360,4,389,b);
+                    ellipse(0,-369,10,13,b,ink,4);
+                    const wave = t*3.8 + x;
+                    const edge = Array.from({length:33}, (_,j) => {
+                        const p = j/32, phase = p*7-wave;
+                        return [p*208 + 9*Math.sin(phase)*p,-349 + p*(Math.sin(phase)*(23 + air*16)-18)];
+                    });
+                    const hem = edge.map(([u,v],j) => [u-18*j/32,v+122-18*Math.sin(j/6)*j/32]);
+                    const cloth = g.createLinearGradient(0, 0, 212, 0);
+                    for (let j = 0; j <= 12; j++) {
+                        const shade = Math.cos(j * 7 / 12 - wave);
+                        cloth.addColorStop(j / 12, rgba(shade < 0 ? ink : a, Math.abs(shade) * .72));
+                    }
+                    path([...edge,...hem.slice().reverse()],red,wine,4);
+                    g.fillStyle = cloth; g.fill();
+                    line(edge,c,4); line(hem.map(([u,v]) => [u,v-8]),'#ff8841',3);
+                    path([[3,-341],[67,-322+12*Math.sin(wave)],[3,-332]],'#ffac5b');
+                });
+            }
+            for (const params of [[401,633,.81,-.14],[807,605,.44,-.08],[1074,584,.42,.05],[1192,599,.64,.06],[696,629,.7,-.13],[537,665,1.19,-.13],[1265,631,1.08,.05]]) flag(...params);
+            // Each seed head is engraved just once, including both rings of petals.
+            function flower() {
+                for (let row = 0; row < 2; row++) for (let i = 0; i < 19; i++) {
+                    transformed(110,110,(i+row*.5)*TAU/19,1,() => {
+                        const len = 85+noise(i+row*20)*20-row*12;
+                        g.beginPath(); g.moveTo(0,-32); g.quadraticCurveTo(-27,-68,3,-len);
+                        g.quadraticCurveTo(25,-64,0,-32); g.fillStyle = row ? b : '#ee7c1b'; g.fill();
+                        g.lineWidth = 2; g.strokeStyle = ink; g.stroke();
+                        path([[0,-44],[2,-len+6],[7,-65]],row ? paper : b);
+                        path([[-5,-45],[-9,-70],[1,-49]],'#d6511a');
+                    });
+                }
+                ellipse(110,110,48,48,ink,'#ea711c',6);
+                for (let i = 1; i < 243; i++) {
+                    const r = Math.sqrt(i)*2.9, theta = i*2.4;
+                    ellipse(110+Math.cos(theta)*r,110+Math.sin(theta)*r,1.9,2.4,i%3 ? '#ab4821' : b);
+                }
+            }
+            const head = layer('sun-flower',220,220,flower);
+            function bloom(x, v, s, live = true) {
+                const breeze = .16*Math.sin((live ? t*1.8 : 0)+x*.013) + (live ? air*.17 : 0);
+                transformed(x,v+196*s,breeze,s,() => {
+                    rect(-7,-201,14,264,ink); rect(-4,-201,3,252,'#b4431f');
+                    for (const dir of [-1,1]) {
+                        const h = dir === 1 ? -68 : -26;
+                        path([[0,h],[dir*31,h-47],[dir*95,h-64],[dir*121,h-56],[dir*74,h-7],[dir*22,h+12]],ink,wine,3);
+                        path([[0,h],[dir*46,h-28],[dir*108,h-55],[dir*67,h-27]],'#c94b22');
+                    }
+                    transformed(0,-196,live ? .25*Math.sin(t+x)+bass*.12 : 0,live ? 1+bass*.06 : 1,() => {
+                        g.scale(.83+.15*Math.sin(x),1);
+                        if (head) g.drawImage(head,-110,-110); else transformed(-110,-110,0,1,flower);
+                    });
+                });
+            }
+            function rowOfFlowers(row) {
+                const step = [52,86,142][row];
+                for (let i = 0; i < 1500/step; i++) {
+                    const x = i*step+24*noise(i+7);
+                    bloom(x,634 + row*87 + 68*Math.sin(x*.005+row) + 53*noise(i+5),.31+row*.22+noise(i)*.13,row === 2);
+                }
+            }
+            const beds = layer('sun-beds',1500,390,() => {
+                g.translate(30,-510); rowOfFlowers(0); rowOfFlowers(1);
+            });
+            if (beds) g.drawImage(beds, -30 + 14*Math.sin(t*1.8) + 12*air, 510);
+            else { rowOfFlowers(0); rowOfFlowers(1); }
+            rowOfFlowers(2);
+            // A folded ribbon and hand-set block caps with a three-colour offset.
+            transformed(973,596,-.069,1 + bass*.034,() => {
+                for (const s of [-1,1]) {
+                    const lift = Math.sin(t*3+s)*21;
+                    path([[s*192,-46],[s*379,-71+lift],[s*335,6+lift],[s*393,76+lift],[s*173,103]],red,ink,8);
+                    path([[s*173,103],[s*263,70],[s*176,39]],ink);
+                    line([[s*277,72],[s*372,66+lift]],b,5);
+                }
+                const lettering = layer('sun-type',560,160,() => transformed(280,80,0,1,print));
+                if (lettering) g.drawImage(lettering,-280,-80); else print();
+            });
+            function print() {
+                path([[-269,-76],[270,-76],[263,70],[-263,70]],wine,ink,9);
+                rect(-260,-70,520,6,b); rect(-257,56,514,5,b);
+                const glyphs = {
+                    R: [[0,100],[0,0],[53,0],[66,13],[66,50],[55,59],[70,100],[43,100],[31,65],[24,65],[24,100]],
+                    E: [[0,0],[61,0],[61,21],[24,21],[24,39],[54,39],[54,59],[24,59],[24,79],[63,79],[63,100],[0,100]],
+                    D: [[0,0],[48,0],[66,15],[66,85],[48,100],[0,100]],
+                    S: [[0,13],[13,0],[64,0],[64,21],[24,21],[24,37],[54,40],[66,52],[66,87],[54,100],[0,100],[0,79],[42,79],[42,62],[12,59],[0,47]],
+                    U: [[0,0],[24,0],[24,78],[42,78],[42,0],[66,0],[66,87],[53,100],[13,100],[0,87]],
+                    N: [[0,100],[0,0],[25,0],[45,51],[43,0],[66,0],[66,100],[43,100],[21,47],[23,100]]
+                };
+                for (const d of [8,4,0]) for (const [i,ch] of [...'RED SUN'].entries()) {
+                    if (ch === ' ') continue;
+                    const x = -231 + 75*i - (i>3 ? 55 : 0);
+                    transformed(x+d,-56+d,0,1,() => {
+                        path(glyphs[ch],d === 8 ? ink : d ? '#e97129' : paper);
+                        if (ch === 'R' || ch === 'D') rect(24,21,18,ch === 'R' ? 22 : 58,wine);
+                    });
+                }
+            }
+            bloom(569,747,1.35); bloom(1361,759,1.32); bloom(815,855,1.06); bloom(1125,862,1.14);
+            for (let i = 0; i < 36; i++) {
+                const x = (noise(i)*1570+t*(74+105*noise(i+1)))%1570-65;
+                const v = 752 - x*.39 + noise(i+4)*322 + 37*Math.sin(i+t*1.7);
+                if (v > 487 && v < 706 && Math.abs(x-973)<262) continue;
+                transformed(x,v,t*3+i,.5+air+chorus,() => path([[-16,0],[0,-5],[15,0],[-3,4]],i%2 ? b : paper));
+            }
+            const screen = layer('sun-print',240,240,() => {
+                for (let j = 0; j < 60; j++) for (let k = 0; k < 30; k++) ellipse(2+k*8+j%2*4,2+j*4,1.35,1.35,ink);
+                for (let j = 0; j < 3800; j++) rect(noise(j)*240,noise(j+72)*240,1+noise(j+9)**6*7,1.8,j%2 ? ink : paper);
+            });
+            if (screen) {
+                g.save(); g.globalAlpha = .19;
+                for (let u = 0; u < 1440; u += 240) for (let v = 0; v < 900; v += 240) g.drawImage(screen,u,v);
+                g.restore();
+            }
+            gradient(0,0,674,900,'#390f24d9','#46182200',true);
         },
         eastern() {
             gradient(0, 0, 1440, 900, '#24434c', '#0c252e');
