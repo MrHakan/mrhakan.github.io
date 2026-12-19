@@ -1611,4 +1611,85 @@ Saves: `bridge3d.input` and `bridge3d.fx` (backed up in My Documents). Tests:
 
 ## chainz 98
 
-`/?app=chainz` frames `chainz/index.html?embed=1`. The marble run is still being built.
+`/?app=chainz` frames `chainz/index.html?embed=1`. A wind-up brass cannon sits on
+a workshop table and fires glass marbles into chains rolling along brass tracks
+towards a drain. Aim with the mouse, a finger drag or the arrow keys. Fire with a
+click, by letting go of the drag, or with space. Swap the loaded and next marble
+with a right click, tab, or a tap on the cannon. Three or more of a colour pop.
+When the colours either side of a gap match, the front segment rolls back to meet
+the rear and pops again, which counts as combo x2, x3 and so on. Popping on
+consecutive shots builds a streak. Four badged power marbles do something when
+they pop:
+
+- rewind runs the chain backwards
+- brake slows it down
+- sharp sight gives a faster shot and a solid aim line
+- spark pops everything near it
+
+The hopper meter fills as marbles pop. Once it is full the hopper shuts, and
+clearing the table finishes the level. If a marble reaches the drain, the rest of
+the chain goes down after it and you lose a life. There are ten levels:
+
+- levels 1-6 use one track each: rounded runs, an elliptical coil, drawer
+  runners, an S-bend, a two-turn mainspring and a zigzag
+- levels 7-10 use two tracks each: twin spirals, interleaved runs, a double
+  helix and a whole-table meander
+- colours rise from four to six, and every level needs more marbles popped
+
+Everything lives in the one precached page. The rules sit in an inline
+`<script id="chainz-sim">` that touches no DOM, clock or `Math.random`.
+
+The rules run on a 60 Hz tick with seeded generators kept in the state. Each
+track is built from rounded polylines and elliptical spirals. It is then
+resampled to one point per pixel of arc length, so marble positions are plain
+arc lengths: a chain is evenly spaced on any curve, and inserting a marble means
+the ones ahead move up one diameter. The hopper's colour sequence for each track
+comes from `hash(seed, level, track)` and is never laid three in a row. Shot
+colours come from a separate stream and only use colours still on the table.
+
+The page draws everything in code: the wooden planks, the brass channels, the
+cog drains, the cannon and the glass marbles, which are pre-rendered sprites.
+Sound is small WebAudio blips, silent when `sound-enabled` is `'false'`. The game
+pauses on `game-pause` or a hidden tab. Reaching level 5 unlocks
+`chainz_level5`.
+
+Saves use these keys:
+
+- `mrhakan98-chainz-save`: levels reached, best run, best score for each level
+- `mrhakan98-chainz-stats`: shots, pops, best combo and streak, levels cleared,
+  drains, time played
+- `mrhakan98-chainz-prefs`: the aim guide and the last level played
+
+The start screen lists every level you have reached so you can jump back in.
+`?test=1` exposes `window.CHAINZ_TEST`, which gives you:
+
+- the sim and its state
+- `newGame(seed, level)`
+- `go()`
+- `setTimeScale`
+- `autoplay` for a greedy bot
+- `toClient(x, y)` to turn table coordinates into real mouse positions
+
+`check-chainz.mjs` covers:
+
+- the page wiring and storage keys
+- tracks staying on the table and clear of each other
+- arc-length steps and chord spacing on every curve
+- spawning, insertion ahead of and behind a marble
+- the aim trace agreeing with real shots
+- matches, pull-backs with exact combo counts and scores, streaks
+- each power marble
+- the hopper quota, clearing, draining, game over
+- determinism, and seeded bot runs over every level
+
+`browser-chainz.mjs` covers:
+
+- opening the game from the start menu and pausing on minimise
+- aiming with real mouse moves
+- swapping by right click and tab
+- popping marbles with real left clicks
+- beating level 1 through the hook
+- the saves, the achievement and a drained life
+- a reload
+- the standalone page
+- a 390px phone with taps, a finger drag, the cannon swap and overflow checks

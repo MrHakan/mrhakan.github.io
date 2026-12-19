@@ -3,9 +3,1314 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#008080">
 <title>chainz 98</title>
 <meta name="description" content="Shoot marbles into a moving chain to match colours and clear the track before the chain reaches the end.">
+<meta property="og:title" content="chainz 98">
+<meta property="og:description" content="A wind-up brass cannon fires glass marbles into chains rolling along brass tracks on a workshop table. Three of a colour pop; keep them out of the drain.">
+<link rel="canonical" href="https://mrhakan.github.io/games/chainz/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%232a63d8' stroke='%230b2266' stroke-width='2'/%3E%3Cellipse cx='11' cy='10' rx='5' ry='3' fill='%23fff' opacity='.8'/%3E%3C/svg%3E">
 <script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embedded = 'true';</script>
+<style>
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{margin:0;padding:20px 12px;background:#008080;color:#111;font:13px Tahoma,'MS Sans Serif',Verdana,sans-serif}
+button{font:inherit;color:#111;background:#c0c0c0;border:2px outset #fff;padding:5px 10px;cursor:pointer;touch-action:manipulation}
+button:active:not(:disabled){border-style:inset}
+button:disabled{color:#808080;text-shadow:1px 1px 0 #fff;cursor:default}
+button:focus-visible{outline:1px dotted #000;outline-offset:-5px}
+kbd{font:11px 'Courier New',monospace;background:#fff;border:1px solid #808080;padding:0 3px}
+main{max-width:860px;margin:0 auto;background:#c0c0c0;border:2px outset #fff;box-shadow:6px 6px 0 #004747;display:flex;flex-direction:column}
+.titlebar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:4px 8px;display:flex;gap:8px;align-items:center}
+.titlebar h1{font-size:13px;margin:0;flex:1}
+.menubar{display:flex;flex-wrap:wrap;gap:4px 14px;padding:4px 8px;border-bottom:1px solid #808080;font-size:12px}
+.menubar a{color:#000080}
+.hud{display:flex;flex-wrap:wrap;gap:4px;padding:5px 6px}
+.field{flex:1 1 70px;background:#fff;border:2px inset #fff;padding:2px 6px;white-space:nowrap;display:flex;justify-content:space-between;gap:6px;min-width:0}
+.field span{color:#555;font-size:11px;align-self:center}
+.field b{font:bold 15px 'Courier New',monospace}
+.meter{flex:3 1 160px;position:relative;background:#fff;border:2px inset #fff;min-height:24px;padding:2px;min-width:0}
+.meter i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#000080 0 9px,transparent 9px 11px);transition:width .2s}
+.meter.shut i{background:repeating-linear-gradient(90deg,#007a00 0 9px,transparent 9px 11px)}
+.meter span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11px;color:#333;mix-blend-mode:difference;color:#fff;pointer-events:none}
+.stage{position:relative;margin:0 6px;background:#2a1606;border:2px inset #fff;display:flex;align-items:center;justify-content:center;aspect-ratio:5/4;min-height:0;overflow:hidden}
+.stage canvas{display:block;touch-action:none;cursor:crosshair;outline:0}
+.overlay{position:absolute;inset:0;display:flex;padding:8px;background:rgba(30,12,0,.5);overflow:auto}
+.overlay[hidden]{display:none}
+.panel{background:#c0c0c0;border:2px outset #fff;box-shadow:2px 2px 0 #000;width:min(460px,100%);margin:auto;flex:none}
+.panel .bar{background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:3px 6px}
+.panel .body{padding:10px 12px;line-height:1.45}
+.panel h2{font-size:18px;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.panel h2 canvas{width:36px;height:36px;flex:none}
+.panel p{margin:0 0 8px}
+.panel ul{margin:0 0 8px;padding-left:18px}
+.panel .small{font-size:11px;color:#333}
+.panel .row{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}
+.panel .primary{font-weight:bold;min-width:110px}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 0 8px}
+.levels button{text-align:left;padding:4px 6px;display:flex;gap:4px;align-items:baseline;min-width:0;overflow:hidden;white-space:nowrap}
+.levels small{margin-left:auto;font:11px 'Courier New',monospace;color:#004}
+.pref{display:flex;gap:6px;align-items:center;margin:0 0 6px}
+.controls{display:flex;gap:4px;padding:5px 6px}
+.controls button{flex:1 1 0;min-width:0;padding:7px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.controls #btn-fire{flex-grow:1.6;font-weight:bold}
+.statusbar{display:flex;gap:4px;padding:0 6px 5px;font-size:11px}
+.statusbar>span{border:1px inset #fff;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.statusbar>span:first-child{flex:1;min-width:0}
+@media(max-width:520px){body{padding:6px}.field{flex-basis:56px;padding:1px 4px}.field b{font-size:13px}.field span{font-size:10px}.meter{flex-basis:100%;min-height:20px}.panel h2{font-size:15px}.panel .body{padding:8px}.levels{grid-template-columns:1fr}}
+@media(pointer:coarse){button{min-height:40px}}
+html[data-embedded]{height:100%}
+html[data-embedded] body{padding:0;height:100%;background:#c0c0c0}
+html[data-embedded] main{max-width:none;height:100%;border:0;box-shadow:none}
+html[data-embedded] .titlebar,html[data-embedded] .menubar{display:none}
+html[data-embedded] .stage{flex:1 1 0;aspect-ratio:auto;min-height:150px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
 </head>
-<body><p>chainz 98 is still being built.</p></body>
+<body>
+<main>
+<header class="titlebar"><h1>chainz 98</h1></header>
+<nav class="menubar" aria-label="game navigation"><a href="../../">&larr; back to the desktop</a><span>offline · no account · saves stay in this browser</span></nav>
+<div class="hud" aria-label="game figures">
+  <div class="field"><span>score</span><b id="score">0</b></div>
+  <div class="field"><span>level</span><b id="level">1</b></div>
+  <div class="field"><span>lives</span><b id="lives">3</b></div>
+  <div class="meter" id="meter" role="progressbar" aria-label="hopper meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i><span id="hopper">hopper</span></div>
+</div>
+<div class="stage" id="stage">
+  <canvas id="field" width="600" height="480" role="img" aria-label="a workshop table: a brass cannon in the middle, chains of glass marbles rolling along brass tracks towards a drain"></canvas>
+  <div class="overlay" id="overlay"></div>
+</div>
+<div class="controls">
+  <button type="button" id="btn-left" title="turn the cannon left (left arrow)" aria-label="aim left">&#9664;</button>
+  <button type="button" id="btn-fire" title="fire (space / click / let go of a drag)">fire</button>
+  <button type="button" id="btn-right" title="turn the cannon right (right arrow)" aria-label="aim right">&#9654;</button>
+  <button type="button" id="btn-swap" title="swap the loaded and next marble (tab / right click / tap the cannon)">swap</button>
+  <button type="button" id="btn-pause" title="pause (p / esc)">pause</button>
+</div>
+<div class="statusbar"><span id="status" role="status" aria-live="polite">winding the spring...</span><span id="best">best 0</span></div>
+</main>
+<script id="chainz-sim">
+// chainz 98 - the rules, no DOM: tracks measured by arc length, marble chains
+// pushed along them, shots, insertion, matches, pull-backs and combos, power
+// marbles, the hopper quota, the drain, and a bot. A fixed 60 Hz tick and
+// seeded generators kept in the state, so a seed and a list of inputs always
+// play out the same.
+(function (root) {
+'use strict';
+const W = 600, H = 480, R = 11, D = 2 * R, DT = 1 / 60, EPS = 0.01;
+const HIT = 2 * R - 2;          // a shot touches a marble when the centres are this close
+const MUZZLE = 30;               // shots leave the barrel this far from the pivot
+const SHOT_SPEED = 9, SHOT_FAST = 16, COOLDOWN = 10, MAX_SHOTS = 3;
+const RUSH = 5, PULL_ACC = 0.25, PULL_MAX = 8, SINK_ACC = 0.35, REWIND = 1.6;
+const FX_TICKS = { rewind: 150, brake: 360, sight: 540 };
+const SPARK_RADIUS = 80;
+const COLORS = ['ruby', 'cobalt', 'jade', 'amber', 'violet', 'milk'];
+const POWERS = ['rewind', 'brake', 'sight', 'spark'];
+
+// ---------- seeded numbers ----------
+function rand(o) {
+    let t = (o.s = (o.s + 0x6D2B79F5) >>> 0);
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+}
+function hash3(a, b, c) {
+    let h = 0x811c9dc5;
+    for (const v of [a, b, c]) {
+        h = Math.imul(h ^ (v >>> 0), 0x01000193) >>> 0;
+        h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995) >>> 0; h ^= h >>> 15;
+    }
+    return (h >>> 0) || 1;
+}
+
+// ---------- tracks: pieces drawn densely, then resampled every 1px of arc ----------
+function lineTo(out, x, y) {
+    const n = out.length, x0 = out[n - 2], y0 = out[n - 1];
+    const steps = Math.ceil(Math.hypot(x - x0, y - y0));
+    for (let k = 1; k <= steps; k++) out.push(x0 + (x - x0) * k / steps, y0 + (y - y0) * k / steps);
+}
+// a polyline whose corners are rounded with arcs of radius r
+function addPoly(out, pts, r) {
+    if (!out.length) out.push(pts[0][0], pts[0][1]); else lineTo(out, pts[0][0], pts[0][1]);
+    for (let i = 1; i < pts.length; i++) {
+        const B = pts[i];
+        if (i === pts.length - 1) { lineTo(out, B[0], B[1]); break; }
+        const A = pts[i - 1], C = pts[i + 1];
+        let ux = B[0] - A[0], uy = B[1] - A[1]; const l1 = Math.hypot(ux, uy); ux /= l1; uy /= l1;
+        let vx = C[0] - B[0], vy = C[1] - B[1]; const l2 = Math.hypot(vx, vy); vx /= l2; vy /= l2;
+        const cross = ux * vy - uy * vx, theta = Math.atan2(Math.abs(cross), ux * vx + uy * vy);
+        if (theta < 1e-6) { lineTo(out, B[0], B[1]); continue; }
+        let d = r * Math.tan(theta / 2), rr = r;
+        const dmax = Math.min(l1, l2) / 2;
+        if (d > dmax) { d = dmax; rr = d / Math.tan(theta / 2); }
+        const t1x = B[0] - ux * d, t1y = B[1] - uy * d;
+        lineTo(out, t1x, t1y);
+        const sg = cross > 0 ? 1 : -1, cx = t1x - uy * rr * sg, cy = t1y + ux * rr * sg;
+        const a0 = Math.atan2(t1y - cy, t1x - cx), sweep = sg * theta, steps = Math.max(2, Math.ceil(rr * theta));
+        for (let k = 1; k <= steps; k++) { const a = a0 + sweep * k / steps; out.push(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); }
+    }
+}
+// an elliptical spiral: radii slide from (rx0, ry0) to (rx1, ry1) over the turns
+function addSpiral(out, cx, cy, rx0, ry0, rx1, ry1, a0, turns, dir) {
+    const sweep = turns * Math.PI * 2, steps = Math.ceil(sweep * Math.max(rx0, ry0) * 1.5);
+    for (let k = 0; k <= steps; k++) {
+        const f = k / steps, a = a0 + dir * sweep * f;
+        const x = cx + (rx0 + (rx1 - rx0) * f) * Math.cos(a), y = cy + (ry0 + (ry1 - ry0) * f) * Math.sin(a);
+        if (!out.length) out.push(x, y); else if (k === 0) lineTo(out, x, y); else out.push(x, y);
+    }
+}
+function buildPath(def) {
+    const dense = [];
+    for (const p of def) {
+        if (p.poly) addPoly(dense, p.poly, p.r || 30);
+        else if (p.spiral) addSpiral(dense, ...p.spiral);
+    }
+    const n = dense.length / 2, cum = new Float64Array(n);
+    for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(dense[2 * i] - dense[2 * i - 2], dense[2 * i + 1] - dense[2 * i - 1]);
+    const len = Math.floor(cum[n - 1]), pts = new Float64Array((len + 1) * 2);
+    let j = 0;
+    for (let s = 0; s <= len; s++) {
+        while (j < n - 2 && cum[j + 1] < s) j++;
+        const seg = cum[j + 1] - cum[j], f = seg > 0 ? (s - cum[j]) / seg : 0;
+        pts[2 * s] = dense[2 * j] + (dense[2 * j + 2] - dense[2 * j]) * f;
+        pts[2 * s + 1] = dense[2 * j + 1] + (dense[2 * j + 3] - dense[2 * j + 1]) * f;
+    }
+    return { pts, len };
+}
+// the point at arc length s; before the start and past the end it carries on straight
+function posAt(path, s, o) {
+    const p = path.pts, L = path.len;
+    if (s <= 0) { o.x = p[0] + (p[2] - p[0]) * s; o.y = p[1] + (p[3] - p[1]) * s; return o; }
+    if (s >= L) { const e = 2 * L; o.x = p[e] + (p[e] - p[e - 2]) * (s - L); o.y = p[e + 1] + (p[e + 1] - p[e - 1]) * (s - L); return o; }
+    const i = s | 0, f = s - i, k = 2 * i;
+    o.x = p[k] + (p[k + 2] - p[k]) * f; o.y = p[k + 1] + (p[k + 3] - p[k + 1]) * f;
+    return o;
+}
+function tangentAt(path, s, o) {
+    const L = path.len, a = Math.max(0, Math.min(L - 1, Math.floor(s))), p = path.pts;
+    o.x = p[2 * a + 2] - p[2 * a]; o.y = p[2 * a + 3] - p[2 * a + 1];
+    return o;
+}
+
+// ---------- the ten levels: a workshop table, a cannon, one or two tracks ----------
+const mirrorX = pts => pts.map(([x, y]) => [W - x, y]);
+const turn = pts => pts.map(([x, y]) => [W - x, H - y]);
+const LEVELS = [
+    { name: 'first wind-up', cannon: [300, 250], speed: 0.42, colors: 4, quota: 45, power: 0.03, rush: 0.25,
+        tracks: [[{ poly: [[0, 40], [560, 40], [560, 440], [40, 440], [40, 120], [480, 120], [480, 360], [140, 360], [140, 200]], r: 40 }]] },
+    { name: 'the coil', cannon: [300, 240], speed: 0.46, colors: 4, quota: 55, power: 0.035, rush: 0.25,
+        tracks: [[{ poly: [[0, 30], [300, 30]] }, { spiral: [300, 240, 280, 210, 105, 80, -Math.PI / 2, 1.5, 1] }]] },
+    { name: 'drawer runners', cannon: [300, 410], speed: 0.5, colors: 5, quota: 65, power: 0.04, rush: 0.25,
+        tracks: [[{ poly: [[0, 40], [540, 40], [540, 120], [60, 120], [60, 200], [540, 200], [540, 280], [130, 280]], r: 40 }]] },
+    { name: 'the s-bend', cannon: [300, 240], speed: 0.54, colors: 5, quota: 70, power: 0.04, rush: 0.25,
+        tracks: [[{ poly: [[600, 36], [50, 36], [50, 150], [550, 150], [550, 330], [50, 330], [50, 444], [520, 444]], r: 42 }]] },
+    { name: 'mainspring', cannon: [300, 240], speed: 0.58, colors: 5, quota: 80, power: 0.045, rush: 0.22,
+        tracks: [[{ poly: [[600, 455], [300, 455]] }, { spiral: [300, 240, 285, 215, 100, 78, Math.PI / 2, 2, 1] }]] },
+    { name: 'zig and zag', cannon: [300, 310], speed: 0.62, colors: 5, quota: 85, power: 0.045, rush: 0.22,
+        tracks: [[{ poly: [[0, 40], [75, 190], [150, 40], [225, 190], [300, 40], [375, 190], [450, 40], [560, 40], [560, 440], [40, 440], [40, 310]], r: 26 }]] },
+    { name: 'twin escapements', cannon: [300, 240], speed: 0.46, colors: 5, quota: 90, power: 0.045, rush: 0.2,
+        tracks: [
+            [{ poly: [[0, 30], [140, 30]] }, { spiral: [140, 240, 112, 210, 40, 72, -Math.PI / 2, 1.25, 1] }],
+            [{ poly: [[600, 30], [460, 30]] }, { spiral: [460, 240, 112, 210, 40, 72, -Math.PI / 2, 1.25, -1] }]
+        ] },
+    { name: 'over and under', cannon: [300, 240], speed: 0.5, colors: 6, quota: 100, power: 0.05, rush: 0.2,
+        tracks: [
+            [{ poly: [[0, 30], [555, 30], [555, 100], [60, 100], [60, 170], [470, 170]], r: 35 }],
+            [{ poly: turn([[0, 30], [555, 30], [555, 100], [60, 100], [60, 170], [470, 170]]), r: 35 }]
+        ] },
+    { name: 'double helix', cannon: [300, 240], speed: 0.52, colors: 6, quota: 110, power: 0.05, rush: 0.2,
+        tracks: [
+            [{ poly: [[0, 25], [300, 25]] }, { spiral: [300, 240, 285, 215, 120, 100, -Math.PI / 2, 1.2, 1] }],
+            [{ poly: [[600, 455], [300, 455]] }, { spiral: [300, 240, 285, 215, 120, 100, Math.PI / 2, 1.2, 1] }]
+        ] },
+    { name: 'the whole workshop', cannon: [300, 240], speed: 0.58, colors: 6, quota: 120, power: 0.055, rush: 0.2,
+        tracks: [
+            [{ poly: [[40, 0], [40, 440], [115, 440], [115, 40], [190, 40], [190, 400]], r: 37 }],
+            [{ poly: turn([[40, 0], [40, 440], [115, 440], [115, 40], [190, 40], [190, 400]]), r: 37 }]
+        ] }
+];
+const PATHS = LEVELS.map(L => L.tracks.map(buildPath));
+void mirrorX;
+
+// ---------- state ----------
+function create(seed, level) {
+    seed = Number.isFinite(+seed) && (+seed >>> 0) ? (+seed >>> 0) : 98;
+    const s = {
+        seed, level: 1, score: 0, lives: 3, phase: 'play', t: 0, aim: -Math.PI / 2,
+        tracks: [], shots: [], events: [], nextId: 1, cool: 0, cur: 0, next: 0,
+        fx: { rewind: 0, brake: 0, sight: 0 }, sinking: false, sinkV: 0,
+        popped: 0, quota: 0, hopper: true, streak: 0, startScore: 0,
+        stats: { shots: 0, hits: 0, pops: 0, bestCombo: 0, bestStreak: 0, powers: 0, drains: 0 },
+        lvl: null, counts: [0, 0, 0, 0, 0, 0]
+    };
+    startLevel(s, Math.max(1, Math.min(LEVELS.length, level | 0 || 1)));
+    return s;
+}
+function startLevel(s, level) {
+    const L = LEVELS[level - 1];
+    s.level = level; s.def = L;
+    s.cx = L.cannon[0]; s.cy = L.cannon[1];
+    s.speed = L.speed; s.colors = L.colors; s.quota = L.quota;
+    s.tracks = PATHS[level - 1].map((path, i) => ({ path, balls: [], spawned: 0, rush: true, last: -1, run: 0, rng: { s: hash3(s.seed, level, i + 1) } }));
+    s.shots.length = 0; s.cool = 0; s.t = 0; s.sinking = false; s.sinkV = 0;
+    s.fx.rewind = s.fx.brake = s.fx.sight = 0;
+    s.popped = 0; s.hopper = true; s.streak = 0; s.startScore = s.score;
+    s.lvl = { shots: 0, pops: 0, bestCombo: 0, bestStreak: 0, ticks: 0 };
+    s.shotRng = { s: hash3(s.seed, level, 99) };
+    s.aim = Math.atan2(H / 2 - s.cy, W / 2 - s.cx) || -Math.PI / 2;
+    if (Math.abs(W / 2 - s.cx) < 1 && Math.abs(H / 2 - s.cy) < 1) s.aim = -Math.PI / 2;
+    // fill the hopper mouth so the first shots have something to aim at
+    for (const tr of s.tracks) spawnInto(s, tr);
+    s.cur = pickShot(s); s.next = pickShot(s);
+    s.phase = 'play';
+}
+function restartLevel(s) { s.score = s.startScore; startLevel(s, s.level); }
+function nextLevel(s) {
+    if (s.level >= LEVELS.length) { s.phase = 'won'; return false; }
+    startLevel(s, s.level + 1);
+    return true;
+}
+
+function newBall(s, c, pos) { return { id: s.nextId++, c, s: pos, pw: '', combo: 0, pv: 0, off: 0, hx: 0, hy: 0, ht: 0 }; }
+function spawnColor(s, tr) {
+    const n = s.colors, r = rand(tr.rng);
+    let c;
+    if (tr.last >= 0 && tr.run < 2 && r < 0.4) c = tr.last;
+    else {
+        c = Math.floor(rand(tr.rng) * (tr.last >= 0 ? n - 1 : n));
+        if (tr.last >= 0 && c >= tr.last) c++;
+    }
+    tr.run = c === tr.last ? tr.run + 1 : 1; tr.last = c;
+    return c;
+}
+function spawnInto(s, tr) {
+    const b = tr.balls;
+    while (s.hopper && (b.length === 0 || b[0].s >= 0)) {
+        if (!b.length) tr.rush = true;
+        const ball = newBall(s, spawnColor(s, tr), b.length ? Math.min(b[0].s - D, -1) : -1);
+        if (tr.spawned > 12 && rand(tr.rng) < s.def.power) ball.pw = POWERS[Math.floor(rand(tr.rng) * POWERS.length)];
+        tr.spawned++;
+        b.unshift(ball);
+    }
+}
+// shot colours come from what is still on the table
+function countColors(s) {
+    const c = s.counts; c.fill(0);
+    for (const tr of s.tracks) for (const b of tr.balls) c[b.c]++;
+    return c;
+}
+function pickShot(s) {
+    const c = countColors(s);
+    let present = 0;
+    for (let i = 0; i < s.colors; i++) if (c[i]) present++;
+    const r = rand(s.shotRng);
+    if (!present) return Math.floor(r * s.colors);
+    let k = Math.floor(r * present);
+    for (let i = 0; i < s.colors; i++) if (c[i] && k-- === 0) return i;
+    return 0;
+}
+
+// ---------- player input ----------
+function setAim(s, a) { if (Number.isFinite(a)) s.aim = Math.atan2(Math.sin(a), Math.cos(a)); }
+function canFire(s) { return s.phase === 'play' && !s.sinking && s.cool === 0 && s.shots.length < MAX_SHOTS; }
+function fire(s) {
+    if (!canFire(s)) return false;
+    const ux = Math.cos(s.aim), uy = Math.sin(s.aim);
+    s.shots.push({ id: s.nextId++, x: s.cx + ux * MUZZLE, y: s.cy + uy * MUZZLE, ux, uy, c: s.cur });
+    s.cur = s.next; s.next = pickShot(s);
+    s.cool = COOLDOWN; s.stats.shots++; s.lvl.shots++;
+    s.events.push({ k: 'fire' });
+    return true;
+}
+function swap(s) {
+    if (s.phase !== 'play' || s.sinking || s.cur === s.next) return false;
+    const c = s.cur; s.cur = s.next; s.next = c;
+    s.events.push({ k: 'swap' });
+    return true;
+}
+
+// ---------- matching ----------
+const touching = (b, i) => b[i + 1].s - b[i].s <= D + EPS;
+function runAround(b, k) {
+    const c = b[k].c;
+    let lo = k, hi = k;
+    while (lo > 0 && b[lo - 1].c === c && touching(b, lo - 1)) lo--;
+    while (hi < b.length - 1 && b[hi + 1].c === c && touching(b, hi)) hi++;
+    return [lo, hi];
+}
+const P = { x: 0, y: 0 }, T = { x: 0, y: 0 };
+function tryMatch(s, tr, k, combo) {
+    const [lo, hi] = runAround(tr.balls, k);
+    if (hi - lo + 1 < 3) return 0;
+    return pop(s, tr, lo, hi, combo);
+}
+function award(s, n, combo) {
+    s.popped += n; s.stats.pops += n; s.lvl.pops += n;
+    if (combo > s.stats.bestCombo) s.stats.bestCombo = combo;
+    if (combo > s.lvl.bestCombo) s.lvl.bestCombo = combo;
+    const pts = n * 10 * combo + (combo > 1 ? 50 * (combo - 1) : 0);
+    s.score += pts;
+    if (s.hopper && s.popped >= s.quota) { s.hopper = false; s.events.push({ k: 'hopper' }); }
+    return pts;
+}
+function pop(s, tr, lo, hi, combo) {
+    const b = tr.balls, gone = b.splice(lo, hi - lo + 1), xy = [];
+    for (const g of gone) { posAt(tr.path, g.s + g.off, P); xy.push(P.x, P.y); }
+    const pts = award(s, gone.length, combo);
+    s.events.push({ k: 'pop', c: gone[0].c, n: gone.length, combo, pts, xy });
+    if (lo > 0 && lo < b.length) { b[lo].combo = combo; b[lo].pv = 0; }
+    for (let i = 0; i < gone.length; i++) if (gone[i].pw) power(s, gone[i].pw, xy[2 * i], xy[2 * i + 1], combo);
+    return gone.length;
+}
+function power(s, pw, x, y, combo) {
+    s.stats.powers++;
+    s.events.push({ k: 'power', pw, x, y });
+    if (pw === 'spark') {
+        for (const tr of s.tracks) {
+            const b = tr.balls;
+            for (let i = b.length - 1; i >= 0; i--) {
+                if (b[i].s < 0) continue;
+                posAt(tr.path, b[i].s, P);
+                if ((P.x - x) * (P.x - x) + (P.y - y) * (P.y - y) > SPARK_RADIUS * SPARK_RADIUS) continue;
+                const g = b.splice(i, 1)[0];
+                const pts = award(s, 1, combo);
+                s.events.push({ k: 'pop', c: g.c, n: 1, combo, pts, xy: [P.x, P.y], spark: true });
+                if (i > 0 && i < b.length) { b[i].combo = combo; b[i].pv = 0; }
+                if (g.pw) power(s, g.pw, P.x, P.y, combo);
+            }
+        }
+    } else s.fx[pw] = FX_TICKS[pw];
+}
+
+// ---------- shots ----------
+// the first marble a ray from (x, y) along (ux, uy) touches within maxT
+const hitOut = { ti: -1, j: -1, t: 0 };
+function sweep(s, x, y, ux, uy, maxT) {
+    let best = maxT, bt = -1, bj = -1;
+    for (let ti = 0; ti < s.tracks.length; ti++) {
+        const tr = s.tracks[ti], b = tr.balls, L = tr.path.len;
+        for (let j = 0; j < b.length; j++) {
+            if (b[j].s < 0 || b[j].s > L) continue;
+            posAt(tr.path, b[j].s, P);
+            const dx = P.x - x, dy = P.y - y, t0 = dx * ux + dy * uy, dd = dx * dx + dy * dy;
+            const d2 = dd - t0 * t0;
+            if (d2 >= HIT * HIT) continue;
+            let t = t0 - Math.sqrt(HIT * HIT - d2);
+            if (t < 0) { if (dd < HIT * HIT) t = 0; else continue; }
+            if (t < best) { best = t; bt = ti; bj = j; }
+        }
+    }
+    hitOut.ti = bt; hitOut.j = bj; hitOut.t = best;
+    return bt >= 0 ? hitOut : null;
+}
+// where a marble shot along angle a would land if the table stood still
+function trace(s, a) {
+    const ux = Math.cos(a), uy = Math.sin(a), x = s.cx + ux * MUZZLE, y = s.cy + uy * MUZZLE;
+    const h = sweep(s, x, y, ux, uy, 1200);
+    if (!h) return null;
+    return { ti: h.ti, j: h.j, x: x + ux * h.t, y: y + uy * h.t };
+}
+// which slot a marble hitting ball j at (hx, hy) goes into, and where
+function slotFor(tr, j, hx, hy) {
+    const b = tr.balls, ball = b[j];
+    posAt(tr.path, ball.s, P); tangentAt(tr.path, ball.s, T);
+    if ((hx - P.x) * T.x + (hy - P.y) * T.y > 0) return { k: j + 1, at: ball.s + D };
+    if (j === 0 || ball.s - b[j - 1].s >= 2 * D - EPS) return { k: j, at: ball.s - D };
+    return { k: j, at: ball.s };
+}
+function insert(s, tr, j, hx, hy, c) {
+    const b = tr.balls, slot = slotFor(tr, j, hx, hy), k = slot.k;
+    const nb = newBall(s, c, slot.at);
+    nb.hx = hx; nb.hy = hy; nb.ht = 1;
+    b.splice(k, 0, nb);
+    for (let i = k + 1; i < b.length; i++) {
+        const gap = b[i].s - b[i - 1].s;
+        if (gap >= D) break;
+        const sh = D - gap; b[i].s += sh; b[i].off -= sh;
+    }
+    s.stats.hits++;
+    s.events.push({ k: 'hit', x: hx, y: hy });
+    const n = tryMatch(s, tr, k, 1);
+    if (n) {
+        s.streak++;
+        if (s.streak > s.stats.bestStreak) s.stats.bestStreak = s.streak;
+        if (s.streak > s.lvl.bestStreak) s.lvl.bestStreak = s.streak;
+        if (s.streak >= 3) { s.score += 10 * s.streak; s.events.push({ k: 'streak', n: s.streak }); }
+    } else s.streak = 0;
+    return n;
+}
+function moveShots(s) {
+    const v = s.fx.sight ? SHOT_FAST : SHOT_SPEED;
+    for (let i = s.shots.length - 1; i >= 0; i--) {
+        const sh = s.shots[i];
+        const h = sweep(s, sh.x, sh.y, sh.ux, sh.uy, v);
+        if (h) {
+            s.shots.splice(i, 1);
+            insert(s, s.tracks[h.ti], h.j, sh.x + sh.ux * h.t, sh.y + sh.uy * h.t, sh.c);
+            continue;
+        }
+        sh.x += sh.ux * v; sh.y += sh.uy * v;
+        if (sh.x < -R || sh.x > W + R || sh.y < -R || sh.y > H + R) {
+            s.shots.splice(i, 1);
+            s.streak = 0;
+            s.events.push({ k: 'miss' });
+        }
+    }
+}
+
+// ---------- the chain on one track ----------
+const joins = [];
+function moveTrack(s, tr) {
+    spawnInto(s, tr);
+    const b = tr.balls, n = b.length, L = tr.path.len;
+    if (!n) return;
+    // the rear segment is pushed from the hopper
+    let v = tr.rush ? RUSH : s.speed;
+    if (!tr.rush) {
+        if (s.fx.brake) v *= 0.35;
+        if (b[n - 1].s > L * 0.85) v *= 0.6;
+        if (s.fx.rewind) v = b[0].s > -2 * D ? -REWIND : 0;
+    }
+    let i = 0;
+    b[0].s += v;
+    for (i = 1; i < n && b[i].s - b[i - 1].s + v <= D + EPS; i++) b[i].s += v;
+    // segments in front stand still, unless the marbles either side of the gap match
+    let lead = i;
+    joins.length = 0;
+    while (lead < n) {
+        let end = lead + 1;
+        while (end < n && touching(b, end - 1)) end++;
+        const ball = b[lead];
+        if (ball.c === b[lead - 1].c) {
+            ball.pv = Math.min(PULL_MAX, ball.pv + PULL_ACC);
+            for (let k = lead; k < end; k++) b[k].s -= ball.pv;
+        } else ball.pv = 0;
+        if (b[lead].s - b[lead - 1].s <= D + EPS) joins.push(ball);
+        lead = end;
+    }
+    // nothing overlaps: push forward, which is also how gaps close
+    for (let k = 1; k < n; k++) {
+        const gap = b[k].s - b[k - 1].s;
+        if (gap < D) {
+            const sh = D - gap;
+            b[k].s += sh;
+            if (joins.indexOf(b[k]) < 0 && b[k].pv > 0 && b[k - 1].c === b[k].c) joins.push(b[k]);
+        }
+    }
+    for (const ball of b) {
+        if (ball.off) { ball.off *= 0.72; if (Math.abs(ball.off) < 0.2) ball.off = 0; }
+        if (ball.ht > 0) ball.ht = Math.max(0, ball.ht - 0.18);
+    }
+    // a pulled segment that reaches the one behind it may pop: that is a combo
+    for (const ball of joins) {
+        const k = b.indexOf(ball);
+        ball.pv = 0;
+        if (k < 1) continue;
+        if (b[k - 1].c === ball.c) {
+            if (!tryMatch(s, tr, k, (ball.combo || 1) + 1)) ball.combo = 0;
+        } else ball.combo = 0;
+    }
+    joins.length = 0;
+    if (tr.rush && b.length && b[b.length - 1].s >= L * s.def.rush) tr.rush = false;
+    if (b.length && b[b.length - 1].s >= L) {
+        s.sinking = true; s.sinkV = s.speed; s.hopper = false;
+        s.events.push({ k: 'sink' });
+    }
+}
+function sinkStep(s) {
+    s.sinkV = Math.min(14, s.sinkV + SINK_ACC);
+    let left = 0;
+    for (const tr of s.tracks) {
+        const b = tr.balls, L = tr.path.len;
+        for (const ball of b) ball.s += s.sinkV;
+        while (b.length && b[b.length - 1].s > L + R) { b.pop(); s.events.push({ k: 'drain' }); }
+        // marbles still in the hopper are simply put away
+        if (b.length && b[b.length - 1].s < 0) b.length = 0;
+        left += b.length;
+    }
+    if (left) return;
+    s.lives--; s.stats.drains++;
+    s.phase = s.lives > 0 ? 'lost' : 'over';
+    s.events.push({ k: s.phase });
+}
+
+function tick(s) {
+    if (s.phase !== 'play') return;
+    s.t++; s.lvl.ticks++;
+    if (s.cool > 0) s.cool--;
+    if (s.fx.rewind) s.fx.rewind--;
+    if (s.fx.brake) s.fx.brake--;
+    if (s.fx.sight) s.fx.sight--;
+    if (s.sinking) { s.shots.length = 0; sinkStep(s); return; }
+    for (const tr of s.tracks) moveTrack(s, tr);
+    if (s.sinking) return;
+    moveShots(s);
+    let left = 0;
+    for (const tr of s.tracks) left += tr.balls.length;
+    if (!s.hopper && !left) {
+        const bonus = 500 + 100 * s.level;
+        s.score += bonus;
+        s.phase = 'clear';
+        s.events.push({ k: 'clear', bonus });
+        return;
+    }
+    // once the hopper is shut, a colour that has left the table leaves the cannon too
+    if (!s.hopper) {
+        const c = countColors(s);
+        if (!c[s.cur]) s.cur = pickShot(s);
+        if (!c[s.next]) s.next = pickShot(s);
+    }
+}
+
+// ---------- a bot that aims like somebody who has played this before ----------
+function sameSeg(b, i, j) {
+    if (i > j) { const t = i; i = j; j = t; }
+    for (let k = i; k < j; k++) if (!touching(b, k)) return false;
+    return true;
+}
+function evaluate(s, h, c) {
+    const tr = s.tracks[h.ti], b = tr.balls, slot = slotFor(tr, h.j, h.x, h.y), k = slot.k;
+    let left = 0, right = 0;
+    if (k - 1 >= 0 && (k - 1 === h.j || sameSeg(b, k - 1, h.j))) for (let i = k - 1; i >= 0 && b[i].c === c && (i === k - 1 || touching(b, i)); i--) left++;
+    if (k < b.length && (k === h.j || sameSeg(b, k, h.j))) for (let i = k; i < b.length && b[i].c === c && (i === k || touching(b, i - 1)); i++) right++;
+    const run = 1 + left + right, prog = b[h.j].s / tr.path.len;
+    if (run >= 3) {
+        const lo = k - left, hi = k + right - 1;
+        const combo = lo > 0 && hi + 1 < b.length && b[lo - 1].c === b[hi + 1].c ? 400 : 0;
+        return 1000 + run * 40 + combo + prog * 400;
+    }
+    if (run === 2) return 200 + prog * 150;
+    return 100 * (1 - prog);
+}
+function botChoose(s) {
+    let best = null;
+    for (let w = 0; w < 2; w++) {
+        const c = w ? s.next : s.cur;
+        if (w && c === s.cur) break;
+        for (let d = 0; d < 360; d++) {
+            const a = d * Math.PI / 180 - Math.PI, h = trace(s, a);
+            if (!h) continue;
+            const v = evaluate(s, h, c) - w;
+            if (!best || v > best.v) best = { v, angle: a, swap: !!w };
+        }
+    }
+    return best;
+}
+function botStep(s) {
+    if (!canFire(s) || s.shots.length) return false;
+    const m = botChoose(s);
+    if (!m) return false;
+    if (m.swap) swap(s);
+    setAim(s, m.angle);
+    return fire(s);
+}
+// play a whole level with the bot; returns the phase it ended in
+function botLevel(s, maxTicks) {
+    for (let i = 0; i < (maxTicks || 60 * 60 * 15) && s.phase === 'play'; i++) {
+        botStep(s); tick(s);
+        if (s.events.length > 256) s.events.length = 0;
+    }
+    return s.phase;
+}
+
+// a fingerprint of everything that matters, for the determinism checks
+function digest(s) {
+    let h = hash3(s.score, s.popped, s.cur * 7 + s.next);
+    for (const tr of s.tracks) for (const b of tr.balls) h = hash3(h, b.c + 8 * POWERS.indexOf(b.pw) + 64, Math.round(b.s * 1000));
+    for (const sh of s.shots) h = hash3(h, Math.round(sh.x * 1000), Math.round(sh.y * 1000));
+    return h >>> 0;
+}
+
+root.ChainzSim = {
+    W, H, R, D, DT, HIT, MUZZLE, SHOT_SPEED, COOLDOWN, MAX_SHOTS, COLORS, POWERS, FX_TICKS, SPARK_RADIUS, LEVELS, PATHS,
+    rand, hash3, buildPath, posAt, tangentAt, create, startLevel, restartLevel, nextLevel, newBall,
+    setAim, canFire, fire, swap, tick, trace, slotFor, insert, tryMatch, runAround, touching, moveTrack,
+    botChoose, botStep, botLevel, digest, countColors
+};
+})((typeof window !== 'undefined' && window) || globalThis);
+</script>
+<script>
+// chainz 98 - the page: drawing, input, overlays, sound and saves. The rules
+// live in the chainz-sim script above; this only reads the state, feeds it
+// the player's aim, shots and swaps, and draws the workshop table.
+(function () {
+'use strict';
+const S = window.ChainzSim;
+const W = S.W, H = S.H, R = S.R;
+const $ = id => document.getElementById(id);
+const canvas = $('field'), ctx = canvas.getContext('2d');
+const stage = $('stage'), overlay = $('overlay');
+const KEY = 'mrhakan98-chainz-';
+const TEST = new URLSearchParams(location.search).get('test') === '1';
+
+// ---------- saves (storage may be blocked) ----------
+function loadJSON(name, fallback) {
+    try { const v = JSON.parse(localStorage.getItem(KEY + name)); return v && typeof v === 'object' ? Object.assign(fallback, v) : fallback; } catch (_) { return fallback; }
+}
+function saveJSON(name, v) { try { localStorage.setItem(KEY + name, JSON.stringify(v)); } catch (_) { /* records are optional */ } }
+const save = loadJSON('save', { reached: 1, best: 0, levels: {} });
+save.reached = Math.max(1, Math.min(S.LEVELS.length, save.reached | 0 || 1));
+if (!save.levels || typeof save.levels !== 'object') save.levels = {};
+const stats = loadJSON('stats', { games: 0, shots: 0, pops: 0, bestCombo: 0, bestStreak: 0, cleared: 0, drains: 0, seconds: 0 });
+const prefs = loadJSON('prefs', { guide: true, last: 1 });
+// achievements live on the desktop around this frame; alone, there are none
+function achieve(id) { try { if (window.parent !== window && window.parent.unlockAchievement) window.parent.unlockAchievement(id); } catch (e) { /* no desktop */ } }
+
+// ---------- sound: small blips, silent when the desktop says so ----------
+let audio = null;
+const lastSound = {};
+function soundOn() { try { return localStorage.getItem('sound-enabled') !== 'false'; } catch (_) { return true; } }
+function beep(freq, dur, type, vol, slide, key) {
+    if (!soundOn()) return;
+    if (key) { const t = performance.now(); if (t - (lastSound[key] || 0) < 45) return; lastSound[key] = t; }
+    try {
+        if (!audio) { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return; audio = new AC(); }
+        if (audio.state === 'suspended') audio.resume();
+        const t = audio.currentTime, o = audio.createOscillator(), g = audio.createGain();
+        o.type = type || 'square'; o.frequency.setValueAtTime(freq, t);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+        g.gain.setValueAtTime(vol || 0.04, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t + dur + 0.02);
+    } catch (_) { /* no audio, no problem */ }
+}
+
+// ---------- glass marbles, drawn once ----------
+const GLASS = [
+    ['#d8282f', '#ff9a8f', '#6a0710'], ['#2a63d8', '#9cc2ff', '#0b2266'], ['#22a34a', '#9cf0a8', '#07501d'],
+    ['#f0b21c', '#fff0a0', '#8a5600'], ['#9446d0', '#e0b4ff', '#3e0d66'], ['#e9e6dc', '#ffffff', '#7b766a']
+];
+const SS = 3, SPR = 2 * R + 4;
+function spriteCanvas(draw) {
+    const c = document.createElement('canvas'); c.width = c.height = SPR * SS;
+    const g = c.getContext('2d'); g.scale(SS, SS); g.translate(SPR / 2, SPR / 2); draw(g);
+    return c;
+}
+const BODY = GLASS.map(([base, light, dark]) => spriteCanvas(g => {
+    const grad = g.createRadialGradient(-R * 0.35, -R * 0.4, R * 0.1, 0, 0, R);
+    grad.addColorStop(0, light); grad.addColorStop(0.45, base); grad.addColorStop(1, dark);
+    g.fillStyle = grad; g.beginPath(); g.arc(0, 0, R, 0, Math.PI * 2); g.fill();
+    // light through the glass gathers on the far side
+    g.fillStyle = light; g.globalAlpha = 0.45;
+    g.beginPath(); g.arc(R * 0.3, R * 0.35, R * 0.48, 0, Math.PI * 2); g.arc(R * 0.18, R * 0.2, R * 0.42, 0, Math.PI * 2, true); g.fill();
+    g.globalAlpha = 1; g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 0.8;
+    g.beginPath(); g.arc(0, 0, R - 0.4, 0, Math.PI * 2); g.stroke();
+}));
+const SWIRL = spriteCanvas(g => {
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1.6; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(-R * 0.7, -R * 0.1); g.bezierCurveTo(-R * 0.3, -R * 0.7, R * 0.1, R * 0.5, R * 0.65, -R * 0.15); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(-R * 0.5, R * 0.45); g.bezierCurveTo(-R * 0.1, R * 0.1, R * 0.2, R * 0.75, R * 0.55, R * 0.35); g.stroke();
+});
+const SHINE = spriteCanvas(g => {
+    g.fillStyle = 'rgba(255,255,255,.85)';
+    g.beginPath(); g.ellipse(-R * 0.38, -R * 0.45, R * 0.32, R * 0.17, -0.6, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(R * 0.42, R * 0.4, R * 0.08, 0, Math.PI * 2); g.fill();
+});
+function drawMarble(c, x, y, spin, scale) {
+    const sz = SPR * (scale || 1), h = sz / 2;
+    ctx.drawImage(BODY[c], x - h, y - h, sz, sz);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(spin); ctx.drawImage(SWIRL, -h, -h, sz, sz); ctx.restore();
+    ctx.drawImage(SHINE, x - h, y - h, sz, sz);
+}
+// the little brass badges on power marbles
+function drawPower(pw, x, y) {
+    const pulse = 0.55 + 0.45 * Math.sin(now / 160);
+    ctx.strokeStyle = 'rgba(255,214,110,' + pulse.toFixed(2) + ')'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, R + 1.5, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#e8c45a'; ctx.strokeStyle = '#3b2604'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(x, y, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#3b2604'; ctx.fillStyle = '#3b2604'; ctx.lineWidth = 1.4;
+    if (pw === 'rewind') {
+        ctx.beginPath(); ctx.arc(x, y, 3.6, -0.3, Math.PI * 1.35); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + 3.6, y - 3.2); ctx.lineTo(x + 4.6, y + 0.6); ctx.lineTo(x + 1.2, y - 0.6); ctx.fill();
+    } else if (pw === 'brake') {
+        ctx.beginPath(); ctx.moveTo(x - 3.4, y - 4); ctx.lineTo(x + 3.4, y - 4); ctx.lineTo(x - 3.4, y + 4); ctx.lineTo(x + 3.4, y + 4); ctx.closePath(); ctx.fill();
+    } else if (pw === 'sight') {
+        ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y); ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5); ctx.stroke();
+    } else {
+        ctx.beginPath();
+        for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, r = i % 2 ? 1.6 : 5; ctx.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r); }
+        ctx.closePath(); ctx.fill();
+    }
+}
+
+// ---------- the workshop table and its brass tracks, redrawn per level ----------
+const bg = document.createElement('canvas'); bg.width = W * 2; bg.height = H * 2;
+const P = { x: 0, y: 0 }, Q = { x: 0, y: 0 };
+function trackPath(path) {
+    const p = new Path2D();
+    for (let s = 0; s <= path.len; s += 3) { S.posAt(path, s, P); s ? p.lineTo(P.x, P.y) : p.moveTo(P.x, P.y); }
+    S.posAt(path, path.len, P); p.lineTo(P.x, P.y);
+    return p;
+}
+function gear(g, x, y, r1, r2, teeth, rot) {
+    g.beginPath();
+    for (let i = 0; i < teeth * 4; i++) {
+        const a = rot + i * Math.PI * 2 / (teeth * 4), r = (i % 4 < 2) ? r1 : r2;
+        g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r);
+    }
+    g.closePath();
+}
+function paintTable(level) {
+    const g = bg.getContext('2d');
+    g.setTransform(2, 0, 0, 2, 0, 0);
+    let r = (level * 7919) >>> 0 || 1;
+    const rnd = () => ((r = (Math.imul(r, 1664525) + 1013904223) >>> 0) / 4294967296);
+    // planks
+    const tones = ['#9a6a3c', '#8c5e33', '#a5733f', '#93653a'];
+    for (let i = 0, y = 0; y < H; i++, y += 80) {
+        g.fillStyle = tones[(i + level) % tones.length]; g.fillRect(0, y, W, 80);
+        g.lineWidth = 1;
+        for (let k = 0; k < 16; k++) {
+            const yy = y + 4 + k * 4.6 + rnd() * 2, ph = rnd() * 6, amp = 1 + rnd() * 2.5;
+            g.strokeStyle = k % 3 ? 'rgba(60,30,10,.16)' : 'rgba(255,220,170,.10)';
+            g.beginPath();
+            for (let x = 0; x <= W; x += 12) g.lineTo(x, yy + Math.sin(x / 70 + ph) * amp);
+            g.stroke();
+        }
+        if (rnd() < 0.8) {
+            const kx = 40 + rnd() * (W - 80), ky = y + 20 + rnd() * 40;
+            for (let k = 4; k > 0; k--) { g.strokeStyle = 'rgba(70,35,10,' + (0.12 + k * 0.03) + ')'; g.beginPath(); g.ellipse(kx, ky, k * 5, k * 2.2, 0, 0, Math.PI * 2); g.stroke(); }
+        }
+        g.fillStyle = 'rgba(40,20,5,.55)'; g.fillRect(0, y + 78, W, 2);
+        g.fillStyle = 'rgba(255,230,190,.12)'; g.fillRect(0, y, W, 1);
+    }
+    // screws, sawdust and a ruler along the bottom edge
+    for (let i = 0; i < 10; i++) {
+        const x = 10 + rnd() * (W - 20), y = 40 + Math.floor(rnd() * 6) * 80 - 2;
+        g.fillStyle = '#c9c2b2'; g.beginPath(); g.arc(x, y, 3, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = '#5c564a'; g.lineWidth = 1; g.beginPath(); const a = rnd() * 3; g.moveTo(x - Math.cos(a) * 2.5, y - Math.sin(a) * 2.5); g.lineTo(x + Math.cos(a) * 2.5, y + Math.sin(a) * 2.5); g.stroke();
+    }
+    for (let i = 0; i < 220; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,225,170,.35)' : 'rgba(60,30,10,.2)'; g.fillRect(rnd() * W, rnd() * H, 1 + rnd() * 1.5, 1); }
+    const vig = g.createRadialGradient(W / 2, H / 2, H * 0.35, W / 2, H / 2, H * 0.85);
+    vig.addColorStop(0, 'rgba(0,0,0,0)'); vig.addColorStop(1, 'rgba(20,8,0,.45)');
+    g.fillStyle = vig; g.fillRect(0, 0, W, H);
+    // tracks: a brass channel with a dark groove and rivets
+    const paths = S.PATHS[level - 1];
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const path of paths) {
+        const p = trackPath(path);
+        g.save(); g.translate(2, 3); g.strokeStyle = 'rgba(20,8,0,.4)'; g.lineWidth = 2 * R + 12; g.stroke(p); g.restore();
+        g.strokeStyle = '#6e4e16'; g.lineWidth = 2 * R + 11; g.stroke(p);
+        g.strokeStyle = '#cfa64a'; g.lineWidth = 2 * R + 7; g.stroke(p);
+        g.strokeStyle = '#8a6522'; g.lineWidth = 2 * R + 4; g.stroke(p);
+        g.strokeStyle = '#2e1a0a'; g.lineWidth = 2 * R + 2; g.stroke(p);
+        g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = R; g.stroke(p);
+        g.fillStyle = '#f3d684';
+        for (let s = 12; s < path.len - 20; s += 34) {
+            S.posAt(path, s, P); S.tangentAt(path, s, Q);
+            const l = Math.hypot(Q.x, Q.y) || 1, nx = -Q.y / l, ny = Q.x / l;
+            for (const side of [-1, 1]) { g.beginPath(); g.arc(P.x + nx * side * (R + 3.6), P.y + ny * side * (R + 3.6), 1.1, 0, Math.PI * 2); g.fill(); }
+        }
+    }
+    for (const path of paths) {
+        // the feeder pipe where marbles come in
+        S.posAt(path, 0, P); S.tangentAt(path, 0, Q);
+        const a = Math.atan2(Q.y, Q.x);
+        g.save(); g.translate(P.x, P.y); g.rotate(a);
+        const pipe = g.createLinearGradient(0, -R - 6, 0, R + 6);
+        pipe.addColorStop(0, '#7a5514'); pipe.addColorStop(0.4, '#f0cf73'); pipe.addColorStop(1, '#6a4710');
+        g.fillStyle = pipe; g.fillRect(-30, -R - 6, 34, 2 * R + 12);
+        g.fillStyle = '#5a3d0e'; g.fillRect(0, -R - 7, 5, 2 * R + 14);
+        g.restore();
+        // the drain at the end: a cog ring round a dark hole
+        S.posAt(path, path.len, P);
+        g.fillStyle = '#6e4e16'; gear(g, P.x + 1, P.y + 2, 22, 18, 10, 0.2); g.fill();
+        g.fillStyle = '#d0a84c'; gear(g, P.x, P.y, 21, 17, 10, 0.2); g.fill();
+        g.strokeStyle = '#5a3d0e'; g.lineWidth = 1; g.stroke();
+        const hole = g.createRadialGradient(P.x, P.y, 2, P.x, P.y, 14);
+        hole.addColorStop(0, '#000'); hole.addColorStop(0.75, '#140a02'); hole.addColorStop(1, '#4a3208');
+        g.fillStyle = hole; g.beginPath(); g.arc(P.x, P.y, 14, 0, Math.PI * 2); g.fill();
+    }
+}
+
+// ---------- effects pools (no per-frame allocation) ----------
+const floats = Array.from({ length: 10 }, () => ({ life: 0, x: 0, y: 0, text: '', color: '' }));
+const shards = Array.from({ length: 180 }, () => ({ life: 0, x: 0, y: 0, vx: 0, vy: 0, c: 0, rot: 0 }));
+function addFloat(x, y, text, color) {
+    let f = floats[0];
+    for (const g of floats) if (g.life < f.life) f = g;
+    f.life = 1.3; f.x = Math.max(40, Math.min(W - 40, x)); f.y = Math.max(20, y); f.text = text; f.color = color;
+}
+function burst(x, y, n, c) {
+    for (let i = 0, k = 0; i < shards.length && k < n; i++) {
+        const p = shards[i]; if (p.life > 0) continue;
+        const a = Math.random() * Math.PI * 2, v = 30 + Math.random() * 120;
+        p.life = 0.4 + Math.random() * 0.4; p.x = x; p.y = y; p.vx = Math.cos(a) * v; p.vy = Math.sin(a) * v; p.c = c; p.rot = Math.random() * 6; k++;
+    }
+}
+
+// ---------- game state ----------
+let state = null, mode = 'title', paused = false, timeScale = 1, autoplay = false;
+let now = 0, last = 0, acc = 0, spin = 0, danger = 0;
+const held = { left: false, right: false };
+function newGame(seed, level) {
+    state = S.create(seed == null ? (Date.now() ^ (Math.random() * 0x7fffffff)) >>> 0 : seed, level || 1);
+    stats.games++; saveJSON('stats', stats);
+    beginLevel();
+}
+function beginLevel() {
+    for (const f of floats) f.life = 0;
+    for (const p of shards) p.life = 0;
+    paused = false; acc = 0; danger = 0;
+    paintTable(state.level);
+    state.events.length = 0;
+    showIntro();
+}
+
+// ---------- overlays ----------
+function panel(title, html) {
+    overlay.innerHTML = '<div class="panel" role="dialog" aria-label="' + title + '"><div class="bar">' + title + '</div><div class="body">' + html + '</div></div>';
+    overlay.hidden = false;
+    const primary = overlay.querySelector('.primary');
+    if (primary) primary.focus({ preventScroll: true });
+}
+function hideOverlay() { overlay.hidden = true; overlay.innerHTML = ''; canvas.focus({ preventScroll: true }); }
+const n0 = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function levelButtons() {
+    return '<div class="levels">' + S.LEVELS.map((L, i) => {
+        const n = i + 1, open = n <= save.reached, best = save.levels[n];
+        return '<button type="button" data-level="' + n + '"' + (open ? '' : ' disabled') + '><b>' + n + '.</b> ' + (open ? L.name : 'locked') +
+            (open && best ? '<small>' + n0(best) + '</small>' : '') + '</button>';
+    }).join('') + '</div>';
+}
+function showTitle() {
+    mode = 'title';
+    panel('chainz 98 - how to play',
+        '<h2><canvas class="badge" width="72" height="72" aria-hidden="true"></canvas>chainz 98</h2>' +
+        '<p>a wind-up brass cannon on my workbench, a hopper full of glass marbles, and brass tracks that end in a drain. i built it at 2am and now i have to play it.</p>' +
+        '<ul><li>aim with the mouse, a finger drag, or <kbd>&larr;</kbd> <kbd>&rarr;</kbd></li>' +
+        '<li>click, let go of the drag, or <kbd>space</kbd>: fire &middot; right click, <kbd>tab</kbd> or tap the cannon: swap</li>' +
+        '<li>three of a colour pop. matching colours either side of a gap pull together, and pop again: that is a combo</li>' +
+        '<li>badged marbles: <b>rewind</b>, <b>brake</b>, <b>sharp sight</b>, <b>spark</b> (pops its neighbours)</li>' +
+        '<li>fill the hopper meter to shut it, then clear the table. a marble in the drain costs a life</li></ul>' +
+        '<p>levels i have reached:</p>' + levelButtons() +
+        '<label class="pref"><input type="checkbox" id="pref-guide"' + (prefs.guide ? ' checked' : '') + '> dotted aim guide (<kbd>g</kbd>)</label>' +
+        '<p class="small">best run ' + n0(save.best) + ' &middot; ' + n0(stats.pops) + ' marbles popped &middot; best combo x' + stats.bestCombo + ' &middot; best streak ' + stats.bestStreak + ' &middot; ' + stats.cleared + ' levels cleared</p>' +
+        '<div class="row"><button type="button" class="primary" data-act="start">start at level ' + Math.min(prefs.last || 1, save.reached) + '</button></div>');
+    const badge = overlay.querySelector('.badge');
+    if (badge) { const g = badge.getContext('2d'); g.drawImage(BODY[0], 4, 26, 30, 30); g.drawImage(BODY[1], 22, 6, 30, 30); g.drawImage(BODY[3], 38, 30, 30, 30); for (const x of [[4, 26], [22, 6], [38, 30]]) g.drawImage(SHINE, x[0], x[1], 30, 30); }
+}
+function showIntro() {
+    mode = 'intro';
+    const s = state, L = s.def;
+    if (s.level > save.reached) { save.reached = s.level; saveJSON('save', save); }
+    prefs.last = s.level; saveJSON('prefs', prefs);
+    if (s.level >= 5) achieve('chainz_level5');
+    panel('level ' + s.level,
+        '<h2>level ' + s.level + ': ' + L.name + '</h2>' +
+        '<p>pop <b>' + s.quota + '</b> marbles to shut the hopper, then clear the table. ' + s.colors + ' colours, ' +
+        (s.tracks.length > 1 ? '<b>two tracks</b>' : 'one track') + '.</p>' +
+        '<p>lives: ' + s.lives + ' &middot; score: ' + n0(s.score) + '</p>' +
+        '<div class="row"><button type="button" data-act="title">levels</button><button type="button" class="primary" data-act="go">wind it up</button></div>');
+    setStatus('level ' + s.level + ' · ' + L.name);
+}
+function levelLine(s) {
+    return (s.lvl.ticks / 60).toFixed(0) + 's, ' + s.lvl.shots + ' shots, ' + s.lvl.pops + ' popped, best combo x' + s.lvl.bestCombo + ', best streak ' + s.lvl.bestStreak;
+}
+function bank(s, cleared) {
+    stats.shots += s.lvl.shots; stats.pops += s.lvl.pops; stats.seconds += Math.round(s.lvl.ticks / 60);
+    stats.bestCombo = Math.max(stats.bestCombo, s.lvl.bestCombo); stats.bestStreak = Math.max(stats.bestStreak, s.lvl.bestStreak);
+    if (cleared) stats.cleared++; else stats.drains++;
+    saveJSON('stats', stats);
+    let fresh = false;
+    if (s.score > save.best) { save.best = s.score; fresh = true; }
+    if (cleared) {
+        const got = s.score - s.startScore;
+        if (got > (save.levels[s.level] || 0)) save.levels[s.level] = got;
+        if (s.level < S.LEVELS.length) save.reached = Math.max(save.reached, s.level + 1);
+    }
+    saveJSON('save', save);
+    return fresh;
+}
+function showCleared(bonus) {
+    mode = 'clear';
+    const s = state;
+    bank(s, true);
+    const last = s.level >= S.LEVELS.length;
+    panel('table cleared',
+        '<h2>level ' + s.level + ' cleared</h2>' +
+        '<p>' + levelLine(s) + '.</p><p>bonus ' + n0(bonus) + ' &middot; score <b>' + n0(s.score) + '</b></p>' +
+        (last ? '<p>that was the last track on the bench. i am going to bed.</p>' : '<p>next: ' + S.LEVELS[s.level].name + '.</p>') +
+        '<div class="row"><button type="button" data-act="title">levels</button><button type="button" class="primary" data-act="next">' + (last ? 'the end' : 'next level') + '</button></div>');
+    beep(523, 0.1, 'square', 0.05); setTimeout(() => beep(659, 0.1, 'square', 0.05), 110); setTimeout(() => beep(784, 0.2, 'square', 0.05), 220);
+}
+function showLost() {
+    mode = 'lost';
+    const s = state;
+    bank(s, false);
+    panel('down the drain',
+        '<h2>a marble reached the drain</h2><p>that is a life gone. ' + s.lives + ' left. ' + levelLine(s) + '.</p>' +
+        '<div class="row"><button type="button" data-act="title">levels</button><button type="button" class="primary" data-act="retry">try the level again</button></div>');
+}
+function showOver() {
+    mode = 'over';
+    const s = state;
+    const fresh = bank(s, false);
+    panel('game over',
+        '<h2>out of lives</h2><p>the drain won on level ' + s.level + ', ' + s.def.name + '. final score <b>' + n0(s.score) + '</b>' + (fresh ? ', a new best' : '') + '.</p>' +
+        '<p>best run ' + n0(save.best) + '.</p>' +
+        '<div class="row"><button type="button" data-act="title">levels</button><button type="button" class="primary" data-act="again">again from level ' + s.level + '</button></div>');
+    beep(220, 0.35, 'sawtooth', 0.05, 80);
+}
+function showWon() {
+    mode = 'won';
+    panel('the end',
+        '<h2>every track cleared</h2><p>all ten levels, ' + n0(state.score) + ' points. the cannon has earned a rest and so have i.</p>' +
+        '<div class="row"><button type="button" class="primary" data-act="title">levels</button></div>');
+}
+function showPause() {
+    panel('paused', '<h2>paused</h2><p>the clockwork waits. level ' + state.level + ', ' + n0(state.score) + ' points.</p>' +
+        '<div class="row"><button type="button" data-act="quit">quit to levels</button><button type="button" class="primary" data-act="resume">resume</button></div>');
+}
+function pause() {
+    if (mode !== 'play' || paused) return;
+    paused = true; held.left = held.right = false; showPause(); $('btn-pause').textContent = 'resume';
+}
+function resume() {
+    if (!paused) return;
+    paused = false; hideOverlay(); $('btn-pause').textContent = 'pause'; last = performance.now(); acc = 0;
+}
+function act(what, el) {
+    if (what === 'start') { beep(440, 0.06); newGame(null, Math.min(prefs.last || 1, save.reached)); }
+    else if (what === 'level') { beep(440, 0.06); newGame(null, +el.dataset.level); }
+    else if (what === 'again') { newGame(null, state.level); }
+    else if (what === 'go') { mode = 'play'; hideOverlay(); last = performance.now(); acc = 0; beep(330, 0.05, 'square', 0.03, 660); }
+    else if (what === 'next') { if (S.nextLevel(state)) beginLevel(); else showWon(); }
+    else if (what === 'retry') { S.restartLevel(state); beginLevel(); }
+    else if (what === 'resume') resume();
+    else if (what === 'quit') { paused = false; $('btn-pause').textContent = 'pause'; showTitle(); }
+    else if (what === 'title') showTitle();
+}
+overlay.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b || b.disabled) return;
+    if (b.dataset.level) act('level', b); else act(b.dataset.act, b);
+});
+overlay.addEventListener('change', e => {
+    if (e.target.id === 'pref-guide') { prefs.guide = e.target.checked; saveJSON('prefs', prefs); }
+});
+
+// ---------- input ----------
+const playing = () => mode === 'play' && !paused && state && state.phase === 'play';
+function doFire() { if (playing()) S.fire(state); }
+function doSwap() { if (playing()) S.swap(state); }
+function toLogical(e) {
+    const r = canvas.getBoundingClientRect();
+    P.x = (e.clientX - r.left) * W / r.width; P.y = (e.clientY - r.top) * H / r.height;
+    return P;
+}
+function aimAt(p) { if (state) S.setAim(state, Math.atan2(p.y - state.cy, p.x - state.cx)); }
+const onCannon = p => state && Math.hypot(p.x - state.cx, p.y - state.cy) < 34;
+let drag = null;
+canvas.addEventListener('pointerdown', e => {
+    if (!playing()) return;
+    e.preventDefault();
+    const p = toLogical(e);
+    if (onCannon(p)) { doSwap(); return; }
+    if (e.pointerType === 'mouse') {
+        if (e.button === 2) doSwap();
+        else if (e.button === 0) { aimAt(p); doFire(); }
+        return;
+    }
+    drag = e.pointerId;
+    try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* fine without */ }
+    aimAt(p);
+});
+canvas.addEventListener('pointermove', e => {
+    if (!playing() || (e.pointerType !== 'mouse' && drag !== e.pointerId)) return;
+    aimAt(toLogical(e));
+});
+canvas.addEventListener('pointerup', e => {
+    if (drag !== e.pointerId) return;
+    drag = null;
+    if (playing()) { aimAt(toLogical(e)); doFire(); }
+});
+canvas.addEventListener('pointercancel', () => { drag = null; });
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => {
+    const k = e.key;
+    if (playing()) {
+        if (k === 'ArrowLeft' || k === 'a' || k === 'A') { held.left = true; e.preventDefault(); return; }
+        if (k === 'ArrowRight' || k === 'd' || k === 'D') { held.right = true; e.preventDefault(); return; }
+        if (k === ' ' || k === 'ArrowUp' || k === 'w' || k === 'W') { if (!e.repeat) doFire(); e.preventDefault(); return; }
+        if (k === 'Tab' || k === 'ArrowDown' || k === 's' || k === 'S' || k === 'x' || k === 'X') { if (!e.repeat) doSwap(); e.preventDefault(); return; }
+        if (k === 'g' || k === 'G') { prefs.guide = !prefs.guide; saveJSON('prefs', prefs); setStatus('aim guide ' + (prefs.guide ? 'on' : 'off')); return; }
+        if (k === 'p' || k === 'P' || k === 'Escape') { pause(); e.preventDefault(); return; }
+        return;
+    }
+    if (paused && (k === 'p' || k === 'P' || k === 'Escape')) { resume(); e.preventDefault(); return; }
+    if ((k === 'Enter' || k === ' ') && !overlay.hidden) {
+        const focused = document.activeElement;
+        if (focused && (focused.tagName === 'BUTTON' || focused.tagName === 'INPUT') && overlay.contains(focused)) return; // it handles itself
+        overlay.querySelector('.primary')?.click(); e.preventDefault();
+    }
+});
+addEventListener('keyup', e => {
+    const k = e.key;
+    if (k === 'ArrowLeft' || k === 'a' || k === 'A') held.left = false;
+    if (k === 'ArrowRight' || k === 'd' || k === 'D') held.right = false;
+});
+addEventListener('blur', () => { held.left = held.right = false; });
+function holdButton(id, side) {
+    const b = $(id);
+    const on = e => { e.preventDefault(); held[side] = true; };
+    const off = () => { held[side] = false; };
+    b.addEventListener('pointerdown', on);
+    for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) b.addEventListener(ev, off);
+    b.addEventListener('click', () => { if (playing() && !held[side]) S.setAim(state, state.aim + (side === 'left' ? -0.06 : 0.06)); });
+}
+holdButton('btn-left', 'left'); holdButton('btn-right', 'right');
+$('btn-fire').addEventListener('click', doFire);
+$('btn-swap').addEventListener('click', doSwap);
+$('btn-pause').addEventListener('click', () => (paused ? resume() : pause()));
+// the desktop minimises the window: hold still
+addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'game-pause') pause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
+
+// ---------- events from the rules ----------
+const LIGHT = GLASS.map(g => g[1]);
+const POWER_NAME = { rewind: 'rewind', brake: 'brake', sight: 'sharp sight', spark: 'spark!' };
+let status = '';
+function setStatus(t) { if (t !== status) { status = t; $('status').textContent = t; } }
+function drain() {
+    const ev = state.events;
+    for (let i = 0; i < ev.length; i++) {
+        const e = ev[i];
+        if (e.k === 'fire') beep(170, 0.05, 'square', 0.03, 90, 'fire');
+        else if (e.k === 'swap') beep(900, 0.03, 'square', 0.025, 0, 'swap');
+        else if (e.k === 'hit') beep(1250, 0.04, 'triangle', 0.035, 0, 'hit');
+        else if (e.k === 'pop') {
+            const n = e.xy.length / 2;
+            for (let k = 0; k < n; k++) burst(e.xy[2 * k], e.xy[2 * k + 1], 6, e.c);
+            if (!e.spark) {
+                const mx = e.xy[2 * (n >> 1)], my = e.xy[2 * (n >> 1) + 1];
+                addFloat(mx, my - 14, (e.combo > 1 ? 'combo x' + e.combo + '  ' : '') + '+' + e.pts, LIGHT[e.c]);
+                setStatus(e.combo > 1 ? 'combo x' + e.combo + '! +' + e.pts : n + ' popped, +' + e.pts);
+            }
+            beep(660 * Math.pow(1.19, Math.min(8, e.combo + n - 3)), 0.12, 'triangle', 0.05, 0, 'pop');
+            if (e.combo > 1) setTimeout(() => beep(1320 * Math.pow(1.12, e.combo), 0.12, 'square', 0.03), 70);
+        } else if (e.k === 'streak') { if (e.n % 3 === 0) setStatus('streak ' + e.n + ': +' + (10 * e.n)); }
+        else if (e.k === 'power') {
+            addFloat(e.x, e.y - 30, POWER_NAME[e.pw], '#ffe08a');
+            setStatus(POWER_NAME[e.pw] + (e.pw === 'spark' ? ' took out the neighbours' : ' for a few seconds'));
+            if (e.pw === 'spark') { shake = 6; beep(90, 0.3, 'sawtooth', 0.06, 40); } else beep(520, 0.25, 'sine', 0.05, e.pw === 'rewind' ? 260 : 1040);
+        } else if (e.k === 'hopper') { setStatus('hopper shut. clear the table'); beep(392, 0.12, 'square', 0.04); setTimeout(() => beep(523, 0.18, 'square', 0.04), 120); }
+        else if (e.k === 'sink') { setStatus('the chain is going down the drain...'); beep(300, 0.8, 'sawtooth', 0.05, 60); }
+        else if (e.k === 'drain') beep(140, 0.05, 'square', 0.02, 0, 'drain');
+        else if (e.k === 'clear') { showCleared(e.bonus); }
+        else if (e.k === 'lost') { showLost(); }
+        else if (e.k === 'over') { showOver(); }
+    }
+    ev.length = 0;
+}
+
+// ---------- HUD (only touch the DOM when something changes) ----------
+const hudCache = {};
+function hud(id, v) { if (hudCache[id] !== v) { hudCache[id] = v; $(id).textContent = v; } }
+function updateHud() {
+    const s = state;
+    hud('score', n0(s ? s.score : 0));
+    hud('level', String(s ? s.level : 1));
+    hud('lives', String(s ? s.lives : 3));
+    const pct = s ? Math.min(100, Math.round(s.popped / s.quota * 100)) : 0;
+    if (hudCache.pct !== pct) { hudCache.pct = pct; $('bar').style.width = pct + '%'; $('meter').setAttribute('aria-valuenow', String(pct)); }
+    const shut = !!s && !s.hopper;
+    if (hudCache.shut !== shut) { hudCache.shut = shut; $('meter').classList.toggle('shut', shut); hud('hopper', shut ? 'hopper shut' : 'hopper'); }
+    const on = playing();
+    for (const id of ['btn-left', 'btn-right', 'btn-fire', 'btn-swap']) if ($(id).disabled !== !on) $(id).disabled = !on;
+    const pauseOff = mode !== 'play';
+    if ($('btn-pause').disabled !== pauseOff) $('btn-pause').disabled = pauseOff;
+    hud('best', 'best ' + n0(save.best));
+}
+
+// ---------- drawing ----------
+let scale = 1, shake = 0;
+function fit() {
+    const sw = stage.clientWidth, sh = stage.clientHeight;
+    if (!sw) return;
+    const w = Math.max(160, Math.floor(Math.min(sw, sh ? sh * W / H : sw)));
+    const h = Math.floor(w * H / W);
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const bw = Math.min(1440, Math.round(w * dpr));
+    if (canvas.width !== bw) { canvas.width = bw; canvas.height = Math.round(bw * H / W); }
+    scale = canvas.width / W;
+}
+function drawCannon(s) {
+    const x = s ? s.cx : 300, y = s ? s.cy : 250, a = s ? s.aim : -Math.PI / 2;
+    ctx.fillStyle = 'rgba(20,8,0,.35)'; ctx.beginPath(); ctx.ellipse(x + 3, y + 5, 33, 30, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6e4e16'; gear(ctx, x + 1, y + 1, 31, 26, 14, a * 0.5); ctx.fill();
+    ctx.fillStyle = '#d4ab4e'; gear(ctx, x, y, 30, 25, 14, a * 0.5); ctx.fill();
+    ctx.strokeStyle = '#5a3d0e'; ctx.lineWidth = 1; ctx.stroke();
+    const plate = ctx.createRadialGradient(x - 6, y - 6, 2, x, y, 22);
+    plate.addColorStop(0, '#8a6a2a'); plate.addColorStop(1, '#3e2a0a');
+    ctx.fillStyle = plate; ctx.beginPath(); ctx.arc(x, y, 21, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#f3d684';
+    for (let i = 0; i < 8; i++) { const b = a * 0.5 + i * Math.PI / 4; ctx.beginPath(); ctx.arc(x + Math.cos(b) * 17, y + Math.sin(b) * 17, 1.2, 0, Math.PI * 2); ctx.fill(); }
+    // the next marble waits in a cup at the back
+    const bx = x - Math.cos(a) * 15, by = y - Math.sin(a) * 15;
+    ctx.fillStyle = '#2a1a06'; ctx.beginPath(); ctx.arc(bx, by, 8, 0, Math.PI * 2); ctx.fill();
+    if (s) drawMarble(s.next, bx, by, 0, 0.6);
+    // the barrel
+    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    const barrel = ctx.createLinearGradient(0, -12, 0, 12);
+    barrel.addColorStop(0, '#6a4710'); barrel.addColorStop(0.35, '#f6d985'); barrel.addColorStop(0.6, '#c99a3a'); barrel.addColorStop(1, '#5a3c0c');
+    ctx.fillStyle = barrel; ctx.fillRect(-2, -11, 34, 22);
+    ctx.fillStyle = '#7a5514'; ctx.fillRect(8, -12, 3, 24); ctx.fillRect(19, -12, 3, 24);
+    ctx.fillStyle = barrel; ctx.fillRect(30, -13.5, 7, 27);
+    ctx.strokeStyle = '#4a3108'; ctx.lineWidth = 1; ctx.strokeRect(-2, -11, 34, 22); ctx.strokeRect(30, -13.5, 7, 27);
+    // a spring along the top, for the look of it
+    ctx.strokeStyle = 'rgba(60,40,8,.7)'; ctx.beginPath();
+    for (let i = 0; i <= 10; i++) ctx.lineTo(-1 + i * 3, (i % 2 ? -7 : -3));
+    ctx.stroke();
+    ctx.restore();
+    if (s) drawMarble(s.cur, x + Math.cos(a) * 26, y + Math.sin(a) * 26, 0, 0.92);
+    // the wind-up key on the hub
+    ctx.save(); ctx.translate(x, y); ctx.rotate(spin);
+    ctx.fillStyle = '#e9c766'; ctx.strokeStyle = '#4a3108'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.ellipse(-7, 0, 6, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(7, 0, 6, 4, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#8a6522'; ctx.beginPath(); ctx.arc(0, 0, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+}
+function drawGuide(s) {
+    const sight = s.fx.sight > 0;
+    if (!sight && !prefs.guide) return;
+    const h = S.trace(s, s.aim);
+    const ux = Math.cos(s.aim), uy = Math.sin(s.aim), x0 = s.cx + ux * 40, y0 = s.cy + uy * 40;
+    let x1 = x0 + ux * 900, y1 = y0 + uy * 900;
+    if (h) { x1 = h.x; y1 = h.y; }
+    ctx.lineWidth = sight ? 2 : 1.5;
+    ctx.strokeStyle = sight ? 'rgba(255,90,40,.85)' : 'rgba(255,240,200,.45)';
+    if (!sight) ctx.setLineDash([3, 7]);
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.setLineDash([]);
+    if (h && sight) { ctx.beginPath(); ctx.arc(h.x, h.y, R, 0, Math.PI * 2); ctx.stroke(); }
+}
+function drawChains(s) {
+    let head = 0;
+    for (const tr of s.tracks) {
+        const b = tr.balls, path = tr.path;
+        if (b.length) head = Math.max(head, b[b.length - 1].s / path.len);
+        for (let i = 0; i < b.length; i++) {
+            const ball = b[i], pos = ball.s + ball.off;
+            if (pos < -R) continue;
+            if (pos > path.len + R) continue;
+            S.posAt(path, pos, P);
+            let x = P.x, y = P.y;
+            if (ball.ht > 0) { x += (ball.hx - x) * ball.ht; y += (ball.hy - y) * ball.ht; }
+            // marbles going into the drain shrink away
+            const sc = pos > path.len - R ? Math.max(0.2, (path.len + R - pos) / (2 * R)) : 1;
+            drawMarble(ball.c, x, y, pos / R, sc);
+            if (ball.pw) drawPower(ball.pw, x, y);
+        }
+    }
+    return head;
+}
+function drawTable() {
+    ctx.drawImage(bg, 0, 0, W, H);
+    // the drain glows as a chain gets close
+    if (state && danger > 0.75) {
+        const k = Math.min(1, (danger - 0.75) / 0.2) * (0.6 + 0.4 * Math.sin(now / 120));
+        for (const tr of state.tracks) {
+            S.posAt(tr.path, tr.path.len, P);
+            const glow = ctx.createRadialGradient(P.x, P.y, 6, P.x, P.y, 46);
+            glow.addColorStop(0, 'rgba(255,60,20,' + (0.7 * k).toFixed(2) + ')'); glow.addColorStop(1, 'rgba(255,60,20,0)');
+            ctx.fillStyle = glow; ctx.fillRect(P.x - 46, P.y - 46, 92, 92);
+        }
+    }
+}
+function draw(dt) {
+    const s = state;
+    ctx.setTransform(scale, 0, 0, scale, 0, 0);
+    if (shake > 0) { ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake); shake = Math.max(0, shake - dt * 30); }
+    drawTable();
+    if (s) {
+        danger = drawChains(s);
+        if (mode === 'play' && s.phase === 'play' && !s.sinking) drawGuide(s);
+        for (const sh of s.shots) drawMarble(sh.c, sh.x, sh.y, 0, 1);
+    }
+    drawCannon(s);
+    for (const p of shards) {
+        if (p.life <= 0) continue;
+        p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 0.96; p.vy *= 0.96; p.rot += dt * 8;
+        ctx.globalAlpha = Math.min(1, p.life * 2.5);
+        ctx.fillStyle = (p.life * 10 | 0) % 2 ? LIGHT[p.c] : GLASS[p.c][0];
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.beginPath(); ctx.moveTo(-3, -2); ctx.lineTo(3, -1); ctx.lineTo(0, 3); ctx.closePath(); ctx.fill();
+        ctx.restore();
+    }
+    ctx.globalAlpha = 1;
+    ctx.font = 'bold 15px Tahoma, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (const f of floats) {
+        if (f.life <= 0) continue;
+        f.life -= dt; f.y -= 24 * dt;
+        ctx.globalAlpha = Math.min(1, f.life * 1.6);
+        const half = ctx.measureText(f.text).width / 2 + 4, x = Math.max(half, Math.min(W - half, f.x));
+        ctx.fillStyle = '#1a0d02'; ctx.fillText(f.text, x + 1, f.y + 1);
+        ctx.fillStyle = f.color; ctx.fillText(f.text, x, f.y);
+    }
+    ctx.globalAlpha = 1;
+    if (s && mode === 'play') {
+        // running power-ups, bottom left
+        let y = H - 12;
+        ctx.font = 'bold 12px Tahoma, sans-serif'; ctx.textAlign = 'left';
+        for (const k of ['rewind', 'brake', 'sight']) {
+            if (!s.fx[k]) continue;
+            const t = POWER_NAME[k] + ' ' + Math.ceil(s.fx[k] / 60) + 's';
+            ctx.fillStyle = 'rgba(20,10,0,.6)'; ctx.fillRect(6, y - 9, ctx.measureText(t).width + 10, 17);
+            ctx.fillStyle = '#ffe08a'; ctx.fillText(t, 11, y);
+            y -= 20;
+        }
+    }
+}
+
+function frame(t) {
+    requestAnimationFrame(frame);
+    now = t;
+    const dt = Math.min(0.1, Math.max(0, (t - last) / 1000)); last = t;
+    if (state && playing()) {
+        if (held.left !== held.right) S.setAim(state, state.aim + (held.left ? -2.6 : 2.6) * dt);
+        acc += dt * timeScale;
+        let guard = 0;
+        while (acc >= S.DT && guard++ < 1200) {
+            acc -= S.DT;
+            if (autoplay) S.botStep(state);
+            S.tick(state);
+            if (state.phase !== 'play') { acc = 0; break; }
+        }
+        spin += dt * (state.fx.rewind ? -3 : 1.2);
+        drain();
+    }
+    updateHud();
+    draw(dt);
+}
+
+paintTable(1);
+canvas.tabIndex = -1;
+if (typeof ResizeObserver === 'function') new ResizeObserver(fit).observe(stage); else addEventListener('resize', fit);
+fit();
+showTitle();
+requestAnimationFrame(t => { last = t; frame(t); });
+
+// ?test=1: a hook for the browser checks - a seeded game, the clock turned up,
+// the bot on the trigger, and logical-to-screen coordinates for real clicks
+if (TEST) {
+    window.CHAINZ_TEST = {
+        sim: S,
+        get state() { return state; },
+        ui: () => ({ mode, paused, overlay: !overlay.hidden, timeScale, autoplay, reached: save.reached, guide: prefs.guide }),
+        newGame(seed, level) { newGame(seed, level); },
+        go() { if (mode === 'intro') act('go'); },
+        setTimeScale(x) { timeScale = Math.max(0, Math.min(40, Number(x))); },
+        autoplay(on) { autoplay = !!on; },
+        toClient(x, y) { const r = canvas.getBoundingClientRect(); return { x: r.left + x * r.width / W, y: r.top + y * r.height / H }; }
+    };
+}
+})();
+</script>
+</body>
 </html>
