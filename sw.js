@@ -151,6 +151,7 @@ const PRECACHE_LATER = [
     '/games/chainz/?embed=1',
     '/js/arcade.js',
     '/js/toys.js',
+    '/js/programs.js',
     '/js/defrag.js',
     '/js/documents.js',
     '/js/trophies.js',

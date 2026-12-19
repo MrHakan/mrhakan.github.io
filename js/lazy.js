@@ -28,6 +28,7 @@ const LAZY = (function () {
             'openNetworkPassword', 'openSoundBoard', 'openMoon', 'openWorldClock', 'openBiorhythm',
             'openLoveCalc', 'openCowsay', 'openDice', 'surpriseMe', 'openRating',
             'toggleStatusScroller', 'toggleCursorTrail'],
+        'js/programs.js': ['openMinesweeper', 'openPaint', 'openTaskManager'],
         'js/defrag.js': ['openDefrag'],
         'js/documents.js': ['openDocuments'],
         'js/trophies.js': ['openTrophies']

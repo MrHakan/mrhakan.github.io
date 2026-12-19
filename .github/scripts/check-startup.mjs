@@ -168,6 +168,7 @@ section('startup does not build what nobody asked for');
     expect(/function createSparkle[\s\S]{0,700}?createElement\('i'\)/.test(index),
         'a sparkle is not a div, so it cannot become the last one in body');
     expect(/if \(!window\.Motion && window\.LAZY\)/.test(read('js/music-stage.js')), 'Motion waits for concert mode');
+    expect(/if \(!window\.Charts && window\.LAZY\)/.test(read('js/programs.js')), 'and the charts wait for the task manager');
 }
 
 // ===================================================================
