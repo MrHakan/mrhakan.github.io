@@ -184,6 +184,8 @@ try {
         await p.click('.dz-dungeon[data-dungeon="bin"]');
         await p.evaluate(() => startDungeonz('solo', { seed: 1000, dungeon: 'bin' }));
         await live(p);
+        // the renderer counts what it drew in its last frame: wait for the first one before reading it
+        await p.waitForFunction(() => DZ_ENGINE.state().R.stats().drawCalls > 0, null, { timeout: 10000 }).catch(() => { });
         const r = await state(p, g => ({ w: g.cv.width, h: g.cv.height, css: g.cv.getBoundingClientRect().width, ir: getComputedStyle(g.cv).imageRendering, st: g.R.stats(), seats: g.seats.map(q => q.bot), cards: !!g.cardsShown }));
         expect(r.h === 240, 'the dungeon really is 240 lines tall', r.w + 'x' + r.h);
         expect(r.css > r.w * 1.5 && r.ir === 'pixelated', 'and blown up with no smoothing', r.css + 'px, ' + r.ir);
