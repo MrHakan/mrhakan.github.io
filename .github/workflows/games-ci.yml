@@ -340,7 +340,7 @@ jobs:
             # and the RPG, which is all DOM and two canvases: roll a
             # character, sail, fight, forge and put a line in the water
             - name: Play echoes of the tide
-              if: matrix.group == 'worlds'
+              if: matrix.group == 'arena'
               run: |
                   python3 -m http.server 8098 &
                   site_pid=$!
