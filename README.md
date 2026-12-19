@@ -38,9 +38,11 @@ games and useful tools, all dressed up as a late-1990s PC.
 - **Music and nostalgia:** a Winamp-style player with audio-reactive concert
   scenes, classic arcade windows, a trophy room, game records and save export.
 - **Personal corner:** project listings, `/now`, `/uses`, a colophon,
-  links, RSS/JSON feeds, plus Guestbook and Shoutbox. Visitors post to both
+  links, RSS/JSON feeds, plus Guestbook and Shoutbox. The guestbook is signed
   directly (no account) through a small Cloudflare Worker + D1
-  ([`server/board/`](server/board/)), which also counts who is online.
+  ([`server/board/`](server/board/)), which also counts who is online, one
+  browser as one visitor. A shout is a comment on a GitHub gist, so the
+  shoutbox needs an account and cannot be spammed anonymously.
 - **Installable and offline-aware:** a web manifest, root service worker,
   lazy-loaded features and reduced-motion support.
 
@@ -56,7 +58,11 @@ others, [Euclid Duel 98](https://mrhakan.github.io/games/euclid-duel/),
 [Gear Ratio Desk 98](https://mrhakan.github.io/apps/gear-ratio-desk/).
 Every desktop picture is a hand-drawn pixel icon now, and
 [Downloads 98](https://mrhakan.github.io/?app=downloads) lists every app I've
-released.
+released. Ten more classics joined the games menu: FreeCell, Spider Solitaire,
+Hearts, Slopez 98, Splitz 98, Bombz, Lobz, Arrowz 98, Scribblez 98 and
+Chainz 98. Hearts, Bombz, Lobz and Arrowz have bots and online seats.
+Concert mode's sets are now drawn after the game, album or film each song
+comes from (see [Running it](#running-it)).
 
 For ongoing changes, see the desktop's **what's new** panel,
 [`data/news.json`](data/news.json), the [RSS feed](feed.xml) and
@@ -87,7 +93,7 @@ js/                   everything the pages load
   fx.js                 the motion layer, and the reduced-motion promise
   music-stage.js        per-track concert scenes, live audio lighting and
                         the immersive music room
-  music-scenes.js       26 original canvas sets, each with its own choreography
+  music-scenes.js       26 canvas sets, each with its own choreography
                         (some keyed to the song clock); follows the first
                         paint rather than holding it up
   vendor/motion.js      Motion 14.1.0 (MIT), locally served reveal timelines,
@@ -99,10 +105,11 @@ js/                   everything the pages load
   trophies.js           the trophy room: every achievement, each game's records
                         and time played, and a picture of it to share (on demand,
                         with css/trophies.css)
-  guestbook.js          what a board entry may be, and reading the old gist
-                        threads; shared with the board Worker
-  board.js              posting to the boards, with Turnstile (fetched the
-                        first time a form is touched)
+  guestbook.js          what a board entry may be, and reading the gist
+                        threads (the shoutbox's, and the guestbook's when the
+                        Worker is down); shared with the board Worker
+  board.js              signing the guestbook, with Turnstile (fetched the
+                        first time the form is touched)
   themes.js  theme-maker.js  theme-scan.js
   arcade.js             eight small games — tetris, breakout, 2048, simon,
                         hangman, whack, and two with an opponent that does
@@ -140,7 +147,8 @@ src/                  assets only: images, fonts, music, and icons/, the app
                       desktop's pixel icon sprite, icons.svg (drawn by hand in
                       icons/art.mjs, built by icons/build.mjs; see its README)
 server/               the optional self-hosted netplay relay
-  board/                the guestbook, shoutbox and "online" Worker (D1)
+  board/                the guestbook and "online" Worker (D1), which also
+                        keeps the shoutbox's imported history
 feed.xml              the rss, written by hand
 feed.json             the json feed, generated from feed.xml
 .github/scripts/      the test suite — no dependencies, same as the site.
@@ -176,11 +184,21 @@ Use a local HTTP server rather than opening `index.html` as a `file://` URL:
 service workers, URL routing and some browser features need an origin.
 
 Winamp's **enter concert mode** button opens the music room. Tracks
-have distinct sets and choreography: a rainy cathedral, bunny dancers,
-a robot factory, a walking line character, Persona's cut-paper poster,
-Portal's test chamber, Metin2's pagoda, a vintage television and a lane war at dusk, among others.
+have distinct sets and choreography, and many are drawn after the song's
+source: Doctor Doom on the Madvillainy cover for All Caps, Deadpool from the
+2013 game, Portal's test chamber, the Postal Dude in Paradise, Metin2's first
+village with a Metin stone under attack, Eduard Khil's 1976 studio, Age of War
+and Kiryu at Karaoke Kan. Others are originals, such as a rainy cathedral,
+bunny dancers, a robot factory, a walking line character and a vintage
+television.
+
+<img src=".github/readme/concert-sets.jpg" width="100%" alt="Eight concert mode sets: Deadpool, Portal's test chamber, the Postal Dude in Paradise, Metin2's Yongan, Eduard Khil, Age of War, Kiryu at karaoke and Doctor Doom on the Madvillainy cover">
+
+*Eight of the sets, from one frame each.*
+
 Bass drives the set's lights and props through the existing audio analyser.
 Local Motion timelines reveal the titles with staggered spring transitions.
+Song titles shrink to fit the window rather than break a word.
 Pause holds the stage, and **Esc** or **back to desktop** restores the
 desktop. The player remains available in concert mode on phones too.
 The compact player has an expandable **setlist**; choosing a song closes it
