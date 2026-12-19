@@ -1526,24 +1526,245 @@
             }
         },
         flare() {
-            gradient(0, 0, 1440, 900, '#6a3848', '#121d33');
-            ellipse(1040, 352, 92, 92, '#ffc480'); glow(1040, 352, 270, a, 0.2);
-            mountain(516, '#243240', 180, 1); mountain(615, '#182735', 130, 19);
-            path([[920, 510], [1150, 510], [1560, 980], [500, 980]], '#11191f');
-            line([[920, 510], [500, 980]], '#947a63', 3); line([[1150, 510], [1560, 980]], '#947a63', 3);
-            for (let i = 0; i < 9; i++) {
-                const p = (i / 9 + t * 0.11) % 1, y = 520 + p * p * 430, w = 4 + p * 14;
-                rect(1035 - w / 2, y, w, 5 + p * 36, '#dfcc99');
+            const van = 879, horizon = 479, sun = 961, dark = '#100f1a';
+            const wash = (x, y, w, h, color, opacity) => transformed(x, y, 0, 1, () => {
+                g.scale(1, h / w); glow(0, 0, w, color, opacity);
+            });
+            // Turbulence is stretched along the wind, with a hot underside on
+            // each bank where the low sun catches the edge of the cloud.
+            const cirrus = () => {
+                const image = g.createImageData(720, 240);
+                if (!image) return;
+                const field = Float32Array.from({ length: 16384 }, (_, i) => noise(i));
+                const value = (x, y) => {
+                    const i = Math.floor(x), j = Math.floor(y), k = i + 128 * j;
+                    const dx = x - i, dy = y - j, u = dx * dx * (3 - 2 * dx), v = dy * dy * (3 - 2 * dy);
+                    return ((1 - u) * field[k & 16383] + u * field[(k + 1) & 16383]) * (1 - v) +
+                        ((1 - u) * field[(k + 128) & 16383] + u * field[(k + 129) & 16383]) * v;
+                };
+                for (let y = 0; y < 240; y++) for (let x = 0; x < 720; x++) {
+                    let u = x / 86, v = (y - .16 * x + 20 * Math.sin(.009 * x)) / 24, n = 0, amp = .5;
+                    for (let j = 0; j < 6; j++) {
+                        n += (value(u, v) - .5) * amp;
+                        const next = u * 1.74 + v; v = v * 1.74 - u; u = next; amp *= .57;
+                    }
+                    const i = 4 * (x + y * 720), heat = Math.min(1, Math.max(0, .82 - 3.9 * n + y / 410));
+                    image.data[i] = 38 + 227 * heat; image.data[i + 1] = 26 + 113 * heat;
+                    image.data[i + 2] = 56 + 44 * heat;
+                    image.data[i + 3] = Math.max(0, Math.min(1, n * 7 + .25)) * (216 - y * .9);
+                }
+                g.putImageData(image, 0, 0);
+            };
+            const panorama = () => {
+                const sky = g.createLinearGradient(0, 0, 0, horizon);
+                ['#182641', '#744464', '#ea5942', '#ff9c43', '#fff2b5'].forEach((v, i) => sky.addColorStop(i / 4, v));
+                rect(0, 0, 1440, horizon, sky);
+                const clouds = layer('flare-clouds', 720, 240, cirrus);
+                if (clouds) g.drawImage(clouds, 0, 0, 1440, 480);
+                glow(sun, 372, 433, '#ff8e25', .81); glow(sun, 351, 239, '#fff588', .88);
+                ellipse(sun, 349, 102, 102, '#fffbd3');
+                for (let i = 0; i < 106; i++) {
+                    const x = noise(i) * 1440, y = 263 + noise(i + 85) * 175;
+                    const w = 23 + noise(i + 56) * 196;
+                    path([[x - w, y + 3], [x, y - 2], [x + w, y - 5], [x, y + 2]], i % 2 ? '#ed5d2733' : '#fff6ae46');
+                }
+                // Eroded terraces: the flanks facing the pass are backlit.
+                for (let j = 0; j < 3; j++) {
+                    const ridge = [];
+                    for (let i = 0; i <= 240; i++) {
+                        const x = i * 6, d = Math.min(1, Math.abs(x - van) / 396);
+                        const h = d * (69 + 43 * Math.sin(x / 69 + j) + 21 * Math.cos(x / 23 - j));
+                        ridge.push([x, 420 + 26 * j - h * (1 - j * .23) - noise(i + j * 82) * 12]);
+                    }
+                    path([...ridge, [1440, 489], [0, 489]], ['#d66c51', '#913e42', '#402538'][j]);
+                    for (let i = 1; i < ridge.length; i++) {
+                        const [x, y] = ridge[i];
+                        path([ridge[i - 1], [x, y], [x + Math.sign(x - van) * noise(i) * 58, y + 52]], '#4a244729');
+                    }
+                    wash(903, 466, 581, 131, '#ffc36a', .79);
+                }
+                for (const [x, y, s] of [[1159, 328, .72], [633, 304, .81], [1364, 224, 1.35], [350, 185, 1.52]]) {
+                    transformed(x, y, 0, s, () => {
+                        g.scale(Math.sign(x - van), 1);
+                        const crown = x < van ? [[-61, 29], [-53, 31], [-38, 12], [-17, 11], [-14, -27], [22, -27], [23, 14], [38, 14]] :
+                            [[-49, 29], [-41, 31], [-38, 12], [-17, 11], [-14, 0], [22, 4], [23, 14], [38, 14]];
+                        const rock = [[-219, 192], [-139, 157], [-93, 129], [-78, 125], [-66, 91], [-57, 90], ...crown,
+                            [46, 81], [68, 111], [75, 56], [94, 52], [112, 124], [181, 177], [289, 250], [-312, 250]];
+                        path(rock, s < 1 ? '#813643' : '#331e30'); g.clip();
+                        for (let i = -19; i < 25; i++) {
+                            const u = i * 8, v = 79 + noise(i) * 73;
+                            path([[u, 0], [u + 8, 0], [u - 3, v], [u - 91, v + 76], [u - 14, v]], rgba('#1a142a', noise(i + 21) * .47));
+                            rect(-165, v, 311, 3, '#ff7d401a');
+                        }
+                        line(rock.slice(0, 12), '#f98545', 7);
+                        gradient(-317, 89, 621, 154, '#3f1f3700', '#2b1b32');
+                    });
+                }
+                gradient(0, 406, 1440, 87, '#ff701e00', '#c56a42');
+                gradient(0, horizon, 1440, 421, '#914334', '#180e1a');
+                for (let i = 0; i < 2100; i++) {
+                    const x = noise(i) * 1440, dy = noise(i + 82) ** 3 * 348;
+                    rect(x, horizon + dy, 3 + noise(i + 57) * (24 + dy * .46), 1 + dy * .02, i % 3 ? '#160f2091' : '#ff914c68');
+                }
+                const asphalt = g.createLinearGradient(0, horizon, 0, 900);
+                asphalt.addColorStop(0, '#ed9a62'); asphalt.addColorStop(.26, '#754758'); asphalt.addColorStop(1, '#0c1221');
+                g.save(); path([[van, horizon], [1835, 901], [-310, 901]], asphalt); g.clip();
+                wash(923, 484, 237, 341, '#ffbf65', .74);
+                for (let i = 0; i < 3200; i++) {
+                    const x = noise(i) * 1440, y = horizon + noise(i + 72) * 423;
+                    rect(x, y, 2 + noise(i + 15) * 18, 1.6, i % 3 ? '#180e264a' : '#ffdb9b38');
+                }
+                for (const k of [-2.64, 2.09, -.52, .13, 1.42]) {
+                    const w = k === -.52 ? 16 : 47;
+                    path([[van, horizon], [van + k * 421 - w, 900], [van + k * 421 + w, 900]], '#170f2240');
+                }
+                for (const k of [-2.64, 2.09]) path([[van, horizon], [van + k * 421 - 13, 900], [van + k * 421 + 13, 900]], '#ffdda4');
+                g.restore();
+                wash(881, 476, 550, 118, '#ff8c27', .76); wash(906, 477, 302, 62, '#fff9a4', .94);
+            };
+            g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
+            const world = layer('flare-valley', 1440, 900, panorama);
+            if (world) {
+                g.drawImage(world, 0, 0);
+                for (let i = 0; i < 27; i++) {
+                    const y = 419 + i * 3, drift = Math.sin(i * .62 + t * 6) * (2 + air * 5);
+                    g.drawImage(world, 480 + drift, y + Math.sin(i + t * 5) * 1.4, 893, 3, 480, y, 893, 3);
+                }
+            } else panorama();
+            // Project equal distances down the lane, including the sag of the three wires.
+            const travel = t * 1.48, pole = '#1a1420';
+            let previous;
+            for (let i = 16; i >= -1; i--) {
+                const s = 1 / Math.max(.24, i + 1.24 - travel % 1), x = van - 576 * s, y = horizon + 163 * s;
+                if (previous) {
+                    const [px, py, ps] = previous;
+                    for (const k of [-81, 0, 81]) {
+                        g.beginPath(); g.moveTo(px + k * ps, py - 693 * ps);
+                        g.quadraticCurveTo((px + x + k * (ps + s)) / 2, (py + y) / 2 - 292 * (ps + s), x + k * s, y - 693 * s);
+                        g.lineWidth = .8 + 2.6 * ps; g.strokeStyle = pole; g.stroke();
+                    }
+                }
+                previous = [x, y, s];
+                if (x < -220) break;
+                transformed(x, y, 0, s, () => {
+                    g.globalAlpha = Math.min(1, s * 6);
+                    path([[-14, 0], [-8, -716], [9, -716], [12, 0]], pole);
+                    rect(-96, -674, 192, 14, pole); rect(-56, -618, 112, 9, pole);
+                    line([[-72, -664], [0, -596], [72, -664]], pole, 6);
+                    for (const k of [-81, 0, 81]) { rect(k - 5, -692, 10, 22, pole); rect(k - 8, -697, 16, 11, pole); }
+                    line([[11, -651], [13, -5]], a, 3);
+                    rect(14, -587, 27, 58, pole); rect(38, -580, 4, 47, '#c77652');
+                });
             }
-            for (let i = 0; i < 9; i++) {
-                const p = (i / 9 + t * 0.13) % 1, y = 525 + p * p * 370;
-                line([[1135 + p * 250, y], [1135 + p * 250, y - 18 - p * 42]], '#1d2731', 4);
-                line([[1135 + p * 250, y - 18 - p * 42], [1100 + p * 250, y - 18 - p * 42]], '#344451', 3);
-                glow(1100 + p * 250, y - 18 - p * 42, 12 + p * 10, b, 0.22);
+            for (let i = 1; i < 24; i++) {
+                const z = i + .81 - t * 4.44 % 1, d = 388 / z, end = 388 / (z - .43);
+                const marker = v => [[van - .56 * v, horizon + v], [van - .48 * v, horizon + v]];
+                path([...marker(d), ...marker(end).reverse()], '#ffc35d');
+                const x = van + 2.59 * d, y = horizon + d;
+                rect(x, y - .58 * d, .06 * d, .58 * d, pole); rect(x, y - .55 * d, .06 * d, .1 * d, c);
+                glow(x, y - d * .5, d * .22, a, .55);
             }
-            line([[760, 382], [1320, 382]], rgba(c, 0.25 + bass * 0.18), 2);
-            path([[1280, 590], [1290, 578], [1328, 578], [1340, 590], [1344, 614], [1278, 614]], '#0c171e');
-            rect(1287, 602, 15, 4, '#ff695e'); rect(1320, 602, 15, 4, '#ff695e');
+            for (let i = 0; i < 96; i++) {
+                const p = (noise(i) + t * .67) % 1, y = p ** 4 * 446, slope = noise(i + 63) * 6.3 - 3.5;
+                const end = y * (1.04 + noise(i + 2) * .21);
+                line([[van + y * slope, horizon + y], [van + end * slope, horizon + end]], i % 3 ? '#140e1e57' : '#ffe1ad38', 1 + y * .006);
+            }
+            const brush = () => {
+                for (let i = 0; i < 44; i++) {
+                    const x = noise(i) * 139 - 70, y = noise(i + 34) * Math.abs(x) * .5;
+                    const tip = y + noise(i + 7) * 42;
+                    path([[73 + x * .38, 84], [76 + x, tip], [80 + x * .34, 86]], '#251727');
+                    line([[76 + x, tip], [76 + x * .72, tip + 22]], '#b3613d', 1.6);
+                }
+                ellipse(74, 85, 71, 7, '#130f1fc9');
+            };
+            const scrub = layer('flare-brush', 150, 94, brush);
+            for (let i = 0; i < 46; i++) {
+                const side = i % 2 ? 1 : -1, d = 351 / (8.4 - (noise(i) * 8 + t * 3.9) % 8);
+                const x = van + side * d * (3.31 + noise(i + 5) * 4.6);
+                if (x < -120 || x > 1560) continue;
+                const s = d * (.0014 + .0024 * noise(i + 79));
+                transformed(x, horizon + d, 0, s, () => {
+                    g.globalAlpha = Math.min(1, d / 91);
+                    if (scrub) g.drawImage(scrub, -75, -85); else transformed(-75, -85, 0, 1, brush);
+                });
+            }
+            wash(van, horizon, 273, 94, a, .43);
+            // Catch up to the car at the first downbeat; let it go on the piano outro.
+            const arrival = Math.min(1, at / 23.76), gone = Math.max(0, Math.min(1, (at - 193.7) / 8));
+            const size = (1 - .29 * (1 - arrival) ** 2 + .047 * Math.sin(t * 1.6)) / (1 + 8 * gone * gone);
+            const carX = van + (166 + 16 * Math.sin(t * .8)) * size, carY = horizon + 211 * size;
+            transformed(carX, carY, 0, size, () => {
+                const shadow = g.createLinearGradient(0, -18, 0, 291);
+                shadow.addColorStop(0, '#0b0b18e6'); shadow.addColorStop(1, '#0b0b1800');
+                path([[-139, -18], [128, -18], [314, 291], [-200, 291]], shadow);
+                ellipse(0, -1, 179, 16, '#080912b8');
+                const coupe = () => {
+                    const steel = g.createLinearGradient(0, -171, 0, -18);
+                    ['#e69161', '#3b2232', '#181527', '#5b2831', '#130f19', '#080b15'].forEach((v, i) => steel.addColorStop(i / 5, v));
+                    path([[-154, -79], [-139, -106], [-112, -110], [-82, -159], [-63, -167], [61, -167], [81, -160], [120, -111], [145, -106], [155, -82], [149, -28], [132, -19], [-132, -19], [-149, -30]], steel, dark, 5);
+                    const glass = g.createLinearGradient(0, -160, 0, -107);
+                    glass.addColorStop(0, '#ffcb88'); glass.addColorStop(.29, '#d76b49'); glass.addColorStop(1, '#462337');
+                    path([[-100, -110], [-73, -156], [-58, -160], [66, -158], [105, -110]], glass, dark, 5);
+                    path([[-96, -112], [-61, -126], [-15, -121], [11, -130], [97, -112]], '#30182c');
+                    for (let j = 0; j < 6; j++) rect(-73 - j * 4, -149 + j * 6, 148 + j * 8, 1, '#36193983');
+                    path([[-145, -101], [-105, -109], [115, -108], [145, -101], [112, -93], [-134, -93]], '#914331');
+                    path([[-152, -95], [151, -96], [142, -49], [-143, -49]], '#0a0b14');
+                    line([[-150, -91], [-108, -95], [109, -95], [152, -90]], '#ef9359', 3);
+                    for (const side of [-1, 1]) {
+                        g.save(); g.scale(side, 1);
+                        path([[96, -24], [141, -38], [140, -4], [135, 0], [100, 0]], '#070810');
+                        path([[109, -113], [133, -129], [155, -127], [148, -116], [117, -108]], dark);
+                        line([[133, -129], [155, -127]], c, 2);
+                        line([[75, -159], [115, -110], [145, -105], [154, -86]], a, 3);
+                        rect(61, -84, 79, 25, '#672231');
+                        for (let j = 0; j < 3; j++) gradient(66 + j * 25, -81, 20, 18, '#ffdad1', '#ff1509');
+                        ellipse(108, -23, 15, 8, dark, '#8d6e67', 3);
+                        rect(85, -41, 42, 3, '#ad4e48'); g.restore();
+                    }
+                    rect(-39, -69, 78, 38, '#090911'); rect(-31, -64, 62, 25, '#d89c74');
+                    rect(-28, -60, 56, 16, '#644140'); rect(-9, -83, 18, 4, c);
+                    line([[-148, -49], [-43, -44]], '#a85b54', 3); line([[42, -44], [147, -49]], '#75454b', 3);
+                    line([[-108, -115], [-81, -160], [-63, -168], [60, -168], [78, -161]], '#ffdfa6', 5);
+                };
+                const body = layer('flare-coupe', 332, 182, () => transformed(166, 178, 0, 1, coupe));
+                g.translate(0, -2 + Math.sin(t * 26) * 1.4 - bass * 3);
+                if (body) g.drawImage(body, -166, -178); else coupe();
+                g.globalCompositeOperation = 'lighter';
+                wash(-44, -166, 175, 14, a, .72); glow(-79, -158, 38 + air * 31, '#ff9e46', .9);
+                for (const side of [-1, 1]) {
+                    const x = 102 * side;
+                    glow(x, -72, 62 + bass * 34, '#ff0d06', .58 + bass * .31);
+                    wash(x, -72, 130, 7, '#ff3410', .76); wash(x, 26, 57, 142, '#ff2012', .13 + bass * .16);
+                    for (let j = 0; j < 7; j++) {
+                        const p = (noise(j + side * 11) + t * .6) % 1;
+                        wash(x + side * p * 201, -9 + p * (70 - 118 * noise(j)), 54 + 126 * p, 19 + p * 45, a, (.12 + air * .11) * (1 - p));
+                    }
+                }
+            });
+            g.save(); g.globalCompositeOperation = 'lighter';
+            const light = .54 + bass * .43, axis = .55 + Math.sin(t * .6) * .1;
+            glow(sun, 364, 233 + bass * 102, '#ff8038', light * .59);
+            const rays = g.createLinearGradient(0, 389, 0, 605);
+            rays.addColorStop(0, rgba(c, .13 * light)); rays.addColorStop(1, rgba(a, 0));
+            for (let i = 0; i < 13; i++) {
+                const dx = (noise(i) - .5) * 164 + 6 * Math.sin(i + t * .67);
+                path([[sun + dx, 389], [sun + 7 * dx, 605], [sun + 7 * dx + noise(i + 34) * 114, 605]], rays);
+            }
+            wash(sun, 371, 657, 16, a, light * .6); wash(sun, 371, 570, 3, c, light);
+            for (const [distance, r, hue] of [[-405, 89, a], [-291, 44, c], [-248, 18, a], [186, 13, b], [254, 33, b], [380, 73, '#ff5021']]) {
+                const x = sun + distance + 38 * Math.sin(t * .71), y = 364 + distance * axis;
+                const lens = g.createRadialGradient(x, y, 0, x, y, r);
+                lens.addColorStop(0, rgba(hue, .035)); lens.addColorStop(.86, rgba(hue, .13 * light));
+                lens.addColorStop(.96, rgba(hue, .28 * light)); lens.addColorStop(1, rgba(hue, 0));
+                rect(x - r, y - r, r * 2, r * 2, lens);
+            }
+            for (let i = 0; i < 83; i++) {
+                const d = noise(i + 31), x = (noise(i) * 1560 + t * (49 + d * 118)) % 1560;
+                const y = 466 + 247 * noise(i + 109) + Math.sin(t * 1.85 + i) * 19;
+                line([[x, y], [x + 2 + d * 15, y - d * 3]], rgba(a, .21 + d * air * .61), .7 + d * 1.6);
+            }
+            g.restore();
         },
         hypercam() {
             gradient(0, 0, 1440, 900, '#1e2254', '#111325');
