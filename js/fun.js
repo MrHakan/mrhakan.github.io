@@ -501,7 +501,7 @@ function openWebRing() {
     const { body } = createAppWindow('the shithole web ring', { icon: 'public', width: 320 });
     body.innerHTML = `
         <div class="webring">
-            <img src="https://cyber.dabamos.de/88x31/geocities.gif" alt="" class="webring-badge" onerror="this.style.display='none'">
+            <img src="src/88x31/geocities.gif" alt="" class="webring-badge" onerror="this.style.display='none'">
             <p>you are visitor of the <b>retro web ring</b> — a chain of sites that refuse to look modern.</p>
             <div class="webring-nav">
                 <a href="https://neocities.org/browse?sort_by=random" target="_blank" rel="noopener" class="bevel-out">&laquo; prev</a>

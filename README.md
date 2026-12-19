@@ -43,17 +43,19 @@ games and useful tools, all dressed up as a late-1990s PC.
 - **Installable and offline-aware:** a web manifest, root service worker,
   lazy-loaded features and reduced-motion support.
 
-### Recent additions (November 2026)
+### Recent additions (December 2026)
 
-The playground now includes, among others,
-[Mancala Pocket 98](https://mrhakan.github.io/games/mancala-pocket/),
-[Connect Four 98](https://mrhakan.github.io/games/connect-four/),
-[Slide Fifteen 98](https://mrhakan.github.io/games/slide-fifteen/),
-[Filter Desk 98](https://mrhakan.github.io/apps/filter-desk/),
-[Unit Price Desk 98](https://mrhakan.github.io/apps/unit-price-desk/)
-and the maritime-focused
-[Voyage ETA 98](https://mrhakan.github.io/apps/voyage-eta/) and
-[GM Explorer 98](https://mrhakan.github.io/apps/gm-explorer/).
+[bridge3d](https://mrhakan.github.io/bridge3d/), a 3D ship-bridge simulator
+for the Istanbul and Çanakkale straits, opens from the games menu, solo or
+with an instructor and up to five trainees. The playground gained, among
+others, [Euclid Duel 98](https://mrhakan.github.io/games/euclid-duel/),
+[Matchstick Squares 98](https://mrhakan.github.io/games/matchstick-squares/),
+[Hex Link 98](https://mrhakan.github.io/games/hex-link/),
+[Vector Rally 98](https://mrhakan.github.io/games/vector-rally/) and
+[Gear Ratio Desk 98](https://mrhakan.github.io/apps/gear-ratio-desk/).
+Every desktop picture is a hand-drawn pixel icon now, and
+[Downloads 98](https://mrhakan.github.io/?app=downloads) lists every app I've
+released.
 
 For ongoing changes, see the desktop's **what's new** panel,
 [`data/news.json`](data/news.json), the [RSS feed](feed.xml) and
