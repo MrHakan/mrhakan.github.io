@@ -3213,30 +3213,50 @@
                 ellipse(x, y, r, r, rgba(j < 3 ? '#ffffff' : color, .9 - j * .04));
             }
             g.restore();
-            // Bakelite portable: woven grille, brass dial, telescoping whip and a live meter.
+            // A tall teal pocket transistor: chrome whip, perforated speaker, slide-rule tuner.
             transformed(1000, 761, .013 * Math.sin(t * 6) * bass, 1, () => {
                 const body = (x, y, w, h, r, color) => {
                     g.beginPath(); g.roundRect(x, y, w, h, r); g.fillStyle = color; g.fill();
                 };
-                line([[-89,-121],[-153,-239]], ink, 6); line([[-88,-121],[-152,-239]], c, 2);
-                ellipse(-153,-239,6,6,ink);
+                ellipse(10, 2, 92, 13, '#07142399');
+                // Telescoping chrome antenna, three sections, ball tip.
+                for (const [x0, y0, x1, y1, w] of [[-34, -214, -72, -262, 7], [-72, -262, -110, -300, 5], [-110, -300, -150, -336, 3]]) {
+                    line([[x0, y0], [x1, y1]], ink, w + 3); line([[x0, y0], [x1, y1]], '#dfeef4', w);
+                    line([[x0 + 1, y0], [x1 + 1, y1]], '#7f97a6', 1);
+                }
+                ellipse(-150, -338, 6, 6, '#eef8fb', ink, 2);
                 for (let i = 0; i < 3; i++) {
                     const p = (i + t * 2) % 3 / 3;
-                    ellipse(-153, -239, 9 + p * 68, 9 + p * 68, null, rgba('#ffffff', (1 - p) * (.58 + air * .42)), 3 + bass * 3);
+                    ellipse(-150, -338, 9 + p * 68, 9 + p * 68, null, rgba('#ffffff', (1 - p) * (.58 + air * .42)), 3 + bass * 3);
                 }
-                g.beginPath(); g.roundRect(-59, -165, 118, 59, 13); g.strokeStyle = ink; g.lineWidth = 11; g.stroke();
-                rect(-43, -171, 86, 3, '#805535');
-                body(-102,-142,226,134,19,'#58281e'); body(-116,-133,227,129,17,'#291f22');
-                body(-113,-130,221,120,15,b); body(-106,-123,207,105,11,'#783527');
-                body(-99,-117,126,92,7,'#271e24');
-                for (let j = 0; j < 14; j++) rect(-95,-111 + 6*j,118,2,'#cf8953');
-                for (let j = 0; j < 23; j++) rect(-93 + j*5,-113,1.4,84,'#eab87588');
-                rect(34,-114,60,38,ink);
-                for (let j = 0; j < 10; j++) rect(39 + 5*j,-82,3,-5 - (bass * 20 + 4) * (.5 + .5 * Math.sin(t * 8 + j)), j < 7 ? b : c);
-                for (const x of [48, 80]) {
-                    ellipse(x,-48,15,16,ink); ellipse(x,-51,12,12,'#ffda98'); rect(x,-61,2,8,ink);
+                // Side face for depth, then the front shell.
+                path([[56, -206], [72, -216], [72, -12], [56, 0]], '#08514f');
+                path([[-56, -206], [-40, -216], [72, -216], [56, -206]], '#3fd9c6');
+                body(-58, -208, 116, 210, 16, ink);
+                const shell = g.createLinearGradient(-56, 0, 56, 0);
+                shell.addColorStop(0, '#0d7c76'); shell.addColorStop(.3, '#2cc7b5'); shell.addColorStop(.75, '#16a198'); shell.addColorStop(1, '#0a5f5c');
+                body(-55, -205, 110, 204, 14, shell);
+                rect(-55, -132, 110, 5, '#cfe3ea'); rect(-55, -132, 110, 1.5, '#ffffff');
+                // Slide-rule tuner window and a needle that drifts with the clock.
+                body(-44, -192, 88, 48, 6, '#0b1d2a');
+                for (let i = 0; i < 17; i++) rect(-38 + i * 4.6, -180, 1.2, i % 4 ? 6 : 11, '#9fe8de');
+                text('FM', -38, -152, 10, '#9fe8de', 'monospace');
+                const needle = -30 + 60 * (.5 + .5 * Math.sin(t * .23));
+                rect(needle, -188, 2.5, 40, b);
+                // Live level meter under the tuner.
+                for (let j = 0; j < 10; j++) rect(-40 + 8 * j, -122, 5, 7, j < 2 + (bass * 8 + 1) * (.5 + .5 * Math.sin(t * 8 + j)) ? (j < 7 ? b : c) : '#0a4b48');
+                // Perforated speaker grid.
+                body(-44, -106, 88, 92, 10, '#0a5c58');
+                for (let y = 0; y < 9; y++) for (let x = 0; x < 9; x++) {
+                    const px = -36 + x * 9 + (y % 2) * 4.5, py = -98 + y * 9.4;
+                    if (px < 38) ellipse(px, py, 2.4, 2.4, '#032b2a');
                 }
-                glow(66,-94,64,b,.23 + .58 * bass);
+                ellipse(0, -60, 44, 44, null, rgba('#d8fff8', .12 + bass * .35), 2);
+                // Knurled volume wheel on the side and a wrist strap.
+                for (let i = 0; i < 7; i++) rect(70, -170 + i * 6, 6, 3, i % 2 ? '#d4e4ea' : '#6d8590');
+                g.beginPath(); g.moveTo(52, -10); g.bezierCurveTo(98, 6, 132, -6, 118, 14);
+                g.strokeStyle = ink; g.lineWidth = 4; g.stroke();
+                glow(0, -60, 70, b, .12 + .5 * bass);
             });
             text('RADIO ACTIVE', 1000, 818, 19, c, 'monospace', 'center');
         },
