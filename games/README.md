@@ -1808,7 +1808,67 @@ plays a 390 x 844 phone with taps and a two-finger tap.
 
 ## bowman 98
 
-`/?app=bowman` and `join/bowman/` open the placeholder for a two-archer duel.
+Two stick archers on two hills of a 2400 px field, one arrow a turn. Drag back
+anywhere on the field and let go, like a slingshot: the direction is the angle
+(-30 to 90 degrees), the length the power. Or up/down for the angle, left/right
+for the power (shift for big steps), space or enter to shoot. Gravity, and a
+wind that pushes the arrow sideways all the way and shifts by at most 2 a shot.
+A head takes 60, the body 34, the legs 20, out of 100; the camera follows the
+arrow, arrows stay where they land (in the grass or in somebody), and a strip
+at the top shows the whole field. New hills every round; a round with no kill
+after 60 arrows goes on hp. One round, best of three or best of five. Solo is
+you against a bot: straw, yeoman or tell (easy, normal, hard). Online is one on
+one through the desktop lobby, or an invite link (`join/bowman/`).
+
+| file | what is in it |
+| --- | --- |
+| `bowman-sim.js` | the hills, the flight, the hit zones, the match (`newMatch`, `shoot`, `advance`, `validSnapshot`) and the bot (`solve`, `botAim`, `playBots`). No page in it, so node runs it |
+| `bowman.js` | the window, the canvas, the camera, drag and keys, the bot's turn and the wire. Its styles are inline, injected as `#bowman-css` |
+
+### the flight
+
+Everything that decides anything is whole numbers on a fixed step, so two
+browsers and node agree to the unit: positions in 1/256 px, a step is 1/60 s,
+gravity and the wind whole units per step per step. The launch uses the sim's
+own `sinDeg`/`cosDeg` (a Taylor polynomial, only `+ * /`) rather than
+`Math.sin`, which may differ in the last bit between engines; the hills are
+smooth bumps rounded to whole px from a seed. An arrow is tested every 2 px of
+its path against the other archer's head (a circle), body and legs (boxes),
+then the ground; the shooter's own body never stops it. `Flight` steps the same
+code the window draws a frame at a time and `shoot()` runs to the end.
+
+The bot finds, at a few angles, the power that puts the arrow on the body (or
+the head) by bisection on the real flight, keeps the first the hills don't
+block, then shakes its hand: about 20% of first arrows hit for straw, 40% for
+yeoman, 75% for tell, which also goes for the head more.
+
+### online
+
+Host authoritative. The host owns the match and sends all of it
+(`bowman:state`, with an `ack` and a match id); a guest sends the shot it wants
+(`bowman:shoot`, angle, power and a running number) and the host refuses it out
+of turn, out of range, or repeated, else resolves it with `shoot()`. Both sides
+then fly the one new arrow from the same numbers, so the pictures agree too.
+While somebody draws the bow the other side sees it (`bowman:aim`, a few times a
+second). `bowman:hi` repeats until the guest hears a state; unanswered shots and
+states are sent again. The lobby's seed makes the first hills and wind. A guest
+who leaves gets a yeoman bot in their place; a host who leaves hands the guest
+the match with a bot on the other hill. Only the host can start a rematch.
+
+### saves
+
+`mrhakan98-bowman-prefs` keeps the bot level and match length;
+`mrhakan98-bowman-stats` keeps matches, wins, arrows, hits, heads, `online` and
+`onlineWins`; `mrhakan98-bowman-save` keeps a match against the bot in progress
+(online matches are never saved). Achievements it calls if the desktop has
+them: `bowman_win` (win a match), `bowman_headshot` (hit a head) and
+`bowman_online` (beat a human online). `check-bowman.mjs` holds the flight to a
+pinned hash, the hit zones, the wind, the refusals, the bots' accuracy bands per
+level and 2400 bot matches that all end; `browser-bowman.mjs` shoots the bot by
+keys, mouse drags and a finger on a phone, checks chrome flies to node's hash,
+and plays two tabs through the lobby (a whole match, a rematch, a guest walking
+out). `BOWMAN_PREVIEW=1 node .github/scripts/browser-bowman.mjs` makes
+`join/bowman/preview.jpg` again.
 
 ## line sled 98
 
