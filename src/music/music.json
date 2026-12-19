@@ -151,7 +151,7 @@
             "fontStyle": "Courier New"
         },
         "effect": "matrix_digital_rain",
-        "bg": "The Matrix digital rain code, falling green japanese characters on black background, cyberpunk aesthetic, glitchy digital distortion",
+        "bg": "The Matrix rooftop in bullet time: Neo in the long black coat and small oval sunglasses bending back as Agent Smith fires, bullets dragging rings of bent air past his chest, spent brass in the air, a green-cast night city, mirrored katakana digital rain falling behind the towers and through the shot.",
         "memes": [
             "the lobby scene song, you know the one",
             "every slow-motion bullet dodge needs exactly this bpm",
@@ -182,10 +182,15 @@
             "certified 'the plot just got serious' string section"
         ],
         "stage": {
-            "label": "ROOF ACCESS / NIGHT BUILD",
+            "label": "THE MATRIX / ROOFTOP / BULLET TIME",
             "mode": "matrix",
             "speed": 0.85,
-            "description": "Falling code over a glass city. Someone on the roof is typing the streets awake."
+            "description": "Bullet time on the roof. Neo leans back, the coat takes its time, and the code keeps falling anyway.",
+            "colors": [
+                "#43ff33",
+                "#e0fcd9",
+                "#00990b"
+            ]
         }
     },
     {
@@ -723,13 +728,18 @@
             "fontStyle": "Impact, Arial Black, sans-serif"
         },
         "effect": "phantom_thief",
-        "bg": "A phantom thief concert: red and black cut-paper graphics, tilted white stars, sweeping crimson spotlights and a sharp comic-book title card.",
+        "bg": "A Persona 5 battle on the Shibuya scramble crossing at night: Joker in his black tailcoat, red gloves and white mask tugs at the mask while Arsène looms behind him in red and black, top hat, wings and chains. A calling card reads TAKE YOUR HEART, the jagged command menu waits and an ALL-OUT ATTACK cut-in lands on the big hits.",
         "stage": {
-            "label": "PHANTOM FREQUENCY / WE TOOK THE EVENING",
+            "label": "PERSONA 5 / LAST SURPRISE / TAKE YOUR TIME",
             "speed": 1.2,
             "font": "Impact, Arial Black, sans-serif",
             "mode": "phantom",
-            "description": "Cut-paper stars, a thief mask and a red takeover."
+            "colors": [
+                "#e60012",
+                "#ffffff",
+                "#120a0c"
+            ],
+            "description": "Joker on the Shibuya crossing, Arsène behind him, the command menu open. It is only a normal battle."
         },
         "memes": [
             "the playlist has stolen your heart and several hours of your evening",
