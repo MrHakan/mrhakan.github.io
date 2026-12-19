@@ -402,7 +402,7 @@ function openMyComputer() {
     ];
     body.innerHTML = `<div class="mc-list">${drives.map((d, i) => `
         <button class="mc-item" data-i="${i}">
-            <span class="material-symbols-outlined mc-icon">${d.icon}</span>
+            <span aria-hidden="true" class="material-symbols-outlined mc-icon">${d.icon}</span>
             <span class="mc-name">${escapeHtml(d.name)}</span>
             <span class="mc-info">${escapeHtml(d.info)}</span>
         </button>`).join('')}</div>
@@ -439,7 +439,7 @@ function openRecycleBin() {
     const render = () => {
         list.innerHTML = items.length ? items.map((it, i) => `
             <button class="mc-item${sel === i ? ' sel' : ''}" data-i="${i}">
-                <span class="material-symbols-outlined mc-icon">${it.icon}</span>
+                <span aria-hidden="true" class="material-symbols-outlined mc-icon">${it.icon}</span>
                 <span class="mc-name">${escapeHtml(it.name)}</span>
                 <span class="mc-info">${escapeHtml(it.note)}</span>
             </button>`).join('')

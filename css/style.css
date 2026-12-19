@@ -468,6 +468,12 @@ body {
     color: var(--stage-accent);
 }
 
+#tray-sound { position: relative; }
+#tray-sound[aria-pressed="false"]::after { content: ''; position: absolute; left: 45%; top: 8%; bottom: 8%; width: 2px; background: #000; transform: rotate(-45deg); }
+
+/* the rows are buttons so a keyboard can pick a song; they still read as a list */
+#winamp-playlist > button { display: block; width: 100%; text-align: left; }
+
 #winamp-progress {
     background: linear-gradient(90deg, var(--stage-primary), var(--stage-accent));
 }
@@ -2399,7 +2405,7 @@ body.wp-matrix {
     font-family: "Comic Sans MS", cursive;
     font-size: 10px;
     font-weight: bold;
-    color: #a06000;
+    color: #704300;
     text-transform: uppercase;
     letter-spacing: 1px;
 }
@@ -8658,7 +8664,9 @@ canvas {
 }
 
 /* the desktop had no visible focus at all, which made it unusable without
-   a mouse. :focus-visible only shows it for people actually tabbing. */
+   a mouse. :focus-visible only shows it for people actually tabbing.
+   Black and dotted, the way 98 drew it: the green it used to be all but
+   vanished on the grey (1.2:1). Where the surface is dark, the green stays. */
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
@@ -8666,8 +8674,21 @@ textarea:focus-visible,
 select:focus-visible,
 summary:focus-visible,
 [tabindex]:focus-visible {
-    outline: 2px dotted #0df259;
+    outline: 2px dotted #000;
     outline-offset: 1px;
+}
+
+#winamp-window :focus-visible,
+#marquee-rail :focus-visible,
+.skip-link:focus-visible {
+    outline-color: #0df259;
+}
+
+/* a title bar runs from navy to mid blue, and only white clears both */
+.retro-dialog-title :focus-visible,
+.app-window-header :focus-visible,
+#draggable-header :focus-visible {
+    outline-color: #fff;
 }
 
 .doc-body button:focus-visible,

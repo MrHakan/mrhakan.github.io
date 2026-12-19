@@ -220,15 +220,29 @@ function toggleStartMenu(e) {
     if (!menu) return;
     startMenuOpen = !startMenuOpen;
     menu.classList.toggle('hidden', !startMenuOpen);
-    if (startMenuOpen) playSound('click');
+    document.getElementById('start-button')?.setAttribute('aria-expanded', String(startMenuOpen));
+    if (startMenuOpen) {
+        playSound('click');
+        // pressed from the keyboard (a click with no pointer behind it): the
+        // menu comes before the taskbar in the page, so tab would never get
+        // there. Go to the first entry, as 98 did.
+        if (e && e.detail === 0) menu.querySelector('.start-item')?.focus();
+    }
 }
 
 document.addEventListener('click', (e) => {
     const menu = document.getElementById('start-menu');
-    if (menu && startMenuOpen && !menu.contains(e.target)) {
-        startMenuOpen = false;
-        menu.classList.add('hidden');
-    }
+    if (menu && startMenuOpen && !menu.contains(e.target)) closeStartMenu();
+});
+
+// escape shuts the menu and hands the keyboard back to the start button,
+// before the desktop's own escape closes a window nobody meant to close
+document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !startMenuOpen) return;
+    e.stopImmediatePropagation();
+    const inside = document.getElementById('start-menu')?.contains(document.activeElement);
+    closeStartMenu();
+    if (inside) document.getElementById('start-button')?.focus();
 });
 
 // every start-menu / run-dialog entry point lives in one map so the menu,
@@ -377,7 +391,16 @@ function appActions() {
 function closeStartMenu() {
     startMenuOpen = false;
     const menu = document.getElementById('start-menu');
-    if (menu) { menu.classList.add('hidden'); menu.querySelectorAll('.start-sub.open').forEach(s => s.classList.remove('open')); }
+    if (menu) menu.classList.add('hidden');
+    closeStartFlyouts();
+    document.getElementById('start-button')?.setAttribute('aria-expanded', 'false');
+}
+
+function closeStartFlyouts() {
+    document.querySelectorAll('.start-sub.open').forEach(s => {
+        s.classList.remove('open');
+        s.querySelector('.has-sub')?.setAttribute('aria-expanded', 'false');
+    });
 }
 
 function startMenuAction(action) {
@@ -402,12 +425,13 @@ function initStartFlyouts() {
     document.querySelectorAll('.start-sub').forEach(sub => {
         const btn = sub.querySelector('.has-sub');
         if (!btn) return;
+        btn.setAttribute('aria-expanded', 'false');
         sub.addEventListener('mouseenter', () => fitFlyoutColumns(sub));
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const wasOpen = sub.classList.contains('open');
-            document.querySelectorAll('.start-sub').forEach(s => s.classList.remove('open'));
-            if (!wasOpen) { fitFlyoutColumns(sub); sub.classList.add('open'); playSound('click'); }
+            closeStartFlyouts();
+            if (!wasOpen) { fitFlyoutColumns(sub); sub.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); playSound('click'); }
         });
     });
 }
@@ -421,10 +445,10 @@ function showRunDialog() {
     const dialog = document.createElement('div');
     dialog.className = 'retro-dialog bevel-out';
     dialog.innerHTML = `
-        <div class="retro-dialog-title">run<button class="retro-dialog-close bevel-out" onclick="this.closest('.retro-dialog-overlay').remove()">✕</button></div>
+        <div class="retro-dialog-title"><span>run</span><button class="retro-dialog-close bevel-out" aria-label="close" onclick="this.closest('.retro-dialog-overlay').remove()">✕</button></div>
         <div class="retro-dialog-body">
             <p>type the name of a program, folder, or vibe, and windows will open it for you.</p>
-            <input id="run-input" class="bevel-in run-input" placeholder="C:\\>" autocomplete="off" spellcheck="false">
+            <input id="run-input" class="bevel-in run-input" placeholder="C:\\>" aria-label="open" autocomplete="off" spellcheck="false">
             <p style="color:#666;font-size:10px;">try: troll, jokerz, sol, defrag, blog, find, mystify, pipes, snake, pong, calc, notepad, cmd, computer, 8ball, snow, disco, gravity, achievements, help</p>
         </div>
         <div class="retro-dialog-buttons">
@@ -433,6 +457,7 @@ function showRunDialog() {
         </div>`;
     overlay.appendChild(dialog);
     document.body.appendChild(overlay);
+    holdDialog(overlay, dialog, dialog.querySelector('.retro-dialog-title span'));
     playSound('notify');
     const input = document.getElementById('run-input');
     input.focus();
@@ -1161,7 +1186,7 @@ function dropHeldTrack() {
 }
 function paintRepeat(on) {
     const btn = document.getElementById('winamp-repeat');
-    if (btn) btn.classList.toggle('winamp-toggle-on', on);
+    if (btn) { btn.classList.toggle('winamp-toggle-on', on); btn.setAttribute('aria-pressed', String(on)); }
 }
 function nextTrack() {
     if (!tracks.length) return;
@@ -1184,7 +1209,7 @@ function nextTrack() {
 function toggleShuffle() {
     shuffleOn = !shuffleOn;
     const btn = document.getElementById('winamp-shuffle');
-    if (btn) btn.classList.toggle('winamp-toggle-on', shuffleOn);
+    if (btn) { btn.classList.toggle('winamp-toggle-on', shuffleOn); btn.setAttribute('aria-pressed', String(shuffleOn)); }
     showToast('winamp', shuffleOn ? 'shuffle on' : 'shuffle off');
 }
 function toggleRepeat() {
@@ -1205,12 +1230,15 @@ function initPlaylist() {
     list.innerHTML = '';
 
     tracks.forEach((track, index) => {
-        const item = document.createElement('div');
+        // a button, so a keyboard can pick a song too
+        const item = document.createElement('button');
+        item.type = 'button';
         item.className = 'cursor-pointer hover:bg-[#000080] hover:text-white px-1 whitespace-nowrap overflow-hidden text-ellipsis';
         item.textContent = `${index + 1}. ${track.artist} - ${track.title}`;
 
         if (index === currentTrackIndex) {
             item.classList.add('bg-[#000080]', 'text-white');
+            item.setAttribute('aria-current', 'true');
         }
 
         item.onclick = () => {
@@ -1255,8 +1283,10 @@ function loadTrack(index) {
     Array.from(list.children).forEach((child, i) => {
         if (i === index) {
             child.classList.add('bg-[#000080]', 'text-white');
+            child.setAttribute('aria-current', 'true');
         } else {
             child.classList.remove('bg-[#000080]', 'text-white');
+            child.removeAttribute('aria-current');
         }
     });
 
@@ -1354,7 +1384,8 @@ function updateSoundUI() {
     const btn = document.getElementById('sound-toggle');
     if (btn) btn.textContent = soundEnabled ? '[sound: on]' : '[sound: off]';
     const tray = document.getElementById('tray-sound');
-    if (tray) tray.textContent = soundEnabled ? 'volume_up' : 'volume_off';
+    // the icon font has no muted speaker, so muted is the same speaker struck through (style.css)
+    if (tray) tray.setAttribute('aria-pressed', String(!!soundEnabled));
 }
 // Sections that start hidden fetch their data and build their grids the first
 // time they open. The repo cards and the playground catalog were most of the
@@ -1524,7 +1555,7 @@ function renderRepos() {
                     <span>★ ${repo.stargazers_count}</span>
                     <span>⑂ ${repo.forks_count}</span>
                     <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full" style="background:${langColor}"></span>${escapeHtml(repo.language || 'txt')}</span>
-                    <span class="ml-auto text-gray-400">${relativeTime(repo.pushed_at || repo.updated_at)}</span>
+                    <span class="ml-auto text-gray-600">${relativeTime(repo.pushed_at || repo.updated_at)}</span>
                 </div>
                 ${live ? `
                 <div class="flex gap-2 mt-2 pt-2 border-t border-dashed border-gray-300">
@@ -2079,6 +2110,40 @@ function topWindowZ() {
     return top;
 }
 
+// A message box keeps the keyboard until it is answered, the way 98's did:
+// tab goes round its buttons, escape closes it (and not the window behind
+// it, which is what escape does everywhere else), and focus goes back to
+// whatever had it. It is also announced as a dialog, by its title.
+let retroDialogs = 0;
+function holdDialog(overlay, dialog, label) {
+    const before = document.activeElement;
+    label.id = 'retro-dialog-' + (++retroDialogs);
+    dialog.setAttribute('role', 'dialog');
+    dialog.setAttribute('aria-modal', 'true');
+    dialog.setAttribute('aria-labelledby', label.id);
+    const onKey = (e) => {
+        if (!overlay.isConnected) return;
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); overlay.remove(); return; }
+        if (e.key !== 'Tab') return;
+        const stops = [...dialog.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+            .filter(el => !el.disabled && el.getClientRects().length);
+        if (!stops.length) return;
+        const first = stops[0], last = stops[stops.length - 1], at = document.activeElement;
+        if (!dialog.contains(at)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
+    };
+    document.addEventListener('keydown', onKey, true);
+    new MutationObserver((_, mo) => {
+        if (overlay.isConnected) return;
+        mo.disconnect();
+        document.removeEventListener('keydown', onKey, true);
+        // another box may have taken its place; that one keeps the focus
+        if (document.querySelector('.retro-dialog-overlay')) return;
+        if (before && before !== document.body && before.isConnected && before.getClientRects().length) before.focus();
+    }).observe(document.body, { childList: true });
+}
+
 function showRetroDialog({ title, lines, preview, content, okLabel, cancelLabel, onOk, secondaryLabel, onSecondary, icon: pic }) {
     document.querySelectorAll('.retro-dialog-overlay').forEach(d => d.remove());
     const overlay = document.createElement('div');
@@ -2093,10 +2158,13 @@ function showRetroDialog({ title, lines, preview, content, okLabel, cancelLabel,
     if (content) dialog.style.maxWidth = 'min(640px, calc(100vw / var(--z, 1) - 32px))';
     const titleBar = document.createElement('div');
     titleBar.className = 'retro-dialog-title';
-    titleBar.textContent = title;
+    const label = document.createElement('span');
+    label.textContent = title;
+    titleBar.appendChild(label);
     const closeBtn = document.createElement('button');
     closeBtn.className = 'retro-dialog-close bevel-out';
     closeBtn.textContent = '\u2715';
+    closeBtn.setAttribute('aria-label', 'close');
     closeBtn.onclick = () => overlay.remove();
     titleBar.appendChild(closeBtn);
     const body = document.createElement('div');
@@ -2144,6 +2212,7 @@ function showRetroDialog({ title, lines, preview, content, okLabel, cancelLabel,
     dialog.appendChild(buttons);
     overlay.appendChild(dialog);
     document.body.appendChild(overlay);
+    holdDialog(overlay, dialog, label);
     playSound('notify');
     ok.focus();
 }
@@ -2164,7 +2233,7 @@ async function fetchShoutbox() {
                 <img src="${escapeHtml(avatarFor(msg))}" alt="" class="w-6 h-6 rounded-full bg-black flex-shrink-0">
                 <div>
                     <p class="font-bold text-blue-600">${escapeHtml(msg.name)}${byBadge(msg)} <span
-                            class="text-gray-400 font-normal text-[10px]">${formatEntryTime(msg)}</span></p>
+                            class="text-gray-600 font-normal text-[10px]">${formatEntryTime(msg)}</span></p>
                     <p class="text-black">${escapeHtml(msg.message)}</p>
                 </div>
             </div>
@@ -2185,8 +2254,8 @@ function byBadge(entry) {
     const at = '@' + escapeHtml(entry.by);
     const link = safeUrl(entry.url || '');
     return link
-        ? ` <a href="${escapeHtml(link)}" target="_blank" rel="noopener nofollow" class="text-gray-500 font-normal text-[10px] underline">${at}</a>`
-        : ` <span class="text-gray-500 font-normal text-[10px]">${at}</span>`;
+        ? ` <a href="${escapeHtml(link)}" target="_blank" rel="noopener nofollow" class="text-gray-600 font-normal text-[10px] underline">${at}</a>`
+        : ` <span class="text-gray-600 font-normal text-[10px]">${at}</span>`;
 }
 // A shout needs a GitHub account (see signViaGist), so nothing to spam.
 function postShout() {
@@ -2257,7 +2326,7 @@ async function loadGuestbook() {
             <div class="p-3 bg-[#f0f0f0] border border-gray-400">
                 <div class="flex justify-between items-start mb-1">
                     <span class="font-bold text-blue-600 font-header">${escapeHtml(entry.name)}${byBadge(entry)}</span>
-                    <span class="text-[10px] text-gray-500">${formatEntryTime(entry)}</span>
+                    <span class="text-[10px] text-gray-600">${formatEntryTime(entry)}</span>
                 </div>
                 ${website ? `<a href="${escapeHtml(website)}" target="_blank" rel="noopener nofollow" class="text-xs text-purple-600 underline">${escapeHtml(website)}</a>` : ''}
                 <p class="text-black font-pixel text-sm mt-1">${escapeHtml(entry.message)}</p>
@@ -2304,7 +2373,7 @@ function createAppWindow(title, opts = {}) {
 
     const header = document.createElement('div');
     header.className = 'app-window-header';
-    header.innerHTML = `<span class="material-symbols-outlined text-white text-sm">${opts.icon || 'terminal'}</span>
+    header.innerHTML = `<span aria-hidden="true" class="material-symbols-outlined text-white text-sm">${opts.icon || 'terminal'}</span>
         <span class="app-window-title">${escapeHtml(title)}</span>`;
     const btns = document.createElement('div');
     btns.className = 'flex gap-[2px] ml-auto flex-shrink-0';
@@ -2313,6 +2382,7 @@ function createAppWindow(title, opts = {}) {
     minBtn.className = 'ie-titlebar-btn bevel-out';
     minBtn.textContent = '_';
     minBtn.title = 'minimize';
+    minBtn.setAttribute('aria-label', 'minimize');
     minBtn.onclick = () => {
         playSound('click');
         if (!FX.on()) { win.style.display = 'none'; return; }
@@ -2329,6 +2399,7 @@ function createAppWindow(title, opts = {}) {
     maxBtn.className = 'ie-titlebar-btn bevel-out';
     maxBtn.textContent = '□';
     maxBtn.title = 'maximize';
+    maxBtn.setAttribute('aria-label', 'maximize');
     maxBtn.onclick = () => {
         if (win.classList.toggle('maximized')) {
             win._restore = { left: win.style.left, top: win.style.top, width: win.style.width };
@@ -2344,11 +2415,13 @@ function createAppWindow(title, opts = {}) {
     fsBtn.className = 'ie-titlebar-btn bevel-out fs-btn';
     paintFsButton(fsBtn, false);
     fsBtn.title = 'full screen';
+    fsBtn.setAttribute('aria-label', 'full screen');
     fsBtn.onclick = () => toggleWindowFullscreen(win);
     const closeBtn = document.createElement('button');
     closeBtn.className = 'ie-titlebar-btn bevel-out';
     closeBtn.textContent = '✕';
     closeBtn.title = 'close';
+    closeBtn.setAttribute('aria-label', 'close');
     closeBtn.onclick = () => closeAppWindow(id);
     btns.appendChild(minBtn);
     btns.appendChild(maxBtn);
@@ -2425,7 +2498,7 @@ function createAppWindow(title, opts = {}) {
         const b = document.createElement('button');
         b.className = 'taskbar-window-btn bevel-out';
         b.id = `${id}-tb`;
-        b.innerHTML = `<span class="material-symbols-outlined text-sm">${opts.icon || 'terminal'}</span><span class="truncate">${escapeHtml(title)}</span>`;
+        b.innerHTML = `<span aria-hidden="true" class="material-symbols-outlined text-sm">${opts.icon || 'terminal'}</span><span class="truncate">${escapeHtml(title)}</span>`;
         b.onclick = () => {
             const hidden = win.style.display === 'none';
             win.style.display = hidden ? 'flex' : 'none';
