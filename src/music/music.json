@@ -920,13 +920,13 @@
             "fontStyle": "Georgia, Times New Roman, serif"
         },
         "effect": "midnight_karaoke",
-        "bg": "A late-night karaoke bar in the made-up Moth Quay district: burgundy velvet, a lone singer in a pale suit, an amber whisky glass and a photograph on the counter. Rain streaks the cyan and rose neon outside.",
+        "bg": "Room 07 of a Kabukicho karaoke box after midnight: an office worker in rolled shirtsleeves belts a ballad under a mirror ball, the song title on a big screen with a colour-fill lyric bar and beat prompts, two beers and a tambourine on the table, and the red Ichibangai gate glowing through the rain outside.",
         "stage": {
-            "label": "MOTH QUAY / LAST CALL KARAOKE",
+            "label": "KABUKICHO / KARAOKE BOX 07",
             "mode": "karaoke",
             "speed": 0.45,
             "font": "Georgia, Times New Roman, serif",
-            "description": "One microphone. A faded photograph. The last song before closing."
+            "description": "Room 07. Two beers, one tambourine, and a man in a loosened tie who has stopped holding back."
         },
         "memes": [
             "the karaoke machine has seen things the recycle bin could never understand",
