@@ -94,10 +94,12 @@ const token = (board, host = 'mrhakan.github.io') => `pass:${host}:${board}`;
 section('cors');
 // ===================================================================
 {
-    let r = await call('OPTIONS', '/shouts');
+    let r = await call('OPTIONS', '/guestbook');
     expect(r.status === 204 && r.headers.get('Access-Control-Allow-Origin') === SITE, 'the site gets a preflight', r.status);
     expect(/POST/.test(r.headers.get('Access-Control-Allow-Methods')) && /Content-Type/.test(r.headers.get('Access-Control-Allow-Headers')),
         'allowing a json POST');
+    r = await call('OPTIONS', '/shouts');
+    expect(r.status === 204 && r.headers.get('Access-Control-Allow-Methods') === 'GET', 'the shoutbox is read only: its preflight allows GET alone', r.headers.get('Access-Control-Allow-Methods'));
     for (const o of ['http://127.0.0.1:8240', 'http://localhost:3000', 'http://localhost']) {
         r = await call('GET', '/shouts', { origin: o });
         expect(r.status === 200 && r.headers.get('Access-Control-Allow-Origin') === o, o + ' is allowed for local testing', r.status);
@@ -141,32 +143,37 @@ section('posting needs a turnstile token');
 // ===================================================================
 {
     verifyCalls.length = 0;
-    let r = await call('POST', '/shouts', { body: { name: 'bob', message: 'hi' } });
-    expect(r.status === 403 && r.json.error === 'turnstile' && verifyCalls.length === 0, 'no token, no shout (and no siteverify call)', JSON.stringify(r.json));
-    r = await call('POST', '/shouts', { body: { name: 'bob', message: 'hi', turnstile: 'fail' } });
+    let r = await call('POST', '/guestbook', { body: { name: 'bob', message: 'hi' } });
+    expect(r.status === 403 && r.json.error === 'turnstile' && verifyCalls.length === 0, 'no token, no entry (and no siteverify call)', JSON.stringify(r.json));
+    r = await call('POST', '/guestbook', { body: { name: 'bob', message: 'hi', turnstile: 'fail' } });
     expect(r.status === 403 && r.json.error === 'turnstile' && verifyCalls.length === 1, 'a token siteverify rejects is refused', JSON.stringify(r.json));
     expect(verifyCalls[0].secret === SECRET && !('remoteip' in verifyCalls[0]), 'the secret goes to siteverify, the visitor\'s ip does not');
-    r = await call('POST', '/shouts', { body: { name: 'bob', message: 'hi', turnstile: token('shouts', 'evil.example') } });
+    r = await call('POST', '/guestbook', { body: { name: 'bob', message: 'hi', turnstile: token('guestbook', 'evil.example') } });
     expect(r.status === 403, 'a token solved on another site is refused');
-    r = await call('POST', '/shouts', { body: { name: 'bob', message: 'hi', turnstile: token('guestbook') } });
+    r = await call('POST', '/guestbook', { body: { name: 'bob', message: 'hi', turnstile: token('shouts') } });
     expect(r.status === 403, 'and one solved for the other board');
-    r = await call('POST', '/shouts', { body: { name: 'bob', message: 'hi', turnstile: 'down' } });
+    r = await call('POST', '/guestbook', { body: { name: 'bob', message: 'hi', turnstile: 'down' } });
     expect(r.status === 503 && r.json.error === 'unavailable', 'siteverify being down is a 503, not a pass');
-    const count = env.DB.db.prepare("SELECT count(*) AS n FROM entries WHERE board = 'shouts'").get().n;
+    const count = env.DB.db.prepare("SELECT count(*) AS n FROM entries WHERE board = 'guestbook'").get().n;
     expect(count === 1, 'none of that wrote anything', count);
+    const asked = verifyCalls.length;
+    r = await call('POST', '/shouts', { body: { name: 'bob', message: 'hi', turnstile: token('shouts') } });
+    const shouts = env.DB.db.prepare("SELECT count(*) AS n FROM entries WHERE board = 'shouts'").get().n;
+    expect(r.status === 405 && r.headers.get('Allow') === 'GET' && shouts === 1 && verifyCalls.length === asked,
+        'a shout, even with a good token, is a 405: the shoutbox is the gist now', JSON.stringify({ status: r.status, shouts }));
 
     // the documented test secrets answer for example.com without an action
     const real = env.TURNSTILE_SECRET;
     env.TURNSTILE_SECRET = '1x0000000000000000000000000000000AA';
-    r = await call('POST', '/shouts', { body: { name: 'tester', message: 'test keys pass', turnstile: 'pass:example.com:' }, origin: 'http://127.0.0.1:8240', ip: '198.51.100.1' });
+    r = await call('POST', '/guestbook', { body: { name: 'tester', message: 'test keys pass', turnstile: 'pass:example.com:' }, origin: 'http://127.0.0.1:8240', ip: '198.51.100.1' });
     expect(r.status === 201, 'cloudflare\'s always-pass test secret works for wrangler dev', JSON.stringify(r.json));
     env.TURNSTILE_SECRET = '2x0000000000000000000000000000000AA';
-    r = await call('POST', '/shouts', { body: { name: 'tester', message: 'test keys fail', turnstile: 'fail' }, origin: 'http://127.0.0.1:8240', ip: '198.51.100.2' });
+    r = await call('POST', '/guestbook', { body: { name: 'tester', message: 'test keys fail', turnstile: 'fail' }, origin: 'http://127.0.0.1:8240', ip: '198.51.100.2' });
     expect(r.status === 403, 'and its always-fail one fails', JSON.stringify(r.json));
     env.TURNSTILE_SECRET = real;
-    r = await call('POST', '/shouts', { body: { name: 'bob', message: 'hi', turnstile: token('shouts') }, ip: '198.51.100.3' });
+    r = await call('POST', '/guestbook', { body: { name: 'bob', message: 'hi', turnstile: token('guestbook') }, ip: '198.51.100.3' });
     env.TURNSTILE_SECRET = undefined;
-    const noSecret = await call('POST', '/shouts', { body: { name: 'bob', message: 'hi', turnstile: token('shouts') }, ip: '198.51.100.4' });
+    const noSecret = await call('POST', '/guestbook', { body: { name: 'bob', message: 'hi', turnstile: token('guestbook') }, ip: '198.51.100.4' });
     env.TURNSTILE_SECRET = real;
     expect(r.status === 201 && noSecret.status === 403, 'with the real secret a real token passes, with none set nothing does', noSecret.status);
 }
@@ -181,8 +188,6 @@ section('the same limits as the forms');
         const r = await post(board, fields);
         expect(r.status === 400 && r.json.error === error, msg, JSON.stringify(r.json));
     };
-    await bad('shouts', { name: 'n'.repeat(21), message: 'hi' }, 'fields', 'a 21 character shout name is refused');
-    await bad('shouts', { name: 'bob', message: 'm'.repeat(141) }, 'fields', 'a 141 character shout is refused');
     await bad('guestbook', { name: 'n'.repeat(31), message: 'hi' }, 'fields', 'a 31 character guestbook name is refused');
     await bad('guestbook', { name: 'bob', message: 'm'.repeat(501) }, 'fields', 'a 501 character entry is refused');
     await bad('guestbook', { name: 'bob', message: 'hi', website: 'https://x.example/' + 'a'.repeat(90) }, 'website', 'a website over 100 characters is refused');
@@ -192,7 +197,6 @@ section('the same limits as the forms');
     for (const w of ['javascript:alert(1)', 'data:text/html,x', 'ftp://x.example', 'example.com']) {
         await bad('guestbook', { name: 'bob', message: 'hi', website: w }, 'website', 'a website of ' + w + ' is refused on the wire');
     }
-    await bad('shouts', { name: 'bob', message: 'hi', website: 'https://x.example' }, 'website', 'a shout carries no website');
     await bad('guestbook', { name: 'bob', message: 'cheap VIAGRA here' }, 'blocked', 'the blocklist catches spam');
     await bad('guestbook', { name: 'bob', message: 'hi', website: 'https://onlyfans.com/x' }, 'blocked', 'in the website too');
 
@@ -202,8 +206,8 @@ section('the same limits as the forms');
     expect(e.name === 'Ayşe' && e.message === 'line one\n\nline two <b>bold</b>' && e.website === 'https://example.com/',
         'trimmed, control characters out, markup kept as text for the client to escape', JSON.stringify(e));
     expect(Number.isSafeInteger(e.id) && Number.isFinite(Date.parse(e.timestamp)) && !('by' in e), 'with an id, a time and no github author', JSON.stringify(e));
-    r = await post('shouts', { name: 'n'.repeat(20), message: 'a\nb ' + 'm'.repeat(136) });
-    expect(r.status === 201 && r.json.entry.message === 'a b ' + 'm'.repeat(136), 'exactly at the limits is fine, and a shout is one line', JSON.stringify(r.json));
+    r = await post('guestbook', { name: 'n'.repeat(30), message: 'm'.repeat(500) });
+    expect(r.status === 201 && r.json.entry.message === 'm'.repeat(500), 'exactly at the limits is fine', JSON.stringify(r.json).slice(0, 120));
     r = await call('POST', '/guestbook', { raw: 'not json', ip: '192.0.2.200' });
     expect(r.status === 400 && r.json.error === 'json', 'a body that is not json is refused');
     r = await call('POST', '/guestbook', { raw: JSON.stringify({ name: 'x', message: 'y'.repeat(20000) }), ip: '192.0.2.201' });
@@ -217,40 +221,31 @@ section('rate limits, by a salted hash of the ip');
 // ===================================================================
 {
     const ip = '203.0.113.50';
-    const shout = (msg, at = ip) => call('POST', '/shouts', { body: { name: 'spam', message: msg, turnstile: token('shouts') }, ip: at });
-    let r = await shout('one');
-    expect(r.status === 201, 'the first shout goes up');
-    r = await shout('two');
-    expect(r.status === 429 && r.json.error === 'rate' && r.json.retryAfter === 20 && r.headers.get('Retry-After') === '20',
-        'a second within 20 s is a 429 that says when', JSON.stringify(r.json));
-    r = await shout('elsewhere', '203.0.113.51');
-    expect(r.status === 201, 'somebody else is not held up by it');
-    clock += 19000;
-    r = await shout('three');
-    expect(r.status === 429 && r.json.retryAfter === 1, 'still one second to go at 19 s', JSON.stringify(r.json));
-    clock += 1000;
-    r = await shout('four');
-    expect(r.status === 201, 'and at 20 s it goes through');
-
-    const sign = () => call('POST', '/guestbook', { body: { name: 'g', message: 'hello', turnstile: token('guestbook') }, ip });
+    const sign = (msg, at = ip) => call('POST', '/guestbook', { body: { name: 'g', message: msg, turnstile: token('guestbook') }, ip: at });
     const signed = [];
-    for (let i = 0; i < 4; i++) { signed.push((await sign()).status); clock += 60000; }
+    let r;
+    for (let i = 0; i < 4; i++) { r = await sign('hello ' + i); signed.push(r.status); clock += 60000; }
     expect(signed.join() === '201,201,201,429', 'three guestbook entries an hour, the fourth waits', signed.join());
+    expect(r.json.error === 'rate' && r.json.retryAfter === 3420 && r.headers.get('Retry-After') === '3420',
+        'with a 429 that says when', JSON.stringify(r.json));
+    expect((await sign('elsewhere', '203.0.113.51')).status === 201, 'somebody else is not held up by it');
     clock += 60 * 60000;
-    expect((await sign()).status === 201, 'an hour later there is room again');
+    expect((await sign('later')).status === 201, 'an hour later there is room again');
 
     // midnight is not a free retry: yesterday's receipts still count
     clock = Date.parse('2026-12-19T23:59:50Z');
-    expect((await shout('before midnight')).status === 201, 'a shout at 23:59:50');
+    const late = [];
+    for (let i = 0; i < 3; i++) late.push((await sign('before midnight ' + i, '203.0.113.60')).status);
     clock = Date.parse('2026-12-20T00:00:05Z');
-    expect((await shout('after midnight')).status === 429, 'and another at 00:00:05 still waits');
+    expect(late.join() === '201,201,201' && (await sign('after midnight', '203.0.113.60')).status === 429,
+        'three entries at 23:59:50 and a fourth at 00:00:05 still waits');
 
     const stored = JSON.stringify(env.DB.db.prepare('SELECT * FROM receipts').all());
     expect(!stored.includes('203.0.113') && !stored.includes('192.0.2'), 'no raw ip is stored anywhere', stored.slice(0, 120));
     const everything = JSON.stringify(env.DB.db.prepare('SELECT * FROM entries').all());
     expect(!everything.includes('203.0.113'), 'not next to the entries either');
 
-    r = await call('POST', '/shouts', { body: { name: 'x', message: 'y', turnstile: token('shouts') }, ip: null });
+    r = await call('POST', '/guestbook', { body: { name: 'x', message: 'y', turnstile: token('guestbook') }, ip: null });
     expect(r.status === 503, 'no CF-Connecting-IP (never on cloudflare) refuses rather than sharing one bucket');
 }
 
@@ -321,13 +316,13 @@ section('deleting, for me');
 section('paging');
 // ===================================================================
 {
-    const all = (await call('GET', '/shouts?limit=50')).json.entries;
+    const all = (await call('GET', '/guestbook?limit=100')).json.entries;
     const ids = all.map(e => e.id);
     expect(ids.every((id, i) => i === 0 || id < ids[i - 1]), 'newest first', ids.join());
-    const page = (await call('GET', '/shouts?limit=2&before=' + ids[1])).json.entries.map(e => e.id);
+    const page = (await call('GET', '/guestbook?limit=2&before=' + ids[1])).json.entries.map(e => e.id);
     expect(page.join() === ids.slice(2, 4).join(), 'before=<id> continues where the last page stopped', page.join());
-    const capped = (await call('GET', '/shouts?limit=999')).json.entries.length;
-    expect(capped <= 50, 'and a page is at most 50 shouts', capped);
+    const capped = (await call('GET', '/guestbook?limit=999')).json.entries.length;
+    expect(capped <= 100 && capped > 4, 'and a page is at most 100 entries', capped);
 }
 
 console.log(`\n${checks - failures}/${checks} checks passed`);

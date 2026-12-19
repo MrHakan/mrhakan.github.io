@@ -5,8 +5,10 @@
 <meta name="robots" content="noindex">
 <title>who is online</title>
 <!-- the "online" number in the taskbar, from our own Worker (server/board/).
-     A random id lives in this tab's memory only; the Worker keeps a hash of it
-     and when it was last heard from, and counts the ones from the last 90 s.
+     A random id is shared by this browser's tabs through localStorage, so a
+     reload or a second tab is not counted as somebody new. The Worker keeps a
+     hash of it and when it was last heard from, and counts the ones from the
+     last 90 s; an id not heard from for that long is replaced with a new one.
      It pings every 45 s while the tab is visible and stops when it is hidden.
      No third-party script, no cookie. The desktop shows the column once this
      says it has a number, and hides it again when the Worker stops answering. -->
@@ -21,8 +23,22 @@ body::before { content: ''; width: 8px; height: 8px; border-radius: 50%; backgro
 <script>
 (function () {
     'use strict';
-    // In memory only: two tabs, even duplicated ones, count separately.
-    const sid = crypto.randomUUID();
+    // One id per browser while it is in use. Before this every page load
+    // made a new id, and the old one stayed in the count for 90 s, so each
+    // refresh added one. Storage can be blocked (a sandboxed copy, strict
+    // privacy settings); then the id lives in memory for this page.
+    const KEY = 'online-sid', TTL = 90000;
+    const own = crypto.randomUUID();
+    function sid() {
+        try {
+            const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+            const fresh = saved && typeof saved.sid === 'string' && /^[A-Za-z0-9_-]{16,128}$/.test(saved.sid)
+                && Date.now() - saved.seen < TTL;
+            const id = fresh ? saved.sid : own;
+            localStorage.setItem(KEY, JSON.stringify({ sid: id, seen: Date.now() }));
+            return id;
+        } catch (e) { return own; }
+    }
     const output = document.querySelector('output');
     let timer, pending;
     async function ping() {
@@ -32,7 +48,7 @@ body::before { content: ''; width: 8px; height: 8px; border-radius: 50%; backgro
         try {
             const res = await fetch('https://site-board.mrhakan.workers.dev/presence', {
                 method: 'POST', credentials: 'omit', signal: controller.signal,
-                headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid })
+                headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: sid() })
             });
             const { online } = await res.json();
             if (!res.ok || !Number.isSafeInteger(online) || online < 1) throw Error();

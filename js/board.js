@@ -1,11 +1,12 @@
 // ===================================================================
-// board.js — signing the guestbook and shouting in the shoutbox
+// board.js — signing the guestbook
 //
-// index.js fetches this the first time somebody touches either form, so a
+// index.js fetches this the first time somebody touches the form, so a
 // visit that only reads never downloads it, or Turnstile. The entry goes
 // straight to the board Worker (server/board/) with a Turnstile token; the
 // Worker checks the same limits (js/guestbook.js), the token and a rate
 // limit, and the wall is read again from it once the entry is in.
+// The shoutbox does not come here: a shout is a gist comment (index.js).
 //
 // Turnstile runs in managed mode with appearance "interaction-only": most
 // people never see it, and the few it is unsure about get a box to tick
@@ -63,7 +64,7 @@ const BOARD = (function () {
                 sitekey: SITEKEY,
                 action: kind,
                 appearance: 'interaction-only',
-                size: kind === 'shouts' ? 'compact' : 'flexible',
+                size: 'flexible',
                 theme: 'light',
                 callback: token => settle(st, token),
                 'expired-callback': () => { st.token = ''; },
@@ -97,8 +98,7 @@ const BOARD = (function () {
             return;
         }
         const field = name => (form.elements[name] ? form.elements[name].value : '');
-        const fields = { name: field('name'), message: field('message') };
-        if (kind !== 'shouts') fields.website = field('website');
+        const fields = { name: field('name'), message: field('message'), website: field('website') };
         // the form takes a bare domain; the wire wants a whole link
         const { entry, error } = GUESTBOOK.validate(kind, fields, true);
         if (error) {
@@ -133,20 +133,16 @@ const BOARD = (function () {
                 try { window.turnstile.reset(st.widget); } catch (e) { }
             }
             if (res.status === 201) {
-                say(kind === 'shouts' ? 'shouted. you are on the wall now.' : 'signed. thanks for stopping by bradar.');
+                say('signed. thanks for stopping by bradar.');
                 form.elements.message.value = '';
                 if (typeof playSound === 'function') playSound('ding');
-                if (kind === 'guestbook') {
-                    try {
-                        if (typeof unlockAchievement === 'function') unlockAchievement('signer');
-                        else if (window.parent !== window && window.parent.unlockAchievement) window.parent.unlockAchievement('signer');
-                    } catch (e) { }
-                }
-                if (kind === 'shouts') fetchShoutbox();
-                else loadGuestbook();
+                try {
+                    if (typeof unlockAchievement === 'function') unlockAchievement('signer');
+                    else if (window.parent !== window && window.parent.unlockAchievement) window.parent.unlockAchievement('signer');
+                } catch (e) { }
+                loadGuestbook();
             } else if (res.status === 429) {
-                say('slow down bradar. ' + (kind === 'shouts' ? 'one shout per 20 s' : 'three signatures an hour')
-                    + ', try again in ' + wait(data.retryAfter) + '.');
+                say('slow down bradar. three signatures an hour, try again in ' + wait(data.retryAfter) + '.');
             } else if (data.error === 'blocked') {
                 say('my spam filter did not like that one. reword it?');
             } else if (data.error === 'turnstile') {

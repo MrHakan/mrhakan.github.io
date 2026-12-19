@@ -187,8 +187,8 @@ try {
     // ---------------------------------------------------------------
     section('signing the guestbook and shouting');
     //
-    // The boards live in the board Worker now (server/board/), and signing
-    // is a POST with a Turnstile token. mock-board.mjs stands in for both,
+    // The guestbook lives in the board Worker (server/board/), and signing
+    // is a POST with a Turnstile token. The shoutbox is a gist comment thread. mock-board.mjs stands in for both,
     // as a small model of the Worker: the wall is what it holds (including
     // an entry written by somebody with bad intentions), the form is filled
     // in and "sign it!" pressed, and both what the Worker received and what
@@ -271,28 +271,37 @@ try {
                 label + ', and keeps what was typed', JSON.stringify({ said, posts: board.posts.length - before }));
         }
 
-        // the shoutbox: one shout per 20 s is the Worker's rule, not the test's
+        // the shoutbox is the gist's comment thread again: it reads the gist,
+        // and "shout it!" copies the comment and opens the gist. A shout needs
+        // a GitHub account, so neither the Worker nor Turnstile is involved.
         const desk = watch(await wctx.newPage(), 'shoutbox');
+        const shoutGist = JSON.parse(fs.readFileSync('data/site.json', 'utf8')).boards.shouts;
+        await desk.route('**://api.github.com/gists/' + shoutGist + '/comments**', route => route.fulfill({ json: [{
+            id: 10, created_at: '2026-11-05T16:06:15Z', html_url: 'https://gist.github.com/MrHakan/' + shoutGist + '#gistcomment-10',
+            user: { login: 'lokumisadog', avatar_url: 'https://avatars.githubusercontent.com/u/1?v=4' },
+            body: 'name: lokumisadog\n\nAlagar is the goat'
+        }] }));
+        await desk.addInitScript(() => { window.__opened = []; window.open = u => { window.__opened.push(String(u)); return null; }; });
+        const shoutStart = { posts: board.posts.length, scripts: board.scripts.length, asked: board.requests.length };
         await desk.goto(BASE, { waitUntil: 'domcontentloaded' });
         await desk.keyboard.press('Enter');
         await desk.evaluate(() => document.getElementById('boot-screen')?.remove());
         await desk.locator('#shoutbox-messages').filter({ hasText: 'Alagar is the goat' }).waitFor({ timeout: 15000 }).catch(() => { });
         const shouts = await desk.locator('#shoutbox-messages').textContent();
-        expect(/Alagar is the goat/.test(shouts) && /@KenzoNight/.test(shouts), 'the shoutbox reads the Worker, with the github account an old shout came from', shouts.slice(0, 200));
+        expect(/Alagar is the goat/.test(shouts) && /@lokumisadog/.test(shouts), 'the shoutbox reads its gist, with the github account each shout came from', shouts.slice(0, 200));
+        expect(!board.requests.slice(shoutStart.asked).some(r => r.path.startsWith('/shouts')), 'and does not ask the Worker');
         await desk.locator('#shout-name').fill('test visitor');
         await desk.locator('#shout-message').fill('ahoy from the browser test');
-        await desk.locator('#shout-form button[type="submit"]').click();
-        expect(/^shouted/.test(await statusOf(desk, '#shout-form')), 'a shout goes up and says so', await desk.locator('#shout-form [role="status"]').textContent());
-        await desk.locator('#shoutbox-messages').filter({ hasText: 'ahoy from the browser test' }).waitFor({ timeout: 10000 }).catch(() => { });
-        expect((await desk.locator('#shoutbox-messages').textContent()).includes('ahoy from the browser test'), 'and is on the wall');
-        await desk.locator('#shout-message').fill('and again');
-        await desk.locator('#shout-form button[type="submit"]').click();
-        await desk.locator('#shout-form [role="status"]').filter({ hasText: 'slow down' }).waitFor({ timeout: 10000 }).catch(() => { });
-        const slow = await desk.locator('#shout-form [role="status"]').textContent();
-        expect(/slow down bradar\. one shout per 20 s, try again in (1\d|20) s\./.test(slow) && await desk.locator('#shout-message').inputValue() === 'and again',
-            'a second shout inside 20 s is told to wait, and keeps what was typed', slow);
-        const sts = await desk.evaluate(() => window.__turnstile && window.__turnstile.renders);
-        expect(sts && sts[0] && sts[0].action === 'shouts' && sts[0].size === 'compact', 'the shoutbox asks Turnstile for its own action, compact', JSON.stringify(sts));
+        await desk.locator('[data-board="shouts"] button').click();
+        const box = desk.locator('.retro-dialog-overlay');
+        await box.waitFor({ timeout: 10000 }).catch(() => { });
+        expect(/shout on the gist/.test(await box.textContent().catch(() => '')) && /ahoy from the browser test/.test(await box.textContent().catch(() => '')),
+            '"shout it!" shows the comment and how to post it on the gist');
+        await box.locator('.retro-dialog-buttons button').first().click();
+        const opened = await desk.evaluate(() => window.__opened);
+        expect(opened.length === 1 && opened[0] === 'https://gist.github.com/MrHakan/' + shoutGist + '#comments', 'and opens the shoutbox gist', JSON.stringify(opened));
+        expect(board.posts.length === shoutStart.posts && board.scripts.length === shoutStart.scripts && await desk.locator('#shout-form').count() === 0,
+            'a shout never reaches the Worker or loads Turnstile', JSON.stringify(shoutStart));
         await desk.close();
 
         // the Worker is down: the gist thread is read instead, and posting stops

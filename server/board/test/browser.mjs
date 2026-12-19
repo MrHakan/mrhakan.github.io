@@ -2,8 +2,8 @@
 // server/board/test/browser.mjs — the real site against the board Worker
 //
 //   --live   read only, against https://site-board.mrhakan.workers.dev:
-//            the shoutbox and the guestbook show the imported history, the
-//            "online" counter shows a number, nothing errors. Posts nothing.
+//            the guestbook shows the imported history, the shoutbox its gist,
+//            the "online" counter shows a number, nothing errors. Posts nothing.
 //   --local  posting, against `wrangler dev --local` on :8787 (secret = the
 //            always-pass test secret) and :8788 (always-fail), with the
 //            page's Worker URL and Turnstile sitekey swapped for those and
@@ -86,10 +86,10 @@ if (MODE === '--live') {
     const { ctx, page, log } = await open('index.html', { person: true });
     await page.waitForFunction(() => /lokumisadog/.test(document.getElementById('shoutbox-messages').textContent), null, { timeout: 20000 }).catch(() => { });
     const wall = await text(page, '#shoutbox-messages');
-    expect(/lokumisadog/.test(wall) && /Alagar is the goat/.test(wall), 'the shoutbox reads the imported history', wall.slice(0, 160));
-    expect(/@KenzoNight/.test(wall), 'with the github account each old shout came from', wall.slice(0, 300));
-    expect(log.requests.some(u => u.startsWith(LIVE + '/shouts')) && !log.requests.some(u => /api\.github\.com\/gists/.test(u)),
-        'from the Worker, not the gist');
+    expect(/lokumisadog/.test(wall) && /Alagar is the goat/.test(wall), 'the shoutbox reads its gist', wall.slice(0, 160));
+    expect(/@KenzoNight/.test(wall), 'with the github account each shout came from', wall.slice(0, 300));
+    expect(!log.requests.some(u => u.startsWith(LIVE + '/shouts')) && log.requests.some(u => /api\.github\.com\/gists/.test(u)),
+        'from the gist, not the Worker: a shout is a gist comment again');
     await page.waitForFunction(() => !document.getElementById('online-col').hidden, null, { timeout: 20000 }).catch(() => { });
     const frame = page.frames().find(f => /embed\/online\.html/.test(f.url()));
     const online = frame ? await frame.locator('output').textContent() : null;
@@ -131,31 +131,11 @@ if (MODE === '--live') {
     // ===============================================================
     section('posting, against wrangler dev with the always-pass test keys');
     // ===============================================================
-    const { ctx, page, log } = await open('index.html', { api: 'http://127.0.0.1:8787', sitekey: PASS_KEY, errorsOk: expected });
-    await page.waitForFunction(() => /lokumisadog/.test(document.getElementById('shoutbox-messages').textContent), null, { timeout: 20000 }).catch(() => { });
-    expect(!log.requests.some(u => /challenges\.cloudflare\.com|\/js\/board\.js/.test(u)), 'nothing for posting is loaded before a form is touched');
-    await page.locator('#shout-name').click();
-    await page.waitForFunction(() => window.turnstile && document.querySelector('#shout-form [data-challenge] iframe, #shout-form [data-challenge] input'), null, { timeout: 20000 }).catch(() => { });
-    expect(log.requests.some(u => /\/js\/board\.js/.test(u)) && log.requests.some(u => /challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/.test(u)),
-        'focusing the form fetches board.js and Turnstile');
-    const msg = 'local test shout ' + Date.now().toString(36);
-    await page.locator('#shout-name').fill('playwright');
-    await page.locator('#shout-message').fill(msg);
-    await page.locator('#shout-form button[type="submit"]').click();
-    await page.waitForFunction(() => /shouted|slow down|robot check|did not|could not/.test(document.querySelector('#shout-form [role="status"]').textContent), null, { timeout: 30000 }).catch(() => { });
-    expect(/shouted/.test(await text(page, '#shout-form [role="status"]')), 'a shout goes up and says so', await text(page, '#shout-form [role="status"]'));
-    await page.waitForFunction(m => document.getElementById('shoutbox-messages').textContent.includes(m), msg, { timeout: 10000 }).catch(() => { });
-    expect((await text(page, '#shoutbox-messages')).includes(msg), 'and is on the wall', (await text(page, '#shoutbox-messages')).slice(0, 120));
-    expect(await page.locator('#shout-message').inputValue() === '' && await page.locator('#shout-name').inputValue() === 'playwright',
-        'the message box empties, the name stays');
-
-    await page.locator('#shout-message').fill('<img src=x onerror="window.__pwned=1">second');
-    await page.locator('#shout-form button[type="submit"]').click();
-    await page.waitForFunction(() => /slow down/.test(document.querySelector('#shout-form [role="status"]').textContent), null, { timeout: 30000 }).catch(() => { });
-    expect(/slow down bradar.*try again in \d+ s/.test(await text(page, '#shout-form [role="status"]')), 'a second within 20 s is told to wait', await text(page, '#shout-form [role="status"]'));
-    expect(await page.locator('#shout-message').inputValue() !== '', 'and keeps what was typed');
-    expect(log.errors.length === 0, 'no unexpected errors on the desktop', log.errors.join('\n        '));
-    await ctx.close();
+    // the shoutbox is a gist comment thread: the Worker refuses a shout
+    {
+        const r = await fetch('http://127.0.0.1:8787/shouts', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://mrhakan.github.io' }, body: JSON.stringify({ name: 'x', message: 'y', turnstile: 'XXXX.DUMMY.TOKEN.XXXX' }) });
+        expect(r.status === 405, 'a shout posted to the Worker is a 405', r.status);
+    }
 
     // ===============================================================
     section('the guestbook page');
@@ -230,13 +210,7 @@ if (MODE === '--live') {
         const gist = [{ id: 1, body: 'name: old friend\n\nfrom the gist', created_at: '2026-08-14T10:00:00Z', user: { login: 'visitor' } }];
         const { ctx, page, log } = await open('index.html', { api: 'down', gist, errorsOk: /Failed to load resource|ERR_FAILED/ });
         await page.waitForFunction(() => /old friend/.test(document.getElementById('shoutbox-messages').textContent), null, { timeout: 20000 }).catch(() => { });
-        expect(/from the gist/.test(await text(page, '#shoutbox-messages')), 'the shoutbox falls back to reading the gist');
-        expect(/posting is down/.test(await text(page, '#shout-form [role="status"]')), 'and says posting is down', await text(page, '#shout-form [role="status"]'));
-        await page.locator('#shout-name').fill('x');
-        await page.locator('#shout-message').fill('y');
-        await page.locator('#shout-form button[type="submit"]').click();
-        await page.waitForTimeout(500);
-        expect(log.posts.length === 0 && !log.requests.some(u => /challenges\.cloudflare\.com/.test(u)), 'a submit then posts nothing and loads no Turnstile');
+        expect(/from the gist/.test(await text(page, '#shoutbox-messages')), 'the shoutbox reads the gist as always');
         expect(log.errors.length === 0, 'and nothing throws', log.errors.join('\n        '));
         await ctx.close();
     }

@@ -605,17 +605,17 @@
           style="background-image: linear-gradient(#f0f0ff 1px, transparent 1px); background-size: 100% 18px;">
           <div class="text-center text-gray-500">loading shouts...</div>
         </div>
-        <form id="shout-form" class="flex flex-col gap-1" data-board="shouts" onsubmit="event.preventDefault(); this.dataset.early = '1'">
+        <!-- a shout is a comment on the shoutbox gist, so it needs a GitHub
+             account: no anonymous posting, nothing to spam. See postShout(). -->
+        <div class="flex flex-col gap-1" data-board="shouts">
           <input id="shout-name" class="w-full text-xs font-pixel p-1 border border-gray-400 bg-white text-black"
-            placeholder="name" type="text" name="name" aria-label="your name" autocomplete="nickname" spellcheck="false" maxlength="20" required />
+            placeholder="name" type="text" name="name" aria-label="your name" autocomplete="nickname" spellcheck="false" maxlength="20" />
           <input id="shout-message" class="w-full text-xs font-pixel p-1 border border-gray-400 bg-white text-black"
-            placeholder="message" type="text" name="message" aria-label="your message" autocomplete="off" maxlength="140" required />
-          <div data-challenge></div>
-          <button type="submit"
+            placeholder="message" type="text" name="message" aria-label="your message" autocomplete="off" maxlength="140" />
+          <button type="button" onclick="postShout()"
             class="w-full bg-retro-gray bevel-out active:translate-y-[1px] py-1 text-xs font-bold text-black font-header">shout
             it!</button>
-          <div role="status" class="text-xs font-pixel text-black"></div>
-        </form>
+        </div>
       </div>
 
 

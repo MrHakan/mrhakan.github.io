@@ -1972,12 +1972,13 @@ async function fetchGistEntries(kind) {
     return comments.map(c => GUESTBOOK.entryFromComment(kind, c)).filter(Boolean);
 }
 
-// The boards live in a Worker with a D1 database (server/board/), so
-// signing no longer needs a GitHub account and a paste. When it is down the
-// gist threads and the old json files are read instead, and the form says
-// posting is down. Either way the last good wall is kept for when nothing answers.
+// The guestbook lives in a Worker with a D1 database (server/board/), so
+// signing needs no GitHub account and no paste. When it is down the gist
+// thread and the old json files are read instead, and the form says posting
+// is down. The shoutbox is always its gist (postShout). Either way the
+// last good wall is kept for when nothing answers.
 const BOARD_API = 'https://site-board.mrhakan.workers.dev';
-const BOARD_FORMS = { shouts: 'shout-form', guestbook: 'guestbook-form' };
+const BOARD_FORMS = { guestbook: 'guestbook-form' };
 async function fetchFromWorker(kind) {
     const res = await fetch(BOARD_API + '/' + kind, {
         credentials: 'omit', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined
@@ -1996,8 +1997,9 @@ function boardDown(kind, down) {
 }
 async function fetchBoard(kind) {
     const cacheKey = `board-${kind}-cache`;
-    let entries = await fetchFromWorker(kind).catch(() => null);
-    boardDown(kind, !entries);
+    const onWorker = kind in BOARD_FORMS;
+    let entries = onWorker ? await fetchFromWorker(kind).catch(() => null) : null;
+    if (onWorker) boardDown(kind, !entries);
     if (!entries) {
         const [gist, archive] = await Promise.all([
             fetchGistEntries(kind).catch(() => null),
@@ -2012,6 +2014,28 @@ async function fetchBoard(kind) {
     }
     try { localStorage.setItem(cacheKey, JSON.stringify(entries)); } catch (e) { }
     return entries;
+}
+
+// A shout is a comment on its gist: copy it, open the gist.
+async function signViaGist(kind, entry) {
+    const page = GUESTBOOK.gistPage(await boardConfig(), kind);
+    const comment = GUESTBOOK.composeSignature(kind, entry);
+    showRetroDialog({
+        title: 'shout on the gist',
+        lines: [
+            'the shoutbox is a github gist and a shout is a comment on it:',
+            '1. this gets copied to your clipboard',
+            '2. the gist opens, scroll down to the comment box',
+            '3. paste, hit "comment". it shows up here on the next load.'
+        ],
+        preview: comment,
+        okLabel: page ? 'copy + open the gist' : 'copy it',
+        cancelLabel: 'nevermind',
+        onOk: () => {
+            navigator.clipboard?.writeText(comment).catch(() => { });
+            if (page) window.open(page + '#comments', '_blank', 'noopener');
+        }
+    });
 }
 
 // Posting, and the Turnstile check that comes with it, is js/board.js. It is
@@ -2164,6 +2188,16 @@ function byBadge(entry) {
         ? ` <a href="${escapeHtml(link)}" target="_blank" rel="noopener nofollow" class="text-gray-500 font-normal text-[10px] underline">${at}</a>`
         : ` <span class="text-gray-500 font-normal text-[10px]">${at}</span>`;
 }
+// A shout needs a GitHub account (see signViaGist), so nothing to spam.
+function postShout() {
+    const name = document.getElementById('shout-name')?.value?.trim();
+    const message = document.getElementById('shout-message')?.value?.trim();
+    if (!name || !message) {
+        showToast('shoutbox.exe', 'please fill in name and message!');
+        return;
+    }
+    signViaGist('shouts', { name: name, message: message });
+}
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
@@ -2235,7 +2269,6 @@ async function loadGuestbook() {
     }
 }
 document.addEventListener('DOMContentLoaded', () => {
-    wireBoardForm('shouts');
     wireBoardForm('guestbook');
 });
 

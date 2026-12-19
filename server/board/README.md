@@ -1,7 +1,12 @@
 # site-board
 
-The guestbook, the shoutbox and the taskbar's "online" count, as one small
-Cloudflare Worker with a D1 database. Free tier only: Workers, D1, Turnstile.
+The guestbook, the shoutbox's history and the taskbar's "online" count, as
+one small Cloudflare Worker with a D1 database. Free tier only: Workers, D1,
+Turnstile.
+
+The shoutbox went back to its gist: a shout is a GitHub comment on it (see
+`postShout()` in `js/index.js`), so an anonymous form cannot be used to spam
+it. `/shouts` is read only now, and the site reads the gist instead.
 
 - Worker: https://site-board.mrhakan.workers.dev
 - D1 database: `site-board` (binding `DB`)
@@ -19,7 +24,7 @@ JSON in and out. CORS only for `https://mrhakan.github.io` and
 A request without an Origin (curl) is served, without CORS headers.
 
     GET    /shouts?limit=50[&before=<id>]       {entries: [...]}  newest first, max 50
-    POST   /shouts     {name, message, turnstile}            201 {entry}
+    POST   /shouts                                405, the shoutbox is the gist
     GET    /guestbook?limit=100[&before=<id>]    {entries: [...]}  max 100
     POST   /guestbook  {name, website, message, turnstile}   201 {entry}
     POST   /presence   {sid}                     {online}
@@ -42,14 +47,16 @@ clipped. HTML is kept as text; the client escapes it. A short word blocklist
 (`DENY` in `src/index.js`) catches the usual spam.
 
 Every POST to a board is checked with Turnstile's siteverify, including the
-hostname it was solved on and the action (`shouts` / `guestbook`). Then a
-rate limit: 1 shout per 20 s, 3 guestbook entries per hour, per
+hostname it was solved on and the action (`guestbook`). Then a
+rate limit: 3 guestbook entries per hour, per
 `SHA-256(RATE_SALT, day, ip)`. Raw IPs are never stored, and the hash changes
 every UTC day; yesterday's receipts still count, so midnight is no reset.
 
 Presence stores `SHA-256(sid)` and when it was last seen; online is the
 distinct hashes seen in the last 90 s. No IP, no cookie. The page side is
-`embed/online.html`, which pings every 45 s while the tab is visible.
+`embed/online.html`, which pings every 45 s while the tab is visible. Its sid
+lives in localStorage and is reused while it is fresh (under 90 s since the
+last ping), so a reload or a second tab in the same browser is one visitor.
 
 An hourly cron (`17 * * * *`) deletes old receipts and heartbeats.
 
@@ -102,7 +109,7 @@ Check it from anywhere:
 
     curl -s https://site-board.mrhakan.workers.dev/shouts?limit=3
     curl -s https://site-board.mrhakan.workers.dev/presence
-    curl -s -X POST https://site-board.mrhakan.workers.dev/shouts \
+    curl -s -X POST https://site-board.mrhakan.workers.dev/guestbook \
       -H 'Content-Type: application/json' -d '{"name":"x","message":"y"}'   # -> 403 turnstile
 
 ## Rotating the admin token
