@@ -3830,274 +3830,465 @@
             gradient(0,0,674,900,'#390f24d9','#46182200',true);
         },
         eastern() {
-            const ink = '#081922', slate = '#183741', gold = '#ffb664', jade = '#81ffe3';
+            // The first village of an eastern MMO, late afternoon. A rune stone fell
+            // into the field by the gate and a swordsman is working through its HP bar.
+            const ink = '#17131a', wood = '#3f2819', steel = '#56606b', skin = '#e2b48c', hair = '#141012';
+            const SX = 1110, SY = 642, total = dur || 205.6;
             const age = at - (at >= 158 ? 158 : 53);
-            const wave = age < 0 ? 0 : Math.exp(-age * .72), awake = at >= 53 && (at < 151 || at >= 158);
-            const light = .38 + .4 * bass + (awake ? .22 : 0);
-            const mist = (x, y, w, h, color, power) => transformed(x, y, 0, 1, () => {
-                g.scale(1, h / w); glow(0, 0, w, color, power);
-            });
-            g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
-            // Pale wet washes first. Break up the darker faces with dry, tapering strokes.
-            function peaks(row, color, top) {
-                const edge = [];
-                for (let i = 0; i <= 360; i++) {
-                    const x = i * 4, seed = i + row * 463;
-                    const d = Math.abs(x - 946), rim = Math.min(1, d / 470);
-                    const w = x * .0081 + row * 9 + Math.sin(x * .032) * .22;
-                    const y = top + 124 - 132*rim - (68 + 129*rim)*Math.abs(Math.sin(w))**5
-                        - 38*Math.sin(x*.036+row) - 15*Math.sin(x*.091) - noise(seed)*17;
-                    edge.push([x,y]);
+            const wave = age < 0 || age > 7 ? 0 : Math.exp(-age * .8);
+            const awake = at >= 53 && (at < 151 || at >= 158);
+            const hit = Math.min(1, Math.max(0, bass - .28) / .6);
+            const flick = i => .72 + .28 * noise(Math.floor(t * 9) + i * 13);
+            // A hip-and-gable tile roof: sagging eave, upturned corners, pale ridge.
+            function roof(x, y, w, h, lift = 14) {
+                const r = w * .6, eave = u => y + 4 - (lift + 4) * Math.abs(u) ** 2.6;
+                line(Array.from({ length: 21 }, (_, i) => [x + (i / 10 - 1) * w * .94, eave(i / 10 - 1) + 6]), '#24150e', 7);
+                g.beginPath(); g.moveTo(x - w, y - lift);
+                g.quadraticCurveTo(x - w * .55, y + 4, x, y + 4); g.quadraticCurveTo(x + w * .55, y + 4, x + w, y - lift);
+                g.quadraticCurveTo(x + w * .8, y - h * .4, x + r, y - h); g.lineTo(x - r, y - h);
+                g.quadraticCurveTo(x - w * .8, y - h * .4, x - w, y - lift); g.closePath();
+                const f = g.createLinearGradient(0, y - h, 0, y + 4);
+                f.addColorStop(0, '#68707a'); f.addColorStop(.5, '#454c55'); f.addColorStop(1, '#2a2f36');
+                g.fillStyle = f; g.fill();
+                for (let i = -12; i <= 12; i++) {
+                    const u = i / 12;
+                    line([[x + u * r, y - h + 3], [x + u * w * .97, eave(u) - 1]], 'rgba(18,20,26,.55)', 1.5);
+                    line([[x + u * r + 1.5, y - h + 3], [x + u * w * .97 + 1.5, eave(u) - 2]], 'rgba(170,180,190,.18)', 1);
                 }
-                path([...edge,[1440,582],[0,582]],color);
-                for (let i = 1; i < edge.length; i++) {
-                    const [x,y] = edge[i], len = 46 + noise(i+52)*200, dx = x < 946 ? -1 : 1;
-                    path([[x,y],edge[i-1],[x+dx*len*.36,y+len]],rgba(ink,noise(i)*.25));
-                    path([[x,y],[x+3,y+7],[x+dx*len*.2,y+len*.72]],rgba(c,.22));
-                    if (row && i % 3) {
-                        const h = 5 + noise(x)*24;
-                        path([[x-5,y+3],[x,y-h],[x+6,y+9]],color);
-                    }
+                for (let i = -16; i <= 16; i++) ellipse(x + i / 16 * w * .97, eave(i / 16) + 1, 2.6, 2.2, '#1d2127');
+                for (const s of [-1, 1]) {
+                    line([[x + s * r, y - h], [x + s * w * .99, y - lift - 1]], '#23272d', 4);
+                    line([[x + s * r, y - h + 2], [x + s * w * .97, y - lift + 1]], 'rgba(230,225,210,.5)', 1);
+                    line([[x + s * r, y - h], [x + s * (r + 9), y - h - 9]], '#23272d', 6);
                 }
-                gradient(0,top-80,1440,221,'#c2e7d600','#b4d6c9d6');
+                line([[x - r, y - h], [x + r, y - h]], '#23272d', 8);
+                line([[x - r, y - h + 3], [x + r, y - h + 3]], '#ddd8cb', 2);
+                line([[x - r, y - h - 2], [x + r, y - h - 2]], '#8c939b', 1);
             }
-            function lantern(x, y, s) {
+            function house(x, base, w, wh, rw, rh) {
+                rect(x - w / 2 - 6, base - 10, w + 12, 11, '#857e72');
+                for (let i = 0; i < w / 13; i++) rect(x - w / 2 - 4 + i * 13, base - 9, 11, 8, noise(i + x) > .5 ? '#9c958a' : '#766f64');
+                const top = base - 10 - wh;
+                rect(x - w / 2, top, w, wh, '#e0d2b2');
+                const bays = Math.max(2, Math.round(w / 44));
+                for (let i = 0; i < bays; i++) {
+                    const bx = x - w / 2 + (i + .5) * w / bays, bw = w / bays * .64, lit = noise(i + x * .1) > .45;
+                    const wy = top + wh * .2, wv = wh * .62;
+                    if (lit) glow(bx, wy + wv / 2, bw * 1.1, '#ffb45a', .35);
+                    rect(bx - bw / 2, wy, bw, wv, lit ? '#ffe0a0' : '#eee1c2');
+                    for (let k = 1; k < 4; k++) rect(bx - bw / 2 + k * bw / 4, wy, 1.2, wv, '#6b4a32');
+                    for (let k = 1; k < 4; k++) rect(bx - bw / 2, wy + k * wv / 4, bw, 1.2, '#6b4a32');
+                    g.strokeStyle = wood; g.lineWidth = 2; g.strokeRect(bx - bw / 2, wy, bw, wv);
+                }
+                for (let i = 0; i <= bays; i++) rect(x - w / 2 + i * w / bays - 3, top, 6, wh, wood);
+                gradient(x - w / 2, top, w, wh * .5, 'rgba(30,18,10,.6)', 'rgba(30,18,10,0)');
+                rect(x - w / 2 - 4, top - 5, w + 8, 7, wood);
+                roof(x, top - 4, rw, rh);
+            }
+            function stoneWall(x0, x1, y, h) {
+                rect(x0, y - h, x1 - x0, h, '#4a443d');
+                for (let r = 0; r < 3; r++) for (let k = 0; k < (x1 - x0) / 15; k++) {
+                    const n = noise(k * 3 + r * 101 + x0);
+                    ellipse(x0 + 7 + k * 15 + (r % 2) * 7, y - h + 6 + r * (h - 8) / 2, 7 + n * 2, 5, ['#8a8377', '#a39c8e', '#726b60'][Math.floor(n * 3)]);
+                }
+                path([[x0 - 5, y - h + 1], [x1 + 5, y - h + 1], [x1, y - h - 9], [x0, y - h - 9]], '#3b4048');
+                line([[x0, y - h - 9], [x1, y - h - 9]], '#cfcabd', 1.5);
+                for (let k = x0; k < x1; k += 7) ellipse(k, y - h + 1, 2, 1.8, '#1d2127');
+            }
+            function pine(x, y, s) {
                 transformed(x, y, 0, s, () => {
-                    glow(0,0,56,'#ff6529',.64);
-                    line([[0,15],[0,39]],gold,3);
-                    ellipse(0,0,14,20,'#dc4731',ink,2); ellipse(0,0,10,18,gold);
-                    ellipse(0,1,6,16,'#fff6b6');
-                    for (let j = -2; j <= 2; j++) rect(-12,j*6,24,1,'#922e26aa');
-                    for (const v of [-21,17]) rect(-9,v,18,5,ink);
-                });
-            }
-            // Roof corners curl back up past their ridges. The last lit rooms face the river.
-            function pagoda(x, y, scale, floors) {
-                transformed(x,y,0,scale,() => {
-                    const peak = -floors * 63;
-                    rect(-2,peak-69,4,61,ink);
-                    for (let i = 0; i < 5; i++) ellipse(0,peak-57+i*8,2+i*1.5,3,ink);
-                    for (let j = 0; j < floors; j++) {
-                        const w = 118 - 10*j, v = -63*(j+1);
-                        rect(-w*.56,v,w*1.12,67,slate);
-                        for (let k = -3; k <= 3; k++) {
-                            const u = k*w*.14;
-                            rect(u-5,v+23,10,25,k%2 ? gold : c); rect(u-1,v+23,2,25,ink);
-                            rect(u-7,v+34,14,3,ink); rect(u+6,v+12,4,47,ink);
-                            glow(u,v+34,19,gold,.34);
+                    g.beginPath(); g.moveTo(-9, 0); g.bezierCurveTo(-14, -60, 16, -90, -4, -150);
+                    g.bezierCurveTo(4, -186, 22, -200, 18, -224); g.lineTo(24, -222);
+                    g.bezierCurveTo(30, -196, 12, -176, 6, -150); g.bezierCurveTo(26, -96, -2, -56, 9, 0);
+                    g.closePath(); g.fillStyle = '#7a4630'; g.fill();
+                    line([[2, -10], [-2, -70], [6, -140]], '#a8664a', 2);
+                    for (const [bx, by, w, br] of [[-40, -150, 52, 1], [44, -176, 46, 1], [-24, -206, 40, 1], [36, -226, 34, 1], [6, -246, 30, 0]]) {
+                        if (br) line([[0, by + 10], [bx * .7, by + 4]], '#6a3c28', 4);
+                        for (let k = 0; k < 7; k++) {
+                            const px = bx + (noise(k + bx) - .5) * w * 1.1, py = by + (noise(k + by) - .5) * 14;
+                            ellipse(px, py + 3, w * .42, 10, '#20331f');
+                            ellipse(px, py - 1, w * .36, 7, k % 2 ? '#3b5a32' : '#466a3a');
                         }
-                        for (const s of [-1,1]) {
-                            line([[s*w*.46,v+38],[s*w*.72,v+14]],ink,6);
-                            line([[s*w*.57,v+53],[s*w*.57,v+20]],ink,6);
-                            lantern(s*w*.76,v+28,.37);
-                        }
-                        rect(-w*.68,v+49,w*1.36,8,ink); rect(-w*.65,v+44,w*1.3,2,gold);
-                        g.beginPath(); g.moveTo(-w,v-6); g.quadraticCurveTo(-w*.76,v+15,0,v-33);
-                        g.quadraticCurveTo(w*.75,v+15,w,v-6); g.lineTo(w*.82,v+14);
-                        g.quadraticCurveTo(0,v+27,-w*.82,v+14); g.closePath(); g.fillStyle = ink; g.fill();
-                        g.lineWidth = 2; g.strokeStyle = '#577d7a'; g.stroke();
-                        for (let k = -9; k <= 9; k++) {
-                            const u = k/10;
-                            line([[u*w*.87,v-25+31*Math.abs(u)],[u*w,v+16-5*u*u]],'#2c4c53',2);
-                        }
-                        line([[-w,v-10],[-w*.84,v],[0,v-29],[w*.84,v],[w,v-10]],'#86a499',2.5);
                     }
                 });
             }
-            function valley() {
-                gradient(0,0,1440,563,'#133f50','#bbdbbf');
-                glow(904,163,408,c,.78); glow(904,163,174,'#fffabe',.8);
-                ellipse(904,163,89,89,'#fff6c2');
-                for (let j = 0; j < 92; j++) {
-                    const y = noise(j)*325;
-                    mist(noise(j+7)*1440,y,99+noise(j+14)*229,8+noise(j+4)*19,c,.17);
-                }
-                peaks(0,'#739fa0',246); peaks(1,'#49797f',322); peaks(2,'#245563',413);
-                for (let j = 0; j < 14; j++) {
-                    const x = 826 + noise(j)*157, width = 6 + noise(j+35)*18;
-                    const shaft = g.createLinearGradient(0,103,0,546);
-                    shaft.addColorStop(0,'#ffffe400'); shaft.addColorStop(.34,'#ffefbb2b'); shaft.addColorStop(1,'#ffffe400');
-                    path([[x,103],[x+width,103],[x-190+width*4,548],[x-190,548]],shaft);
-                }
-                for (const [x,y,s,n] of [[458,520,.69,4],[574,533,.55,3],[865,537,.48,3],[1324,523,.73,4],[957,543,.34,2]]) pagoda(x,y,s,n);
-                mist(906,504,615,97,'#d9ebc5',.52);
-                pagoda(716,534,.92,4);
-                for (const x of [457,546,631,797,1275,1365]) pagoda(x,553,.61,1);
-                for (let i = 0; i < 240; i++) {
-                    const x = i * 6, h = 11 + noise(i)*25 + Math.max(0, Math.abs(933-x)-194)*.21;
-                    path([[x-16,570],[x,574-h],[x+17,570]],slate);
-                }
-                // A moon bridge with a clear central arch and paired lantern posts.
-                const deck = (u,h) => [886 + u*208, 476 + u*u*h];
-                const arch = (offset,h) => Array.from({length:61}, (_,j) => {
-                    const [x,y] = deck(j/30-1,h); return [x,y+offset];
+            function cherry(x, y, s) {
+                transformed(x, y, 0, s, () => {
+                    path([[-10, 0], [-6, -70], [-30, -120], [-24, -124], [0, -86], [10, -130], [18, -128], [8, -70], [12, 0]], '#3a2621');
+                    for (const [x1, y1] of [[-90, -150], [-50, -190], [10, -200], [70, -170], [100, -130]]) line([[0, -90], [x1 * .6, y1 * .75], [x1, y1]], '#3a2621', 4);
+                    for (let i = 0; i < 260; i++) {
+                        const p = noise(i) * TAU, r = noise(i + 9) ** .6;
+                        const px = Math.cos(p) * r * 120, py = -150 + Math.sin(p) * r * 62 - Math.cos(p * 2) * 10;
+                        ellipse(px, py, 4 + noise(i + 4) * 8, 3 + noise(i + 5) * 6,
+                            ['#b65a78', '#e38aa4', '#f4b6c6', '#ffd9e3', '#f4b6c6'][Math.floor(noise(i + 7) * 5)]);
+                    }
                 });
-                path([...arch(0,76),...arch(23,132).reverse()],ink);
-                line(arch(1,76),c,3); line(arch(21,132),'#436561',4);
-                for (let j = -9; j <= 9; j++) {
-                    const [x,y] = deck(j/9,76);
-                    rect(x-2,y-21,4,23,ink);
-                    if (j % 4 === 0) { rect(x-3,y-49,6,48,ink); lantern(x,y-44,.48); }
-                }
-                line(arch(-18,76),ink,4); line(arch(-9,76),ink,2);
-                mist(911,562,565,57,'#c4f5db',.59);
             }
-            const hills = layer('eastern-valley',1440,564,valley);
-            if (hills) g.drawImage(hills,0,0); else valley();
-            function river() {
-                gradient(0,0,1440,336,'#679b9b','#072334');
-                if (hills) {
-                    g.save(); g.scale(1,-1);
-                    for (let y = 0; y < 336; y += 2) {
-                        const shift = (noise(y)-.5)*(9+y*.22);
-                        g.globalAlpha = .22 + noise(y+1)*.39;
-                        g.drawImage(hills,0,560-y*1.5,1440,3,shift,-y-2,1440,2);
-                    }
-                    g.restore();
+            function ridge(base, amp, seed, color, trees) {
+                const pts = [];
+                for (let x = 0; x <= 1440; x += 8) pts.push([x, base - amp * (.55 + .45 * Math.sin(x * .0042 + seed) * .7
+                    + .3 * Math.sin(x * .011 + seed * 2) + .15 * Math.sin(x * .029 + seed * 3))]);
+                path([...pts, [1440, 900], [0, 900]], color);
+                if (trees) for (let i = 0; i < pts.length; i += 1) {
+                    if (noise(i + seed * 50) < .45) continue;
+                    const [x, y] = pts[i], h = 7 + noise(i + seed) * trees;
+                    path([[x - h * .45, y + 4], [x, y - h], [x + h * .45, y + 4]], color);
                 }
-                for (let j = 0; j < 1300; j++) {
-                    const x = noise(j)*1440, y = noise(j+16)**2*336;
-                    rect(x,y,2+noise(j+32)*51,1.6,j%4 ? '#0c455252' : '#ebffd751');
-                }
+                gradient(0, base - amp, 1440, amp * 2 + 40, 'rgba(246,216,170,0)', 'rgba(246,216,170,.38)');
             }
-            const water = layer('eastern-water',1440,336,river);
-            if (water) g.drawImage(water,0,564); else transformed(0,564,0,1,river);
-            for (let i = 0; i < 6; i++) {
-                const x = (noise(i)*2210+t*(39+i*11))%2210-378;
-                mist(x,361+noise(i+12)*239,369,59,'#d9f7dc',.24+air*.14);
+            function wolf() {
+                // Facing left, head low, hackles up.
+                g.beginPath(); g.moveTo(120, -40); g.quadraticCurveTo(150, -52, 160, -30); g.quadraticCurveTo(140, -40, 122, -30); g.fillStyle = '#4c4a48'; g.fill();
+                for (const [x, k] of [[96, 1], [34, 0], [108, 0], [44, 1]]) {
+                    line([[x, -34], [x + (k ? 6 : -4), -14], [x + (k ? -2 : 2), 0]], k ? '#3b3a39' : '#5e5c59', 9);
+                }
+                path([[20, -44], [44, -62], [86, -64], [124, -54], [128, -30], [110, -20], [60, -20], [26, -26]], '#6d6a66');
+                path([[30, -50], [50, -64], [90, -66], [120, -56], [96, -52], [56, -52]], '#46433f');
+                path([[40, -24], [70, -22], [104, -22], [96, -30], [56, -30]], '#a39e95');
+                path([[30, -50], [10, -54], [-14, -44], [-30, -36], [-30, -30], [-12, -28], [0, -22], [26, -26]], '#76726c');
+                path([[-30, -36], [-34, -31], [-30, -28]], '#1a1716');
+                path([[4, -54], [8, -70], [16, -54]], '#4a4744'); path([[16, -54], [24, -68], [28, -50]], '#4a4744');
+                line([[-28, -29], [-12, -27], [0, -23]], '#f2eee6', 1.5);
+                g.globalAlpha = .5; line([[46, -62], [88, -64], [122, -54]], '#e9c79a', 2); g.globalAlpha = 1;
             }
-            for (let i = 0; i < 85; i++) {
-                const y = noise(i)*288, x = (i%3 ? 1138 : 886) + (noise(i+13)-.5)*(88+y*.43) + 19*Math.sin(i+t*2);
-                rect(x,568+y,5+noise(i+24)*46,2+noise(i+8)*3,rgba(i%3 ? jade : c,(.35+.26*Math.sin(i+t*3))*light));
-            }
-            // A cleft standing stone. The central channel and side incisions share one light source.
-            function stone() {
-                path([[-113,213],[-88,120],[-78,-133],[-50,-179],[-36,-149],[5,-214],[59,-153],[66,-75],[88,47],[85,143],[119,221]],ink);
-                path([[-76,-130],[-50,-179],[-35,-135],[5,-214],[37,-148],[47,135],[81,206],[-74,203]],slate);
-                path([[5,-214],[59,-153],[85,67],[58,-9],[72,129],[47,97],[34,-144]],'#34545b');
-                path([[-85,151],[-76,-129],[-61,-99],[-64,23],[-35,154],[-55,113]],'#466467');
-                path([[-34,-144],[-12,-38],[-18,-128],[4,-191]],ink);
-                line([[-81,36],[-77,-130],[-50,-179]],c,3); line([[-36,-149],[5,-214],[31,-184]],jade,3);
-                for (let j = 0; j < 164; j++) {
-                    const x = noise(j)*121-65, y = noise(j+8)*295-114;
-                    path([[x,y],[x+noise(j+37)*8,y-9],[x+6,y+noise(j+18)*42]],j%3 ? '#051a2680' : '#acd7aa38');
+            // Obsidian, faceted, split. Lit warm on the sun side, rim of cold on the other.
+            function rock() {
+                gradient(-260, -40, 520, 90, 'rgba(40,30,20,0)', 'rgba(40,30,20,0)');
+                ellipse(0, 6, 224, 52, '#4c3b28');
+                ellipse(0, 8, 200, 44, '#2c2118');
+                ellipse(0, 12, 150, 30, '#17110d');
+                g.beginPath(); g.ellipse(0, 6, 224, 52, 0, Math.PI * 1.05, Math.PI * 1.95); g.strokeStyle = '#9a7a52'; g.lineWidth = 3; g.stroke();
+                for (let i = 0; i < 60; i++) {
+                    const p = noise(i) * TAU, r = 1.05 + noise(i + 3) * .5;
+                    line([[Math.cos(p) * 210 * r, 6 + Math.sin(p) * 48 * r], [Math.cos(p) * 250 * r, 6 + Math.sin(p) * 60 * r]], 'rgba(30,20,12,.55)', 2 + noise(i + 2) * 3);
                 }
-                for (const s of [-1,1]) {
-                    line([[s*53,-68],[s*53,84],[s*37,102],[s*37,143]],ink,6);
-                    for (let i = 0; i < 11; i++) rect(s*49-3,-62+13*i,6,5,'#8bb89b');
-                }
-                for (let i = 0; i < 49; i++) {
-                    const x = noise(i)*308-151, y = 195 + noise(i+9)*32, r = 9+noise(i+85)*48;
-                    path([[x-r,y+6],[x-r*.5,y-r*.6],[x+7,y-r],[x+r,y+8]],ink);
-                    path([[x-r,y+6],[x-r*.5,y-r*.6],[x+7,y-r],[x-r*.39,y-r*.3]],'#4a756d');
-                }
-            }
-            const rock = layer('eastern-stone',420,480,() => transformed(210,229,0,1,stone));
-            transformed(1143,376,0,1,() => {
-                glow(0,-39,242,a,.56*light);
-                if (rock) g.drawImage(rock,-210,-229); else stone();
-                const rune = [[0,-108],[-31,-62],[0,-26],[29,-59],[0,-108]];
-                g.save(); g.globalCompositeOperation = 'lighter';
-                for (const channel of [rune, [[0,-83],[0,20],[-31,-7],[-31,32],[0,68],[30,36],[30,4],[12,20]],
-                    [[0,67],[0,147]], [[-21,77],[0,103],[22,76]], [[-9,128],[0,151],[9,128]]]) {
-                    line(channel,rgba(a,light*.35),17); line(channel,rgba(jade,light),6); line(channel,'#dcffdc',2);
-                }
-                glow(0,0,91+61*bass,a,light*.43);
-                for (let j = 0; j < 22; j++) {
-                    const p = (noise(j)+t*.32)%1, x = Math.cos(j+t*.9)*99;
-                    ellipse(x,159-p*391,2,2+air*5,rgba(jade,Math.sin(Math.PI*p)));
-                }
-                if (age >= 0 && age < 6) {
-                    mist(0,-128,10+wave*76,472,jade,wave);
-                    glow(0,-23,311,jade,.8*wave);
-                    for (let j = 0; j < 3; j++) {
-                        const radius = 39 + 173*Math.sqrt(age) + j*21;
-                        ellipse(0,222,radius,radius*.19,null,rgba(jade,wave),4);
-                    }
+                path([[-70, 6], [-134, -4], [-158, -84], [-118, -146], [-84, -62]], '#211c25');
+                path([[-118, -146], [-84, -62], [-70, 6], [-96, 2]], '#2f2833');
+                line([[-158, -84], [-118, -146]], '#8d6a5a', 2);
+                path([[58, 6], [104, -58], [138, -12], [124, 10]], '#231e27');
+                line([[104, -58], [138, -12]], '#e0a070', 2);
+                const body = [[-80, 8], [-96, -70], [-76, -190], [-52, -300], [-14, -356], [28, -336], [62, -256], [86, -126], [96, -34], [72, 10]];
+                path(body, '#1c1820');
+                path([[-14, -356], [28, -336], [62, -256], [86, -126], [96, -34], [72, 10], [10, 10], [2, -130], [-6, -260]], '#2e2833');
+                path([[-14, -356], [-6, -260], [-52, -300]], '#38313f');
+                path([[2, -130], [10, 10], [-80, 8], [-96, -70], [-40, -110]], '#17141b');
+                line([[-14, -356], [28, -336], [62, -256], [86, -126], [96, -34], [72, 10]], '#f0b27a', 3);
+                line([[-14, -356], [-52, -300], [-76, -190], [-96, -70]], '#7f8fb0', 2);
+                line([[-6, -260], [2, -130], [10, 10]], 'rgba(0,0,0,.5)', 2);
+                g.save(); path(body, null); g.clip();
+                for (let i = 0; i < 150; i++) {
+                    const x = noise(i) * 160 - 82, y = -noise(i + 8) * 330;
+                    rect(x, y, 2 + noise(i + 2) * 5, 1.5, i % 3 ? 'rgba(0,0,0,.35)' : 'rgba(255,220,200,.1)');
                 }
                 g.restore();
-                for (let i = 0; i < 8; i++) {
-                    const x = (i%2 ? 1 : -1)*(94 + noise(i+2)*54 + 29*wave);
-                    transformed(x,130-noise(i)*286+Math.cos(t*2+i)*13-wave*94,.29*Math.sin(i+t),.4+noise(i+13),() => {
-                        path([[-9,9],[-7,-9],[5,-17],[12,3],[3,14]],ink); line([[-9,9],[-7,-9],[5,-17]],a,2);
-                    });
+                for (let i = 0; i < 46; i++) {
+                    const side = noise(i) > .5 ? 1 : -1, x = side * (90 + noise(i + 1) * 150), y = 2 + (noise(i + 2) - .3) * 60, r = 5 + noise(i + 3) * 16;
+                    path([[x - r, y + 4], [x - r * .4, y - r * .7], [x + r * .6, y - r * .5], [x + r, y + 4]], '#231d22');
+                    line([[x - r * .4, y - r * .7], [x + r * .6, y - r * .5]], '#c08a62', 1.5);
                 }
+            }
+            function scenery() {
+                gradient(0, 0, 1440, 600, '#5f84aa', '#f4d3a2');
+                glow(1150, 380, 560, '#ffd39a', .5); glow(1150, 400, 190, '#fff2d2', .55);
+                for (let i = 0; i < 30; i++) {
+                    const x = noise(i) * 1560 - 60, y = 50 + noise(i + 3) * 250;
+                    ellipse(x, y, 70 + noise(i + 6) * 170, 6 + noise(i + 9) * 12, 'rgba(255,238,220,.2)');
+                }
+                ridge(340, 80, 1, '#a6b5bb', 0); ridge(410, 62, 4, '#86a097', 8); ridge(476, 52, 7, '#62805f', 12); ridge(540, 32, 9, '#4d6b40', 16);
+                // Field and the dirt road out of the gate.
+                path([[0, 574], [400, 566], [900, 574], [1440, 568], [1440, 900], [0, 900]], '#7b8c40');
+                gradient(0, 566, 1440, 334, 'rgba(150,160,70,.6)', 'rgba(40,52,22,.9)');
+                for (let i = 0; i < 1400; i++) {
+                    const y = 574 + noise(i + 2) ** 1.4 * 326, x = noise(i) * 1440, h = 3 + (y - 560) * .045;
+                    line([[x, y], [x + (noise(i + 4) - .5) * 4, y - h]], ['#4b5e26', '#9aa957', '#62762e', '#c8b56a'][i % 4], 1 + (y - 560) * .006);
+                }
+                const road = [[684, 606], [722, 606], [790, 690], [880, 780], [990, 900], [740, 900], [716, 780], [698, 690]];
+                path(road, '#a8865a');
+                gradient(684, 606, 300, 294, 'rgba(255,220,160,.15)', 'rgba(60,40,20,.25)');
+                line([[706, 610], [736, 700], [790, 790], [860, 900]], 'rgba(80,58,34,.5)', 4);
+                line([[712, 610], [756, 700], [830, 790], [920, 900]], 'rgba(80,58,34,.5)', 4);
+                for (let i = 0; i < 70; i++) {
+                    const v = noise(i), y = 610 + v * v * 290, l = 690 + (y - 606) * .1, r = 722 + (y - 606) * .9;
+                    ellipse(l + noise(i + 5) * (r - l), y, 2 + v * 4, 1 + v * 2, i % 2 ? '#7a5d3c' : '#cdb08a');
+                }
+                // The village behind its wall.
+                pine(286, 594, 1.05); cherry(612, 566, .62);
+                house(340, 556, 120, 38, 84, 32); house(476, 552, 150, 44, 104, 38); house(800, 556, 120, 40, 86, 34);
+                house(406, 596, 176, 54, 122, 46); house(584, 600, 150, 50, 106, 42); house(812, 600, 124, 46, 88, 36);
+                stoneWall(236, 672, 612, 30); stoneWall(734, 884, 612, 30);
+                // The gate: red posts, dancheong beam, tiled roof, dark plaque.
+                for (const x of [668, 738]) { rect(x - 7, 506, 14, 106, '#8f2a1e'); rect(x - 7, 506, 4, 106, '#c4503a'); rect(x - 10, 604, 20, 10, '#857e72'); }
+                rect(656, 520, 94, 12, '#2f6e5f');
+                for (let k = 0; k < 8; k++) rect(658 + k * 11.5, 521, 5, 10, k % 2 ? '#c6463a' : '#e8c86a');
+                rect(660, 540, 86, 8, '#8f2a1e');
+                rect(684, 530, 38, 20, '#20160f'); g.strokeStyle = '#d9b35a'; g.lineWidth = 1.5; g.strokeRect(685, 531, 36, 18);
+                line([[692, 535], [692, 546]], '#e7c466', 2); line([[699, 536], [714, 536]], '#e7c466', 2); line([[706, 536], [704, 546]], '#e7c466', 2); line([[700, 542], [714, 545]], '#e7c466', 2);
+                roof(703, 508, 64, 26, 10);
+                for (const x of [652, 754]) { rect(x - 2, 430, 4, 182, '#3a2516'); ellipse(x, 428, 4, 4, '#e0b850'); }
+                for (const [x, y] of [[668, 552], [738, 552], [356, 516], [556, 560], [884, 568]]) {
+                    line([[x, y - 12], [x, y - 4]], '#20160f', 1.5);
+                    ellipse(x, y + 6, 6, 9, '#c23a28'); ellipse(x, y + 6, 3, 7, '#ffd27a'); rect(x - 4, y - 4, 8, 2, ink); rect(x - 4, y + 15, 8, 2, ink);
+                }
+                // A robed caster and a hooded archer on the road, small with distance.
+                transformed(770, 668, 0, .9, () => {
+                    ellipse(0, 2, 18, 4, 'rgba(0,0,0,.3)');
+                    path([[-12, 0], [-8, -40], [-4, -58], [6, -58], [10, -40], [14, 0]], '#e8e2d2');
+                    path([[-9, -40], [10, -40], [12, -30], [-11, -30]], '#2d4f7a');
+                    ellipse(1, -64, 6, 7, skin); path([[-6, -66], [1, -76], [8, -66]], hair);
+                    line([[6, -52], [18, -60]], '#e8e2d2', 4); path([[18, -60], [26, -72], [30, -62]], '#3b6fb0');
+                });
+                transformed(632, 654, 0, .8, () => {
+                    ellipse(0, 2, 16, 4, 'rgba(0,0,0,.3)');
+                    line([[-4, -30], [-7, 0]], '#2a2620', 6); line([[4, -30], [7, 0]], '#2a2620', 6);
+                    path([[-10, -30], [-8, -58], [8, -58], [10, -30]], '#34402e');
+                    path([[-9, -58], [0, -78], [9, -58]], '#262d22');
+                    g.beginPath(); g.arc(14, -46, 20, -1.3, 1.3); g.strokeStyle = '#5a3a22'; g.lineWidth = 2.5; g.stroke();
+                });
+                cherry(1396, 600, .92);
+                transformed(SX, SY, 0, 1, rock);
+                gradient(0, 820, 1440, 80, 'rgba(20,16,12,0)', 'rgba(20,16,12,.55)');
+            }
+            const bg = layer('eastern-field', 1440, 900, scenery);
+            if (bg) g.drawImage(bg, 0, 0); else { g.save(); scenery(); g.restore(); }
+
+            // Banners on the gate poles: red, gold rim, a plain ring emblem.
+            for (const [x, side] of [[652, -1], [754, 1]]) {
+                const sway = Math.sin(t * 2.2 + x) * 5 + air * 8;
+                const edge = Array.from({ length: 9 }, (_, i) => [x + side * (26 + Math.sin(t * 3 + i * .7 + x) * (2 + i * .5)) + sway * i / 8, 436 + i * 11]);
+                path([[x, 436], ...edge, [x, 524]], '#b8291f');
+                path([[x, 436], ...edge.slice(0, 2), [x, 450]], '#e0b850');
+                g.beginPath(); g.arc(x + side * 13 + sway * .4, 476, 7, 0, TAU); g.strokeStyle = '#f0cf70'; g.lineWidth = 2; g.stroke();
+            }
+            // Lantern light flickers; windows breathe a little with the music.
+            g.save(); g.globalCompositeOperation = 'lighter';
+            [[668, 558], [738, 558], [356, 522], [556, 566], [884, 574]].forEach(([x, y], i) => glow(x, y, 26 + bass * 10, '#ff8a3a', .45 * flick(i)));
+            g.restore();
+
+            // The stone: aura, pulsing cracks and carved runes.
+            const pulse = (awake ? .55 : .35) + .2 * Math.sin(t * 2.3) + .5 * bass + wave;
+            transformed(SX, SY, 0, 1, () => {
+                g.save(); g.globalCompositeOperation = 'lighter';
+                glow(0, -170, 280 + 60 * bass, '#c4281c', .1 + .13 * pulse);
+                glow(0, -20, 210, '#ff7a2a', .06 + .1 * pulse);
+                const cracks = [
+                    [[-14, -350], [-6, -300], [-20, -262], [-4, -226]],
+                    [[44, -300], [34, -250], [52, -200], [40, -150], [58, -96], [48, -40]],
+                    [[-50, -150], [-30, -108], [-46, -60], [-26, -14], [-36, 6]],
+                    [[-120, -120], [-104, -84], [-112, -40]],
+                    [[96, -40], [114, -20], [104, 0]]
+                ];
+                const runes = [
+                    [[0, -212], [0, -136]], [[-18, -196], [18, -196]], [[-14, -164], [0, -150], [14, -164]],
+                    [[-30, -90], [-20, -76], [-30, -62]], [[24, -112], [40, -112], [32, -96], [24, -112]]
+                ];
+                for (const k of cracks) { line(k, rgba('#ff3a1a', .25 * pulse), 12); line(k, rgba('#ff8a3a', .7 * pulse), 4); line(k, rgba('#fff0c0', Math.min(1, pulse)), 1.5); }
+                g.beginPath(); g.arc(0, -174, 32, 0, TAU);
+                g.strokeStyle = rgba('#ff5a24', .3 * pulse); g.lineWidth = 12; g.stroke();
+                g.strokeStyle = rgba('#ffd27a', .9 * Math.min(1, pulse)); g.lineWidth = 3; g.stroke();
+                for (const k of runes) { line(k, rgba('#ff5a24', .35 * pulse), 9); line(k, rgba('#ffe4a8', Math.min(1, pulse)), 2.5); }
+                for (let j = 0; j < 18; j++) {
+                    const p = (noise(j) + t * .22) % 1, x = (noise(j + 4) - .5) * 260 + Math.sin(t + j) * 12;
+                    glow(x, -p * 300, 6 + air * 6, '#ff9a4a', .7 * Math.sin(Math.PI * p));
+                }
+                if (wave) for (let j = 0; j < 3; j++) {
+                    const radius = 40 + 190 * Math.sqrt(age) + j * 24;
+                    ellipse(0, 6, radius, radius * .22, null, rgba('#ffb060', wave), 4);
+                }
+                g.restore();
             });
-            // Near bank and the overhanging blossom bough are on the camera side of the mist.
-            function frame() {
-                const crag = [[0,608],[361,650],[567,773],[692,782],[769,758],[864,753],[936,778],[901,812],[1012,856],[1027,900],[0,900]];
-                path(crag,ink); line(crag,'#507369',4);
-                for (let i = 2; i < 9; i++) {
-                    const [x,y] = crag[i];
-                    path([crag[i-1],[x,y],[x+18,916]],i%2 ? '#23474c' : '#132a37');
+
+            // Field dogs, crouched at the stone's flank.
+            const pack = layer('eastern-wolf', 200, 90, () => transformed(40, 80, 0, 1, wolf));
+            [[1214, 648, .92, 0], [1318, 604, .7, 2]].forEach(([x, y, s, k]) => {
+                const breathe = Math.sin(t * 3 + k) * .015 + bass * .03;
+                transformed(x, y, 0, s, () => {
+                    ellipse(60, 0, 80, 8, 'rgba(0,0,0,.3)');
+                    g.save(); g.scale(1, 1 + breathe); g.translate(0, -breathe * 40);
+                    if (pack) g.drawImage(pack, -40, -80); else wolf();
+                    g.restore();
+                    glow(-22, -33, 8 + bass * 6, '#ff3020', .8);
+                });
+            });
+
+            // The swordsman. Legs planted; the upper body breathes; the blade swings on bass.
+            const swing = hit * hit * (3 - 2 * hit), bob = Math.sin(t * 2.4) * 2.5 + swing * 6;
+            const wind = Math.sin(t * 1.7) * 10 + air * 18 + swing * 14;
+            transformed(902, 786, 0, .98, () => {
+                ellipse(0, 4, 82, 13, 'rgba(10,8,6,.45)');
+                line([[-10, -128], [-34, -64], [-56, -12]], '#262a3a', 28);
+                line([[14, -128], [40, -70], [50, -14]], '#2e3346', 28);
+                for (const [x, y] of [[-50, -38], [-46, -26], [46, -44], [48, -30]]) line([[x - 12, y], [x + 12, y + 2]], '#d8d0bc', 3);
+                path([[-74, 2], [-72, -22], [-44, -26], [-38, 2]], '#2a1b12'); path([[32, 2], [36, -26], [62, -22], [76, 2]], '#2a1b12');
+                g.save(); g.translate(0, bob);
+                // Cape, behind the body.
+                g.beginPath(); g.moveTo(-26, -232); g.bezierCurveTo(-70, -210, -90 - wind, -150, -112 - wind * 1.4, -96);
+                g.bezierCurveTo(-80, -110, -56, -130, -30, -150); g.closePath(); g.fillStyle = '#7d1a14'; g.fill();
+                line([[-26, -232], [-70, -206], [-110 - wind * 1.4, -98]], rgba(c, .5), 1.5);
+                path([[-20, -86], [22, -86], [30, -56], [-26, -56]], '#8f1f16');
+                const skirt = [[-36, -154], [34, -154], [64, -80], [34, -70], [4, -86], [-28, -70], [-66, -80]];
+                path(skirt, steel);
+                for (let r = 0; r < 5; r++) {
+                    const y = -146 + r * 15, f = r * 6;
+                    line([[-38 - f, y], [36 + f, y]], '#2b3239', 2);
+                    for (let x = -34 - f; x < 34 + f; x += 9) rect(x, y + 3, 2, 9, 'rgba(20,24,30,.5)');
                 }
-                for (let i = 0; i < 148; i++) {
-                    const x = noise(i)*730, y = 667+x*.2, h = 21+noise(i+44)*126;
-                    path([[x,y+40],[x+noise(i+9)*62-26,y-h],[x+9,y+40]],ink);
+                line([[-66, -80], [-28, -70], [4, -86], [34, -70], [64, -80]], a, 4);
+                path([[-36, -154], [32, -154], [40, -198], [24, -232], [-26, -234], [-44, -200]], '#4a535d');
+                path([[8, -154], [32, -154], [40, -198], [24, -232], [8, -232]], '#6b7682');
+                for (let r = 0; r < 5; r++) line([[-38, -168 - r * 13], [36, -168 - r * 13]], '#2b3239', 1.5);
+                for (let r = 0; r < 5; r++) for (let x = -30; x < 32; x += 12) rect(x, -172 - r * 13, 3, 4, '#a3261c');
+                line([[40, -198], [24, -232]], '#f0c08a', 2);
+                rect(-38, -164, 76, 12, a); rect(-38, -164, 76, 3, '#e86a50');
+                line([[-30, -156], [-48, -128], [-44, -104]], a, 5);
+                path([[-46, -232], [-8, -238], [-4, -202], [-30, -178], [-58, -188]], '#3d454e');
+                for (let r = 0; r < 3; r++) line([[-50 + r * 2, -222 + r * 13], [-8, -228 + r * 12]], '#232a31', 2);
+                line([[-58, -188], [-30, -178], [-4, -202]], c, 2);
+                rect(-7, -248, 15, 16, skin);
+                ellipse(-2, -260, 20, 21, hair);
+                path([[4, -276], [18, -268], [24, -256], [20, -250], [22, -244], [14, -238], [2, -238]], skin);
+                line([[10, -262], [19, -263]], hair, 2); rect(14, -258, 3, 3, '#1a1010');
+                line([[-21, -264], [20, -270]], a, 4);
+                g.beginPath(); g.moveTo(-20, -264); g.bezierCurveTo(-40, -262, -54 - wind, -246 + wind * .2, -70 - wind * 1.2, -236);
+                g.strokeStyle = a; g.lineWidth = 3; g.stroke();
+                ellipse(-3, -286, 9, 9, hair); ellipse(-3, -279, 9, 3, c); line([[-15, -288], [9, -284]], c, 2);
+                // Arms and the two-handed sword pivot at the shoulder.
+                transformed(16, -212, -1.12 + 1.28 * swing, 1, () => {
+                    if (swing > .05) {
+                        // A thin crescent trail that thickens towards the blade.
+                        g.save(); g.globalCompositeOperation = 'lighter';
+                        const from = -1.28 * swing;
+                        g.beginPath(); g.arc(0, 0, 318, from, 0); g.lineTo(272, 0);
+                        g.arc(0, 0, 290, -.02, from + .02, true); g.closePath();
+                        g.fillStyle = rgba('#ffe2a0', .3 * swing); g.fill();
+                        g.beginPath(); g.arc(0, 0, 312, from * .6, 0); g.strokeStyle = rgba('#ffffff', .8 * swing); g.lineWidth = 2; g.stroke();
+                        g.restore();
+                    }
+                    line([[-6, 6], [24, 18], [44, 6]], steel, 17); line([[-2, -6], [26, -6], [58, 2]], '#4a535d', 15);
+                    rect(22, 10, 10, 10, a);
+                    rect(26, -4, 46, 9, '#3a2418');
+                    for (let x = 30; x < 70; x += 7) line([[x, -4], [x + 3, 5]], '#7a5a3a', 1.5);
+                    ellipse(44, 1, 8, 7, skin); ellipse(60, 1, 8, 7, skin);
+                    ellipse(24, 0, 6, 6, c);
+                    rect(72, -15, 8, 31, c); rect(72, -15, 8, 3, '#fff0b0');
+                    path([[80, -8], [288, -6], [312, 0], [288, 6], [80, 8]], '#c9d2d8');
+                    path([[80, 0], [312, 0], [288, 6], [80, 8]], '#8f9aa3');
+                    line([[86, -2], [270, -1]], '#6f7a84', 2);
+                    line([[80, -8], [288, -6], [312, 0]], rgba('#ffffff', .7 + .3 * swing), 1.5);
+                });
+                g.restore();
+            });
+            // A spark where the blade meets the stone.
+            if (swing > .3) {
+                g.save(); g.globalCompositeOperation = 'lighter';
+                glow(SX - 82, SY - 170, 70 * swing, '#ffd080', .8 * swing);
+                for (let j = 0; j < 8; j++) {
+                    const p = j / 8 * TAU + t, r = 24 + 40 * swing;
+                    line([[SX - 82, SY - 170], [SX - 82 + Math.cos(p) * r, SY - 170 + Math.sin(p) * r]], rgba('#fff2c0', swing), 2);
                 }
-                gradient(0,786,1440,114,'#06182000','#061522e6');
-                for (const side of [-1,1]) transformed(side === 1 ? 1443 : 351,0,0,1,() => {
-                    g.scale(side,1);
-                    path([[20,384],[-28,273],[-44,180],[-129,99],[-217,86],[-338,11],[-207,64],[-105,68],[-38,119],[-13,-6],[19,-8]],ink);
-                    // Moonlit bark: a rim on the inner edge and a few knotted grooves.
-                    line([[20,384],[-28,273],[-44,180],[-129,99],[-217,86],[-338,11]],rgba(c,.55),3);
-                    line([[-24,262],[-38,182],[-118,103]],rgba(a,.35),2);
-                    for (let j = 0; j < 9; j++) {
-                        const y = 20 + j * 40, x = -12 - j * 3;
-                        line([[x,y],[x-5-noise(j)*8,y+18+noise(j+3)*14]],'#2a4a50',2);
-                    }
-                    ellipse(-21,214,7,11,'#20383f');
-                    for (let j = 0; j < 17; j++) {
-                        const x = -j*18, y = j < 7 ? 169-j*14 : 89-(j-6)*6, end = y+noise(j)*158-105;
-                        const u = x-42-noise(j+13)*82;
-                        line([[x,y],[x-38,y+7],[u,end]], ink,3+noise(j)*5);
-                        for (let i = 0; i < 70; i++) {
-                            const seed = i+j*71, v = noise(seed+8)*2-1;
-                            const px = u+(noise(seed)-.5)*105, py = end+v*(44-Math.abs(px-u)*.55);
-                            ellipse(px,py,3+noise(seed+11)*9,3+noise(seed+12)*6,['#6e3d55','#c57285',b,'#f7cec2'][i%4]);
-                        }
-                    }
+                g.restore();
+            }
+
+            // Name plate, HP bar and floating damage.
+            const hp = Math.max(.04, 1 - Math.floor(at * 1.6) / 1.6 / total * .96), ghost = Math.min(hp, .015 + hit * .05);
+            transformed(SX, 226 + Math.sin(t * 1.3) * 3, 0, 1, () => {
+                g.beginPath(); g.roundRect(-128, -24, 256, 46, 5); g.fillStyle = 'rgba(14,10,12,.72)'; g.fill();
+                g.strokeStyle = 'rgba(226,190,120,.7)'; g.lineWidth = 1.5; g.stroke();
+                text('LV 5', -116, -5, 11, '#ffd27a', 'Arial', 'left');
+                text('METIN OF SORROW', 14, -5, 13, '#ffe9e0', 'Georgia', 'center');
+                rect(-106, 5, 212, 9, '#3a0c0c');
+                rect(-105, 6, 210 * (hp - ghost), 7, '#d8281c');
+                rect(-105 + 210 * (hp - ghost), 6, 210 * ghost, 7, rgba('#ffe0c0', .6 + .4 * hit));
+                rect(-105, 6, 210 * (hp - ghost), 2, '#ff7a5a');
+                path([[-6, 22], [6, 22], [0, 30]], 'rgba(226,190,120,.7)');
+            });
+            g.lineJoin = 'round';
+            for (let k = 0; k < 4; k++) {
+                const run = t * .8 + k / 4, p = run % 1, seed = Math.floor(run) * 4 + k;
+                const crit = noise(seed + 11) > .8, x = SX - 70 + noise(seed) * 140, y = 372 - p * 96;
+                const size = (crit ? 30 : 22) + hit * 8, value = String(120 + Math.floor(noise(seed + 3) * (crit ? 1400 : 480)));
+                g.globalAlpha = Math.min(1, (1 - p) * 2) * Math.min(1, p * 8);
+                g.font = `700 ${size}px Impact`; g.textAlign = 'center';
+                g.strokeStyle = '#2a0c06'; g.lineWidth = 4; g.strokeText(value, x, y);
+                g.fillStyle = crit ? '#ff5a3a' : '#ffe08a'; g.fillText(value, x, y);
+            }
+            g.globalAlpha = 1;
+
+            // Petals and a few leaves on the air.
+            for (let i = 0; i < 46; i++) {
+                const z = noise(i + 9), x = 1520 - (noise(i) * 1700 + t * (40 + z * 70)) % 1700 + 30 * Math.sin(t * 1.3 + i);
+                const y = (noise(i + 5) * 960 + t * (24 + z * 34)) % 960 - 40;
+                transformed(x, y, t * 1.8 + i, .5 + z * .9 + air * .3, () => {
+                    g.scale(1, .25 + .75 * Math.abs(Math.sin(i + 2.4 * t)));
+                    path([[-7, 0], [-2, -5], [6, -4], [8, 0], [2, 4], [-3, 4]], i % 7 ? (i % 3 ? b : '#ffe6ec') : '#c9a24a');
                 });
             }
-            const near = layer('eastern-frame',1440,900,frame);
-            if (near) g.drawImage(near,0,0); else frame();
-            transformed(1327,91,.12*Math.sin(t*1.8)+air*.14,1,() => {
-                line([[0,0],[0,136]],ink,4); lantern(0,175,2.1);
-            });
-            // A solitary traveller, blade drawn, scarf streaming back towards the village.
-            transformed(832,761,0,1,() => {
-                const wind = 20*Math.sin(t*3)-36*air-31*wave;
-                for (const j of [0,1]) {
-                    g.beginPath(); g.moveTo(-6,-164);
-                    g.bezierCurveTo(-69,-201,-108,-116+wind,-189+j*42,-159+wind+j*27);
-                    g.bezierCurveTo(-107,-94+wind,-71,-174,0,-149); g.fillStyle = j ? '#8f2c42' : '#d15353'; g.fill();
-                }
-                path([[-27,-95],[19,-90],[49,-19],[65,-9],[65,1],[23,0],[3,-64],[-26,-11],[-29,0],[-71,0],[-67,-9],[-52,-17]],ink);
-                path([[-12,-179],[18,-176],[38,-143],[22,-99],[55,-53],[19,-58],[-6,-78],[-51,-31],[-117,-44],[-64,-72],[-34,-117],[-41,-144]],ink);
-                line([[19,-172],[38,-144],[24,-101],[53,-54]],jade,2.7);
-                path([[-34,-112],[-8,-102],[-47,-54],[-92,-47],[-51,-71]],'#1c3840');
-                path([[-18,-121],[19,-127],[22,-111],[-25,-105]],'#b54a44');
-                ellipse(1,-188,20,26,ink);
-                path([[-64,-181],[-11,-226],[1,-230],[62,-198],[13,-188]],ink);
-                line([[-64,-181],[-11,-226],[1,-230],[62,-198]],c,2.6);
-                path([[-48,-189],[-9,-221],[5,-213]],'#375557');
-                line([[-31,-151],[-58,-117],[-71,-85]],ink,17);
-                line([[23,-151],[46,-111],[72,-123]],ink,19);
-                line([[21,-152],[48,-121],[69,-131]],a,2);
-                transformed(74,-123,-.48-.08*bass-.36*wave,1,() => {
-                    line([[-34,0],[23,0]],ink,9); rect(14,-14,5,28,gold);
-                    path([[19,-4],[139,-9],[175,-21],[145,-3],[19,5]],ink);
-                    line([[20,-4],[139,-9],[175,-21]],'#fcffe1',3);
-                });
-            });
-            for (let i = 0; i < 69; i++) {
-                const z = noise(i+9), v = (noise(i)*993+t*(31+z*94))%993-42;
-                const x = 1550-(noise(i+24)*1770+t*(76+z*122))%1770+47*Math.sin(t*1.9+i);
-                transformed(x,v,t*2.1+i,.34+z*.86+air*.36,() => {
-                    g.scale(1,.22+.78*Math.abs(Math.sin(i+3*t)));
-                    path([[-10,0],[-3,-6],[8,-5],[5,-2],[11,0],[3,5],[-4,4]],i%3 ? b : '#fff2db');
-                });
+            gradient(0, 0, 640, 900, 'rgba(14,10,16,.62)', 'rgba(14,10,16,0)', true);
+
+            // HUD: minimap, chat, gauges and skill slots.
+            function minimap() {
+                g.save(); g.beginPath(); g.arc(70, 70, 58, 0, TAU); g.clip();
+                rect(0, 0, 140, 140, '#6f8a48');
+                for (let i = 0; i < 40; i++) ellipse(noise(i) * 140, noise(i + 4) * 140, 4, 4, '#4d6a34');
+                path([[0, 100], [40, 90], [60, 110], [140, 120], [140, 140], [0, 140]], '#5a86a8');
+                line([[30, 0], [44, 50], [70, 70], [120, 96], [140, 100]], '#cdb07a', 5);
+                line([[44, 50], [10, 76]], '#cdb07a', 4);
+                for (const [x, y, w, h] of [[20, 20, 16, 10], [40, 30, 12, 9], [16, 40, 14, 10], [52, 18, 12, 10]]) rect(x, y, w, h, '#8b8478');
+                g.restore();
+                g.beginPath(); g.arc(70, 70, 59, 0, TAU); g.strokeStyle = '#1e1814'; g.lineWidth = 8; g.stroke();
+                g.beginPath(); g.arc(70, 70, 63, 0, TAU); g.strokeStyle = '#b8914e'; g.lineWidth = 2; g.stroke();
+                g.beginPath(); g.arc(70, 70, 55, 0, TAU); g.strokeStyle = '#6a5230'; g.lineWidth = 1.5; g.stroke();
+                path([[64, 4], [76, 4], [70, -6]], '#e8c060'); text('N', 70, 16, 9, '#1e1814', 'Arial', 'center');
+                g.beginPath(); g.roundRect(14, 136, 112, 20, 4); g.fillStyle = 'rgba(18,14,12,.85)'; g.fill();
+                g.strokeStyle = '#b8914e'; g.lineWidth = 1; g.stroke();
+                text('YONGAN', 70, 150, 11, '#f0d48a', 'Arial', 'center');
             }
+            const map = layer('eastern-map', 140, 160, () => transformed(0, 8, 0, 1, minimap));
+            transformed(1282, 30, 0, 1, () => {
+                if (map) g.drawImage(map, 0, -8); else minimap();
+                for (const [x, y, k] of [[96, 80, 0], [104, 86, 1], [92, 90, 2]]) ellipse(x, y, 2.5 + (k ? 0 : 1.5 + bass * 2), 2.5 + (k ? 0 : 1.5 + bass * 2), k ? '#ff4a3a' : '#ffb040');
+                ellipse(30, 40, 2.5, 2.5, '#ffe060');
+                transformed(78, 74, .5, 1, () => path([[9, 0], [-6, -6], [-3, 0], [-6, 6]], '#ffffff', '#1a1010', 1));
+            });
+            g.textAlign = 'left';
+            for (const [i, tag, msg, col] of [[0, '[SHOUT]', 'LF PARTY FOR METIN, HAVE POTS', '#ffcf5a'], [1, '[PARTY]', 'WHO PULLED THE DOGS', '#7fe3ff']]) {
+                const y = 812 + i * 16;
+                rect(598, y - 12, 330, 15, 'rgba(10,8,10,.45)');
+                text(tag, 602, y, 11, col, 'monospace'); text(msg, 660, y, 11, '#f2ece0', 'monospace');
+            }
+            rect(598, 842, 540, 52, 'rgba(16,12,16,.82)');
+            g.strokeStyle = '#8a6c3c'; g.lineWidth = 1.5; g.strokeRect(598, 842, 540, 52);
+            rect(602, 846, 532, 3, '#2e2616'); rect(602, 846, 532 * Math.min(1, at / total), 3, '#e8c060');
+            const php = .78 + .08 * Math.sin(t * .7) - hit * .06, psp = .45 + .2 * Math.sin(t * .4 + 1) + air * .25;
+            for (const [y, v, from, to, label] of [[854, php, '#ff5a46', '#a01810', 'HP'], [872, psp, '#6aa6ff', '#1c3fa0', 'SP']]) {
+                text(label, 606, y + 10, 10, '#e8dcc0', 'Arial');
+                rect(626, y, 140, 12, '#1a0c0c');
+                gradient(627, y + 1, 138 * v, 10, from, to);
+                rect(627, y + 1, 138 * v, 2, 'rgba(255,255,255,.35)');
+            }
+            for (let i = 0; i < 8; i++) {
+                const x = 780 + i * 44, y = 850;
+                rect(x, y, 38, 38, '#241c18'); g.strokeStyle = '#8a6c3c'; g.lineWidth = 1; g.strokeRect(x + .5, y + .5, 37, 37);
+                const cx = x + 19, cy = y + 19;
+                if (i === 0) { line([[cx - 11, cy + 11], [cx + 11, cy - 11]], '#dfe6ea', 3); rect(cx - 9, cy + 4, 8, 3, c); }
+                if (i === 1) { g.beginPath(); g.arc(cx, cy, 11, .3, 5.4); g.strokeStyle = '#ff9a4a'; g.lineWidth = 3; g.stroke(); }
+                if (i === 2) path([[cx - 10, cy - 11], [cx + 10, cy - 11], [cx + 9, cy + 2], [cx, cy + 12], [cx - 9, cy + 2]], '#6b7682', c, 1.5);
+                if (i === 3) star(cx, cy, 12, '#ffd27a', t * .5, 6);
+                if (i === 4 || i === 5) {
+                    ellipse(cx, cy + 4, 9, 9, i === 4 ? '#d8281c' : '#2f6fe0'); rect(cx - 3, cy - 12, 6, 8, '#c9b48a');
+                    ellipse(cx - 3, cy + 1, 2.5, 3, 'rgba(255,255,255,.5)');
+                }
+                if (i < 6) text(String(i + 1), x + 3, y + 11, 9, '#f2ece0', 'Arial');
+                if (i === 0) {
+                    const cd = 1 - (t * .9) % 1;
+                    g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, 18, -Math.PI / 2, -Math.PI / 2 + cd * TAU); g.closePath();
+                    g.fillStyle = 'rgba(0,0,0,.5)'; g.fill();
+                }
+            }
+            for (const [x, y] of [[1252, 576], [1352, 544]]) {
+                text('WILD DOG', x, y, 10, '#ffffff', 'Arial', 'center');
+                rect(x - 22, y + 4, 44, 4, '#3a0c0c'); rect(x - 22, y + 4, 44 * (.6 + .4 * noise(x)), 4, '#d8281c');
+            }
+            g.textAlign = 'left'; g.lineJoin = 'miter';
         },
         retro() {
             // Leningrad television, 1976. A golden studio, wrought-iron gates, and
