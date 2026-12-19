@@ -28,10 +28,10 @@ jobs:
         needs: verify
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v5
 
             - name: Setup Pages
-              uses: actions/configure-pages@v4
+              uses: actions/configure-pages@v6
 
             # every tracked file except the source material in .pagesignore,
             # which would only make every deploy bigger and slower
@@ -39,7 +39,7 @@ jobs:
               run: node .github/scripts/stage-pages.mjs _site
 
             - name: Upload artifact
-              uses: actions/upload-pages-artifact@v3
+              uses: actions/upload-pages-artifact@v5
               with:
                   path: "_site"
 
@@ -52,4 +52,4 @@ jobs:
         steps:
             - name: Deploy to GitHub Pages
               id: deployment
-              uses: actions/deploy-pages@v4
+              uses: actions/deploy-pages@v5

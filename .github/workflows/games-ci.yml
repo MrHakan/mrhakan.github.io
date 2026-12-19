@@ -30,12 +30,12 @@ jobs:
         timeout-minutes: 30
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v5
 
             - name: Setup Node
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v5
               with:
-                  node-version: "20"
+                  node-version: "24"
 
             # no npm install anywhere in here on purpose: the site has no
             # dependencies and neither does its test suite
@@ -232,12 +232,12 @@ jobs:
                 group: [arena, worlds, desktop]
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v5
 
             - name: Setup Node
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v5
               with:
-                  node-version: "20"
+                  node-version: "24"
 
             - name: Install playwright chromium
               run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
@@ -567,7 +567,7 @@ jobs:
 
             - name: Keep the screenshots
               if: always()
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@v6
               with:
                   name: screenshots-${{ matrix.group }}
                   path: .ci-shots/
