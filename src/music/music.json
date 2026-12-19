@@ -182,9 +182,10 @@
             "certified 'the plot just got serious' string section"
         ],
         "stage": {
+            "label": "ROOF ACCESS / NIGHT BUILD",
             "mode": "matrix",
             "speed": 0.85,
-            "description": "Falling code over a wireframe city. Enter the construct."
+            "description": "Falling code over a glass city. Someone on the roof is typing the streets awake."
         }
     },
     {
