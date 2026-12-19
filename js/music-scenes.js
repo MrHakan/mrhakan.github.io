@@ -737,9 +737,9 @@
             const cue = (start, end) => smooth(unit((at - start) / (end - start)));
             const pull = cue(63, 94), build = cue(90, 105), heat = cue(78, 104);
             const hit = at - 105, echo = at - 149.8, fade = cue(158, 170.7);
-            const hush = cue(141.5, 143.5) - cue(149.8, 150.15);
-            const flash = cue(105, 105.15) * Math.exp(-Math.max(0, hit - .15) * 2.8);
-            const pulse = cue(149.8, 150) * Math.exp(-Math.max(0, echo - .2) * .75);
+            const hush = cue(142, 143.4) - cue(149.8, 150.15);
+            const flash = cue(105, 105.15) * (1 - unit((hit - .15) / 1.5)) ** 4;
+            const pulse = cue(149.8, 150) * (1 - unit((echo - .2) / 6)) ** 4;
             const fire = (1 - .8 * hush) * (1 - .96 * fade);
 
             // A tile of value noise shared by the sky, weather and fractured crust.
@@ -800,28 +800,29 @@
                 for (let i = 0; i < data.length; i += 4) {
                     const x = (i / 4 % 448 - 223.5) / 200, y = (Math.floor(i / 1792) - 223.5) / 200;
                     const r = Math.sqrt(x * x + y * y), facing = x * lx + y * ly;
-                    const rim = Math.exp(-Math.abs(1 - r) * 70) * unit(.18 + facing);
+                    const rim = Math.exp(-Math.abs(1 - r) * 76) * (.04 + unit(.15 + facing));
                     if (r > 1) {
-                        data[i] = 86; data[i + 1] = 176; data[i + 2] = 255; data[i + 3] = rim * 255;
+                        data[i] = 75; data[i + 1] = 159; data[i + 2] = 255; data[i + 3] = rim * 255;
                         continue;
                     }
-                    const z = Math.sqrt(1 - r * r), light = facing - .16 * z;
-                    const day = Math.sqrt(unit(light * 1.25 + .06)), night = unit(-light * 5);
-                    const u = x * 3.1 + z * 1.8 + side * 61, v = y * 3.1 + z * .6;
-                    const relief = clouds(u, v, 7), land = unit((relief - .025) * 80);
-                    const sand = unit(.5 + clouds(u * 3, v * 3) * 2.5 - y * .4);
-                    const shelf = Math.exp(-Math.abs(relief - .025) * 45);
+                    const z = Math.sqrt(1 - r * r), light = facing - .22 * z;
+                    const day = Math.sqrt(unit(light * 1.12 + .13)) * smooth(unit(3.7 * light + .52));
+                    const night = unit(-light * 4), dusk = Math.exp(-Math.abs(light) * 10);
+                    const u = x * 4.8 / (1 + z) + side * 61, v = y * 4.8 / (1 + z);
+                    const relief = clouds(u, v, 7), land = unit((relief - .035) * 80);
+                    const sand = unit(.4 + clouds(u * 3, v * 3) * 2.4 - y * .45);
+                    const shelf = Math.exp(-Math.abs(relief - .035) * 52);
                     const swirl = clouds(u * .85, v * .85 + 58, 4);
-                    const vapor = clouds(u * 2.3 + swirl * 3, v * 4.8 + swirl * 5);
-                    const cloud = unit((vapor + Math.abs(y) ** 5 * .42 - .035) * 4.7);
-                    const spec = Math.pow(unit(.762 * facing + .648 * z), 56) * (1 - land) * (1 - cloud);
-                    const city = land * night * unit((grain(u * 6, v * 6) - .53) * 4) *
-                        (field[(i / 4) & 65535] ** 12 + .055) * (1 - cloud * .7);
-                    const haze = (1 - z) ** 3 * (.1 + day) + rim;
-                    const sun = day * (1 - cloud), white = day * cloud * 243 + spec * 228;
-                    data[i] = 4 + sun * (10 + land * (37 + sand * 137)) + white + haze * 95 + city * 340;
-                    data[i + 1] = 9 + sun * (58 + shelf * 80 + land * (34 + sand * 61)) + white + haze * 166 + city * 206;
-                    data[i + 2] = 20 + sun * (133 + shelf * 51 - land * (88 - sand * 57)) + white + haze * 236 + city * 82;
+                    const vapor = clouds(u * 2.1 + swirl * 2, v * 4.5 + swirl * 5);
+                    const cloud = unit((vapor + Math.abs(y) ** 5 * .38 - .03) * 4.3);
+                    const spec = Math.pow(unit(.78 * facing + .626 * z), 44) * (1 - land) * (1 - cloud);
+                    const city = land * night * unit((grain(u * 6 + swirl, v * 6) - .49) * 4) *
+                        (field[(i / 4) & 65535] ** 11 + .06) * (1 - cloud * .7);
+                    const haze = (1 - z) ** 3 * (.09 + day) + rim;
+                    const sun = day * (1 - cloud), white = day * cloud * 244 + spec * 245;
+                    data[i] = 3 + sun * (8 + land * (36 + sand * 144)) + white + haze * 108 + city * 355 + dusk * 9;
+                    data[i + 1] = 7 + sun * (59 + shelf * 74 + land * (30 + sand * 65)) + white + haze * 178 + city * 217 + dusk * 15;
+                    data[i + 2] = 17 + sun * (126 + shelf * 52 - land * (82 - sand * 60)) + white + haze * 240 + city * 77 + dusk * 27;
                     data[i + 3] = 255;
                 }
                 g.putImageData(image, 0, 0);
@@ -837,16 +838,24 @@
                 }
                 return Math.sqrt(second) - Math.sqrt(first);
             }
-            function crust() {
+            function crust(side = 0) {
                 const image = g.createImageData(480, 480);
                 if (!image) return;
                 const data = image.data;
                 for (let i = 0; i < data.length; i += 4) {
                     const x = (i / 4 % 480 - 239.5) / 202, y = (Math.floor(i / 1920) - 239.5) / 202;
-                    const grit = clouds(x * 9, y * 9), r = Math.sqrt(x * x + y * y) + grit * .16;
-                    if (r > 1.04) continue;
+                    const distance = Math.sqrt(x * x + y * y);
+                    if (distance > (side ? 1 : 1.14) || side * x > .64) continue;
+                    const grit = clouds(x * 9 + side * 41, y * 9), r = distance + grit * .25;
                     const u = x * 3.5 + grit * .85, v = y * 3.5 + clouds(x * 6, y * 6 + 19) * .9;
-                    const seam = fault(u, v), edge = unit((r - .83) * 6);
+                    const seam = fault(u + side * 8, v), edge = unit((r - .83) * 6);
+                    if (side) {
+                        const crack = Math.exp(-seam * 24) * (1.15 + grit * 2) + .46 * Math.exp(-seam * 6);
+                        data[i] = 370 * crack; data[i + 1] = 121 * crack ** 2; data[i + 2] = 33 * crack ** 3;
+                        data[i + 3] = 255 * unit(.85 - x * side * 1.5 - y * y * .55 + grit * .6);
+                        continue;
+                    }
+                    if (r > 1.04) continue;
                     const split = Math.abs(v + u * .53 + .6 * Math.sin(u * 2) + grit * 2);
                     const pool = Math.exp(-split * 2) * (1.1 - .6 * r);
                     const lava = (Math.exp(-seam * 23) + .33 * Math.exp(-seam * 5)) * (.8 + grit * 2 + pool) +
@@ -859,62 +868,120 @@
             function flare(x, y, w, h, color, power) {
                 g.save(); g.translate(x, y); g.scale(1, h / w); glow(0, 0, w, color, power); g.restore();
             }
-            function cracks(side) {
-                g.save(); g.beginPath(); g.arc(0, 0, 200, 0, TAU); g.clip();
-                g.scale(side, 1);
-                for (let j = 0; j < 13; j++) {
-                    const points = [], angle = (noise(j + side * 38) - .5) * 2.3;
-                    const reach = (90 + noise(j + 97) * 198) * unit(build * 1.35 - j * .028);
-                    for (let i = 0; i <= 30; i++) {
-                        const d = reach * i / 30, wiggle = clouds(j + side * 41, d / 55, 4) * 78;
-                        points.push([-194 + d * Math.cos(angle) - wiggle * Math.sin(angle),
-                            d * Math.sin(angle) + wiggle * Math.cos(angle)]);
-                    }
-                    line(points, '#ff320031', 9); line(points, '#ff5800ab', 3); line(points, '#ffdc83', 1.2);
+            // Wind shears this second, translucent cloud deck into tidal tails.
+            function cirrus() {
+                const image = g.createImageData(240, 240);
+                if (!image) return;
+                const data = image.data;
+                for (let i = 0; i < data.length; i += 4) {
+                    const x = (i / 4 % 240 - 120) / 120, y = (Math.floor(i / 960) - 120) / 120;
+                    const edge = unit((1 - x * x - y * y) * 3);
+                    const wisp = clouds(x * 2, y * 15 + clouds(x * 2, y * 4, 4) * 3, 5);
+                    data[i] = 186; data[i + 1] = 220; data[i + 2] = 255;
+                    data[i + 3] = 255 * edge * unit((wisp - .05) * 4);
                 }
-                g.restore();
+                g.putImageData(image, 0, 0);
+            }
+            function cracks(side) {
+                // Diffuse front advancing from the near limb. Clear and repaint the
+                // same small mask for each hemisphere, even when seeking backwards.
+                const plate = layer('incursion-fault' + side, 480, 480, () => crust(side));
+                const mask = layer('incursion-mask', 480, 480, () => {});
+                const reach = 411 * Math.sqrt(build);
+                if (!plate || !mask) {
+                    glow(-side * 200, 0, reach, '#ff3503', build * .6);
+                    return;
+                }
+                const ctx = mask.getContext('2d'), origin = 240 - side * 202;
+                const front = ctx.createRadialGradient(origin, 240, reach * .45, origin, 240, reach);
+                front.addColorStop(0, '#fff'); front.addColorStop(1, '#fff0');
+                ctx.save(); ctx.globalCompositeOperation = 'copy'; ctx.drawImage(plate, 0, 0);
+                ctx.globalCompositeOperation = 'destination-in'; ctx.fillStyle = front; ctx.fillRect(0, 0, 480, 480); ctx.restore();
+                g.save(); g.globalCompositeOperation = 'source-over';
+                g.globalAlpha = (.67 + build * .28) * cue(90, 94);
+                g.drawImage(mask, -238, -238, 476, 476);
+                g.globalCompositeOperation = 'lighter'; g.globalAlpha = (.27 + bass * .63) * cue(90, 94);
+                g.drawImage(mask, -238, -238, 476, 476); g.restore();
             }
             function approach() {
-                const drift = unit(at / 105) ** 2, gap = 121 - 84 * drift - 37 * pull;
-                g.rotate(-.54 + .16 * drift);
+                const drift = unit(at / 105) ** 1.8, gap = (1 - drift) * (145 - 23 * pull);
+                g.rotate(-.63 + .25 * drift);
                 for (const side of [-1, 1]) {
-                    const radius = (side < 0 ? 165 : 132) + 45 * drift;
+                    const radius = (side < 0 ? 161 : 130) + 54 * drift;
                     transformed(side * (radius + gap), 0, 0, radius / 200, () => {
                         g.globalCompositeOperation = 'source-over';
-                        transformed(0, 0, side * (.16 - .003 * at), 1, () => {
+                        transformed(0, 0, side * (.14 - .003 * at), 1, () => {
                             sprite('earth' + side, 448, 448, () => world(side), -224, -224, 448, 448);
                         });
                         g.globalCompositeOperation = 'lighter';
-                        glow(-side * 167, -96, 115, '#459dff', .17 + bass * .23);
+                        glow(-side * 167, -96, 138, '#459dff', (.15 + bass * .28) * (1 - heat));
+                        transformed(-side * (95 + 21 * pull), -18, .12 * Math.sin(at * .09), 1, () => {
+                            g.globalAlpha = (.18 + .47 * pull) * (1 - heat * .83);
+                            const reach = 91 + 52 * pull;
+                            sprite('cirrus', 240, 240, cirrus, -reach, -123, reach * 2, 246);
+                        });
+                        if (build) cracks(side);
                         if (pull) {
-                            glow(-side * 192, 0, 125, '#83caff', pull * (.17 + bass * .3));
-                            glow(-side * 180, 0, 230, '#ff4408', heat * (.4 + bass * .22));
-                            flare(-side * 200, 0, 53, 134, b, pull * (.27 + bass * .33));
+                            glow(-side * 198, 0, 103, '#65b9ff', pull * (.26 + bass * .25) * (1 - heat));
+                            glow(-side * 160, 0, 237, '#ff3603', heat * (.37 + bass * .23));
+                            flare(-side * 200, 0, 21, 99, b, pull * (.38 + bass * .42));
                         }
-                        if (build) { g.globalAlpha = build * (.59 + bass * .41); cracks(side); }
+                    });
+                }
+                if (pull < 1) {
+                    const orbit = -74 + 64 * Math.sin(at * .043), altitude = 203 + 36 * Math.cos(at * .043);
+                    transformed(orbit * (1 - pull), altitude * (1 - pull), -.28, 1 - pull * .96, () => {
+                        g.globalCompositeOperation = 'source-over';
+                        const moon = g.createRadialGradient(-3, 8, 13, -3, 8, 26);
+                        moon.addColorStop(0, '#060913'); moon.addColorStop(.56, '#253041'); moon.addColorStop(1, '#fff1cf');
+                        ellipse(0, 0, 18, 18, moon);
+                        glow(7, -16, 32, '#9ac6ff', .18 + bass * .12);
                     });
                 }
                 if (!pull) return;
-                g.globalAlpha = pull;
-                for (let i = 0; i < 62; i++) {
+                for (let i = 0; i < 82; i++) {
                     const side = i % 2 ? 1 : -1, p = (noise(i) + at * .075) % 1;
-                    const x = side * ((1 - p) * (gap + 64) + Math.sin(p * Math.PI) * 25);
-                    const y = (noise(i + 80) - .5) * (1 - p) * 520 + 14 * Math.cos(i + at);
+                    const x = side * ((1 - p) * (gap + 31) + Math.sin(p * Math.PI) * 21);
+                    const y = (noise(i + 80) - .5) * (1 - p) * 570 + 14 * Math.cos(i + at);
                     const size = .5 + noise(i + 190) ** 5 * 4;
-                    line([[x, y], [x * 1.07, y * 1.08]], '#ffba8355', size * .65);
+                    g.globalAlpha = pull * Math.sin(p * Math.PI);
+                    line([[x, y], [x * 1.07, y * 1.1]], '#ffba8355', size * .65);
                     ellipse(x, y, size, size * .68, i % 4 ? '#ffc584' : c);
                 }
-                for (let i = 0; i < 20; i++) {
-                    const y = (noise(i + 15) - .5) * 175, bend = Math.sin(at * 1.8 + i) * 24;
-                    const x = gap + 15 + y * y / 340;
+                g.globalAlpha = pull;
+                for (let i = 0; i < 22; i++) {
+                    const y = (noise(i + 15) - .5) * 207, bend = Math.sin(at * 1.8 + i) * 33;
+                    const x = gap + 6 + y * y / 342;
                     g.beginPath(); g.moveTo(-x, y);
-                    g.bezierCurveTo(-gap * .4, bend, gap * .4, -bend, x, -y * .88);
-                    g.lineWidth = 1 + noise(i + 40) * 5;
-                    g.strokeStyle = rgba(i % 3 ? b : c, (.028 + build * .09) * (.5 + bass)); g.stroke();
+                    g.bezierCurveTo(-gap * .5, bend, gap * .5, -bend, x, -y * .88);
+                    g.lineWidth = .65 + noise(i + 40) * 2;
+                    g.strokeStyle = rgba(i % 3 ? b : c, (.1 + heat * .26) * (.5 + bass)); g.stroke();
                 }
-                glow(0, 0, 102 + 66 * build, '#ff5017', heat * (.39 + bass * .35));
-                flare(0, 0, 80 + gap, 18 + build * 32, '#ffb553', heat * (.45 + bass * .54));
-                flare(0, 0, 19 + bass * 10, 190, '#fff1c7', build * .85);
+                glow(0, 0, 96 + 48 * build, '#ff5017', heat * (.35 + bass * .25));
+                flare(0, 0, 45 + gap, 12 + build * 12, '#ffb553', heat * (.46 + bass * .53));
+                flare(0, 0, 12 + bass * 12, 189, '#fff1c7', build * .87);
+            }
+            // The left edge of each basalt shard faces the molten core.
+            function basalt(seed) {
+                const image = g.createImageData(48, 48);
+                if (!image) return;
+                const data = image.data;
+                for (let i = 0; i < data.length; i += 4) {
+                    const x = (i / 4 % 48 - 23.5) / 24, y = (Math.floor(i / 192) - 23.5) / 24;
+                    const rough = clouds(x * 3 + seed * 7, y * 3, 5);
+                    const edge = x * x + (1 + seed * .21) * y * y + rough * .7;
+                    if (edge > .68) continue;
+                    const lit = unit((.21 - x) * edge * 2.25 + rough * .64 + .05);
+                    data[i] = 12 + 251 * lit; data[i + 1] = 10 + 147 * lit ** 2;
+                    data[i + 2] = 17 + 60 * lit ** 3; data[i + 3] = 255;
+                }
+                g.putImageData(image, 0, 0);
+            }
+            function fragment(x, y, size, angle, seed) {
+                transformed(x, y, angle, size, () => {
+                    g.globalCompositeOperation = 'source-over';
+                    sprite('chip' + seed % 9, 48, 48, () => basalt(seed % 9), -1, -1, 2, 2);
+                });
             }
             // Far and near halves of the same belt pass behind and over the globe.
             function belt() {
@@ -933,31 +1000,52 @@
                     rect(x, y, size * 1.6, size, i % 5 ? '#ff681394' : '#ffdf98bf');
                 }
             }
+            function spray() {
+                g.translate(440, 440); g.globalCompositeOperation = 'lighter';
+                for (let i = 0; i < 2300; i++) {
+                    const angle = noise(i + 301) * TAU, x = Math.cos(angle), y = Math.sin(angle);
+                    const r = 121 + noise(i + 98) * 86 + noise(i) ** 1.4 * (105 + 97 * y * y);
+                    const size = noise(i + 238) ** 4;
+                    const end = r + 2 + 26 * size;
+                    line([[r * x, r * y], [end * x, end * y]], i % 3 ? '#ff4f094a' : '#ffcb7859', .5 + size);
+                    if (i % 7 === 0) glow(r * x, r * y, 6 + 16 * size, '#ff520c', .26);
+                    else rect(r * x, r * y, 1 + 3 * size, 1 + 2 * size, '#ffb663bd');
+                }
+            }
             function aftermath() {
                 // Integrate the slowdown analytically so backward seeks retrace the ejecta.
                 const age = hit - .93 * Math.min(7.8, Math.max(0, hit - 37));
                 const spread = 1 - Math.exp(-age * .15), spin = age * .017;
                 const power = fire * (.68 + bass * .32);
-                const scale = .49 + spread * .48 + .004 * age + pulse * .09;
+                const scale = .55 + spread * .45 + .002 * age + cue(149.8, 152) * .066;
                 const radius = 229 - spread * 34 - age * .75;
                 const ring = layer('incursion-belt', 1100, 430, belt);
                 g.rotate(-.39 + .14 * Math.sin(spin * 2));
                 glow(0, 0, 497, '#ff3c05', power * .54);
+                const blast = 1 - cue(106, 113);
+                if (blast) {
+                    const reach = 360 + 410 * (1 - Math.exp(-age * .58));
+                    g.globalAlpha = blast;
+                    sprite('spray', 880, 880, spray, -reach, -reach, reach * 2, reach * 2);
+                }
                 for (const near of [false, true]) {
-                    g.globalAlpha = .16 + power * .84;
-                    if (ring) g.drawImage(ring, 0, near ? 215 : 0, 1100, 215, -550 * scale, near ? 0 : -215 * scale, 1100 * scale, 215 * scale);
-                    for (let i = 0; i < 114; i++) {
+                    g.globalAlpha = .24 + power * .76;
+                    if (ring) g.drawImage(ring, 0, near ? 215 : 0, 1100, 215,
+                        -550 * scale, near ? 0 : -215 * scale, 1100 * scale, 215 * scale);
+                    for (let i = 0; i < 94; i++) {
                         const orbit = noise(i) * TAU + spin * (1.3 + noise(i + 86) * 2);
-                        if ((Math.sin(orbit) > 0) !== near) continue;
+                        const depth = Math.sin(orbit);
+                        if ((depth > 0) !== near) continue;
                         const r = scale * (265 + noise(i + 29) * 224);
-                        const x = Math.cos(orbit) * r, y = Math.sin(orbit) * r * .37 + (noise(i + 719) - .5) * 84;
-                        const size = 1 + 9 * noise(i + 39) ** 5;
-                        path([[x - size, y], [x + .3 * size, y - size], [x + size, y + size * .38], [x, y + size * .57]], '#b94412');
-                        line([[x - size, y], [x + .3 * size, y - size]], '#ffd491', size * .28);
+                        const x = Math.cos(orbit) * r, y = depth * r * .37 + (noise(i + 719) - .5) * 84;
+                        const size = 2 + (14 + depth * 6) * noise(i + 39) ** 4;
+                        fragment(x, y, size, Math.atan2(y, x) + .64 * Math.sin(i + spin * 5), i);
                     }
                     if (near) break;
                     g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
-                    ellipse(0, 0, radius, radius, '#040711');
+                    const shadow = g.createRadialGradient(0, 0, radius * .85, 0, 0, radius * 1.03);
+                    shadow.addColorStop(0, '#040711'); shadow.addColorStop(1, '#04071100');
+                    ellipse(0, 0, radius * 1.03, radius * 1.03, shadow);
                     g.globalCompositeOperation = 'lighter';
                     transformed(0, 0, spin, radius / 202, () => {
                         g.globalAlpha = .04 + power * .96;
@@ -965,6 +1053,11 @@
                         g.globalAlpha = 1;
                         flare(0, 0, 217, 88, '#ff4a02', power * .63);
                         glow(0, 0, 134, '#ff8b16', power * (.5 + pulse * .45));
+                        g.globalAlpha = .21 + power * .79;
+                        for (let i = 0; i < 42; i++) {
+                            const angle = i * 2.4 + spin * noise(i) * .25, r = 190 + noise(i + 320) * 47;
+                            fragment(r * Math.cos(angle), r * Math.sin(angle), 3 + noise(i + 111) ** 2 * 17, angle + i, i);
+                        }
                     });
                 }
                 g.globalAlpha = 1;
@@ -981,21 +1074,40 @@
             function wave(age, strength) {
                 if (age <= 0 || age >= 9) return;
                 const r = 36 + 334 * Math.sqrt(age), power = (1 - age / 9) ** 2 * strength;
-                for (const width of [47, 14, 3]) {
-                    ellipse(0, 0, r, r * .77, null, rgba(width > 3 ? '#ff761f' : '#fff1b8', power * 3 / width), width);
+                if (age < 4) {
+                    g.save(); g.scale(1, .77);
+                    const shock = g.createRadialGradient(0, 0, r * .7, 0, 0, r * 1.06);
+                    shock.addColorStop(0, '#ff2f0000'); shock.addColorStop(.73, '#ff430040');
+                    shock.addColorStop(.83, '#ffb05fb0'); shock.addColorStop(1, '#ff621500');
+                    g.globalAlpha = power * (1 - age / 4);
+                    ellipse(0, 0, r, r, null, shock, r * .6); g.restore();
                 }
+                ellipse(0, 0, r, r * .77, null, rgba('#fff1b8', power), 3);
                 ellipse(0, 0, r * .92, r * .71, null, rgba(b, power * .45), 1.5);
             }
 
+            // Stagger the one-off texture work during playback, never on the downbeat.
+            // Each draw site can still build its own layer on a direct seek.
+            if (at >= 54 && at < 56) layer('incursion-fault-1', 480, 480, () => crust(-1));
+            if (at >= 57 && at < 59) layer('incursion-fault1', 480, 480, () => crust(1));
+            if (at >= 60 && at < 62) layer('incursion-crust', 480, 480, crust);
+            if (at >= 67 && at < 69) layer('incursion-belt', 1100, 430, belt);
+            if (at >= 71 && at < 73) layer('incursion-spray', 880, 880, spray);
+
+            const pan = cue(0, 105) * 35;
+            g.save(); g.translate(-pan, -.4 * pan); g.scale(1 + pan / 1200, 1 + pan / 1200);
             sprite('heavens', 1440, 900, heavens, 0, 0, 1440, 900);
-            g.save(); g.globalCompositeOperation = 'lighter';
+            g.globalCompositeOperation = 'lighter';
             for (let i = 0; i < 22; i++) {
                 const x = noise(i + 871) * 1440, y = noise(i + 294) * 900;
                 const power = .34 + air * .22 + Math.sin(t * 1.4 + i) * .18;
                 glow(x, y, 10 + 9 * air, '#86bcff', power * .52);
                 flare(x, y, 2, 6, c, power); flare(x, y, 8, 1, c, power);
             }
-            const sun = (1 - .85 * heat) + fade * .18;
+            g.restore();
+            if (hush || fade) rect(0, 0, 1440, 900, rgba('#020510', .52 * hush + .28 * fade));
+            g.save(); g.globalCompositeOperation = 'lighter';
+            const sun = 1 - .91 * heat + fade * .39;
             glow(938, 263, 236, '#ff994b', .29 * sun);
             glow(938, 263, 76, '#ffae5c', .63 * sun);
             glow(938, 263, 30, '#fff7d9', sun);
