@@ -1365,10 +1365,6 @@
                     // Black eye patches around the lenses.
                     shape(ink, 0, [-8,-28], [-30,-62,-76,-52], [-90,-24,-92,12,-58,28], [-30,36,-6,10,-8,-28]);
                     shape(ink, 0, [10,-30], [34,-66,82,-56], [96,-26,96,12,62,28], [32,36,8,10,10,-30]);
-                    // The mask creases over the nose and a grin pushing through it.
-                    line([[-6,22], [0,40], [10,40]], dark, 4);
-                    line([[-34,64], [-6,74], [30,70], [44,58]], dark, 5); line([[-30,58], [-38,68]], dark, 4);
-                    line([[-14,90], [14,92]], dark, 3);
                 });
                 // Right arm raises the drawn katana.
                 shape(red, 7, [1100,446], [1196,462,1240,540,1240,612], [1196,650,1150,610,1104,548]);
@@ -3405,7 +3401,7 @@
                     path([[x,-141],[x+5,-141],[x+1,-132+noise(i)*19]], '#9ebccc');
                 }
             }
-            // The Postal Dude: shaved head, black shades, goatee, long brown leather trench coat.
+            // The Postal Dude: short ginger hair, black shades, red beard, long brown leather trench coat.
             function dude() {
                 const coat = '#5b3a20', lit = '#a26a3a', dark = '#2b1a0e', skin = '#d8a684';
                 ellipse(10, 4, 92, 12, '#06101c99');
@@ -3439,19 +3435,27 @@
                     line([[-22, -26], [-22, 44]], '#ff7a5c', 2);
                     text('GAS', 2, 15, 13, '#ffe7c2', 'Arial', 'center');
                 });
-                // Neck, shaved head, ears, goatee and black shades.
+                // Neck, ears, head with short ginger hair, black shades and a red beard.
+                const ginger = '#b2441b', gingerDark = '#7c2a10', gingerLit = '#e0773a';
                 rect(-11, -318, 22, 22, '#c48f6d');
                 ellipse(-29, -338, 6, 10, '#c48f6d'); ellipse(29, -338, 6, 10, '#c48f6d');
                 ellipse(0, -342, 28, 35, skin);
-                g.beginPath(); g.ellipse(0, -342, 28, 35, 0, -Math.PI * .9, -Math.PI * .1); g.strokeStyle = '#a9785c'; g.lineWidth = 3; g.stroke();
-                ellipse(8, -364, 11, 7, '#f6d2b4');
                 ellipse(-14, -330, 10, 16, '#c08b6c55');
+                g.save(); g.beginPath(); g.ellipse(0, -342, 29, 36, 0, 0, Math.PI * 2); g.clip();
+                path([[-30, -380], [30, -380], [30, -334], [26, -334], [25, -350], [14, -360], [0, -362], [-14, -360], [-25, -350], [-26, -334], [-30, -334]], ginger);
+                rect(-30, -380, 60, 6, gingerDark);
+                for (let i = 0; i < 9; i++) line([[-22 + i * 5.5, -374], [-21 + i * 5.5, -363 + Math.abs(i - 4) * .8]], i % 2 ? gingerLit : gingerDark, 1.6);
+                ellipse(8, -370, 10, 4, '#f2a06a88');
+                g.restore();
+                g.beginPath(); g.ellipse(0, -342, 28, 35, 0, -Math.PI * .9, -Math.PI * .1); g.strokeStyle = gingerDark; g.lineWidth = 3; g.stroke();
                 path([[-28, -350], [28, -350], [26, -336], [5, -334], [0, -341], [-5, -334], [-26, -336]], '#07080a');
                 line([[-22, -346], [-8, -346]], '#5c6a78', 2); line([[8, -346], [20, -346]], '#5c6a78', 2);
                 line([[-26, -350], [-30, -344]], '#07080a', 3); line([[26, -350], [30, -344]], '#07080a', 3);
                 path([[-5, -332], [5, -332], [2, -322], [-2, -322]], '#c08b6c');
-                path([[-12, -318], [12, -318], [9, -306], [0, -298], [-9, -306]], '#3a2414');
-                line([[-11, -320], [11, -320]], '#3a2414', 4); line([[-5, -315], [5, -315]], '#7a3e30', 2.5);
+                path([[-27, -334], [-21, -333], [-15, -322], [-6, -321], [0, -320], [6, -321], [15, -322], [21, -333], [27, -334], [26, -318], [16, -302], [0, -293], [-16, -302], [-26, -318]], ginger, gingerDark, 1.5);
+                for (const [x, y] of [[-20, -318], [-12, -306], [0, -300], [12, -306], [20, -318], [-6, -312], [6, -312]]) line([[x, y], [x * 1.05, y + 6]], gingerLit, 1.5);
+                path([[-13, -323], [13, -323], [10, -316], [0, -318], [-10, -316]], gingerDark);
+                line([[-6, -312], [6, -312]], '#4a1a10', 2.5);
                 // Snow on the shoulders and head.
                 for (const s of [-1, 1]) ellipse(s * 44, -297, 18, 4, '#e2f4f7');
                 ellipse(-4, -376, 12, 3, '#e2f4f7');
