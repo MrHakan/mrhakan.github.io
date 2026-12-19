@@ -1599,7 +1599,71 @@ Saves: `bridge3d.input` and `bridge3d.fx` (backed up in My Documents). Tests:
 
 ## lobz 98
 
-`/?app=lobz` and `join/lobz/` open the artillery placeholder for up to four players on hills, islands or a canyon.
+Turn-based artillery for two to four seats, Worms / GunBound style. The map is
+an 800x420 bitmap of dirt over water (rolling hills, islands or a canyon, from
+a seed), one unit a seat (two in solo, if you ask). On your turn, within 30
+seconds: walk up to 60 px, pick a weapon, set angle and power, fire once.
+Wind changes every turn and shows on a gauge. Every bang carves an exact circle
+out of the dirt, blasts throw units about, a fall of more than 36 px hurts, and
+the water or the side of the map is out. From round 12 the water rises, so
+nobody can wait it out. Last seat standing wins. Solo is you against one to
+three bots (easy, normal or hard); online is up to four through the desktop
+lobby, or an invite link (`join/lobz/`).
+
+Aim by dragging on the map from your unit: the direction is the angle, the
+distance the power. Or arrows (left/right angle, up/down power, shift for
+fives), `a`/`d` to walk, `1`-`5` or tab for a weapon, space to fire, `p` to
+pause, `h` for help. Weapons: shell (always), cluster (bangs, then five
+bomblets, x2), bouncer (three bounces, then a bang, x2), digger (tunnels
+through dirt, bangs at the end, x2), teleport (you go where it lands, x1).
+
+| file | what is in it |
+| --- | --- |
+| `lobz-sim.js` | the terrain, the crater masks, the shot (`fire`), turns, rising water and the bots. No page in it, so node runs it |
+| `lobz.js` | the window, the canvas, playback, aiming by mouse, touch and keys, and the wire. Its CSS is inline |
+| `lobz-preview.mjs` | makes `join/lobz/preview.jpg` out of a real match; not loaded by the site |
+
+### the sim
+
+Everything that decides anything is integer maths: positions and speeds in
+1/256 px, 60 fixed steps a second, a sine table instead of `Math.sin`, and
+mulberry32 with its state on the match (`rs` for wind and spawns, `brs` for the
+bots' wobble). `fire(st, mask, input)` runs a whole shot at once and returns a
+recording (paths per step, bangs, damage, splashes) that the window plays
+back. The dirt is never stored or sent: it is the map from its seed minus
+`st.craters` carved in order, so the match is plain JSON. Bots try a grid of
+angle and power at the nearest two enemies with a ghost shell (`trace`, which
+lands exactly where `fire` explodes), keep the closest, look finer round it,
+then wobble it: easy ignores the wind and wobbles a lot, hard is near perfect.
+
+### online
+
+Host authoritative. Everybody starts from the lobby's seed, seat order and
+terrain option. The host runs the match, the bots and the turn clock. A guest
+sends its aim while it aims (`lobz:aim`, so everyone sees the barrel move) and
+its shot (`lobz:fire`, with the shot number); the host checks seat, turn and
+number, fires it and sends the input with the whole match after it
+(`lobz:st`, kinds `shot` / `skip` / `sync`, with a state hash). Guests replay
+the input on their own copy to animate it (same integer maths, same result)
+and then take the host's match as the truth; if the hashes ever disagree they
+rebuild the dirt from the craters. `lobz:hi` asks for a `sync` until the first
+state arrives; `lobz:no` refuses a shot. A guest who leaves becomes a bot; a
+host who leaves ends it for everyone. The host can start a rematch.
+
+### saves
+
+`mrhakan98-lobz-prefs` keeps terrain, bots, bot level and units each;
+`mrhakan98-lobz-stats` keeps matches, wins, shots, shots that hurt somebody,
+and online matches and wins; `mrhakan98-lobz-save` keeps a solo match in
+progress (online matches are never saved). Achievements it calls if the
+desktop has them: `lobz_win` for any win, `lobz_online` for a win with another
+human in the match. `check-lobz.mjs` holds the sine table, exact crater
+masks, map building, shot determinism (and a golden fingerprint), damage,
+falls, water, every weapon, walking, turn order, rising water, 2000 seeded bot
+matches and a host/guest replay; `browser-lobz.mjs` aims and fires by mouse,
+keys and touch solo, checks the phone layout, and plays two tabs through the
+lobby to the end, a rematch and a guest walking out.
+`node games/lobz/lobz-preview.mjs` makes `join/lobz/preview.jpg` again.
 
 ## bowman 98
 
