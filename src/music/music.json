@@ -723,13 +723,18 @@
             "fontStyle": "Impact, Arial Black, sans-serif"
         },
         "effect": "phantom_thief",
-        "bg": "A phantom thief concert: red and black cut-paper graphics, tilted white stars, sweeping crimson spotlights and a sharp comic-book title card.",
+        "bg": "A Persona 5 battle on the Shibuya scramble crossing at night: Joker in his black tailcoat, red gloves and white mask tugs at the mask while Arsène looms behind him in red and black, top hat, wings and chains. A calling card reads TAKE YOUR HEART, the jagged command menu waits and an ALL-OUT ATTACK cut-in lands on the big hits.",
         "stage": {
-            "label": "PHANTOM FREQUENCY / WE TOOK THE EVENING",
+            "label": "PERSONA 5 / LAST SURPRISE / TAKE YOUR TIME",
             "speed": 1.2,
             "font": "Impact, Arial Black, sans-serif",
             "mode": "phantom",
-            "description": "Cut-paper stars, a thief mask and a red takeover."
+            "colors": [
+                "#e60012",
+                "#ffffff",
+                "#120a0c"
+            ],
+            "description": "Joker on the Shibuya crossing, Arsène behind him, the command menu open. It is only a normal battle."
         },
         "memes": [
             "the playlist has stolen your heart and several hours of your evening",

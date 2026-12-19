@@ -2905,153 +2905,566 @@
             }
         },
         phantom() {
-            const ink = '#0b070d', red = a, paperWhite = '#f6f1e7';
-            const beatLen = 60 / 126, beats = at / beatLen;
-            // Cut-paper piece: a drop shadow, a white trimmed edge and the fill on top.
-            const paper = (pts, fill, edge = paperWhite, w = 9) => {
-                path(pts.map(([x, y]) => [x + 9, y + 11]), '#00000088');
-                path(pts, fill, edge, w); path(pts, fill);
-            };
-            const torn = (x, y, r, seed, n = 120) => Array.from({ length: n }, (_, i) => {
-                const ang = i / n * TAU, rr = r + (noise(i + seed) - .5) * r * .014;
-                return [x + Math.cos(ang) * rr, y + Math.sin(ang) * rr];
-            });
-            function night() {
-                gradient(0, 0, 1440, 900, '#140a14', '#06040a');
-                const shard = [[540, 0], [1440, 0], [1440, 560], [700, 900], [610, 900]];
-                const fill = g.createLinearGradient(1440, 0, 600, 900);
-                fill.addColorStop(0, '#ff2d4f'); fill.addColorStop(.6, red); fill.addColorStop(1, '#7c0f24');
-                path(shard, fill);
-                g.save(); path(shard, null); g.clip();
-                for (let y = 0; y < 900; y += 13) for (let x = 520 + (y / 13 % 2) * 6.5; x < 1440; x += 13) {
-                    const r = Math.max(0, 1.2 + 4.4 * ((900 - y) / 900 * .3 + (1 - (x - 520) / 920) * .8) - 2.4);
-                    if (r > .3) ellipse(x, y, r, r, '#2a050d88');
-                }
-                for (let i = 0; i < 6; i++) {
-                    const x = 760 + i * 120;
-                    path([[x, 0], [x + 26, 0], [x - 390, 900], [x - 416, 900]], '#0b070d30');
-                }
-                g.restore();
-                line([[540, 0], [610, 900]], paperWhite, 6);
-                // A torn moon with a halftone shade.
-                path(torn(1068, 300, 206, 7).map(([x, y]) => [x + 12, y + 14]), '#00000099');
-                path(torn(1068, 300, 206, 7), paperWhite);
-                g.save(); path(torn(1068, 300, 206, 7), null); g.clip();
-                for (let y = 90; y < 520; y += 11) for (let x = 860; x < 1280; x += 11) {
-                    const d = Math.hypot(x - 1150, y - 220) / 260, r = Math.max(0, (d - .55) * 5);
-                    if (r > .3) ellipse(x + (y / 11 % 2) * 5.5, y, r, r, '#d9cfc2');
-                }
+            // Persona 5, a normal battle on the Shibuya crossing: Joker tears at his mask,
+            // Arsène looms behind him in chains and the command menu waits for an order.
+            const RED = '#e60012', INK = '#0a0709', WHITE = '#f7f4f0', RIM = '#ff2a3c';
+            const beatLen = 60 / 126, beats = Math.max(0, at) / beatLen, beat = Math.floor(beats), phase = beats - beat;
+            const kick = Math.max(0, 1 - phase * 3);
+            const clamp = v => Math.min(1, Math.max(0, v));
+            const ease = v => 1 - Math.pow(1 - clamp(v), 3);
+            const mirror = pts => pts.map(([x, y]) => [-x, y]);
+            // Static art is painted once around a local origin, then stamped (or drawn in place).
+            function stamp(key, w, h, ox, oy, paint, x, y, rot = 0, sx = 1, sy = sx) {
+                const img = layer(key, w, h, () => { g.translate(ox, oy); paint(); });
+                g.save(); g.translate(x, y); if (rot) g.rotate(rot); g.scale(sx, sy);
+                if (img) g.drawImage(img, -ox, -oy); else paint();
                 g.restore();
             }
-            function city() {
-                // Skyline: black card stock, white trim, a few windows still awake.
-                for (let i = 0; i < 26; i++) {
-                    const x = 470 + i * 38 + noise(i) * 10, w = 34 + noise(i + 1) * 44;
-                    const h = 150 + noise(i + 2) * 230 - (Math.abs(x - 1060) < 190 ? 80 : 0);
-                    const top = 900 - h;
-                    paper([[x, top + 8 * noise(i + 3)], [x + w, top], [x + w, 900], [x, 900]], i % 3 ? ink : '#1a0f19', '#f6f1e7', 4);
-                    for (let v = top + 16; v < 880; v += 20) for (let u = x + 7; u < x + w - 9; u += 12) {
-                        const s = noise(u * 7 + v);
-                        if (s < .22) rect(u, v, 6, 10, s < .07 ? red : '#f6f1e7cc');
-                    }
-                    if (i % 7 === 3) { line([[x + w / 2, top], [x + w / 2, top - 60]], ink, 3); rect(x + w / 2 - 2, top - 64, 4, 4, red); }
-                }
-                // The thief's own roof: a big trimmed block in the middle distance.
-                paper([[880, 642], [1250, 636], [1262, 900], [868, 900]], ink, paperWhite, 6);
-                for (let i = 0; i < 6; i++) rect(900 + i * 58, 676, 34, 3, '#ffffff22');
-                paper([[1180, 600], [1222, 600], [1222, 640], [1180, 640]], '#20131c', paperWhite, 4);
-            }
-            const plate = layer('phantom', 1440, 900, night);
-            if (plate) g.drawImage(plate, 0, 0); else night();
-            const roofs = layer('phantom-city', 1440, 900, city);
-            // Two searchlights rake the sky; the beat throws them wider.
-            g.save(); g.globalCompositeOperation = 'lighter';
-            for (const [x0, ph] of [[760, 0], [1380, 2.2]]) {
-                const ang = -1.57 + .5 * Math.sin(t * .35 + ph), w = .05 + bass * .04;
-                const beam = g.createLinearGradient(x0, 900, x0 + Math.cos(ang) * 900, 900 + Math.sin(ang) * 900);
-                beam.addColorStop(0, rgba(paperWhite, .22 + bass * .2)); beam.addColorStop(1, rgba(paperWhite, 0));
-                path([[x0, 900], [x0 + Math.cos(ang - w) * 1100, 900 + Math.sin(ang - w) * 1100], [x0 + Math.cos(ang + w) * 1100, 900 + Math.sin(ang + w) * 1100]], beam);
-            }
-            g.restore();
-            if (roofs) g.drawImage(roofs, 0, 0); else city();
-            // Spinning cut-out stars kick on every beat.
-            const kick = Math.max(0, 1 - (beats % 1) * 3);
-            for (let i = 0; i < 8; i++) {
-                const x = 660 + noise(i + 30) * 740, y = 70 + noise(i + 31) * 420, r = 16 + noise(i + 32) * 34;
-                const s = 1 + (i % 2 ? kick : 0) * (.12 + bass * .3);
-                transformed(x, y + Math.sin(t * 1.3 + i) * 6, t * (i % 2 ? .4 : -.3) + i, s, () => {
-                    star(7, 9, r, '#00000080'); star(0, 0, r + 5, i % 3 === 1 ? ink : paperWhite);
-                    star(0, 0, r, [red, ink, c][i % 3]);
-                });
-            }
-            // The thief: own design. Hood with a back peak, angular red eye-band, long coat.
-            const wind = Math.sin(t * 2.4), sway = bass * 10;
-            transformed(1066, 640, 0, 1, () => {
-                const w1 = 26 * wind + 30 * air, w2 = 14 * Math.sin(t * 3.1 + 1);
-                g.lineJoin = 'round';
-                g.beginPath(); g.moveTo(6, -262);
-                g.bezierCurveTo(90, -300 + w2, 150, -230 + w1, 250 + w1, -300 + w2 * 2);
-                g.bezierCurveTo(170, -210 + w1, 90, -270, 14, -238);
-                g.fillStyle = paperWhite; g.fill(); g.strokeStyle = paperWhite; g.lineWidth = 8; g.stroke();
-                g.fillStyle = red; g.fill();
-                const tail = [[-46, -276], [46, -276], [72, -190], [152 + w1, -40 + w2], [98 + w1 * .7, -20], [42, -96], [-32, -96], [-98 - w1 * .2, -24], [-122 - w1 * .3, -48], [-72, -190]];
-                paper(tail, ink);
-                path([[72, -190], [152 + w1, -40 + w2], [98 + w1 * .7, -20], [48, -104]], red);
-                paper([[-86, 0], [-40, 0], [-42, -14], [-76, -18]], ink, paperWhite, 6);
-                paper([[46, 0], [96, 0], [88, -16], [52, -18]], ink, paperWhite, 6);
-                paper([[-76, -16], [-44, -14], [-8, -150], [-40, -158]], ink, paperWhite, 6);
-                paper([[52, -16], [86, -16], [34, -152], [2, -152]], ink, paperWhite, 6);
-                paper([[-48, -276], [48, -276], [38, -204], [28, -150], [-30, -150], [-40, -204]], ink, paperWhite, 6);
-                line([[-34, -270], [-22, -152]], red, 4); line([[34, -270], [24, -152]], '#3a2230', 3);
-                rect(-31, -164, 62, 11, red); rect(-6, -166, 12, 15, paperWhite);
-                // The far arm rests on the hip; the near one holds the take up to the moon.
-                line([[-42, -262], [-80, -204], [-48, -162]], paperWhite, 30); line([[-42, -262], [-80, -204], [-48, -162]], ink, 21);
-                const lift = -sway - 6 * kick;
-                line([[40, -264], [96, -322 + lift], [112, -398 + lift]], paperWhite, 30);
-                line([[40, -264], [96, -322 + lift], [112, -398 + lift]], ink, 21);
-                for (const sd of [-1, 1]) path([[sd * 44, -270], [sd * 36, -306], [sd * 12, -282]], ink, paperWhite, 4);
-                paper([[-36, -290], [-32, -332], [-4, -354], [30, -342], [42, -304], [30, -276], [-30, -276]], ink, paperWhite, 7);
-                path([[-32, -332], [-54, -298], [-48, -268], [-30, -282]], ink, paperWhite, 4);
-                path([[-34, -316], [46, -324], [40, -300], [-30, -298]], red);
-                path([[-14, -314], [6, -316], [2, -308], [-12, -306]], paperWhite);
-                path([[18, -317], [36, -319], [32, -310], [17, -309]], paperWhite);
-                transformed(112, -426 + lift, .3 * Math.sin(t * 1.7), 1 + air * .15, () => {
-                    paper([[0, -34], [26, -10], [0, 36], [-26, -10]], paperWhite, ink, 5);
-                    path([[0, -34], [26, -10], [0, -6]], c); path([[-26, -10], [0, -6], [0, 36]], red);
-                });
-            });
-            g.save(); g.globalCompositeOperation = 'lighter';
-            glow(1178, -426 + 640 - sway - 6 * kick, 90 + bass * 90, c, .3 + bass * .4);
-            g.restore();
-            // Beat slashes: every two beats a blade of white and red cuts across the frame.
-            const cut = Math.floor(beats / 2), age = (beats / 2 - cut) * 2 * beatLen;
-            const fade = Math.max(0, 1 - age / .42) * (.45 + .55 * bass);
-            if (fade > 0) {
-                const y0 = 80 + noise(cut) * 520, slope = .32 + noise(cut + 1) * .2, reach = Math.min(1, age / .12);
-                const x0 = 500, x1 = 500 + 960 * reach, th = 24 + bass * 36;
-                path([[x0, y0 + 40], [x1, y0 + 40 - (x1 - x0) * slope], [x1, y0 + 40 - (x1 - x0) * slope + th * .5], [x0, y0 + 40 + th * .5]], rgba(ink, fade));
-                path([[x0, y0], [x1, y0 - (x1 - x0) * slope], [x1, y0 - (x1 - x0) * slope + th], [x0, y0 + th]], rgba(paperWhite, fade));
-                path([[x0, y0 + th], [x1, y0 - (x1 - x0) * slope + th], [x1, y0 - (x1 - x0) * slope + th + 6], [x0, y0 + th + 6]], rgba(red, fade));
-            }
-            // Ransom-note lettering in my own words: every letter cut from a different page.
             const fonts = ['Impact', 'Georgia', 'Times New Roman', 'Arial Black', 'Courier New', 'Arial'];
-            [['WE TOOK', 942, 760, 58], ['THE EVENING', 942, 846, 50]].forEach(([word, cx, cy, size], row) => {
-                const step = size * .98, x0 = cx - (word.length - 1.5) * step / 2;
+            // Ransom-note letters: every one cut from a different page.
+            function ransom(word, cx, cy, size, seed, hop = -1, lift = 0) {
+                const step = size * .9, x0 = cx - (word.length - 1) * step / 2;
                 [...word].forEach((ch, i) => {
-                    if (ch === ' ') return;
-                    const gap = i > word.indexOf(' ') && word.includes(' ') ? -step * .5 : 0;
-                    const k = row * 20 + i, hop = (Math.floor(beats) % word.length === i ? kick : 0) * (6 + 14 * bass);
-                    const bg = [paperWhite, red, '#f2e2b8', c][Math.floor(noise(k) * 4)];
-                    const fg = bg === red ? paperWhite : ink;
-                    transformed(x0 + i * step + gap, cy - hop, (noise(k + 5) - .5) * .32, 1, () => {
-                        const w = size * (.78 + noise(k + 2) * .22), h = size * (1.02 + noise(k + 3) * .2);
-                        rect(-w / 2 + 5, -h / 2 + 6, w, h, '#00000099'); rect(-w / 2, -h / 2, w, h, bg);
+                    const k = seed + i, bg = [WHITE, RED, INK, WHITE, '#f1e6cf'][Math.floor(noise(k) * 5)];
+                    const fg = bg === INK || bg === RED ? WHITE : INK;
+                    transformed(x0 + i * step, cy - (i === hop ? lift : 0), (noise(k + 5) - .5) * .38, 1, () => {
+                        const w = size * (.8 + noise(k + 2) * .2), h = size * (1.04 + noise(k + 3) * .2);
+                        rect(-w / 2 + 3, -h / 2 + 4, w, h, '#000000aa'); rect(-w / 2, -h / 2, w, h, bg);
                         g.textBaseline = 'middle';
-                        text(ch, 0, 2, size * (.74 + noise(k + 4) * .18), fg, fonts[Math.floor(noise(k + 6) * fonts.length)], 'center');
+                        text(ch, 0, 2, size * (.72 + noise(k + 4) * .2), fg, fonts[Math.floor(noise(k + 6) * fonts.length)], 'center');
                         g.textBaseline = 'alphabetic';
                     });
                 });
-            });
+            }
+
+            function backdrop() {
+                gradient(0, 0, 1440, 900, '#14050a', '#040304');
+                // The big tilted red panel behind the summoning, jagged on its left edge.
+                const panel = [[610, 0], [1440, 0], [1440, 900], [800, 900], [690, 660], [744, 628], [632, 352], [700, 318]];
+                const fill = g.createLinearGradient(1440, 0, 640, 760);
+                fill.addColorStop(0, '#ff2234'); fill.addColorStop(.5, RED); fill.addColorStop(1, '#4e0008');
+                path(panel.map(([x, y]) => [x - 16, y + 10]), WHITE);
+                path(panel, fill);
+                g.save(); path(panel, null); g.clip();
+                // Speed lines burst out of Arsène's face.
+                for (let i = 0; i < 72; i++) {
+                    const ang = i / 72 * TAU + noise(i) * .04, w = .012 + noise(i + 7) * .028, r = 1600;
+                    path([[1000, 240], [1000 + Math.cos(ang - w) * r, 240 + Math.sin(ang - w) * r],
+                        [1000 + Math.cos(ang + w) * r, 240 + Math.sin(ang + w) * r]], i % 2 ? 'rgba(10,0,3,.26)' : 'rgba(255,120,128,.16)');
+                }
+                // Halftone dots thicken towards the panel's edges.
+                for (let y = 0; y < 900; y += 12) for (let x = 600 + (y / 12 % 2) * 6; x < 1440; x += 12) {
+                    const d = Math.hypot(x - 1000, (y - 300) * 1.2) / 640, r = clamp((d - .42) * 1.6) * 5.4;
+                    if (r > .4) ellipse(x, y, r, r, 'rgba(24,0,5,.6)');
+                }
+                g.restore();
+                // A black shard with white dots crosses the panel's top corner.
+                const shard = [[1180, 0], [1440, 0], [1440, 210], [1330, 160]];
+                path(shard, INK);
+                g.save(); path(shard, null); g.clip();
+                for (let y = 4; y < 220; y += 10) for (let x = 1180 + (y / 10 % 2) * 5; x < 1440; x += 10) ellipse(x, y, 1.8, 1.8, 'rgba(255,255,255,.35)');
+                g.restore();
+                line([[1180, 0], [1330, 160], [1440, 210]], WHITE, 4);
+                // Shibuya at night: towers, the 109 cylinder and the big screens over the crossing.
+                const sky = [];
+                for (let i = 0; i < 34; i++) {
+                    const x = i * 44 - 10 + noise(i + 40) * 12, w = 40 + noise(i + 41) * 46, h = 120 + noise(i + 42) * 220;
+                    sky.push([x, w, h]);
+                }
+                for (const [x, w, h] of sky) {
+                    const top = 800 - h;
+                    rect(x, top, w, h + 20, x < 600 ? '#0d0609' : '#0a0406');
+                    for (let v = top + 12; v < 790; v += 16) for (let u = x + 6; u < x + w - 8; u += 11) {
+                        const s = noise(u * 3.1 + v * 7.7);
+                        if (s < .2) rect(u, v, 5, 8, s < .05 ? RED : x < 600 ? 'rgba(255,220,220,.18)' : 'rgba(255,235,235,.45)');
+                    }
+                    if (noise(x) < .3) { line([[x + w / 2, top], [x + w / 2, top - 40]], INK, 3); rect(x + w / 2 - 2, top - 44, 4, 4, RED); }
+                }
+                // SHIBUYA 109: the silver cylinder and its tall sign fin.
+                g.save(); g.translate(-124, 0);
+                const cyl = g.createLinearGradient(600, 0, 700, 0);
+                cyl.addColorStop(0, '#1a1416'); cyl.addColorStop(.35, '#5a5054'); cyl.addColorStop(.6, '#2a2225'); cyl.addColorStop(1, '#0e0a0b');
+                rect(600, 430, 100, 380, cyl);
+                ellipse(650, 430, 50, 10, '#3a3236');
+                for (let v = 450; v < 800; v += 22) line([[600, v], [700, v]], 'rgba(0,0,0,.45)', 3);
+                rect(672, 330, 34, 130, '#e9e4df'); rect(675, 333, 28, 124, '#111');
+                g.save(); g.translate(689, 395); g.textBaseline = 'middle';
+                ['1', '0', '9'].forEach((ch, i) => text(ch, 0, -38 + i * 38, 34, i === 1 ? RED : WHITE, 'Arial Black', 'center'));
+                g.textBaseline = 'alphabetic'; g.restore();
+                text('SHIBUYA', 650, 476, 15, '#d9d2cc', 'Arial Black', 'center');
+                g.restore();
+                // QFRONT-style screen wall on the right.
+                rect(1196, 548, 210, 250, '#0b0507');
+                rect(1206, 560, 190, 120, '#2a0207');
+                const scr = g.createLinearGradient(1206, 560, 1396, 680);
+                scr.addColorStop(0, '#ff3346'); scr.addColorStop(1, '#5a0010');
+                rect(1212, 566, 178, 108, scr);
+                for (let v = 566; v < 674; v += 3) rect(1212, v, 178, 1, 'rgba(0,0,0,.25)');
+                star(1300, 620, 40, INK, .2); star(1300, 620, 26, WHITE, .2);
+                // The scramble crossing, zebra stripes running into the dark.
+                const road = g.createLinearGradient(0, 790, 0, 900);
+                road.addColorStop(0, '#120709'); road.addColorStop(1, '#050304');
+                rect(0, 790, 1440, 110, road);
+                for (let i = -16; i <= 16; i++) {
+                    const xt = 1000 + i * 42, xb = 1000 + i * 120;
+                    path([[xt, 808], [xt + 22, 808], [xb + 64, 900], [xb, 900]], `rgba(240,232,232,${xt < 600 ? .07 : .22})`);
+                }
+                for (let k = 0; k < 4; k++) {
+                    const y = 794 + k * 4;
+                    line([[0, y], [1440, y]], 'rgba(255,255,255,.05)', 1);
+                }
+                // A red wash of light pools around the crossing where Joker stands.
+                const pool = g.createRadialGradient(1030, 880, 10, 1030, 880, 420);
+                pool.addColorStop(0, 'rgba(230,0,18,.45)'); pool.addColorStop(1, 'rgba(230,0,18,0)');
+                rect(600, 680, 840, 220, pool);
+                // A dark halo so Arsène's red reads against the red panel.
+                const halo = g.createRadialGradient(1000, 324, 40, 1000, 324, 330);
+                halo.addColorStop(0, 'rgba(8,0,2,.75)'); halo.addColorStop(1, 'rgba(8,0,2,0)');
+                rect(660, -16, 680, 680, halo);
+                // Keep the title's side dark.
+                const shade = g.createLinearGradient(0, 0, 640, 0);
+                shade.addColorStop(0, 'rgba(4,2,3,.7)'); shade.addColorStop(1, 'rgba(4,2,3,0)');
+                rect(0, 0, 640, 900, shade);
+            }
+
+            function dots() {
+                // The red rim light and a ring of halftone that breathe with the bass.
+                glow(500, 380, 380, RED, .9);
+                for (let y = 0; y < 760; y += 14) for (let x = 0; x < 1000; x += 14) {
+                    const u = x + (y / 14 % 2) * 7, d = Math.hypot(u - 500, y - 380) / 380;
+                    const r = d > 1 ? 0 : Math.sin(d * Math.PI) * 4.2;
+                    if (r > .5) ellipse(u, y, r, r, '#ff8890');
+                }
+            }
+
+            function wing() {
+                // One feathered wing around its root; the other side is the mirror.
+                g.lineJoin = 'miter';
+                const flame = [[0, 0]];
+                for (let i = 0; i <= 22; i++) {
+                    const f = i / 22, ang = -1.78 + f * 2.05, r = (i % 2 ? 300 : 440) * (1 - .3 * Math.abs(f - .32)) + 30;
+                    flame.push([Math.cos(ang) * r, Math.sin(ang) * r]);
+                }
+                const glowFill = g.createRadialGradient(0, 0, 40, 0, 0, 470);
+                glowFill.addColorStop(0, '#ff3a4a'); glowFill.addColorStop(.6, RED); glowFill.addColorStop(1, '#8a0010');
+                path(flame, glowFill);
+                const feather = (ang, r0, len, wid, fill, edge) => {
+                    const pt = (f, side) => {
+                        const a1 = ang + f * .16, d = r0 + f * len, w = side * wid * Math.sin(Math.min(1, f * 1.3) * Math.PI * .9 + .25) * (1 - f * .55);
+                        return [Math.cos(a1) * d - Math.sin(a1) * w, Math.sin(a1) * d + Math.cos(a1) * w];
+                    };
+                    const pts = [pt(0, -1), pt(.3, -1), pt(.65, -1), pt(.9, -.5), pt(1, 0), pt(.9, .5), pt(.65, 1), pt(.3, 1), pt(0, 1)];
+                    path(pts, fill, edge, 2);
+                    line([pt(.05, 0), pt(.85, 0)], 'rgba(255,60,70,.35)', 1.2);
+                };
+                for (let i = 0; i < 15; i++) {
+                    const f = i / 14, ang = -1.72 + f * 1.95;
+                    feather(ang, 70, 360 - Math.abs(f - .3) * 150 + noise(i) * 40, 26, '#0f0507', RIM);
+                }
+                for (let i = 0; i < 13; i++) {
+                    const f = i / 12, ang = -1.62 + f * 1.8;
+                    feather(ang, 50, 230 - Math.abs(f - .35) * 90 + noise(i + 20) * 30, 24, '#1c070b', '#b0101e');
+                }
+                for (let i = 0; i < 10; i++) {
+                    const f = i / 9, ang = -1.5 + f * 1.6;
+                    feather(ang, 20, 130 + noise(i + 40) * 30, 22, '#2a0a10', '#ff4050');
+                }
+                // The bony arm of the wing, catching the rim light.
+                g.beginPath(); g.moveTo(0, 0); g.quadraticCurveTo(110, -160, 150, -330);
+                g.strokeStyle = '#000'; g.lineWidth = 14; g.stroke();
+                g.strokeStyle = RIM; g.lineWidth = 3; g.stroke();
+            }
+
+            function arsene() {
+                g.lineJoin = 'round'; g.lineCap = 'round';
+                const redCloth = (x0, x1) => {
+                    const f = g.createLinearGradient(x0, 0, x1, 0);
+                    f.addColorStop(0, '#ff2a3c'); f.addColorStop(.12, '#8a0012'); f.addColorStop(.35, '#3a0007'); f.addColorStop(.5, '#170003');
+                    f.addColorStop(.65, '#3a0007'); f.addColorStop(.88, '#8a0012'); f.addColorStop(1, '#ff2a3c');
+                    return f;
+                };
+                // Legs in red, blade heels lost in the dark below.
+                for (const s of [-1, 1]) {
+                    const leg = g.createLinearGradient(0, 180, 0, 440);
+                    leg.addColorStop(0, '#8a0012'); leg.addColorStop(1, 'rgba(40,0,6,0)');
+                    path([[s * 20, 190], [s * 70, 190], [s * 150, 440], [s * 96, 440]], leg);
+                    line([[s * 70, 192], [s * 150, 440]], 'rgba(255,50,64,.5)', 3);
+                }
+                // The black tailed corset.
+                const corset = [[-38, -40], [38, -40], [50, 60], [32, 200], [74, 400], [22, 300], [0, 340], [-22, 300], [-74, 400], [-32, 200], [-50, 60]];
+                path(corset, '#0d0507', RIM, 2);
+                for (let y = -20; y < 190; y += 18) line([[-12, y], [12, y + 9], [-12, y + 18]], 'rgba(255,40,56,.55)', 1.5);
+                // Arms: one claw raised high, the other reaching out over the crossing.
+                const arm = pts => { line(pts, RIM, 50); line(pts, '#4a0009', 42); line(pts.map(([x, y]) => [x + 6, y + 5]), '#24000466', 18); };
+                arm([[-130, -24], [-238, -48], [-286, -150]]);
+                arm([[130, -24], [236, 40], [312, -2]]);
+                const claws = (x, y, base, spread) => {
+                    ellipse(x, y, 26, 24, '#b0001a', RIM, 2);
+                    for (let k = 0; k < 5; k++) {
+                        const ang = base + (k - 2) * spread, l = k === 0 ? 50 : 82;
+                        const tip = [x + Math.cos(ang) * l, y + Math.sin(ang) * l], mid = [x + Math.cos(ang - .12) * l * .55, y + Math.sin(ang - .12) * l * .55];
+                        line([[x, y], mid, tip], '#050203', 9);
+                        line([mid, tip], 'rgba(255,60,70,.7)', 2);
+                    }
+                    for (let k = 0; k < 3; k++) rect(x - 30 + k * 4, y + 18 + k * 5, 36, 3, WHITE);
+                };
+                claws(-292, -168, -1.75, .32);
+                claws(326, -8, -.2, .3);
+                // The cropped red jacket, open over the corset, collar popped.
+                for (const s of [-1, 1]) {
+                    const jacket = [[s * 30, -48], [s * 136, -42], [s * 164, -14], [s * 150, 70], [s * 136, 132], [s * 112, 96], [s * 92, 150], [s * 70, 92], [s * 46, 40], [s * 40, -10]];
+                    path(jacket, redCloth(-170, 170), INK, 5);
+                    line([[s * 136, -40], [s * 164, -14], [s * 150, 70], [s * 136, 130]], RIM, 3);
+                    // A sharp lapel folded back over the corset.
+                    path([[s * 32, -44], [s * 74, -30], [s * 58, 40], [s * 44, 30]], '#14000399', RIM, 1.5);
+                    // A stitched heart on each shoulder.
+                    const hx = s * 118, hy = -8;
+                    g.beginPath(); g.moveTo(hx, hy + 14);
+                    g.bezierCurveTo(hx - 22, hy - 2, hx - 12, hy - 20, hx, hy - 8);
+                    g.bezierCurveTo(hx + 12, hy - 20, hx + 22, hy - 2, hx, hy + 14);
+                    g.fillStyle = '#2a0006'; g.fill();
+                    g.setLineDash([3, 3]); g.strokeStyle = WHITE; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]);
+                    // The popped collar, standing up past the mask.
+                    path([[s * 36, -46], [s * 60, -196], [s * 96, -128], [s * 112, -40]], '#7a000f', INK, 4);
+                    line([[s * 60, -196], [s * 96, -128], [s * 112, -40]], RIM, 3);
+                    path([[s * 44, -50], [s * 62, -168], [s * 84, -126], [s * 96, -52]], '#220005');
+                }
+                // White ruffle cravat.
+                const ruff = [[0, -52]];
+                for (let i = 0; i <= 8; i++) ruff.push([(i % 2 ? 30 : 16) - i, -46 + i * 12]);
+                ruff.push([0, 66]);
+                for (let i = 8; i >= 0; i--) ruff.push([-(i % 2 ? 30 : 16) + i, -46 + i * 12]);
+                path(ruff, WHITE, '#bdb3ad', 2);
+                for (let i = 1; i < 8; i++) line([[-14, -46 + i * 12], [0, -40 + i * 12], [14, -46 + i * 12]], 'rgba(120,100,100,.5)', 1.5);
+                // Horns sweeping out of the mask.
+                for (const s of [-1, 1]) {
+                    g.beginPath(); g.moveTo(s * 34, -156);
+                    g.bezierCurveTo(s * 100, -176, s * 160, -230, s * 196, -340);
+                    g.bezierCurveTo(s * 140, -252, s * 92, -196, s * 46, -128); g.closePath();
+                    g.fillStyle = '#120508'; g.fill(); g.strokeStyle = RIM; g.lineWidth = 2.5; g.stroke();
+                }
+                // The faceless mask: flame eyes and a red grin.
+                const face = [[-50, -166], [50, -166], [47, -104], [24, -60], [0, -48], [-24, -60], [-47, -104]];
+                const ff = g.createRadialGradient(0, -110, 6, 0, -110, 80);
+                ff.addColorStop(0, '#26080c'); ff.addColorStop(1, '#060203');
+                path(face, ff, RIM, 2.5);
+                for (const s of [-1, 1]) path([[s * 10, -122], [s * 26, -134], [s * 42, -144], [s * 38, -128], [s * 46, -112], [s * 30, -116], [s * 18, -112]], '#ff2a3a');
+                path([[-38, -98], [-18, -90], [0, -88], [18, -90], [38, -98], [28, -76], [0, -68], [-28, -76]], RED);
+                line([[-32, -92], [-26, -80], [-18, -90], [-10, -76], [0, -88], [10, -76], [18, -90], [26, -80], [32, -92]], WHITE, 2);
+                // The chimney of a top hat.
+                g.save(); g.rotate(.05);
+                const hat = g.createLinearGradient(-64, 0, 70, 0);
+                hat.addColorStop(0, '#2a080c'); hat.addColorStop(.2, '#0c0506'); hat.addColorStop(.75, '#070304'); hat.addColorStop(1, '#3a0a10');
+                path([[-56, -178], [56, -178], [68, -392], [-62, -398]], hat, RIM, 2.5);
+                ellipse(3, -395, 65, 12, '#1c0709', RIM, 2.5);
+                path([[-57, -196], [57, -196], [58, -232], [-58, -232]], RED);
+                line([[-58, -232], [58, -232]], 'rgba(255,255,255,.5)', 1.5);
+                ellipse(0, -176, 104, 18, '#0d0508', RIM, 3);
+                g.restore();
+            }
+
+            function jokerBody() {
+                g.lineJoin = 'round'; g.lineCap = 'round';
+                // Grey striped trousers and brown-black winklepickers.
+                const legs = [
+                    [[-40, -262], [-4, -262], [-30, -140], [-62, -22], [-92, -22], [-76, -140]],
+                    [[4, -262], [40, -262], [74, -140], [104, -22], [74, -22], [36, -140]]
+                ];
+                legs.forEach((leg, n) => {
+                    const fill = g.createLinearGradient(n ? 0 : -80, 0, n ? 90 : 0, 0);
+                    fill.addColorStop(0, n ? '#2c2b32' : '#5a2a30'); fill.addColorStop(.5, '#24232a'); fill.addColorStop(1, n ? '#7a2a32' : '#2c2b32');
+                    path(leg, fill, '#09080b', 2);
+                    for (let k = 1; k < 5; k++) {
+                        const f = k / 5, top = [leg[0][0] + (leg[1][0] - leg[0][0]) * f, -258];
+                        const knee = [leg[5][0] + (leg[2][0] - leg[5][0]) * f, -140], foot = [leg[4][0] + (leg[3][0] - leg[4][0]) * f, -26];
+                        line([top, knee, foot], 'rgba(150,148,160,.2)', 1.2);
+                    }
+                });
+                path([[-94, -26], [-60, -26], [-56, -4], [-64, 2], [-136, 4], [-148, -2], [-114, -14]], '#2a1812', '#060405', 2);
+                path([[72, -26], [108, -26], [122, -14], [162, -2], [152, 4], [78, 2], [70, -4]], '#2a1812', '#060405', 2);
+                line([[-130, -2], [-78, -18]], 'rgba(255,200,170,.25)', 2); line([[88, -18], [148, -4]], 'rgba(255,90,90,.35)', 2);
+                rect(-66, -8, 8, 10, '#120a08'); rect(72, -8, 8, 10, '#120a08');
+                // The coat's front: black, cut away at the waist, over a high-necked grey waistcoat.
+                const coat = g.createLinearGradient(-80, 0, 80, 0);
+                coat.addColorStop(0, '#3a1a20'); coat.addColorStop(.2, '#16131a'); coat.addColorStop(.75, '#121016'); coat.addColorStop(1, '#6a1a24');
+                const front = [[-66, -414], [66, -414], [76, -370], [62, -300], [48, -266], [62, -204], [84, -146], [50, -168], [24, -248], [0, -244],
+                    [-24, -248], [-50, -168], [-84, -146], [-62, -204], [-48, -266], [-62, -300], [-76, -370]];
+                path(front, coat, '#050406', 2);
+                line([[66, -412], [76, -370], [62, -300], [48, -266], [62, -204], [84, -146]], 'rgba(255,50,66,.75)', 2.5);
+                line([[-64, -404], [-74, -370], [-60, -300]], 'rgba(255,255,255,.18)', 2);
+                for (const sd of [-1, 1]) {
+                    line([[sd * 44, -380], [sd * 40, -300], [sd * 34, -270]], 'rgba(90,86,100,.35)', 2);
+                    line([[sd * 46, -236], [sd * 60, -180]], 'rgba(90,86,100,.35)', 2);
+                }
+                path([[-24, -424], [24, -424], [22, -330], [32, -262], [0, -246], [-32, -262], [-22, -330]], '#3b3942', '#121116', 2);
+                line([[-24, -420], [-22, -330], [-32, -262]], 'rgba(255,255,255,.18)', 1.5);
+                for (let k = 0; k < 5; k++) { ellipse(-8, -398 + k * 28, 3.4, 3.4, '#d6a843'); ellipse(8, -398 + k * 28, 3.4, 3.4, '#d6a843'); }
+                rect(-30, -276, 60, 9, '#1a181e'); rect(-6, -278, 12, 13, '#c9a040');
+                // Lapels rolling back from the waistcoat.
+                for (const s of [-1, 1]) path([[s * 24, -414], [s * 52, -410], [s * 44, -330], [s * 30, -286], [s * 22, -330]], '#1c1a22', '#050406', 1.5);
+                // The far arm hangs with the dagger.
+                const sleeve = pts => { line(pts, '#8a1a24', 34); line(pts, '#141218', 28); };
+                sleeve([[60, -402], [94, -330], [116, -266]]);
+                path([[108, -282], [128, -286], [134, -262], [112, -256]], '#1e1c22');
+                ellipse(124, -248, 16, 18, RED, '#5a0008', 2);
+                line([[112, -252], [136, -244]], '#7a000c', 2);
+                // The dagger, held point down and out.
+                path([[118, -246], [134, -238], [176, -146], [168, -142], [116, -234]], '#c9ced6', '#3a3e46', 1.5);
+                line([[128, -238], [172, -146]], '#ffffff', 1.5);
+                line([[110, -244], [142, -232]], '#1a1a1e', 6);
+                line([[120, -262], [126, -248]], '#2a1a14', 7);
+                // The high stand-up collar framing the face.
+                for (const s of [-1, 1]) {
+                    path([[s * 20, -416], [s * 50, -412], [s * 64, -480], [s * 34, -452]], '#121016', '#050406', 2);
+                    path([[s * 26, -420], [s * 46, -418], [s * 54, -466], [s * 34, -448]], '#34313b');
+                }
+                rect(-12, -444, 24, 26, '#c79c8a');
+                // Face, mask and hair.
+                const skin = g.createLinearGradient(-30, -500, 30, -440);
+                skin.addColorStop(0, '#f4dfd0'); skin.addColorStop(1, '#c89a88');
+                path([[-30, -500], [30, -500], [32, -472], [22, -446], [0, -434], [-20, -444], [-30, -470]], skin, '#5a3a34', 1.5);
+                ellipse(-32, -470, 5, 9, '#d8b0a0'); ellipse(32, -470, 5, 9, '#c99a88');
+                line([[-6, -450], [4, -449], [13, -454]], '#6a3530', 2.2);
+                line([[1, -466], [4, -460], [0, -458]], 'rgba(120,70,60,.6)', 1.5);
+                const mask = [[-52, -500], [-30, -496], [-8, -490], [0, -484], [8, -490], [30, -497], [54, -502], [46, -474], [24, -462], [6, -468],
+                    [0, -474], [-6, -468], [-24, -462], [-44, -472]];
+                path(mask.map(([x, y]) => [x + 2, y + 3]), 'rgba(0,0,0,.35)');
+                path(mask, WHITE, INK, 2);
+                path([[0, -484], [8, -490], [30, -497], [54, -502], [46, -474], [24, -462], [6, -468], [0, -474]], 'rgba(160,150,170,.28)');
+                for (const s of [-1, 1]) {
+                    path([[s * 8, -480], [s * 20, -488], [s * 34, -485], [s * 42, -478], [s * 28, -471], [s * 13, -473]], INK);
+                    ellipse(s * 23, -479, 4.2, 4.2, '#8e98a6'); ellipse(s * 22, -480, 1.4, 1.4, WHITE);
+                    line([[s * 40, -480], [s * 56, -494]], INK, 3);
+                    line([[s * 30, -486], [s * 38, -496]], INK, 2);
+                    line([[s * 14, -486], [s * 16, -494]], INK, 1.5);
+                }
+                // Messy black hair with bangs falling over the mask.
+                path([[-50, -468], [-60, -498], [-54, -528], [-66, -540], [-42, -552], [-36, -572], [-12, -562], [2, -580], [16, -562],
+                    [40, -572], [44, -550], [68, -544], [56, -520], [64, -494], [52, -466], [46, -494], [-44, -500]], '#0e0c12', '#020203', 2);
+                for (const [x0, y0, x1, y1] of [[-40, -504, -34, -474], [-22, -510, -14, -480], [-2, -508, 6, -482], [18, -510, 28, -478], [38, -504, 48, -472], [-52, -498, -54, -452], [56, -496, 54, -456]])
+                    path([[x0 - 11, y0], [x0 + 11, y0 - 2], [x1, y1]], '#0e0c12');
+                for (const [x, y, r] of [[-24, -548, .6], [10, -556, .2], [34, -540, -.4], [-44, -528, .9]]) {
+                    g.beginPath(); g.ellipse(x, y, 16, 5, r, Math.PI * 1.1, Math.PI * 1.9); g.strokeStyle = 'rgba(120,130,170,.4)'; g.lineWidth = 2; g.stroke();
+                }
+                line([[48, -548], [62, -520], [56, -494]], 'rgba(255,60,70,.6)', 2);
+                // The near arm comes up and the red glove grips the edge of the mask.
+                sleeve([[-60, -402], [-110, -440], [-74, -478]]);
+                path([[-84, -468], [-64, -486], [-58, -476], [-76, -462]], '#1e1c22');
+                g.save(); g.translate(-56, -486); g.rotate(-.5);
+                ellipse(0, 0, 15, 17, RED, '#5a0008', 2);
+                for (let k = 0; k < 3; k++) line([[4, -10 + k * 8], [16, -14 + k * 8], [20, -6 + k * 8]], RED, 6);
+                line([[-6, 10], [6, 14]], '#ff5a66', 2);
+                g.restore();
+            }
+
+            function card() {
+                // The calling card: red stock, a black border and the top-hat logo.
+                g.lineJoin = 'miter';
+                rect(-92, -132, 192, 272, 'rgba(0,0,0,.55)');
+                rect(-100, -140, 192, 272, WHITE);
+                rect(-94, -134, 180, 260, RED);
+                g.save(); g.beginPath(); g.rect(-94, -134, 180, 260); g.clip();
+                for (let y = -134; y < 130; y += 8) for (let x = -94 + (y / 8 % 2) * 4; x < 90; x += 8) {
+                    const r = clamp(Math.abs(y + 4) / 130 - .2) * 2.6;
+                    if (r > .3) ellipse(x, y, r, r, 'rgba(10,0,3,.5)');
+                }
+                path([[-94, 60], [86, 20], [86, 126], [-94, 126]], 'rgba(10,0,3,.55)');
+                g.restore();
+                // Logo: a top hat over a grinning, winking mask.
+                g.save(); g.translate(-4, -70);
+                ellipse(0, 22, 40, 34, WHITE, INK, 3);
+                path([[-24, 12], [-8, 8], [-8, 18], [-24, 20]], INK);
+                line([[8, 14], [22, 12]], INK, 4);
+                g.beginPath(); g.moveTo(-24, 32); g.quadraticCurveTo(0, 56, 26, 30); g.closePath(); g.fillStyle = INK; g.fill();
+                line([[-16, 36], [-10, 44], [-2, 38], [6, 46], [14, 38]], WHITE, 2);
+                g.rotate(-.12);
+                path([[-28, -6], [28, -6], [24, -50], [-24, -50]], INK);
+                rect(-28, -16, 56, 8, RED);
+                ellipse(0, -4, 52, 8, INK);
+                g.restore();
+                ransom('TAKE', -6, 4, 30, 11);
+                ransom('YOUR', -6, 44, 30, 31);
+                ransom('HEART', -4, 88, 32, 51);
+            }
+
+            function hud() {
+                // Party plates in the corner: Joker and Morgana, HP green and SP pink.
+                [['JOKER', 0, 286, 104], ['MONA', 1, 211, 77]].forEach(([name, i, hp, sp]) => {
+                    const x = 30 + i * 18, y = 18 + i * 64;
+                    path([[x, y], [x + 168, y - 8], [x + 176, y + 50], [x + 6, y + 58]], INK, WHITE, 3);
+                    path([[x + 4, y + 4], [x + 52, y + 2], [x + 56, y + 54], [x + 8, y + 56]], RED);
+                    if (i === 0) {
+                        ellipse(x + 30, y + 28, 15, 17, '#f0d8c8');
+                        path([[x + 12, y + 26], [x + 30, y + 20], [x + 48, y + 26], [x + 44, y + 32], [x + 30, y + 28], [x + 16, y + 32]], WHITE, INK, 1.5);
+                        path([[x + 12, y + 22], [x + 14, y + 8], [x + 30, y + 2], [x + 46, y + 8], [x + 50, y + 24], [x + 40, y + 16], [x + 22, y + 16]], '#0e0c12');
+                    } else {
+                        path([[x + 12, y + 18], [x + 16, y + 2], [x + 24, y + 14]], INK);
+                        path([[x + 50, y + 18], [x + 46, y + 2], [x + 38, y + 14]], INK);
+                        ellipse(x + 31, y + 26, 20, 17, INK);
+                        ellipse(x + 31, y + 34, 12, 8, WHITE);
+                        ellipse(x + 23, y + 24, 6, 7, '#3fb4ff'); ellipse(x + 39, y + 24, 6, 7, '#3fb4ff');
+                        ellipse(x + 23, y + 25, 2, 4, INK); ellipse(x + 39, y + 25, 2, 4, INK);
+                        rect(x + 18, y + 42, 26, 6, '#f2c418');
+                    }
+                    text(name, x + 64, y + 16, 15, WHITE, 'Arial Black');
+                    text('HP', x + 64, y + 30, 10, '#8ce05a', 'Arial Black'); text(String(hp), x + 160, y + 30, 13, WHITE, 'Arial Black', 'right');
+                    rect(x + 64, y + 33, 96, 4, '#1f3a18'); rect(x + 64, y + 33, 96 * hp / 300, 4, '#7ad64a');
+                    text('SP', x + 64, y + 48, 10, '#ff7ac8', 'Arial Black'); text(String(sp), x + 160, y + 48, 13, WHITE, 'Arial Black', 'right');
+                    rect(x + 64, y + 51, 96, 3, '#3a1830'); rect(x + 64, y + 51, 96 * sp / 120, 3, '#ff5ab8');
+                });
+            }
+
+            // 1. The set: red panel, speed lines, Shibuya and the crossing.
+            stamp('phantom:set', 1440, 900, 0, 0, backdrop, 0, 0);
+            // Panels slash in from the right on the beat.
+            const hit = clamp(bass * 1.6);
+            if (hit > 0) {
+                for (let k = 0; k < 2; k++) {
+                    const n = beat * 2 + k, y = 110 + noise(n) * 560, hgt = 50 + noise(n + 1) * 80, tilt = -.18 + noise(n + 2) * .12;
+                    // Whip in from the right, hold, then cut away before the next hit.
+                    const reach = ease(phase / .18), fade = hit * clamp((.62 - phase) / .14);
+                    if (fade <= 0) continue;
+                    const x0 = 1460 - reach * (480 + noise(n + 3) * 300);
+                    g.save(); g.translate(x0, y); g.rotate(tilt); g.globalAlpha = fade;
+                    path([[-10, -6], [900, -6], [900, hgt + 6], [22, hgt + 6], [-38, hgt * .55], [4, hgt * .4]], WHITE);
+                    path([[0, 0], [900, 0], [900, hgt], [30, hgt], [-26, hgt * .55], [14, hgt * .4]], k ? INK : RED);
+                    path([[40, hgt - 14], [900, hgt - 14], [900, hgt - 6], [36, hgt - 6]], k ? RED : INK);
+                    g.restore();
+                }
+            }
+            // Halftone pulse and the red rim light behind Arsène.
+            g.save(); g.globalCompositeOperation = 'lighter';
+            g.globalAlpha = .32 + bass * .45 + kick * bass * .15;
+            const sc = 1 + bass * .2 + kick * bass * .05;
+            stamp('phantom:dots', 1000, 760, 500, 380, dots, 1000, 300, 0, sc);
+            g.restore();
+            // Red stars spin behind the summoning.
+            for (let i = 0; i < 6; i++) {
+                const x = 640 + noise(i + 60) * 780, y = 60 + noise(i + 61) * 520, r = 14 + noise(i + 62) * 26;
+                const s = 1 + (i % 2 ? kick * bass * .5 : 0);
+                transformed(x, y + Math.sin(t * 1.2 + i) * 6, t * (i % 2 ? .7 : -.5) + i, s, () => {
+                    star(4, 5, r + 6, '#00000099'); star(0, 0, r + 5, i % 3 ? INK : WHITE); star(0, 0, r, i % 3 ? RED : INK);
+                });
+            }
+            // 2. Arsène: wings sway on the high end, the body breathes, chains drift.
+            const AX = 1000, AY = 384 + Math.sin(t * .9) * 6 - bass * 6, AS = .95;
+            const flap = Math.sin(t * 1.1) * .04 + air * .09 + kick * bass * .04;
+            g.save(); g.translate(AX, AY); g.scale(AS, AS);
+            stamp('phantom:wing', 520, 640, 40, 460, wing, 62, 10, .12 - flap);
+            stamp('phantom:wing', 520, 640, 40, 460, wing, -62, 10, -.12 + flap, -1, 1);
+            stamp('phantom:arsene', 820, 920, 410, 470, arsene, 0, 0);
+            // Chains loop round him; the treble sets them swinging.
+            const chain = (pts, seed) => {
+                for (let i = 0; i < pts.length - 1; i++) {
+                    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], ang = Math.atan2(y1 - y0, x1 - x0);
+                    g.beginPath(); g.ellipse(x0, y0, 11, i % 2 ? 2.5 : 6.5, ang, 0, TAU);
+                    g.strokeStyle = i % 2 ? '#5a5258' : '#9a9096'; g.lineWidth = 3.4; g.stroke();
+                    if (i % 2 === 0 && noise(i + seed) < .3) { g.strokeStyle = 'rgba(255,80,90,.8)'; g.lineWidth = 1.2; g.stroke(); }
+                }
+            };
+            const sw = Math.sin(t * 1.4) * 14 + air * 26;
+            for (const [cx, cy, rx, ry, tilt, from, to, seed] of [[0, 120, 270, 70, -.12, .1, Math.PI - .1, 3], [0, -6, 230, 48, .16, .15, Math.PI - .2, 9]]) {
+                const pts = [];
+                for (let k = 0; k <= 34; k++) {
+                    const u = from + (to - from) * k / 34, wob = Math.sin(u * 3 + t * 1.6) * sw * .25;
+                    const ex = Math.cos(u) * rx, ey = Math.sin(u) * ry + wob;
+                    pts.push([cx + ex * Math.cos(tilt) - ey * Math.sin(tilt), cy + ex * Math.sin(tilt) + ey * Math.cos(tilt)]);
+                }
+                chain(pts, seed);
+            }
+            const hang = [];
+            for (let k = 0; k <= 20; k++) {
+                const f = k / 20;
+                hang.push([-286 + f * 90 + Math.sin(f * 3 + t * 1.3) * sw * f * .6, -150 + f * 170 + Math.sin(f * Math.PI) * 30]);
+            }
+            chain(hang, 21);
+            // The flame eyes glow, harder on the kick.
+            g.globalCompositeOperation = 'lighter';
+            for (const s of [-1, 1]) glow(s * 28, -128, 40 + bass * 40, '#ff3040', .35 + bass * .4 + kick * bass * .2);
+            g.restore();
+            // 3. Joker: coat tails flare behind him, an idle bob, then the body and mask.
+            const JX = 1036, JY = 884 - Math.abs(Math.sin(t * 2.2)) * 4 - kick * bass * 6, JS = .94;
+            g.save(); g.translate(JX, JY); g.scale(JS, JS);
+            const w1 = 26 * Math.sin(t * 2.3) + 40 * air + 18 * bass, w2 = 10 * Math.sin(t * 3.1 + 1);
+            for (const s of [-1, 1]) {
+                const fl = s < 0 ? w1 * .6 : w1;
+                g.beginPath(); g.moveTo(s * 54, -300);
+                g.bezierCurveTo(s * 96, -210, s * (150 + fl), -120, s * (210 + fl), -30 + w2);
+                g.lineTo(s * (176 + fl * .7), -46 + w2); g.lineTo(s * (150 + fl * .6), -20 + w2 * .5);
+                g.bezierCurveTo(s * 100, -110, s * 60, -190, s * 20, -258); g.closePath();
+                g.fillStyle = '#100e13'; g.fill(); g.strokeStyle = '#050406'; g.lineWidth = 2; g.stroke();
+                g.beginPath(); g.moveTo(s * 60, -270);
+                g.bezierCurveTo(s * 100, -190, s * (136 + fl * .8), -120, s * (176 + fl * .7), -46 + w2);
+                g.lineTo(s * (150 + fl * .6), -20 + w2 * .5);
+                g.bezierCurveTo(s * 100, -110, s * 64, -190, s * 34, -250); g.closePath();
+                g.fillStyle = s > 0 ? '#b8001a' : '#6a000e'; g.fill();
+                line([[s * 54, -300], [s * 96, -210], [s * (210 + fl), -30 + w2]], 'rgba(255,60,72,.5)', 2);
+            }
+            stamp('phantom:joker', 420, 640, 210, 600, jokerBody, 0, 0);
+            // The dagger catches the light on the beat.
+            g.globalCompositeOperation = 'lighter';
+            star(170, -150, 6 + 22 * (kick * bass + air * .4), rgba(WHITE, .5 + .5 * air), .3, 4);
+            glow(-56, -486, 30 + bass * 30, RED, .2 + bass * .3);
+            g.restore();
+            // 4. The calling card floats in front of the skyline.
+            const flip = Math.cos(t * .7) * .25 + .75;
+            stamp('phantom:card', 230, 310, 110, 150, card, 718, 588 + Math.sin(t * 1.1) * 10, -.16 + Math.sin(t * .6) * .05, flip, 1);
+            // 5. Command menu in the game's jagged style; the cursor moves every two bars.
+            const items = [['PERSONA', 'tri'], ['GUN', 'sq'], ['MELEE', 'x'], ['GUARD', 'o'], ['ITEM', 'tri'], ['TACTICS', 'sq']];
+            const pick = Math.floor(beats / 8) % items.length;
+            const command = (label, glyph, i, on) => {
+                const x = 1242 + i * 12 + (on ? -16 - kick * bass * 10 : 0), y = 392 + i * 42;
+                g.save(); g.translate(x, y); g.rotate(-.06 + (i % 2 ? .03 : -.02));
+                const w = on ? 196 : 168;
+                if (on) path([[-10, -26], [w + 14, -34], [w + 4, 22], [-16, 18]], WHITE);
+                path([[0, -20], [w, -26], [w - 6, 14], [-6, 12]], on ? RED : INK, on ? null : 'rgba(255,255,255,.7)', 2);
+                ellipse(16, -4, 13, 13, on ? WHITE : '#1d1a1e', on ? INK : WHITE, 2);
+                const ink = on ? INK : WHITE;
+                if (glyph === 'tri') path([[16, -11], [23, 1], [9, 1]], null, ink, 2);
+                else if (glyph === 'sq') path([[10, -10], [22, -10], [22, 2], [10, 2]], null, ink, 2);
+                else if (glyph === 'x') { line([[10, -10], [22, 2]], ink, 2); line([[22, -10], [10, 2]], ink, 2); }
+                else ellipse(16, -4, 6, 6, null, ink, 2);
+                text(label, 36, 4, on ? 24 : 20, on ? WHITE : '#e8e2e2', 'Impact');
+                if (on) star(w + 6, -26, 13 + kick * 5, INK, t * 2);
+                g.restore();
+            };
+            stamp('phantom:menu', 240, 300, -1200, -350, () => items.forEach(([label, glyph], i) => command(label, glyph, i, false)), 0, 0);
+            command(items[pick][0], items[pick][1], pick, true);
+            // 6. ALL-OUT ATTACK: on a strong bass every eight bars, the eyes cut in.
+            const cycle = beats % 32, strength = clamp((bass - .36) / .14);
+            if (cycle >= 30 && strength > 0) {
+                const age = (cycle - 30) * beatLen, inn = ease(age / .16), out = clamp(1 - (cycle - 31.4) / .6);
+                const alpha = strength * out;
+                g.save(); g.globalAlpha = alpha; g.translate(600 + (1 - inn) * 900, 560); g.rotate(-.07);
+                path([[-30, -96], [900, -112], [900, 96], [0, 104]], WHITE);
+                path([[-10, -84], [900, -98], [900, 84], [14, 92]], INK);
+                path([[60, 40], [900, 10], [900, 84], [40, 90]], RED);
+                for (let x = 20; x < 900; x += 14) for (let y = -80; y < 30; y += 14) {
+                    const r = clamp((x - 200) / 700) * 3;
+                    if (r > .4) ellipse(x + (y / 14 % 2) * 7, y, r, r, 'rgba(230,0,18,.6)');
+                }
+                // Joker's eyes, close up through the white mask.
+                const m = [[-150, -10], [-90, -40], [-20, -26], [0, -8], [20, -26], [90, -40], [160, -48], [130, 30], [60, 48], [12, 26], [0, 12], [-12, 26], [-60, 48], [-120, 30]];
+                g.save(); g.translate(640, -10); g.scale(.8, .8);
+                path(m, WHITE, INK, 4);
+                for (const s of [-1, 1]) {
+                    path([[s * 22, 2], [s * 60, -18], [s * 100, -10], [s * 118, 6], [s * 78, 26], [s * 36, 22]], INK);
+                    ellipse(s * 66, 4, 13, 13, '#8e98a6'); ellipse(s * 62, 0, 4, 4, WHITE);
+                    line([[s * 114, 2], [s * 160, -30]], INK, 7);
+                }
+                g.restore();
+                g.textBaseline = 'middle';
+                const word = 'ALL-OUT ATTACK';
+                [...word].forEach((ch, i) => {
+                    const x = 70 + i * 29, y = -2 + (i % 2 ? -6 : 6);
+                    text(ch, x + 4, y + 5, 64, RED, 'Impact', 'center');
+                    text(ch, x, y, 64, WHITE, 'Impact', 'center');
+                });
+                g.textBaseline = 'alphabetic';
+                g.restore();
+            }
+            // 7. Party plates, top right.
+            stamp('phantom:hud', 230, 150, 0, 0, hud, 1208, 30);
         },
         portal() {
             // Aperture Science test chamber 00: white panels, two portals, the cube and the radio.
