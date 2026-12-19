@@ -1,10 +1,15 @@
 // Exercise the real board loader and markup, replacing only remote services.
 // This test must report application exceptions and CORS errors, including in
 // the embedded Guestbook document. No console-error filter is used here.
+//
+// Posting goes to the board Worker now (mock-board.mjs stands in for it and
+// for Turnstile); Giscus is only reachable through an explicit composer link
+// (guestbook.html?composer=giscus), and nothing on the desktop offers it.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium, devices } from 'playwright';
 import { mockGiscus } from './mock-giscus.mjs';
+import { mockBoard } from './mock-board.mjs';
 
 const BASE = process.env.SITE_URL || 'http://localhost:8099';
 const origin = new URL(BASE).origin;
@@ -38,7 +43,9 @@ async function setup(options = {}, mode = 'ready', config = { ...productionGiscu
         if (request.resourceType() === 'stylesheet') return route.fulfill({ contentType: 'text/css', body: '', headers });
         throw new Error('Unmocked external dependency: ' + url.href);
     });
+    // registered after the catch-all, so these answer first
     const requests = await mockGiscus(context, { mode });
+    const board = await mockBoard(context);
     if (config !== undefined) await context.route('**/data/site.json', async route => {
         const data = await (await route.fetch()).json();
         data.giscus = config;
@@ -49,106 +56,116 @@ async function setup(options = {}, mode = 'ready', config = { ...productionGiscu
         page.on('pageerror', error => errors.push('pageerror: ' + error.message));
         page.on('console', message => { if (message.type() === 'error') errors.push('console: ' + message.text()); });
     });
-    return { context, requests, errors, page: await context.newPage() };
+    return { context, requests, board, errors, page: await context.newPage() };
 }
 
 const draftMessage = 'hello <img src=x onerror="window.__draftExecuted=1">';
-const gistIds = { shouts: '73cb5a6e7e8325e0858427b255a95a87', guestbook: '498b5a262bbba0289a344d0d75cc1683' };
+const formOf = kind => kind === 'shouts' ? '#shout-form' : '#guestbook-form';
 async function fillBoard(scope, kind) {
     await scope.locator(kind === 'shouts' ? '#shout-name' : '#gb-name').fill('test visitor');
     await scope.locator(kind === 'shouts' ? '#shout-message' : '#gb-message').fill(draftMessage);
     if (kind === 'guestbook') await scope.locator('#gb-website').fill('example.com');
-    await scope.locator(kind === 'shouts' ? 'button[onclick="postShout()"]' : '#guestbook-form button[type="submit"]').click();
+    await scope.locator(formOf(kind) + ' button[type="submit"]').click();
+}
+// what the form says once the Worker has answered
+async function outcome(scope, kind) {
+    const status = scope.locator(formOf(kind) + ' [role="status"]');
+    await status.filter({ hasText: /shouted|signed|slow down|robot check|did not|could not|down/ }).waitFor({ timeout: 15000 }).catch(() => { });
+    return (await status.textContent()) || '';
+}
+// sign / shout, and check it went to the Worker and nowhere else
+async function postToWorker(scope, kind, board, label) {
+    const before = board.posts.length;
+    await fillBoard(scope, kind);
+    const said = await outcome(scope, kind);
+    check(/^(shouted|signed)\b/.test(said), label + ': ' + kind + ' posts straight to the board Worker and says so (' + said + ')');
+    const post = board.posts.slice(before).find(p => p.path === '/' + kind);
+    check(!!post && post.origin === origin && post.body.message === draftMessage.trim() && /^XXXX\.DUMMY\.TOKEN\.[a-z0-9]+$/.test(post.body.turnstile)
+        && (kind === 'shouts' || post.body.website === 'https://example.com/'),
+        label + ': ' + kind + ' sends the draft as typed, with a Turnstile token and its own origin');
+    const wall = scope.locator(kind === 'shouts' ? '#shoutbox-messages' : '#guestbook-entries');
+    await wall.filter({ hasText: draftMessage }).waitFor({ timeout: 10000 }).catch(() => { });
+    const state = await scope.locator('body').evaluate((body, wallSel) => ({
+        shown: document.querySelector(wallSel).textContent.includes('hello <img'),
+        injected: !!document.querySelector(wallSel + ' img[onerror]'),
+        executed: !!window.__draftExecuted, copied: window.__copied, opened: window.__openedUrls.length
+    }), kind === 'shouts' ? '#shoutbox-messages' : '#guestbook-entries');
+    check(state.shown && !state.injected && !state.executed, label + ': ' + kind + ' entry is on the wall, its markup as text that never executes');
+    check(state.copied === undefined && state.opened === 0, label + ': ' + kind + ' posting copies nothing and opens no gist');
 }
 const closeContext = async context => {
     await context.unrouteAll({ behavior: 'wait' });
     await context.close();
 };
-async function oldSchool(scope, kind) {
-    await scope.getByRole('button', { name: 'Eski usul', exact: true }).click();
-    check((await scope.locator('.retro-dialog-pre').textContent()).includes(draftMessage), kind + ': old-school preview retains the draft');
-    await scope.getByRole('button', { name: 'copy + open the gist', exact: true }).click();
-    const state = await scope.locator('body').evaluate(() => ({ copied: window.__copied, opened: window.__openedUrls, executed: !!window.__draftExecuted }));
-    check(state.copied.includes(draftMessage) && state.opened.at(-1) === 'https://gist.github.com/MrHakan/' + gistIds[kind] + '#comments', kind + ': old school copies the message and opens its own Gist');
-    check(!state.executed, kind + ': draft markup never executes');
-}
-async function giscusComposer(scope, kind) {
-    await scope.getByRole('button', { name: 'Giscus ile devam et', exact: true }).click();
-    const title = kind === 'shouts' ? 'Giscus Shoutbox' : 'Giscus Guestbook';
-    const composer = scope.frameLocator('iframe[title="' + title + '"]');
-    await composer.locator('#giscus-mount[data-state="ready"]').waitFor();
-    const url = new URL(await composer.locator('#giscus-mount iframe').getAttribute('src'));
+// the composer is a page of its own now: nothing on the desktop opens it
+async function giscusComposer(context, kind) {
+    const page = await context.newPage();
+    await page.goto(BASE + '/guestbook.html?composer=giscus' + (kind === 'shouts' ? '&board=shouts' : ''));
+    await page.locator('#giscus-mount[data-state="ready"]').waitFor();
+    const url = new URL(await page.locator('#giscus-mount iframe').getAttribute('src'));
     check(url.searchParams.get('term') === (kind === 'shouts' ? 'Shoutbox' : 'Guestbook'), kind + ': Giscus reaches its distinct discussion term');
     check(url.searchParams.get('repo') === 'MrHakan/mrhakan.github.io' && url.searchParams.get('categoryId') === 'DIC_kwDOFNnvlM4DEF5L', kind + ': verified repo and category reach the widget');
     check(url.searchParams.get('mapping') === 'specific' && url.searchParams.get('theme') === origin + '/css/giscus-win98.css', kind + ': mapping and Win98 theme survive the optional composer');
-    const copied = await scope.locator('body').evaluate(() => window.__copied);
-    check(copied.includes(draftMessage), kind + ': the Giscus choice copies the draft for pasting');
-    const src = await scope.locator('iframe[title="' + title + '"]').getAttribute('src');
-    check(!new URL(src, BASE).searchParams.has('giscus') && !src.includes('test visitor') && !src.includes('onerror') && !src.includes('hello'), kind + ': draft content is never put in a URL');
-    check(!await composer.locator('#guestbook-form').isVisible(), kind + ': the composer does not expose the wrong legacy form');
-    return composer;
+    check(!await page.locator('#guestbook-form').isVisible(), kind + ': the composer does not expose the wrong legacy form');
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2), kind + ': the composer fits the screen');
+    return page;
 }
 
 try {
     {
         check(productionGiscus.enabled === false, 'Giscus is explicitly disabled in production');
-        const { context, page, requests, errors } = await setup({}, 'ready', productionGiscus);
+        const { context, page, requests, board, errors } = await setup({}, 'ready', productionGiscus);
         await page.goto(BASE + '/index.html');
         await page.evaluate(() => showSection('guestbook'));
         const guest = page.frameLocator('#guestbook-frame');
+        await guest.locator('#guestbook-form').waitFor();
         for (const [scope, kind] of [[page, 'shouts'], [guest, 'guestbook']]) {
-            await fillBoard(scope, kind);
-            await page.getByRole('button', { name: 'copy + open the gist', exact: true }).waitFor();
-            check(await page.getByRole('button', { name: 'Giscus ile devam et', exact: true }).count() === 0,
-                kind + ': submit goes straight to the original Gist flow without a chooser');
-            check((await page.locator('.retro-dialog-pre').textContent()).includes(draftMessage), kind + ': original flow retains the draft');
-            await page.getByRole('button', { name: 'nevermind', exact: true }).click();
+            await postToWorker(scope, kind, board, 'production');
+            check(await page.locator('.retro-dialog-overlay').count() === 0, kind + ': no chooser and no copy-paste dialog on the way');
         }
         await page.goto(BASE + '/guestbook.html?composer=giscus&board=shouts');
         await page.locator('#giscus-mount').filter({ hasText: 'not configured' }).waitFor();
-        check(requests.length === 0 && errors.length === 0, 'disabled Giscus makes no widget requests, including direct composer links');
+        check(requests.length === 0 && errors.length === 0, 'disabled Giscus makes no widget requests, including direct composer links: ' + errors.join('\n'));
         await closeContext(context);
     }
     for (const [name, options] of [['desktop', { viewport: { width: 1280, height: 900 } }], ['mobile', devices['Pixel 7']]]) {
-        const { context, page, requests, errors } = await setup(options);
+        const { context, page, requests, board, errors } = await setup(options);
         await page.goto(BASE + '/index.html');
         await page.locator('#shout-name').waitFor();
         await page.evaluate(() => showSection('guestbook'));
         const embedded = page.frameLocator('#guestbook-frame');
         await embedded.locator('#guestbook-form').waitFor();
-        check(requests.length === 0, name + ': both original boards load without contacting Giscus');
+        // the shoutbox reads its wall once it is on screen, which a phone has to scroll to
+        await page.locator('#shoutbox-messages').scrollIntoViewIfNeeded();
+        await page.locator('#shoutbox-messages').filter({ hasText: 'Alagar is the goat' }).waitFor({ timeout: 10000 }).catch(() => { });
+        await embedded.locator('#guestbook-entries').filter({ hasText: 'pekeren' }).waitFor({ timeout: 10000 }).catch(() => { });
+        check(/Alagar is the goat/.test(await page.locator('#shoutbox-messages').textContent())
+            && /pekeren/.test(await embedded.locator('#guestbook-entries').textContent()), name + ': both walls read the board Worker');
+        check(requests.length === 0, name + ': both original boards load without contacting Giscus, even with it configured');
         await page.evaluate(() => window.dispatchEvent(new MessageEvent('message', {
             origin: location.origin, source: window, data: { guestbookSign: { name: 'forged', message: 'not a visitor submission' } }
         })));
-        check(await page.locator('.retro-dialog-overlay').count() === 0, name + ': only the actual Guestbook frame can request its chooser');
+        check(await page.locator('.retro-dialog-overlay').count() === 0, name + ': a forged sign message opens nothing');
         check(await page.locator('#shoutbox-messages').isVisible() && await page.locator('#shout-name').isVisible(), name + ': original compact Shoutbox wall and inputs stay visible');
         check(await page.locator('#shout-giscus-mount').count() === 0, name + ': no large widget replaces Shoutbox');
         await page.screenshot({ path: '.ci-shots/boards-legacy-' + name + '.png', fullPage: true });
 
-        await fillBoard(page, 'shouts');
-        // the chooser opens after the click is handled, not during it: wait for it, then look
-        await page.getByRole('button', { name: 'Giscus ile devam et', exact: true }).waitFor({ timeout: 5000 }).catch(() => { });
-        check(await page.getByRole('button', { name: 'Giscus ile devam et', exact: true }).isVisible() && await page.getByRole('button', { name: 'Eski usul', exact: true }).isVisible(), name + ': submitting offers both posting methods');
-        await page.getByRole('button', { name: 'vazgeç', exact: true }).click();
-        check(await page.locator('#shout-message').inputValue() === draftMessage && requests.length === 0, name + ': cancelling keeps the draft and loads no widget');
-        await fillBoard(page, 'shouts');
-        await giscusComposer(page, 'shouts');
-        check(await page.locator('#shout-message').inputValue() === draftMessage, name + ': opening Giscus preserves the original Shoutbox draft');
-        await page.getByRole('button', { name: 'yöntem seçimine dön', exact: true }).click();
-        await oldSchool(page, 'shouts');
-
-        await fillBoard(embedded, 'guestbook');
-        await giscusComposer(page, 'guestbook');
-        check(await page.locator('#shout-name').isVisible(), name + ': Guestbook composer never replaces Shoutbox');
+        await postToWorker(page, 'shouts', board, name);
+        await postToWorker(embedded, 'guestbook', board, name);
+        check(await page.locator('.retro-dialog-overlay').count() === 0 && requests.length === 0, name + ': configured Giscus is never offered by the desktop forms');
+        check(await page.locator('#shout-message').inputValue() === '' && await page.locator('#shout-name').inputValue() === 'test visitor',
+            name + ': a shout that went up empties the message box and keeps the name');
         for (const frame of page.frames().filter(frame => new URL(frame.url()).origin === origin)) {
-            check(await frame.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2), name + ': board and method dialogs fit the screen');
+            check(await frame.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2), name + ': board frame ' + new URL(frame.url()).pathname + ' fits the screen');
         }
-        check(requests.filter(url => url.includes('/client.js')).length === 2, name + ': widgets load only for the two explicit choices');
+
+        const composers = [await giscusComposer(context, 'shouts'), await giscusComposer(context, 'guestbook')];
+        check(requests.filter(url => url.includes('/client.js')).length === 2, name + ': widgets load only for the two explicit composer links');
+        check(board.posts.length === 2, name + ': and the composers post nothing to the board Worker');
         const css = await context.request.get(BASE + '/css/giscus-win98.css');
         check(css.ok() && (await css.text()).includes('--w98-face'), name + ': real custom stylesheet remains served');
-        await page.screenshot({ path: '.ci-shots/boards-giscus-' + name + '.png', fullPage: true });
-        await page.getByRole('button', { name: 'yöntem seçimine dön', exact: true }).click();
-        await oldSchool(page, 'guestbook');
+        await composers[1].screenshot({ path: '.ci-shots/boards-giscus-' + name + '.png', fullPage: true });
+        for (const p of composers) await p.close();
         check(errors.length === 0, name + ': no browser exceptions or console errors: ' + errors.join('\n'));
 
         // Keep a real rejected cross-origin request and an application throw:
@@ -164,11 +181,10 @@ try {
     }
 
     for (const [name, config] of [['disabled', {}], ['partial', { repo: 'MrHakan/mrhakan.github.io', repoId: 'R_test', categoryId: '' }]]) {
-        const { context, page, requests, errors } = await setup({}, 'ready', config);
+        const { context, page, requests, board, errors } = await setup({}, 'ready', config);
         await page.goto(BASE + '/guestbook.html');
-        await fillBoard(page, 'guestbook');
-        await page.getByRole('button', { name: 'copy + open the gist', exact: true }).waitFor();
-        check(await page.locator('#guestbook-form').isVisible() && requests.length === 0, name + ': unconfigured Giscus retains the working old-school flow');
+        await postToWorker(page, 'guestbook', board, name);
+        check(await page.locator('#guestbook-form').isVisible() && requests.length === 0, name + ': unconfigured Giscus leaves the guestbook form working');
         await page.goto(BASE + '/guestbook.html?composer=giscus&board=shouts');
         await page.locator('#giscus-mount').filter({ hasText: 'not configured' }).waitFor();
         check(!await page.locator('#guestbook-form').isVisible() && requests.length === 0, name + ': a missing Shoutbox config never posts to Guestbook instead');
@@ -200,20 +216,20 @@ try {
         await closeContext(context);
     }
     for (const mode of ['blocked', 'error']) {
-        const { context, page, errors } = await setup({}, mode);
+        const { context, page, board, errors } = await setup({}, mode);
+        for (const kind of ['shouts', 'guestbook']) {
+            const composer = await context.newPage();
+            await composer.goto(BASE + '/guestbook.html?composer=giscus' + (kind === 'shouts' ? '&board=shouts' : ''));
+            await composer.locator('#giscus-mount[data-state="failed"]').waitFor();
+            check((await composer.locator('#giscus-mount a').getAttribute('href')).includes(kind === 'shouts' ? 'Shoutbox' : 'Guestbook'), mode + ': ' + kind + ' fallback uses its own thread');
+            await composer.close();
+        }
+        // a failed composer takes nothing down with it: the desktop still posts
         await page.goto(BASE + '/index.html');
         await page.evaluate(() => showSection('guestbook'));
         const embedded = page.frameLocator('#guestbook-frame');
-        for (const [scope, kind] of [[page, 'shouts'], [embedded, 'guestbook']]) {
-            await fillBoard(scope, kind);
-            await page.getByRole('button', { name: 'Giscus ile devam et', exact: true }).click();
-            const title = kind === 'shouts' ? 'Giscus Shoutbox' : 'Giscus Guestbook';
-            const composer = page.frameLocator('iframe[title="' + title + '"]');
-            await composer.locator('#giscus-mount[data-state="failed"]').waitFor();
-            check((await composer.locator('#giscus-mount a').getAttribute('href')).includes(kind === 'shouts' ? 'Shoutbox' : 'Guestbook'), mode + ': ' + kind + ' fallback uses its own thread');
-            await page.getByRole('button', { name: 'yöntem seçimine dön', exact: true }).click();
-            await oldSchool(page, kind);
-        }
+        await embedded.locator('#guestbook-form').waitFor();
+        await postToWorker(embedded, 'guestbook', board, mode);
         check(!errors.some(error => error.startsWith('pageerror:') || error.includes('CORS')), mode + ': recovery introduces no application exception or CORS error');
         await closeContext(context);
     }

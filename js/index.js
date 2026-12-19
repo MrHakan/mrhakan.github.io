@@ -10,14 +10,6 @@ if (typeof window.icon !== 'function') window.icon = () => '';
 window.addEventListener('message', event => {
     const frame = document.getElementById('guestbook-frame');
     if (!frame || event.origin !== location.origin || event.source !== frame.contentWindow) return;
-    const draft = event.data && event.data.guestbookSign;
-    if (draft && typeof draft.name === 'string' && typeof draft.message === 'string' && draft.name.trim() && draft.message.trim()) {
-        chooseBoardSigning('guestbook', {
-            name: draft.name, message: draft.message,
-            website: typeof draft.website === 'string' ? draft.website : ''
-        });
-        return;
-    }
     const height = event.data && event.data.guestbookHeight;
     if (Number.isFinite(height) && height > 0) frame.style.height = Math.min(1000, Math.max(240, height)) + 'px';
 });
@@ -1738,13 +1730,11 @@ function initVisitorCounter() {
     // finished image with no intrinsic width is one that already failed
     if (badge.complete && badge.naturalWidth === 0) fallback();
 }
-// whos.amung.us, for how many are here right now. It is a script from
-// somebody else's server and it brings a crowd of ad trackers along, so it
-// never runs in this page: embed/online.html runs it in a frame sandboxed
-// without allow-same-origin, where it cannot see this site's storage, cookies
-// or windows. The frame waits until the page has loaded and gone quiet, and
-// stays away from a connection that asked to save data and from a browser a
-// test is driving. The column only shows once the frame says it has drawn.
+// How many are here right now, from our own Worker (server/board/): the
+// frame, embed/online.html, pings /presence with a random per-tab id while
+// the tab is visible. No third-party script, no cookie. It stays away from a
+// connection that asked to save data and from a browser a test is driving,
+// and the column hides again rather than show a count it cannot refresh.
 function initOnlineCounter() {
     const col = document.getElementById('online-col');
     const box = document.getElementById('online-box');
@@ -1753,15 +1743,12 @@ function initOnlineCounter() {
     if (c && c.saveData) return;
     const start = () => whenIdle(() => {
         const frame = document.createElement('iframe');
-        frame.title = 'who is online, from whos.amung.us';
-        frame.setAttribute('sandbox', 'allow-scripts allow-popups allow-popups-to-escape-sandbox');
+        frame.title = 'who is online';
         frame.src = 'embed/online.html';
-        const drawn = event => {
-            if (event.source !== frame.contentWindow || !event.data || event.data.online !== true) return;
-            col.hidden = false;
-            window.removeEventListener('message', drawn);
-        };
-        window.addEventListener('message', drawn);
+        window.addEventListener('message', event => {
+            if (event.origin !== location.origin || event.source !== frame.contentWindow) return;
+            if (typeof event.data?.online === 'boolean') col.hidden = !event.data.online;
+        });
         box.appendChild(frame);
     });
     if (document.readyState === 'complete') start();
@@ -1852,57 +1839,6 @@ async function giscusConfig(kind) {
 // Keep Giscus's reserved OAuth session query parameter untouched.
 function giscusOnlyMode() {
     return new URLSearchParams(location.search).get('composer') === 'giscus';
-}
-
-async function chooseBoardSigning(kind, entry) {
-    // Show the chooser over the desktop rather than clipping it inside the
-    // embedded Guestbook's scroll area. Only our known same-origin host uses it.
-    if (kind === 'guestbook' && window.parent !== window && window.frameElement && window.frameElement.id === 'guestbook-frame') {
-        window.parent.postMessage({ guestbookSign: entry }, location.origin);
-        return;
-    }
-    const cfg = await giscusConfig(kind);
-    if (!cfg.ready) return signViaGist(kind, entry);
-    showRetroDialog({
-        title: kind === 'shouts' ? 'shoutbox.exe - gönderme yöntemi' : 'guestbook.exe - gönderme yöntemi',
-        lines: [
-            'Giscus: GitHub hesabınla giriş yap, kopyalanan mesajını yapıştırıp paylaş.',
-            'Eski usul: mesajı kopyala ve burada gösterilen Gist panosunda yorum olarak paylaş.',
-            'İki yöntemin mesajları kendi panosunda görünür. Seçim yapmak mesajını otomatik göndermez.'
-        ],
-        preview: GUESTBOOK.composeSignature(kind, entry),
-        okLabel: 'Giscus ile devam et',
-        onOk: () => openGiscusComposer(kind, entry),
-        secondaryLabel: 'Eski usul',
-        onSecondary: () => signViaGist(kind, entry),
-        cancelLabel: 'vazgeç'
-    });
-}
-
-function openGiscusComposer(kind, entry) {
-    const draft = GUESTBOOK.composeSignature(kind, entry);
-    copyText(draft);
-    const content = document.createElement('div');
-    const details = document.createElement('details');
-    const summary = document.createElement('summary');
-    summary.textContent = 'mesaj taslağın (elle kopyalamak için aç)';
-    const preview = document.createElement('pre');
-    preview.className = 'retro-dialog-pre bevel-in';
-    preview.textContent = draft;
-    details.append(summary, preview);
-    const frame = document.createElement('iframe');
-    frame.title = kind === 'shouts' ? 'Giscus Shoutbox' : 'Giscus Guestbook';
-    frame.src = 'guestbook.html?embedded=1&composer=giscus&board=' + (kind === 'shouts' ? 'shouts' : 'guestbook');
-    frame.style.cssText = 'display:block;width:100%;height:calc(52vh / var(--z, 1));min-height:260px;border:0;margin-top:8px';
-    content.append(details, frame);
-    showRetroDialog({
-        title: kind === 'shouts' ? 'giscus - shoutbox' : 'giscus - guestbook',
-        lines: ['Taslağın kopyalandı. GitHub ile giriş yap, mesajını yapıştır ve paylaş. Taslağın aşağıda da duruyor.'],
-        content: content,
-        okLabel: 'yöntem seçimine dön',
-        onOk: () => chooseBoardSigning(kind, entry),
-        cancelLabel: 'kapat'
-    });
 }
 
 // Each document hosts one Giscus client. The inline guestbook is a separate
@@ -2036,91 +1972,73 @@ async function fetchGistEntries(kind) {
     return comments.map(c => GUESTBOOK.entryFromComment(kind, c)).filter(Boolean);
 }
 
-// the gist comments and the old json files, newest first. either half can
-// fail on its own (rate limit, deleted gist) without taking the board
-// down, and the last good result is kept for when github says no.
+// The boards live in a Worker with a D1 database (server/board/), so
+// signing no longer needs a GitHub account and a paste. When it is down the
+// gist threads and the old json files are read instead, and the form says
+// posting is down. Either way the last good wall is kept for when nothing answers.
+const BOARD_API = 'https://site-board.mrhakan.workers.dev';
+const BOARD_FORMS = { shouts: 'shout-form', guestbook: 'guestbook-form' };
+async function fetchFromWorker(kind) {
+    const res = await fetch(BOARD_API + '/' + kind, {
+        credentials: 'omit', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined
+    });
+    const data = await res.json();
+    if (!res.ok || !Array.isArray(data.entries)) throw new Error('board api');
+    return data.entries;
+}
+function boardDown(kind, down) {
+    const form = document.getElementById(BOARD_FORMS[kind]);
+    const status = form && form.querySelector('[role="status"]');
+    if (!form) return;
+    form.toggleAttribute('data-down', down);
+    if (down) status.textContent = 'posting is down right now. this is the old gist copy, read only...';
+    else if (status.textContent.startsWith('posting is down')) status.textContent = '';
+}
 async function fetchBoard(kind) {
     const cacheKey = `board-${kind}-cache`;
-    const [gist, archive] = await Promise.all([
-        fetchGistEntries(kind).catch(() => null),
-        fetchEntriesFromRepo(kind).catch(() => null)
-    ]);
-    if (gist === null && archive === null) {
-        const cached = readDesktopPreference(cacheKey);
-        if (cached) return JSON.parse(cached);
-        throw new Error('the board would not load');
+    let entries = await fetchFromWorker(kind).catch(() => null);
+    boardDown(kind, !entries);
+    if (!entries) {
+        const [gist, archive] = await Promise.all([
+            fetchGistEntries(kind).catch(() => null),
+            fetchEntriesFromRepo(kind).catch(() => null)
+        ]);
+        if (gist === null && archive === null) {
+            const cached = readDesktopPreference(cacheKey);
+            if (cached) return JSON.parse(cached);
+            throw new Error('the board would not load');
+        }
+        entries = GUESTBOOK.mergeEntries([gist || [], archive || []], 60);
     }
-    const entries = GUESTBOOK.mergeEntries([gist || [], archive || []], 60);
     try { localStorage.setItem(cacheKey, JSON.stringify(entries)); } catch (e) { }
     return entries;
 }
 
-// Signing used to open a pull request (fork the repo to say hello), then
-// a pre-filled issue (a robot with write access committing a stranger's
-// text). Both were more machinery than a guestbook deserves. Now the
-// guestbook *is* a public gist's comment thread: we write the comment,
-// copy it, and open the gist with the box waiting.
-async function signViaGist(kind, entry) {
-    const cfg = await boardConfig();
-    const page = GUESTBOOK.gistPage(cfg, kind);
-    const comment = GUESTBOOK.composeSignature(kind, entry);
-    const isShout = kind === 'shouts';
-    if (!page) {
-        showRetroDialog({
-            title: 'not wired up yet',
-            lines: [
-                `this board lives on a github gist and no gist id is set in data/site.json yet.`,
-                'copying what you wrote — poke me on discord and it goes up by hand bradar.'
-            ],
-            preview: comment,
-            okLabel: 'copy it',
-            cancelLabel: 'nevermind',
-            onOk: () => {
-                copyText(comment);
-                showToast('clipboard.exe', 'copied. sorry about the manual bit.');
-            }
-        });
-        return;
-    }
-    showRetroDialog({
-        title: isShout ? 'shout on the gist' : 'sign the gist',
-        lines: [
-            'the guestbook is a github gist, and signing it is a comment on it:',
-            '1. this gets copied to your clipboard',
-            '2. the gist opens — scroll down to the comment box',
-            '3. paste, hit "comment". that is the whole job.',
-            'no fork, no pull request, nothing lands in my repo. it shows up here on the next load.'
-        ],
-        preview: comment,
-        okLabel: 'copy + open the gist',
-        cancelLabel: 'nevermind',
-        onOk: () => {
-            copyText(comment);
-            window.open(page + '#comments', '_blank', 'noopener');
-            showToast('github.exe', 'copied — paste it in the comment box and hit comment.');
-        }
+// Posting, and the Turnstile check that comes with it, is js/board.js. It is
+// fetched the first time somebody touches a form, so a visit that only
+// reads pays nothing for it.
+let boardJs = null;
+function withBoardJs(fn) {
+    boardJs = boardJs || new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'js/board.js';
+        s.onload = resolve;
+        s.onerror = () => { boardJs = null; s.remove(); reject(new Error('board.js')); };
+        document.head.appendChild(s);
     });
+    return boardJs.then(fn);
 }
-
-// clipboard api first, the old textarea trick when it is not allowed
-// (http, an old browser, permissions) — the dialog shows the text either
-// way, so nobody is stuck
-function copyText(value) {
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-        return navigator.clipboard.writeText(value).catch(() => fallbackCopy(value));
-    }
-    return Promise.resolve(fallbackCopy(value));
-}
-function fallbackCopy(value) {
-    const ta = document.createElement('textarea');
-    ta.value = value;
-    ta.setAttribute('readonly', '');
-    ta.style.position = 'fixed';
-    ta.style.top = '-1000px';
-    document.body.appendChild(ta);
-    ta.select();
-    try { document.execCommand('copy'); } catch (e) { }
-    ta.remove();
+function wireBoardForm(kind) {
+    const form = document.getElementById(BOARD_FORMS[kind]);
+    if (!form) return;
+    const fail = () => { form.querySelector('[role="status"]').textContent = 'could not load the posting bits... check the cable?'; };
+    form.addEventListener('focusin', () => withBoardJs(() => BOARD.prepare(kind, form)).catch(fail), { once: true });
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        withBoardJs(() => BOARD.submit(kind, form)).catch(fail);
+    });
+    // sent while this script was still on its way: see the form's onsubmit
+    if (form.dataset.early) form.requestSubmit();
 }
 
 // a dialog has to sit above whatever is already on the desktop. app windows
@@ -2246,15 +2164,6 @@ function byBadge(entry) {
         ? ` <a href="${escapeHtml(link)}" target="_blank" rel="noopener nofollow" class="text-gray-500 font-normal text-[10px] underline">${at}</a>`
         : ` <span class="text-gray-500 font-normal text-[10px]">${at}</span>`;
 }
-function postShout() {
-    const name = document.getElementById('shout-name')?.value?.trim();
-    const message = document.getElementById('shout-message')?.value?.trim();
-    if (!name || !message) {
-        showToast('shoutbox.exe', 'please fill in name and message!');
-        return;
-    }
-    chooseBoardSigning('shouts', { name: name, message: message });
-}
 function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
@@ -2326,21 +2235,8 @@ async function loadGuestbook() {
     }
 }
 document.addEventListener('DOMContentLoaded', () => {
-    const gbForm = document.getElementById('guestbook-form');
-    if (gbForm) {
-        gbForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const name = document.getElementById('gb-name')?.value?.trim();
-            const website = document.getElementById('gb-website')?.value?.trim();
-            const message = document.getElementById('gb-message')?.value?.trim();
-            if (!name || !message) return;
-            playSound('ding');
-            if (typeof unlockAchievement === 'function') unlockAchievement('signer');
-            chooseBoardSigning('guestbook', { name: name, message: message, website: website });
-        });
-        // signed while this script was still on its way: see the form's onsubmit
-        if (gbForm.dataset.early) gbForm.requestSubmit();
-    }
+    wireBoardForm('shouts');
+    wireBoardForm('guestbook');
 });
 
 // ===== screensaver =====

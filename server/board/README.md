@@ -1,0 +1,128 @@
+# site-board
+
+The guestbook, the shoutbox and the taskbar's "online" count, as one small
+Cloudflare Worker with a D1 database. Free tier only: Workers, D1, Turnstile.
+
+- Worker: https://site-board.mrhakan.workers.dev
+- D1 database: `site-board` (binding `DB`)
+- Turnstile widget: `site-board`, managed mode, domains `mrhakan.github.io`,
+  `localhost`, `127.0.0.1`. Sitekey `0x4AAAAAAG2xBisp5IGEE7u3` (public, in
+  `js/board.js`); its secret is only a Worker secret.
+- Secrets: `TURNSTILE_SECRET`, `RATE_SALT`, `ADMIN_TOKEN`. The admin token's
+  only copy outside Cloudflare is `~/.hermes/board-admin-token.txt` (0600).
+  Never commit or print it.
+
+## API
+
+JSON in and out. CORS only for `https://mrhakan.github.io` and
+`http://localhost:*` / `http://127.0.0.1:*`; any other Origin gets a 403.
+A request without an Origin (curl) is served, without CORS headers.
+
+    GET    /shouts?limit=50[&before=<id>]       {entries: [...]}  newest first, max 50
+    POST   /shouts     {name, message, turnstile}            201 {entry}
+    GET    /guestbook?limit=100[&before=<id>]    {entries: [...]}  max 100
+    POST   /guestbook  {name, website, message, turnstile}   201 {entry}
+    POST   /presence   {sid}                     {online}
+    GET    /presence                             {online}
+    DELETE /shouts/:id, /guestbook/:id           Authorization: Bearer <admin token>
+
+An entry is `{id, name, message, timestamp, website?}`; imported gist
+entries also carry `by`, `url` and `avatar` (the GitHub account they came
+from). Only the import can set those; a posted name is just a name.
+
+Errors are `{error}` with a status: `400 json|fields|website|blocked`,
+`403 origin|turnstile`, `429 rate` (+ `retryAfter` seconds and a
+`Retry-After` header), `503 unavailable`.
+
+What a post has to be is `js/guestbook.js`'s `validate()`, the same file the
+forms use, so the two cannot drift: trimmed, control/zero-width/bidi
+characters out, guestbook name 30 / website 100 / message 500, shout name 20 /
+message 140 (one line), website `http(s)` or empty. Too long is refused, not
+clipped. HTML is kept as text; the client escapes it. A short word blocklist
+(`DENY` in `src/index.js`) catches the usual spam.
+
+Every POST to a board is checked with Turnstile's siteverify, including the
+hostname it was solved on and the action (`shouts` / `guestbook`). Then a
+rate limit: 1 shout per 20 s, 3 guestbook entries per hour, per
+`SHA-256(RATE_SALT, day, ip)`. Raw IPs are never stored, and the hash changes
+every UTC day; yesterday's receipts still count, so midnight is no reset.
+
+Presence stores `SHA-256(sid)` and when it was last seen; online is the
+distinct hashes seen in the last 90 s. No IP, no cookie. The page side is
+`embed/online.html`, which pings every 45 s while the tab is visible.
+
+An hourly cron (`17 * * * *`) deletes old receipts and heartbeats.
+
+## Tests
+
+    node server/board/test/worker.mjs     # part of npm test; node 22.5+, no network
+
+That is the Worker against an in-memory D1 made of `node:sqlite` and the real
+`schema.sql`, with siteverify stubbed. The browser checks need the site and
+real servers, so they are not in `npm test`:
+
+    python3 -m http.server 8240 --bind 127.0.0.1      # from the repo root
+
+    # read only, against the live Worker: posts nothing
+    node server/board/test/browser.mjs --live
+
+    # posting, against two local Workers with Cloudflare's Turnstile test
+    # secrets (always pass on :8787, always fail on :8788); the page's
+    # sitekey is swapped for the test sitekeys
+    cd server/board
+    npx wrangler d1 execute site-board --local --file schema.sql
+    node import.mjs --local
+    npx wrangler dev --local --port 8787 --var TURNSTILE_SECRET:1x0000000000000000000000000000000AA --var RATE_SALT:dev --var ADMIN_TOKEN:dev
+    npx wrangler dev --local --port 8788 --inspector-port 9240 --var TURNSTILE_SECRET:2x0000000000000000000000000000000AA --var RATE_SALT:dev --var ADMIN_TOKEN:dev
+    node test/browser.mjs --local
+
+Start the second `wrangler dev` once the first says "Ready": the two share
+the local D1 file, and starting both at once can fail with SQLITE_BUSY.
+
+Do not test posting against the live board.
+
+## Deploying
+
+From `server/board/`, with `npx wrangler login` done once:
+
+    npx wrangler d1 create site-board        # once; put the id in wrangler.jsonc
+    npx wrangler d1 execute site-board --remote --file schema.sql
+    npx wrangler secret put TURNSTILE_SECRET # from the Turnstile widget
+    npx wrangler secret put RATE_SALT        # any long random string
+    npx wrangler secret put ADMIN_TOKEN      # see below
+    npx wrangler deploy
+    node import.mjs --remote                 # once, before the first public write
+
+`schema.sql` is idempotent. `import.mjs` copies the two gist threads and the
+old `data/{guestbook,shouts}/*.json` files, keeping names and dates; it skips
+anything already imported, so re-running it is safe. `node import.mjs --check`
+shows what it would import, without writing.
+
+Check it from anywhere:
+
+    curl -s https://site-board.mrhakan.workers.dev/shouts?limit=3
+    curl -s https://site-board.mrhakan.workers.dev/presence
+    curl -s -X POST https://site-board.mrhakan.workers.dev/shouts \
+      -H 'Content-Type: application/json' -d '{"name":"x","message":"y"}'   # -> 403 turnstile
+
+## Rotating the admin token
+
+    openssl rand -hex 32 > ~/.hermes/board-admin-token.txt
+    chmod 600 ~/.hermes/board-admin-token.txt
+    npx wrangler secret put ADMIN_TOKEN < ~/.hermes/board-admin-token.txt
+
+The old token stops working as soon as the secret is saved. Rotating
+`RATE_SALT` the same way just starts every rate limit over.
+
+## Deleting an entry
+
+Find the id (`GET /shouts` or `GET /guestbook`), then:
+
+    curl -s -X DELETE https://site-board.mrhakan.workers.dev/shouts/123 \
+      -H "Authorization: Bearer $(cat ~/.hermes/board-admin-token.txt)"
+
+`{"id":123}` means it is gone; 404 means there was no such id
+on that board, 401 a wrong token. A deleted post still counts against its
+poster's rate limit. Or straight in D1:
+
+    npx wrangler d1 execute site-board --remote --command "DELETE FROM entries WHERE id = 123"

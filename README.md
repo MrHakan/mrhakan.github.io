@@ -38,8 +38,9 @@ games and useful tools, all dressed up as a late-1990s PC.
 - **Music and nostalgia:** a Winamp-style player with audio-reactive concert
   scenes, classic arcade windows, a trophy room, game records and save export.
 - **Personal corner:** project listings, `/now`, `/uses`, a colophon,
-  links, RSS/JSON feeds, plus Guestbook and Shoutbox. Both boards currently use
-  the original GitHub Gist comment flow; Giscus is configured but disabled.
+  links, RSS/JSON feeds, plus Guestbook and Shoutbox. Visitors post to both
+  directly (no account) through a small Cloudflare Worker + D1
+  ([`server/board/`](server/board/)), which also counts who is online.
 - **Installable and offline-aware:** a web manifest, root service worker,
   lazy-loaded features and reduced-motion support.
 
@@ -98,8 +99,10 @@ js/                   everything the pages load
   trophies.js           the trophy room: every achievement, each game's records
                         and time played, and a picture of it to share (on demand,
                         with css/trophies.css)
-  guestbook.js          composing and reading a board entry, with Gist
-                        boards active and optional Giscus config retained
+  guestbook.js          what a board entry may be, and reading the old gist
+                        threads; shared with the board Worker
+  board.js              posting to the boards, with Turnstile (fetched the
+                        first time a form is touched)
   themes.js  theme-maker.js  theme-scan.js
   arcade.js             eight small games — tetris, breakout, 2048, simon,
                         hangman, whack, and two with an opponent that does
@@ -137,6 +140,7 @@ src/                  assets only: images, fonts, music, and icons/, the app
                       desktop's pixel icon sprite, icons.svg (drawn by hand in
                       icons/art.mjs, built by icons/build.mjs; see its README)
 server/               the optional self-hosted netplay relay
+  board/                the guestbook, shoutbox and "online" Worker (D1)
 feed.xml              the rss, written by hand
 feed.json             the json feed, generated from feed.xml
 .github/scripts/      the test suite — no dependencies, same as the site.
@@ -275,7 +279,8 @@ exits non-zero if anything drifted.
 | `check-sigils.mjs` | wizardz: every symbol drawn badly a few hundred times, and the confusion matrix held to its targets |
 | `check-offline.mjs` | offline fallbacks, stalled requests, cache scope, media streaming, responses that do not wait for their cache write, and files fetched only when asked |
 | `check-games.mjs` | every script parses, the fifty spells and their sigils, desktop wiring, my documents' backup envelope, the GitHub snapshot |
-| `check-guestbook.mjs` | composing and reading entries, the default Gist flow and the optional Giscus configuration |
+| `check-guestbook.mjs` | what an entry may be (the same rules the board Worker runs), reading the old gist threads, the forms, the "online" counter and the optional Giscus configuration |
+| `server/board/test/worker.mjs` | the board Worker against an in-memory D1 (node:sqlite, node 22.5+): cors, Turnstile, limits, rate limits, presence, deleting |
 | `check-motion.mjs` | reduced motion means no motion, the charts, the stylesheet's own links |
 | `check-netplay.mjs` | the ways online against fake relays and a fake broker that misbehave the way real ones do: refusing, throttling, dropping, reordering, no route, a direct link dying mid-duel |
 | `check-lobbies.mjs` | the open lobby list against strangers: listings checked field by field and by signature, stale ones dropped, forged, broken and oversized ones changing nothing, one line per key, a flood held to a ceiling, and a relay that says no left alone |

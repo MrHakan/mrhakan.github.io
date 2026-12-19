@@ -214,6 +214,8 @@ const PRECACHE_LATER = [
     '/games/age-of-troll/age-of-troll.js',
     '/links.html',
     '/guestbook.html',
+    '/js/board.js',
+    '/embed/online.html',
     '/404.html',
     '/css/giscus-win98.css',
     '/feed.json',
