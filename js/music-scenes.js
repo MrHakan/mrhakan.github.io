@@ -2912,19 +2912,153 @@
             }
         },
         phantom() {
-            rect(0, 0, 1440, 900, '#130c19');
-            path([[650, 0], [1440, 0], [1440, 650], [440, 900]], '#d01d3a');
-            for (let i = 0; i < 13; i++) path([[760 + i * 63, 0], [782 + i * 63, 0], [1250 + i * 63, 900], [1228 + i * 63, 900]], '#130c192b');
-            transformed(1070 + Math.sin(t * 0.7) * 8, 330, -0.16, 1 + bass * 0.035, () => {
-                star(0, 0, 225, '#100b15', 0.25); star(0, 0, 205, b, 0.25); star(0, 0, 145, '#100b15', 0.25);
-                path([[-147, -33], [-62, -72], [-6, -13], [20, -18], [76, -80], [147, -51], [103, 45], [29, 48], [0, 25], [-30, 53], [-116, 58]], '#fff', '#130b15', 5);
-                path([[-120, -13], [-55, -23], [-16, 4], [-59, 25], [-105, 27]], '#171021'); path([[34, 3], [87, -28], [123, -23], [100, 17], [59, 24]], '#171021');
+            const ink = '#0b070d', red = a, paperWhite = '#f6f1e7';
+            const beatLen = 60 / 126, beats = at / beatLen;
+            // Cut-paper piece: a drop shadow, a white trimmed edge and the fill on top.
+            const paper = (pts, fill, edge = paperWhite, w = 9) => {
+                path(pts.map(([x, y]) => [x + 9, y + 11]), '#00000088');
+                path(pts, fill, edge, w); path(pts, fill);
+            };
+            const torn = (x, y, r, seed, n = 120) => Array.from({ length: n }, (_, i) => {
+                const ang = i / n * TAU, rr = r + (noise(i + seed) - .5) * r * .014;
+                return [x + Math.cos(ang) * rr, y + Math.sin(ang) * rr];
             });
-            transformed(1030, 610, -0.12, 1, () => {
-                rect(-237, -57, 474, 101, '#fff'); rect(-250, -70, 470, 98, '#130b15');
-                text('TAKE YOUR TIME', -227, -1, 47, '#fff', 'Impact');
+            function night() {
+                gradient(0, 0, 1440, 900, '#140a14', '#06040a');
+                const shard = [[540, 0], [1440, 0], [1440, 560], [700, 900], [610, 900]];
+                const fill = g.createLinearGradient(1440, 0, 600, 900);
+                fill.addColorStop(0, '#ff2d4f'); fill.addColorStop(.6, red); fill.addColorStop(1, '#7c0f24');
+                path(shard, fill);
+                g.save(); path(shard, null); g.clip();
+                for (let y = 0; y < 900; y += 13) for (let x = 520 + (y / 13 % 2) * 6.5; x < 1440; x += 13) {
+                    const r = Math.max(0, 1.2 + 4.4 * ((900 - y) / 900 * .3 + (1 - (x - 520) / 920) * .8) - 2.4);
+                    if (r > .3) ellipse(x, y, r, r, '#2a050d88');
+                }
+                for (let i = 0; i < 6; i++) {
+                    const x = 760 + i * 120;
+                    path([[x, 0], [x + 26, 0], [x - 390, 900], [x - 416, 900]], '#0b070d30');
+                }
+                g.restore();
+                line([[540, 0], [610, 900]], paperWhite, 6);
+                // A torn moon with a halftone shade.
+                path(torn(1068, 300, 206, 7).map(([x, y]) => [x + 12, y + 14]), '#00000099');
+                path(torn(1068, 300, 206, 7), paperWhite);
+                g.save(); path(torn(1068, 300, 206, 7), null); g.clip();
+                for (let y = 90; y < 520; y += 11) for (let x = 860; x < 1280; x += 11) {
+                    const d = Math.hypot(x - 1150, y - 220) / 260, r = Math.max(0, (d - .55) * 5);
+                    if (r > .3) ellipse(x + (y / 11 % 2) * 5.5, y, r, r, '#d9cfc2');
+                }
+                g.restore();
+            }
+            function city() {
+                // Skyline: black card stock, white trim, a few windows still awake.
+                for (let i = 0; i < 26; i++) {
+                    const x = 470 + i * 38 + noise(i) * 10, w = 34 + noise(i + 1) * 44;
+                    const h = 150 + noise(i + 2) * 230 - (Math.abs(x - 1060) < 190 ? 80 : 0);
+                    const top = 900 - h;
+                    paper([[x, top + 8 * noise(i + 3)], [x + w, top], [x + w, 900], [x, 900]], i % 3 ? ink : '#1a0f19', '#f6f1e7', 4);
+                    for (let v = top + 16; v < 880; v += 20) for (let u = x + 7; u < x + w - 9; u += 12) {
+                        const s = noise(u * 7 + v);
+                        if (s < .22) rect(u, v, 6, 10, s < .07 ? red : '#f6f1e7cc');
+                    }
+                    if (i % 7 === 3) { line([[x + w / 2, top], [x + w / 2, top - 60]], ink, 3); rect(x + w / 2 - 2, top - 64, 4, 4, red); }
+                }
+                // The thief's own roof: a big trimmed block in the middle distance.
+                paper([[880, 642], [1250, 636], [1262, 900], [868, 900]], ink, paperWhite, 6);
+                for (let i = 0; i < 6; i++) rect(900 + i * 58, 676, 34, 3, '#ffffff22');
+                paper([[1180, 600], [1222, 600], [1222, 640], [1180, 640]], '#20131c', paperWhite, 4);
+            }
+            const plate = layer('phantom', 1440, 900, night);
+            if (plate) g.drawImage(plate, 0, 0); else night();
+            const roofs = layer('phantom-city', 1440, 900, city);
+            // Two searchlights rake the sky; the beat throws them wider.
+            g.save(); g.globalCompositeOperation = 'lighter';
+            for (const [x0, ph] of [[760, 0], [1380, 2.2]]) {
+                const ang = -1.57 + .5 * Math.sin(t * .35 + ph), w = .05 + bass * .04;
+                const beam = g.createLinearGradient(x0, 900, x0 + Math.cos(ang) * 900, 900 + Math.sin(ang) * 900);
+                beam.addColorStop(0, rgba(paperWhite, .22 + bass * .2)); beam.addColorStop(1, rgba(paperWhite, 0));
+                path([[x0, 900], [x0 + Math.cos(ang - w) * 1100, 900 + Math.sin(ang - w) * 1100], [x0 + Math.cos(ang + w) * 1100, 900 + Math.sin(ang + w) * 1100]], beam);
+            }
+            g.restore();
+            if (roofs) g.drawImage(roofs, 0, 0); else city();
+            // Spinning cut-out stars kick on every beat.
+            const kick = Math.max(0, 1 - (beats % 1) * 3);
+            for (let i = 0; i < 8; i++) {
+                const x = 660 + noise(i + 30) * 740, y = 70 + noise(i + 31) * 420, r = 16 + noise(i + 32) * 34;
+                const s = 1 + (i % 2 ? kick : 0) * (.12 + bass * .3);
+                transformed(x, y + Math.sin(t * 1.3 + i) * 6, t * (i % 2 ? .4 : -.3) + i, s, () => {
+                    star(7, 9, r, '#00000080'); star(0, 0, r + 5, i % 3 === 1 ? ink : paperWhite);
+                    star(0, 0, r, [red, ink, c][i % 3]);
+                });
+            }
+            // The thief: own design. Hood with a back peak, angular red eye-band, long coat.
+            const wind = Math.sin(t * 2.4), sway = bass * 10;
+            transformed(1066, 640, 0, 1, () => {
+                const w1 = 26 * wind + 30 * air, w2 = 14 * Math.sin(t * 3.1 + 1);
+                g.lineJoin = 'round';
+                g.beginPath(); g.moveTo(6, -262);
+                g.bezierCurveTo(90, -300 + w2, 150, -230 + w1, 250 + w1, -300 + w2 * 2);
+                g.bezierCurveTo(170, -210 + w1, 90, -270, 14, -238);
+                g.fillStyle = paperWhite; g.fill(); g.strokeStyle = paperWhite; g.lineWidth = 8; g.stroke();
+                g.fillStyle = red; g.fill();
+                const tail = [[-46, -276], [46, -276], [72, -190], [152 + w1, -40 + w2], [98 + w1 * .7, -20], [42, -96], [-32, -96], [-98 - w1 * .2, -24], [-122 - w1 * .3, -48], [-72, -190]];
+                paper(tail, ink);
+                path([[72, -190], [152 + w1, -40 + w2], [98 + w1 * .7, -20], [48, -104]], red);
+                paper([[-86, 0], [-40, 0], [-42, -14], [-76, -18]], ink, paperWhite, 6);
+                paper([[46, 0], [96, 0], [88, -16], [52, -18]], ink, paperWhite, 6);
+                paper([[-76, -16], [-44, -14], [-8, -150], [-40, -158]], ink, paperWhite, 6);
+                paper([[52, -16], [86, -16], [34, -152], [2, -152]], ink, paperWhite, 6);
+                paper([[-48, -276], [48, -276], [38, -204], [28, -150], [-30, -150], [-40, -204]], ink, paperWhite, 6);
+                line([[-34, -270], [-22, -152]], red, 4); line([[34, -270], [24, -152]], '#3a2230', 3);
+                rect(-31, -164, 62, 11, red); rect(-6, -166, 12, 15, paperWhite);
+                // The far arm rests on the hip; the near one holds the take up to the moon.
+                line([[-42, -262], [-80, -204], [-48, -162]], paperWhite, 30); line([[-42, -262], [-80, -204], [-48, -162]], ink, 21);
+                const lift = -sway - 6 * kick;
+                line([[40, -264], [96, -322 + lift], [112, -398 + lift]], paperWhite, 30);
+                line([[40, -264], [96, -322 + lift], [112, -398 + lift]], ink, 21);
+                for (const sd of [-1, 1]) path([[sd * 44, -270], [sd * 36, -306], [sd * 12, -282]], ink, paperWhite, 4);
+                paper([[-36, -290], [-32, -332], [-4, -354], [30, -342], [42, -304], [30, -276], [-30, -276]], ink, paperWhite, 7);
+                path([[-32, -332], [-54, -298], [-48, -268], [-30, -282]], ink, paperWhite, 4);
+                path([[-34, -316], [46, -324], [40, -300], [-30, -298]], red);
+                path([[-14, -314], [6, -316], [2, -308], [-12, -306]], paperWhite);
+                path([[18, -317], [36, -319], [32, -310], [17, -309]], paperWhite);
+                transformed(112, -426 + lift, .3 * Math.sin(t * 1.7), 1 + air * .15, () => {
+                    paper([[0, -34], [26, -10], [0, 36], [-26, -10]], paperWhite, ink, 5);
+                    path([[0, -34], [26, -10], [0, -6]], c); path([[-26, -10], [0, -6], [0, 36]], red);
+                });
             });
-            [0, 1, 2].forEach(i => star(760 + i * 250, 140 + i * 60 + Math.sin(t + i) * 8, 19 + i * 8, i % 2 ? '#111' : b, 0.2));
+            g.save(); g.globalCompositeOperation = 'lighter';
+            glow(1178, -426 + 640 - sway - 6 * kick, 90 + bass * 90, c, .3 + bass * .4);
+            g.restore();
+            // Beat slashes: every two beats a blade of white and red cuts across the frame.
+            const cut = Math.floor(beats / 2), age = (beats / 2 - cut) * 2 * beatLen;
+            const fade = Math.max(0, 1 - age / .42) * (.45 + .55 * bass);
+            if (fade > 0) {
+                const y0 = 80 + noise(cut) * 520, slope = .32 + noise(cut + 1) * .2, reach = Math.min(1, age / .12);
+                const x0 = 500, x1 = 500 + 960 * reach, th = 24 + bass * 36;
+                path([[x0, y0 + 40], [x1, y0 + 40 - (x1 - x0) * slope], [x1, y0 + 40 - (x1 - x0) * slope + th * .5], [x0, y0 + 40 + th * .5]], rgba(ink, fade));
+                path([[x0, y0], [x1, y0 - (x1 - x0) * slope], [x1, y0 - (x1 - x0) * slope + th], [x0, y0 + th]], rgba(paperWhite, fade));
+                path([[x0, y0 + th], [x1, y0 - (x1 - x0) * slope + th], [x1, y0 - (x1 - x0) * slope + th + 6], [x0, y0 + th + 6]], rgba(red, fade));
+            }
+            // Ransom-note lettering in my own words: every letter cut from a different page.
+            const fonts = ['Impact', 'Georgia', 'Times New Roman', 'Arial Black', 'Courier New', 'Arial'];
+            [['WE TOOK', 942, 760, 58], ['THE EVENING', 942, 846, 50]].forEach(([word, cx, cy, size], row) => {
+                const step = size * .98, x0 = cx - (word.length - 1.5) * step / 2;
+                [...word].forEach((ch, i) => {
+                    if (ch === ' ') return;
+                    const gap = i > word.indexOf(' ') && word.includes(' ') ? -step * .5 : 0;
+                    const k = row * 20 + i, hop = (Math.floor(beats) % word.length === i ? kick : 0) * (6 + 14 * bass);
+                    const bg = [paperWhite, red, '#f2e2b8', c][Math.floor(noise(k) * 4)];
+                    const fg = bg === red ? paperWhite : ink;
+                    transformed(x0 + i * step + gap, cy - hop, (noise(k + 5) - .5) * .32, 1, () => {
+                        const w = size * (.78 + noise(k + 2) * .22), h = size * (1.02 + noise(k + 3) * .2);
+                        rect(-w / 2 + 5, -h / 2 + 6, w, h, '#00000099'); rect(-w / 2, -h / 2, w, h, bg);
+                        g.textBaseline = 'middle';
+                        text(ch, 0, 2, size * (.74 + noise(k + 4) * .18), fg, fonts[Math.floor(noise(k + 6) * fonts.length)], 'center');
+                        g.textBaseline = 'alphabetic';
+                    });
+                });
+            });
         },
         portal() {
             const ink = '#122333', doors = [[735, '#15fbc2'], [1155, '#ff389b']];
