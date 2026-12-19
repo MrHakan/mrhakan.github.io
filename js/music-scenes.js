@@ -947,30 +947,243 @@
             transformed(1208, 713, 1.07 + bass * .22, 1, () => glove(b));
         },
         circuit() {
-            gradient(0, 0, 1440, 900, '#102536', '#080e17');
-            for (let i = 0; i < 6; i++) {
-                const x = 700 + i * 110;
-                line([[x, 0], [x, 160 + i % 2 * 100], [x - 60, 220 + i % 2 * 100]], rgba(b, 0.17), 2);
-                rect(x - 66, 214 + i % 2 * 100, 12, 12, rgba(b, 0.45));
+            const black = '#060e1b', steel = '#476880', white = '#e4fbff', rust = '#872d21';
+            const beat = (at + .041) * 123.4 / 60, cycle = beat * Math.PI / 4;
+            const clamp = Math.min(1, Math.max(0, .56 - .84 * Math.cos(cycle)));
+            g.beginPath(); g.rect(0,0,1440,900); g.clip(); g.lineJoin = 'round';
+            function alloy(x, y, w, h, colors) {
+                const fill = g.createLinearGradient(x, y, x + w, y + h);
+                colors.forEach((color,i) => fill.addColorStop(i / (colors.length - 1), color));
+                return fill;
             }
-            const words = ['HARDER', 'BETTER', 'FASTER', 'STRONGER'];
-            words.forEach((v, i) => {
-                const active = Math.floor(t * 1.5) % 4 === i;
-                transformed(1020 + Math.sin(t * 0.6 + i) * 5, 190 + i * 95, -0.025, active ? 1 + bass * 0.025 : 1, () => {
-                    rect(-215, -43, 430, 73, active ? rgba(a, 0.8) : '#152838');
-                    text(v, 0, 13, 51, active ? '#06131e' : rgba(b, 0.42), 'Impact', 'center');
-                    rect(196, -30, 5, 49, c);
+            function cable(x, y, u, v, slack, color, w) {
+                g.beginPath(); g.moveTo(x,y); g.bezierCurveTo(x,y+slack,u,v+slack,u,v);
+                g.strokeStyle = color; g.lineWidth = w; g.stroke();
+            }
+            // The loading bay recedes to the left. The roof and both rails share a vanishing point.
+            function hall() {
+                gradient(0,0,1440,900,'#051326','#357a95');
+                glow(693,442,451,b,.48);
+                for (let j = 0; j < 13; j++) {
+                    const z = 1.32 ** j, x = 131 + z * 52, y = 451 - z * 24;
+                    gradient(x,y,14*z,27*z,'#26517b','#78d5e1');
+                    for (let k = 0; k < 6; k++) {
+                        rect(x+k*2.7*z,y,.3*z,27*z,'#162e46'); rect(x,y+k*4*z,14*z,.31*z,'#162e46');
+                    }
+                    rect(x,y,2*z,39*z,'#0b1b30'); rect(x+2*z,y,.25*z,39*z,b);
+                    line([[x,y+9*z],[x+9*z,y-3*z]],'#0e2135',1.4*z);
+                    for (let k = 0; k < 3; k++) {
+                        const u = x+z*(3+3*k);
+                        rect(u,y+19*z,1.9*z,21*z,'#10253a'); rect(u,y+19*z,.21*z,21*z,steel);
+                    }
+                }
+                for (const y of [-326,-125,54,263,381,529,651]) {
+                    line([[131,451],[1440,y]],'#071323',18); line([[131,454],[1440,y+8]],steel,3);
+                }
+                for (let i = 0; i < 11; i++) {
+                    const x = 179 + i*127;
+                    line([[x,0],[x+67,104],[x+130,0]],black,13); rect(x,100,132,18,black);
+                    cable(x,0,x+247,0,115+noise(i)*123,black,5);
+                }
+                for (const x of [496,863,1327]) {
+                    for (let i = 0; i < 9; i++) line([[x,i*84],[x+51,i*84+42],[x,(i+1)*84]],'#10233a',9);
+                    for (const u of [x,x+50]) { rect(u,0,17,716,black); rect(u+15,0,2,726,'#427189'); }
+                    rect(x-8,121,90,29,black); rect(x,144,73,6,white);
+                    const beam = alloy(0,149,0,518,['#a8f4ff7d','#3da5d600']);
+                    path([[x,150],[x+73,150],[x+27,670],[x-284,670]],beam);
+                    glow(x+33,150,144,b,.48);
+                }
+                for (const y of [312,560]) {
+                    rect(0,y,1440,13,black); rect(0,y-41,1440,4,black); rect(0,y-20,1440,2,black);
+                    for (let i = 0; i < 35; i++) {
+                        rect(i*43,y-43,4,43,black); rect(i*43,y,15,3,i%4 ? steel : a);
+                    }
+                }
+                glow(718,521,407,'#3887a4',.75); glow(1173,448,386,b,.35);
+                for (let i = 0; i < 97; i++) {
+                    const x = noise(i)*1440, y = 494 + noise(i+15)*170;
+                    glow(x,y,26+noise(i+32)*110,i%6 ? '#99d8dc' : '#ff8953',.16);
+                }
+                for (let j=0; j<5; j++) cable(1107+j*41,-35,1460,134,134+noise(j)*155,black,6+j);
+                gradient(0,566,1440,334,'#10304a',black);
+                glow(788,764,206,'#f94919',.44);
+                for (let k=0; k<18; k++) {
+                    const x = k*90;
+                    path([[x,564],[x+34,564],[x+160,900],[x+94,900]],'#020918');
+                    rect(x,566,5,334,steel);
+                    for (let j=0; j<32; j++) rect(x+6,571+j*10,73,4,'#050917af');
+                }
+                for (let j=0; j<6; j++) {
+                    cable(374+j*37,537,1020+j*61,750,168+noise(j)*230,black,17);
+                    cable(374+j*37,533,1020+j*61,746,168+noise(j)*230,j%3 ? '#173047' : rust,3);
+                }
+                gradient(0,634,1440,266,'#030e1800','#020411c7');
+            }
+            const bay = layer('circuit-hall',1440,900,hall);
+            if (bay) g.drawImage(bay,0,0); else hall();
+            // A physical five-by-seven lamp matrix, including the unpowered diodes.
+            const letters = {
+                H:[17,17,17,31,17,17,17], A:[14,17,17,31,17,17,17], R:[30,17,17,30,20,18,17],
+                D:[30,17,17,17,17,17,30], E:[31,16,16,30,16,16,31], B:[30,17,17,30,17,17,30],
+                T:[31,4,4,4,4,4,4], F:[31,16,16,30,16,16,16], S:[15,16,16,14,1,1,30],
+                O:[14,17,17,17,17,17,14], N:[17,25,25,21,19,19,17], G:[14,17,16,23,17,17,14]
+            };
+            for (const x of [742,1179]) {
+                rect(x,0,26,101,black); rect(x+5,0,4,101,steel);
+                for (let i=0; i<5; i++) rect(x-3,i*21,32,7,'#152d44');
+            }
+            transformed(972,171,-.035,1,() => {
+                rect(-300,-86,600,186,black); gradient(-300,-86,600,170,steel,'#122030');
+                rect(-298,-86,596,4,'#97c4d3'); rect(-292,-76,584,152,black);
+                for (const s of [-1,1]) for (const y of [-68,66]) ellipse(s*291,y,4,4,white,black,2);
+                ['HARDER','BETTER','FASTER','STRONGER'].forEach((word,i) => {
+                    const on = Math.floor(beat) % 4 === i, x = -282 + i%2*286, y = i<2 ? -67 : 4;
+                    const panel = () => {
+                        rect(0,0,278,63,on ? '#621e18' : '#091d2e');
+                        const margin = 24 - word.length*3;
+                        for (let row=0; row<7; row++) for (let col=0; col<47; col++) {
+                            const u = col-margin, glyph = word[Math.floor(u/6)];
+                            const lit = glyph && (letters[glyph][row] & (16 >> (u%6)));
+                            rect(9+col*5.54,6+row*7.4,4.55,6,lit ? (on ? '#fff3aa' : '#4397b2') : '#31526948');
+                        }
+                    };
+                    const leds = layer('circuit-'+word+on,278,63,panel);
+                    if (leds) g.drawImage(leds,x,y); else transformed(x,y,0,1,panel);
+                    if (on) {
+                        g.save(); g.globalCompositeOperation='lighter'; rect(x,y,278,63,rgba(a,.24+bass*.58));
+                        transformed(x+139,y+32,0,1,() => { g.scale(1,.48); glow(0,0,205,a,.21+.38*bass); }); g.restore();
+                        rect(x,y+61,278,3,c);
+                    }
                 });
             });
-            rect(640, 640, 750, 76, '#243b47');
-            for (let i = 0; i < 15; i++) ellipse(660 + i * 50, 686, 18, 18, '#0a161f', rgba(b, 0.3));
-            for (let i = 0; i < 5; i++) {
-                const x = 660 + ((i * 170 + t * 46) % 690);
-                rect(x, 587, 60, 51, '#243f51'); rect(x + 6, 596, 48, 4, a);
+            // Hydraulic ram, return hose and a bearing at each joint. Local +x follows the piston.
+            function ram(x, y, u, v, r) {
+                const len = Math.hypot(u-x,v-y);
+                transformed(x,y,Math.atan2(v-y,u-x),1,() => {
+                    cable(0,0,len,0,-2.3*r,black,r*.42); cable(0,0,len,0,-2.3*r,steel,r*.12);
+                    rect(0,-r*.72,len,r*1.43,black);
+                    rect(0,-r*.58,len,r*1.07,alloy(0,-r*.58,0,r,[steel,white,'#223552',black,steel]));
+                    path([[0,-r],[.6*len,-r],[.7*len,-r*.5],[.7*len,r*.64],[.54*len,r],[0,r]],
+                        alloy(0,-r,0,r*2,['#ffb466',a,'#c13829',rust,'#411722']),black,4);
+                    line([[0,-r],[len*.59,-r],[len*.67,-r*.6]],c,2.5);
+                    for (let i=0; i<4; i++) rect(.23*len+i*r*.42,-r*.36,r*.21,r*.72,black);
+                    rect(len*.71,-r*.76,r*.32,r*1.52,black);
+                });
             }
-            const arm = Math.sin(t * 1.5) * 36 + bass * 12;
-            line([[1315, 575], [1245, 540 - arm], [1265, 480 - arm]], '#58757e', 18);
-            line([[1248, 460 - arm], [1265, 480 - arm], [1282, 460 - arm]], c, 6);
+            function pivot(x,y,r) {
+                ellipse(x,y,r,r,alloy(x-r,y-r,r*2,r*2,[white,steel,black,b]),black,5);
+                ellipse(x,y,r*.74,r*.74,black,a,3); ellipse(x,y,r*.43,r*.43,steel);
+                ellipse(x,y,r*.23,r*.23,black,b,2);
+                for (let i=0; i<6; i++) ellipse(x+.58*r*Math.cos(i*TAU/6),y+.58*r*Math.sin(i*TAU/6),2,2,white);
+            }
+            for (let i=0; i<4; i++) transformed(245+i*i*38,527+i*i*7,0,.23+i*.092,() => {
+                g.globalAlpha=.48+i*.1;
+                const x = 15 + 81*Math.sin(t*1.63+i), y = -126+43*Math.cos(t*2.2+i);
+                ram(0,0,-89,-251,36); ram(-89,-251,x,y,27); pivot(-89,-251,41); pivot(x,y,29);
+                line([[x,y],[x+32,y+72]],black,18); glow(x+32,y+72,56,c,.45+.5*air);
+            });
+            // A slatted feeder belt. Equal distances along the line grow towards camera.
+            const rail = x => 451+(x-131)*.273;
+            const travel = beat*.26*.31;
+            path([[131,451],[1440,706],[1440,888]],black);
+            line([[131,451],[1440,706]],b,4);
+            for (let i=0; i<34; i++) {
+                const z = Math.exp(i*.109 + travel%.109)*.032, x = 131+z*1050;
+                line([[x+94*z,rail(x)-z*64],[x,rail(x)]],steel,z*38);
+                line([[x+94*z,rail(x)-z*64],[x,rail(x)]],'#112437',z*30);
+            }
+            path([[0,rail(0)],[1440,rail(1440)],[1440,959],[0,398]],'#172e42',black,6);
+            line([[0,rail(0)],[1440,rail(1440)]],b,4);
+            for (let i=0; i<39; i++) {
+                const z = Math.exp(i*.09)*.042, x = 131+z*1050, y = rail(x)+53*z;
+                ellipse(x,y,39*z,41*z,black,steel,3*z); ellipse(x,y,27*z,28*z,steel,black,6*z);
+                transformed(x,y,beat*1.2,z,() => { rect(-23,-6,46,12,black); ellipse(0,0,9,9,a); });
+                path([[x-24*z,y+47*z],[x+22*z,y+62*z],[x+4*z,y+77*z],[x-42*z,y+62*z]],i%2 ? '#ba7834' : black);
+            }
+            for (let i=0; i<12; i++) {
+                const z = Math.exp(i*.31 + travel%.31)*.04, x = 131+1050*z;
+                if (x>1660) continue;
+                transformed(x,rail(x)-z*22,.21,z,() => {
+                    ellipse(0,0,113,20,black);
+                    for (let j=0; j<3; j++) {
+                        const y = -22-j*27, r = 98-j*17;
+                        rect(-r,y,r*2,22,alloy(-r,0,2*r,0,[black,steel,'#c4dbdd',steel,black]));
+                        ellipse(0,y,r,13,'#30475e',black,3); rect(-r,y+11,r*2,4,j===1 ? a : black);
+                    }
+                    ellipse(0,-78,43,8,black,b,3);
+                });
+            }
+            // Stationary jig over the feeder. A telescoping press seats the top casting.
+            const cx = 1006, cy = 490, lift = (1-clamp)*45;
+            ellipse(cx,cy+184,160,28,'#000610cc');
+            transformed(cx,cy,0,1,() => {
+                const chrome = alloy(-124,-80,232,183,[white,'#8dbbca','#436077','#192f45','#97d9e9']);
+                const enamel = alloy(-18,-123,42,229,['#ecfeff','#a8cbd5','#587c95','#213653']);
+                for (let i=0; i<6; i++) {
+                    const r = i<4 ? 73 : 139, y = 89+18*i;
+                    rect(-r,y,r*2,23,chrome); rect(-r,y+14,r*2,6,black); rect(-r+17,y+14,48,4,i%2 ? a : b);
+                }
+                for (let i=-2; i<=2; i++) {
+                    rect(i*37-12,-153,24,68,chrome); rect(i*37-9,-152,18,49,black); rect(i*37-5,-146,9,40,a);
+                }
+                path([[-153,-87],[-93,-125],[99,-121],[162,-65],[155,46],[88,113],[-95,104],[-149,52]],chrome,black,8);
+                path([[92,-106],[162,-66],[155,46],[88,113],[64,87]],'#172b43',black,5);
+                for (let i=0; i<5; i++) line([[100,49+i*9],[133,26+i*9]],steel,4);
+                path([[-153,-85],[85,-84],[101,-34],[84,82],[51,114],[-108,102],[-154,52]],enamel,black,6);
+                path([[-139,-60],[58,-57],[80,-34],[66,42],[42,65],[-110,57],[-143,25]],black,b,4);
+                path([[-134,-54],[53,-51],[-11,-17],[-134,0]],'#274c68');
+                for (let j=0; j<7; j++) rect(-92+j*16,75,9,17,black);
+                for (const s of [-1,1]) {
+                    ellipse(s*147,-9,32,60,chrome,black,6); ellipse(s*150,-9,23,46,black,a,5);
+                    ellipse(s*153,-9,12,31,steel); rect(s*153-3,-22,6,26,c);
+                }
+                // Offset survey lens and the rangefinder in a shared slab of blue glass.
+                for (const [x,r] of [[-55,52],[29,21]]) {
+                    ellipse(x,1,r,r,chrome,black,4); ellipse(x,1,r*.8,r*.8,black,b,3);
+                    const u = x + r*.17*Math.sin(cycle*2), v = r*.16*Math.cos(cycle*2);
+                    ellipse(u,v,r*.57,r*.57,alloy(u,v-r*.5,0,r,[b,'#125b92',black,b]),b,2);
+                    ellipse(u,v,r*(.24+bass*.14),r*(.24+bass*.14),black);
+                    ellipse(u-r*.2,v-r*.25,r*.13,r*.1,white); glow(u,v,r*1.71,b,.27+bass*.38);
+                }
+                g.save(); g.globalCompositeOperation = 'lighter';
+                transformed(-55, -9, -.06, 1, () => { g.scale(1,.043); glow(0,0,145,b,.35+bass*.59); });
+                for (let i=0; i<18; i++) transformed(-55,1,cycle+i*TAU/18,1,() => rect(35,-1,4,2,b));
+                g.restore();
+                line([[-129,25],[-110,54],[40,61]],'#b3ffff',2);
+                for (const x of [-121,53]) ellipse(x,75,6,6,black,white,1);
+                rect(-45,-238,90,112,alloy(-45,0,90,0,[black,white,steel,black,steel]));
+                transformed(0,-lift,0,1,() => {
+                    rect(-63,-177,126,39,black); rect(-59,-168,118,10,a);
+                    path([[-158,-90],[-94,-141],[93,-141],[160,-79],[83,-67],[-132,-69]],enamel,black,6);
+                    path([[-158,-90],[86,-90],[160,-79],[83,-67],[-132,-69]],steel,black,3);
+                    line([[-149,-93],[84,-93],[153,-81]],white,4);
+                    for (let i=0; i<6; i++) rect(-89+i*20,-126,11,20,black);
+                    rect(45,-122,39,9,a); glow(62,-118,40,a,.7);
+                });
+            });
+            for (const s of [-1,1]) {
+                const angle = cycle*2+s, x = cx+s*(170+48*(1-clamp)), y = cy-18+Math.sin(angle)*44;
+                const elbow = cx+s*(367+27*Math.cos(angle)), high = 325+39*Math.sin(cycle+s);
+                const base = cx+s*421, floor = rail(base)-49;
+                ram(base,floor,elbow,high,43); ram(elbow,high,x+s*56,y-62,30);
+                pivot(base,floor,61); pivot(elbow,high,49);
+                line([[x+s*56,y-62],[x+s*24,y-21]],black,28);
+                line([[x+s*56,y-62],[x+s*24,y-21]],steel,15);
+                line([[x+s*28,y-25],[x,y]],c,7); pivot(x+s*56,y-62,28);
+                const power = (.18+.82*clamp)*(.56+bass*.44);
+                g.save(); g.globalCompositeOperation='lighter';
+                glow(x,y,133,a,power*.84); glow(x,y,44,b,power); star(x,y,10+26*power,white,angle,4);
+                glow(x,rail(x),133,a,power*.42);
+                for (let j=0; j<56; j++) {
+                    const p = (noise(j)+t*(1.7+noise(j+4)*2))%1, d = (83+noise(j+15)*198)*power;
+                    const vx = s*d*(.38+Math.sin(j*8.7)), vy = d*Math.cos(j*8.7)-50;
+                    const u = x+vx*p, v = y+vy*p+p*p*216;
+                    const spark = [[u,v],[u+vx*.116,v+(vy+432*p)*.116]];
+                    line(spark,rgba(a,(1-p)*power*.87),5);
+                    line(spark,rgba(j%4 ? c : a,(1-p*p)*(.62+air*.38)),1+noise(j)*2.8);
+                }
+                g.restore();
+            }
         },
         comic() {
             gradient(0, 0, 1440, 900, '#290e22', '#170e17');
