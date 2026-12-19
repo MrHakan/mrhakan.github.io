@@ -1,4 +1,4 @@
-// check-linesled.mjs - line sled 98 rules, no browser: the page is a framed
+// check-linesled.mjs - scribblez 98 rules, no browser: the page is a framed
 // game that knows ?embed=1, and the sim inside it (the <script id="linesled-sim">
 // block, run here in a vm) is deterministic, collides from both sides, does not
 // tunnel, crashes and breaks like it should, and its tracks survive export,
@@ -19,7 +19,10 @@ const page = path.join(ROOT, 'games/line-sled/index.html');
 ok(fs.existsSync(page), 'games/line-sled/index.html exists');
 const html = fs.existsSync(page) ? fs.readFileSync(page, 'utf8') : '';
 ok(/^<!doctype html>/i.test(html) && /<\/html>\s*$/.test(html), 'and is a whole html page');
-ok((html.match(/<title>([^<]*)<\/title>/) || [])[1] === 'line sled 98', 'titled line sled 98');
+ok((html.match(/<title>([^<]*)<\/title>/) || [])[1] === 'scribblez 98', 'titled scribblez 98');
+ok(/<h1>scribblez 98<\/h1>/.test(html) && !/line sled|scarf|\bhat\b/i.test(html), 'its own name everywhere on the page, and no scarf or hat in sight');
+ok(/function drawTray\(/.test(html) && /function drawTail\(/.test(html) && /poseOf\(r\)/.test(html), 'a fox on a tin tray, with his own crash and happy poses');
+ok(/'#3b3b3f', '#f7931e', '#a5835a'/.test(html) && /setLineDash/.test(html), 'graphite, orange marker and dashed sepia ink');
 ok(((html.match(/<meta name="description" content="([^"]*)">/) || [])[1] || '').length > 40, 'with a real description');
 ok(/get\('embed'\) === '1'/.test(html) && /dataset\.embedded/.test(html), 'and it marks itself embedded under ?embed=1');
 ok(/type === 'game-pause'/.test(html), 'it pauses when the desktop says game-pause');
@@ -31,7 +34,8 @@ ok(!/localStorage\.(get|set)Item/.test(html.replace(/try \{[^\n]*localStorage\.(
 ok(/<html lang="en">/.test(html) && /name="viewport"/.test(html), 'it has a language and a viewport');
 ok(!/<script[^>]+src=/.test(html) && !/<link[^>]+stylesheet/.test(html), 'no extra files: css and js are inline, so the sw.js precache is the whole game');
 const classics = fs.readFileSync(path.join(ROOT, 'games/classics.js'), 'utf8');
-ok(classics.includes("linesled: { key: 'linesled', title: 'line sled 98'") && classics.includes("src: 'games/line-sled/'"), 'games/classics.js frames it');
+// the desktop's title moves to scribblez 98 when the shared files are renamed; either is fine here
+ok(/linesled: \{ key: 'linesled', title: '(line sled|scribblez) 98'/.test(classics) && classics.includes("src: 'games/line-sled/'"), 'games/classics.js frames it');
 const fun = fs.readFileSync(path.join(ROOT, 'js/fun.js'), 'utf8');
 ok(/linesled_ride/.test(fun) && /15 seconds/.test(fun), 'js/fun.js knows linesled_ride is a 15 second ride');
 
@@ -47,7 +51,7 @@ try { vm.runInContext(src, sandbox, { filename: 'linesled-sim' }); } catch (e) {
 const S = sandbox.LineSledSim;
 if (!S) { console.log(failures + 1 + ' of ' + (checks + 1) + ' linesled checks FAILED'); process.exit(1); }
 const P = S.POINTS;
-const SOLID = P.BODY; // points 0..BODY-1 collide; the scarf does not
+const SOLID = P.BODY; // points 0..BODY-1 collide; the tail chain does not
 const range = (r, arr, f) => { let v = f === 'max' ? -Infinity : Infinity; for (let i = 0; i < SOLID; i++) v = f === 'max' ? Math.max(v, r[arr][i]) : Math.min(v, r[arr][i]); return v; };
 
 // determinism: same track, same ride, and the ride we shipped is the ride
@@ -70,11 +74,11 @@ const run = (d, n) => S.createRide(d).run(n);
 const first = run(demos[0], 600), lid = run(demos[1], 600), bad = run(demos[2], 600);
 ok(first.qualifies() && !first.crashed, 'first run: 15 seconds without falling off, so it earns the trophy', { crashed: first.crashStep, contact: first.contactSteps });
 ok(lid.qualifies() && !lid.crashed, 'the lid: so does the lid, the ceiling keeps him down', { crashed: lid.crashStep });
-ok(bad.crashed && bad.sledBroken && !bad.qualifies(), 'bad idea: it ends in tears and a broken sled, as advertised', { crashed: bad.crashStep, broken: bad.sledBroken });
+ok(bad.crashed && bad.sledBroken && !bad.qualifies(), 'bad idea: it ends in tears and a folded tray, as advertised', { crashed: bad.crashStep, broken: bad.sledBroken });
 ok(lid.px[P.BUTT] > 1700, 'the lid: he really goes under it', lid.px[P.BUTT]);
 const fast = S.createRide(demos[0]); let topSpeed = 0;
 for (let i = 0; i < 600; i++) { fast.step(); topSpeed = Math.max(topSpeed, fast.speed()); }
-ok(topSpeed > 300, 'the red lines make him go faster', topSpeed);
+ok(topSpeed > 300, 'the marker lines make him go faster', topSpeed);
 
 // collision from both sides
 const flat = y => ({ lines: [S.makeLine(S.NORMAL, -500, y, 500, y)] });
@@ -102,18 +106,18 @@ for (const v of [30, 150]) {
     let worst = -Infinity;
     for (let i = 0; i < 100; i++) { r.step(); worst = Math.max(worst, range(r, 'px', 'max')); }
     ok(worst <= 60, 'sliding into a wall at ' + v + ' a step, he stays on his side of it', worst);
-    ok(r.crashed, 'and a wall at ' + v + ' throws him off the sled');
+    ok(r.crashed, 'and a wall at ' + v + ' throws him off the tray');
 }
 
-// accelerate lines push the way they were drawn
+// marker (accelerate) lines push the way they were drawn
 const slide = t => S.createRide({ lines: [S.makeLine(t, -2000, 20, 2000, 20)] }, { vx: 1 }).run(120).px[P.BUTT];
 const slideBack = S.createRide({ lines: [S.makeLine(S.ACCELERATE, 2000, 20, -2000, 20)] }, { vx: 1 }).run(120).px[P.BUTT];
-ok(slide(S.ACCELERATE) > slide(S.NORMAL) + 100, 'a red line speeds him up', [slide(S.ACCELERATE), slide(S.NORMAL)]);
+ok(slide(S.ACCELERATE) > slide(S.NORMAL) + 100, 'a marker line speeds him up', [slide(S.ACCELERATE), slide(S.NORMAL)]);
 ok(slideBack < slide(S.NORMAL), 'and one drawn backwards slows him down');
 
 // the qualifying rule
 r = S.createRide({ lines: [] }).run(700);
-ok(!r.crashed && !r.qualifies(), 'falling forever is not a ride: 5 of the 15 seconds have to be on the snow');
+ok(!r.crashed && !r.qualifies(), 'falling forever is not a ride: 5 of the 15 seconds have to be on a line');
 r = S.createRide({ lines: [S.makeLine(S.NORMAL, -100, 20, 100000, 20)] }, { vx: 3 });
 r.run(599);
 ok(!r.qualifies(), 'one step short of 15 seconds does not count');

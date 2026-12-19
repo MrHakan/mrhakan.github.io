@@ -1,6 +1,7 @@
-// browser-linesled.mjs - line sled 98 from the start menu: the how-to, a track
+// browser-linesled.mjs - scribblez 98 from the start menu: the how-to, a track
 // drawn with real mouse drags (pencil, straight line, eraser, undo), a ride on
-// it, game-pause from the desktop, the demo ride that earns linesled_ride, save
+// it on the notebook page, game-pause from the desktop, the demo ride that earns
+// linesled_ride with the fox's happy pose, a crash that flips the tray, save
 // slots and export/import through the dialog, the track kept across a reload,
 // the same ride hash as node, and a phone with a real finger. Own static
 // server, nothing from outside.
@@ -100,20 +101,20 @@ try {
     const drawn = await lines(frame);
     assert.ok(drawn >= 6, 'a pencil drag leaves a chain of lines: ' + drawn);
     assert.equal(await frame.getByRole('button', { name: 'undo' }).isEnabled(), true);
-    ok('pencil: one real drag draws ' + drawn + ' lines under the sled');
+    ok('pencil: one real drag draws ' + drawn + ' lines under the fox');
 
     await page.keyboard.press('w');
     assert.equal(await E(frame, () => LS_ENGINE.tool()), 'line');
     await page.keyboard.press('2');
     await drag(page, frame, [[300, 106], [440, 110]]);
     assert.equal(await lines(frame), drawn + 1);
-    assert.equal(await E(frame, () => { const l = LS_ENGINE.editor.lines[LS_ENGINE.editor.lines.length - 1]; return [l.t, l.x1, l.y1]; }).then(v => v.join()), '1,300,106', 'the straight line snapped onto the pencil line end and is red');
+    assert.equal(await E(frame, () => { const l = LS_ENGINE.editor.lines[LS_ENGINE.editor.lines.length - 1]; return [l.t, l.x1, l.y1]; }).then(v => v.join()), '1,300,106', 'the straight line snapped onto the pencil line end and is orange marker');
     await page.keyboard.press('1');
-    ok('w and 2: a straight red line, snapped to the end of the hill');
+    ok('w and 2: a straight orange marker line, snapped to the end of the hill');
 
     await page.keyboard.press('e');
     await drag(page, frame, [[380, 80], [380, 130]]);
-    assert.equal(await lines(frame), drawn, 'the eraser took the red line');
+    assert.equal(await lines(frame), drawn, 'the eraser took the marker line');
     await page.keyboard.press('Control+z');
     assert.equal(await lines(frame), drawn + 1, 'ctrl+z put it back');
     await page.keyboard.press('Control+Shift+z');
@@ -128,14 +129,18 @@ try {
     await frame.waitForFunction(() => LS_ENGINE.mode() === 'play' && LS_ENGINE.ride().steps > 60, null, { timeout: 10000 });
     const ride = await E(frame, () => { const r = LS_ENGINE.ride(); return { x: r.px[4], y: r.py[4], contact: r.contactSteps, crashed: r.crashed, cam: LS_ENGINE.cam.x }; });
     assert.ok(ride.x > 60 && ride.y > 20, 'the rider went downhill: ' + JSON.stringify(ride));
-    assert.ok(ride.contact > 20 && !ride.crashed, 'on the drawn line, still on the sled: ' + JSON.stringify(ride));
+    assert.ok(ride.contact > 20 && !ride.crashed, 'on the drawn line, still on the tray: ' + JSON.stringify(ride));
     await frame.waitForFunction(() => LS_ENGINE.ride().steps > 240, null, { timeout: 15000 });
     const view = await E(frame, () => { const r = LS_ENGINE.ride(), s = LS_ENGINE.toScreen(r.px[4], r.py[4]), c = document.getElementById('view'); return { s, w: c.clientWidth, h: c.clientHeight, cam: [LS_ENGINE.cam.x, LS_ENGINE.cam.y] }; });
     assert.ok(view.cam[0] !== cam0[0] || view.cam[1] !== cam0[1], 'the camera moved with him');
     assert.ok(view.s.x > 0 && view.s.x < view.w && view.s.y > 0 && view.s.y < view.h, 'and kept him on screen: ' + JSON.stringify(view));
     assert.equal(await frame.getByRole('button', { name: 'pause' }).isVisible(), true);
+    assert.equal(await E(frame, () => LS_ENGINE.pose()), 'ride');
+    // the page is cream notebook paper, not a white canvas
+    const paper = await E(frame, () => { const c = document.getElementById('view'), d = c.getContext('2d').getImageData(Math.round(c.width * 0.6), 8, 40, 40).data, m = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) m[k] += d[i + k] / (d.length / 4); return m.map(Math.round); });
+    assert.ok(paper[0] > 200 && paper[2] < paper[0] - 12 && !(paper[0] === 255 && paper[1] === 255 && paper[2] === 255), 'cream paper under the grid (average colour of a patch): ' + paper);
     await page.screenshot({ path: path.join(SHOTS, 'linesled-ride.png') });
-    ok('space plays: the sledder rides the drawn hill and the camera follows');
+    ok('space plays: the fox rides his tray down the drawn hill on cream paper and the camera follows');
 
     await page.evaluate(() => document.querySelector('iframe.framed-game[src*="line-sled"]').contentWindow.postMessage({ type: 'game-pause' }, location.origin));
     await frame.waitForFunction(() => LS_ENGINE.mode() === 'pause');
@@ -192,12 +197,24 @@ try {
     await frame.getByRole('button', { name: 'first run' }).click();
     await E(frame, () => LS_ENGINE.setSpeed(12));
     await frame.getByRole('button', { name: 'play' }).click();
-    await frame.waitForFunction(() => LS_ENGINE.awarded(), null, { timeout: 20000 });
+    await frame.waitForFunction(() => LS_ENGINE.awarded() && LS_ENGINE.pose() === 'happy', null, { timeout: 20000, polling: 'raf' });
     assert.equal(await E(frame, () => LS_ENGINE.ride().crashed), false);
     await page.waitForFunction(() => { try { return !!JSON.parse(localStorage.getItem('achievements') || '{}').linesled_ride; } catch (_) { return false; } }, null, { timeout: 5000 });
     await E(frame, () => { LS_ENGINE.setSpeed(1); LS_ENGINE.pause(); });
     await page.screenshot({ path: path.join(SHOTS, 'linesled-demo.png') });
-    ok('first run: 15 seconds on the sled unlocks linesled_ride on the desktop');
+    ok('first run: 15 seconds on the tray, a happy fox, and linesled_ride unlocks on the desktop');
+
+    // bad idea ends upside down: the tray flips, the fox tumbles
+    await frame.getByRole('button', { name: 'tracks' }).click();
+    await frame.getByRole('button', { name: 'bad idea' }).click();
+    await E(frame, () => LS_ENGINE.setSpeed(6));
+    await frame.getByRole('button', { name: 'play' }).click();
+    await frame.waitForFunction(() => LS_ENGINE.ride().crashed && LS_ENGINE.ride().steps > LS_ENGINE.ride().crashStep + 40, null, { timeout: 20000 });
+    const said = await E(frame, () => { const m = document.getElementById('st-msg').textContent; LS_ENGINE.setSpeed(1); LS_ENGINE.pause(); return m; });
+    assert.equal(await E(frame, () => LS_ENGINE.pose()), 'crash');
+    assert.match(said, /tray/);
+    await page.screenshot({ path: path.join(SHOTS, 'linesled-crash.png') });
+    ok('bad idea: the crash pose, and the status line blames the tray');
 
     // the track survives a reload of the window
     await E(frame, () => LS_ENGINE.save());

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>line sled 98</title>
-<meta name="description" content="Draw a track, send a sled down it and find out which of your jumps needs a better landing.">
+<title>scribblez 98</title>
+<meta name="description" content="Draw a track on a notebook page, send a fox on a tin tea tray down it and find out which of your jumps needs a better landing.">
 <script>if (new URLSearchParams(location.search).get('embed') === '1') document.documentElement.dataset.embedded = 'true';</script>
 <meta name="theme-color" content="#008080">
 <style>
@@ -23,10 +23,12 @@ main{display:flex;flex-direction:column;height:100%;max-width:1100px;margin:0 au
 .titlebar a{color:#fff;font-weight:normal}
 .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:4px 6px;border-bottom:1px solid #808080}
 .group{display:flex;gap:2px;flex-wrap:wrap}
-.sw{display:inline-block;width:10px;height:10px;border:1px solid #000;margin-right:5px;vertical-align:-1px}
-.sw0{background:#1450e6}.sw1{background:#d81818}.sw2{background:#16a016}
-.stage{position:relative;flex:1;min-height:0;margin:4px 6px;border:2px inset #eee;background:#fff}
-.stage canvas{outline:none;position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:#fff}
+.sw{display:inline-block;width:16px;height:10px;border:1px solid #808080;margin-right:5px;vertical-align:-1px;background-color:#fbf6e6}
+.sw0{background:linear-gradient(#3b3b3f,#55555a) center/100% 3px no-repeat,#fbf6e6}
+.sw1{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Crect y='2' width='16' height='6' fill='%23f7931e'/%3E%3Cpath d='M4 3l3 2-3 2M9 3l3 2-3 2' fill='none' stroke='%239a4300' stroke-width='1.2'/%3E%3C/svg%3E") center/16px 10px no-repeat,#fbf6e6}
+.sw2{background:repeating-linear-gradient(90deg,#a5835a 0 3px,transparent 3px 5px) center/100% 2px no-repeat,#fbf6e6}
+.stage{position:relative;flex:1;min-height:0;margin:4px 6px;border:2px inset #eee;background:#fbf6e6}
+.stage canvas{outline:none;position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;background:#fbf6e6}
 .stage[data-tool="pan"] canvas{cursor:grab}
 .stage[data-tool="zoom"] canvas{cursor:zoom-in}
 .stage[data-tool="pencil"] canvas,.stage[data-tool="line"] canvas{cursor:crosshair}
@@ -68,8 +70,8 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
 </head>
 <body>
 <main>
-<header class="titlebar"><h1>line sled 98</h1><span>SLED.EXE</span><a href="../../">desktop</a></header>
-<div class="toolbar" role="toolbar" aria-label="line sled tools">
+<header class="titlebar"><h1>scribblez 98</h1><span>SCRIBBLZ.EXE</span><a href="../../">desktop</a></header>
+<div class="toolbar" role="toolbar" aria-label="scribblez tools">
   <div class="group" aria-label="drawing tools">
     <button type="button" data-tool="pencil" title="pencil (q)" aria-pressed="true">pencil</button>
     <button type="button" data-tool="line" title="straight line (w)" aria-pressed="false">line</button>
@@ -78,9 +80,9 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
     <button type="button" data-tool="zoom" title="zoom (t), shift-click zooms out" aria-pressed="false">zoom</button>
   </div>
   <div class="group" aria-label="line type">
-    <button type="button" data-type="0" title="normal line (1)" aria-pressed="true"><span class="sw sw0"></span>normal</button>
-    <button type="button" data-type="1" title="accelerate line (2)" aria-pressed="false"><span class="sw sw1"></span>accel</button>
-    <button type="button" data-type="2" title="scenery line, nothing hits it (3)" aria-pressed="false"><span class="sw sw2"></span>scenery</button>
+    <button type="button" data-type="0" title="graphite: the fox rides on it (1)" aria-pressed="true"><span class="sw sw0"></span>graphite</button>
+    <button type="button" data-type="1" title="orange marker: pushes the fox the way the arrows point (2)" aria-pressed="false"><span class="sw sw1"></span>marker</button>
+    <button type="button" data-type="2" title="sepia ink: doodles, nothing hits them (3)" aria-pressed="false"><span class="sw sw2"></span>ink</button>
   </div>
   <div class="group" aria-label="history">
     <button type="button" id="undo" title="undo (ctrl+z)" disabled>undo</button>
@@ -89,7 +91,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
   <div class="group" aria-label="ride">
     <button type="button" id="play" title="play or pause (space)">play</button>
     <button type="button" id="stop" title="stop and rewind (u)">stop</button>
-    <button type="button" id="flag" title="flag: play from here next time (i)">flag</button>
+    <button type="button" id="flag" title="thumbtack: play from here next time (i)">pin</button>
   </div>
   <div class="group" aria-label="files">
     <button type="button" id="tracks" title="save, load, export and import tracks">tracks</button>
@@ -97,16 +99,16 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
   </div>
 </div>
 <div class="stage" id="stage" data-tool="pencil">
-  <canvas id="view" tabindex="0" role="img" aria-label="the track and the sled"></canvas>
+  <canvas id="view" tabindex="0" role="img" aria-label="a notebook page with the track and the fox on his tray"></canvas>
   <div class="dlg" id="dlg-help" hidden><div class="box" role="dialog" aria-labelledby="help-t"><h2 id="help-t">how to play</h2><div class="in">
-    <p>draw a track under the sled, press play and watch. if he falls off, that was the track's fault.</p>
+    <p>draw a track under the fox, press play and watch him ride his tea tray down it. if he falls off, that was the pencil's fault.</p>
     <ul class="how">
       <li><kbd>q</kbd> pencil, <kbd>w</kbd> straight line (snaps to line ends, hold <kbd>alt</kbd> not to), <kbd>e</kbd> eraser, <kbd>r</kbd> pan, <kbd>t</kbd> zoom (shift-click zooms out).</li>
-      <li><kbd>1</kbd> normal line, <kbd>2</kbd> accelerate line (red, pushes the way it was drawn), <kbd>3</kbd> scenery (green, nothing hits it).</li>
-      <li><kbd>space</kbd> play and pause, <kbd>y</kbd> play from the very start, <kbd>u</kbd> stop and rewind, <kbd>i</kbd> plant a flag mid-ride so play starts there (press it when stopped to pull the flag out).</li>
-      <li><kbd>ctrl</kbd>+<kbd>z</kbd> undo, <kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>z</kbd> redo, arrows pan, <kbd>+</kbd> <kbd>-</kbd> or the wheel zoom, <kbd>home</kbd> back to the sled.</li>
+      <li><kbd>1</kbd> graphite (he rides on it), <kbd>2</kbd> orange marker (pushes him the way its arrows point, which is the way you drew it), <kbd>3</kbd> sepia ink (doodles, nothing hits them).</li>
+      <li><kbd>space</kbd> play and pause, <kbd>y</kbd> play from the very start, <kbd>u</kbd> stop and rewind, <kbd>i</kbd> pins a thumbtack mid-ride so play starts there (press it when stopped to pull the tack out).</li>
+      <li><kbd>ctrl</kbd>+<kbd>z</kbd> undo, <kbd>ctrl</kbd>+<kbd>shift</kbd>+<kbd>z</kbd> redo, arrows pan, <kbd>+</kbd> <kbd>-</kbd> or the wheel zoom, <kbd>home</kbd> back to the fox.</li>
       <li>right-drag pans with any tool. on a phone, two fingers pan and pinch.</li>
-      <li>ride 15 seconds without falling off for a trophy. lines work from both sides.</li>
+      <li>ride 15 seconds without falling off the tray for a trophy. lines work from both sides.</li>
     </ul>
     <div class="row end"><button type="button" id="help-ok">got it</button></div>
   </div></div></div>
@@ -124,7 +126,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
 <p class="status" id="status" aria-live="polite"><span id="st-time">0:00.00</span><span id="st-speed">0 u/s</span><span id="st-lines">0 lines</span><span id="st-msg">sharpening the pencil...</span></p>
 </main>
 <script id="linesled-sim">
-// line sled 98 rules: tracks, the rider and the physics, no DOM. A fixed
+// scribblez 98 rules: tracks, the rider and the physics, no DOM. A fixed
 // 40 Hz verlet step with only + - * / and sqrt, so the same track gives the
 // same ride in every browser and in node (check-linesled.mjs runs this block).
 (function (root) {
@@ -134,10 +136,10 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
     const SKIN = 0.5;          // a point rests this far off a line
     const EXT = 0.5;           // lines catch a point a little past their ends
     const BAND = 0.05;         // still touching if this close after the push
-    const ACCEL = 0.1;         // red lines add this much speed per step per point
+    const ACCEL = 0.1;         // marker lines add this much speed per step per point
     const ITERATIONS = 6;
     const ENDURANCE = 0.057;   // a bind that stretches past this lets go
-    const SLED_BREAK = 0.45;   // a sled bar bent this far snaps
+    const SLED_BREAK = 0.45;   // a tray bar bent this far snaps
     const CELL = 64;
     const MAX_LINES = 20000;
     const NORMAL = 0, ACCELERATE = 1, SCENERY = 2;
@@ -147,7 +149,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
     const START = [0, 0, 0, 5, 15, 5, 17.5, 0, 5, 0, 5, -5.5, 11.5, -5, 11.5, -5, 10, 5, 10, 5,
         3, -5.5, 1, -5.5, -1, -5.5, -3, -5.5, -5, -5.5];
     const FRICTION = [0.8, 0, 0, 0, 0.8, 0.8, 0.1, 0.1, 0, 0];
-    // kind: 0 sled bar, 1 bind (rider to sled, lets go), 2 bone, 3 repel, 4 scarf
+    // kind: 0 tray bar, 1 bind (fox to tray, lets go), 2 bone, 3 repel, 4 tail (drawn from the seat)
     const STICKS = [
         [PEG, TAIL, 0], [TAIL, NOSE, 0], [NOSE, STRING, 0], [STRING, PEG, 0], [PEG, NOSE, 0], [STRING, TAIL, 0],
         [PEG, BUTT, 1], [TAIL, BUTT, 1], [NOSE, BUTT, 1],
@@ -156,7 +158,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
         [SHOULDER, FOOT1, 3], [SHOULDER, FOOT2, 3],
         [SHOULDER, 10, 4], [10, 11, 4], [11, 12, 4], [12, 13, 4], [13, 14, 4]
     ];
-    const KEEP_WHEN_BROKEN = [0, 2]; // peg-tail and nose-string: two halves of a sled
+    const KEEP_WHEN_BROKEN = [0, 2]; // peg-tail and nose-string: two halves of a tray
 
     // ------------------------------------------------------------ tracks
     function round1(v) { return Math.round(v * 10) / 10; }
@@ -367,7 +369,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
                 if (this.type[k] === ACCELERATE) { qx[i] -= tx * ACCEL; qy[i] -= ty * ACCEL; }
             }
             if (!this.sledBroken) {
-                // a bar still bent this far once the solver has settled: the sled snapped
+                // a bar still bent this far once the solver has settled: the tray snapped
                 for (let s = 0; s < STICKS.length; s++) {
                     if (this.kind[s] !== 0) continue;
                     const a = this.sa[s], b = this.sb[s], dx = px[b] - px[a], dy = py[b] - py[a];
@@ -390,7 +392,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
             const mx = this.px[BUTT] - this.sx[BUTT], my = this.py[BUTT] - this.sy[BUTT];
             return Math.sqrt(mx * mx + my * my) * STEP_HZ;
         }
-        // a ride that counts: 15 seconds still on the sled, at least 5 of them on the snow
+        // a ride that counts: 15 seconds still on the tray, at least 5 of them on a line
         qualifies() { return !this.crashed && this.steps >= 15 * STEP_HZ && this.contactSteps >= 5 * STEP_HZ; }
         hash() {
             const buf = new Float64Array(NPOINTS * 2);
@@ -535,7 +537,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
             .curve(950, 350, 1050, 300, 8).curve(1150, 250, 1300, 300, 8)
             .curve(1450, 350, 1700, 360, 10).to(3000, 400)
             .curve(3300, 410, 3600, 560, 10).to(4200, 900, ACCELERATE).curve(4500, 1060, 4900, 1060, 12).to(20000, 1100);
-        // the lid: drawn over the crest, it keeps a rider who wants to fly on the snow from underneath
+        // the lid: drawn over the crest, it keeps a rider who wants to fly on the page from underneath
         b.at(1000, 296).curve(1150, 228, 1300, 280, 10).curve(1450, 330, 1640, 338, 10);
         b.line(1000, 296, 1000, 200, SCENERY).line(1640, 338, 1640, 240, SCENERY);
         b.tree(-80, 6, 50).tree(2200, 375, 70).tree(2260, 377, 50).tree(5200, 1066, 80);
@@ -564,14 +566,14 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script>
-// line sled 98 page: the editor, the camera, the canvas and the saves.
+// scribblez 98 page: the editor, the camera, the notebook canvas and the saves.
 // LS_ENGINE is the test hook.
 (function () {
     'use strict';
     const S = window.LineSledSim;
     const P = S.POINTS;
     const SAVE_KEY = 'mrhakan98-linesled-save', PREFS_KEY = 'mrhakan98-linesled-prefs', STATS_KEY = 'mrhakan98-linesled-stats';
-    const COLORS = ['#1450e6', '#d81818', '#16a016'];
+    const INK = ['#3b3b3f', '#f7931e', '#a5835a'];   // graphite, orange marker, sepia ink
     const TOOLS = ['pencil', 'line', 'eraser', 'pan', 'zoom'];
     const MAX_SEEK = S.STEP_HZ * 60 * 10;
     const $ = id => document.getElementById(id);
@@ -600,13 +602,13 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
     let flagStep = saved && Number.isInteger(saved.f) && saved.f > 0 ? Math.min(saved.f, MAX_SEEK) : -1;
     let flagPos = null;
     let acc = 0, last = 0, speedMul = 1;
-    let awarded = false, crashNoted = false;
+    let awarded = false, crashNoted = false, happyStep = -1;
     const cam = { x: 60, y: 20, z: 2 };
     let W = 0, H = 0, dpr = 1;
     let dirty = true, saveTimer = 0, message = '';
 
     // ------------------------------------------------------------ ride control
-    function freshRide() { ride = S.createRide({ lines: editor.lines }); rideVersion = editor.version; crashNoted = false; return ride; }
+    function freshRide() { ride = S.createRide({ lines: editor.lines }); rideVersion = editor.version; crashNoted = false; happyStep = -1; return ride; }
     function seek(n) {
         freshRide();
         n = Math.min(n, MAX_SEEK);
@@ -627,7 +629,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
         closeDialogs();
         if (mode === 'play') return;
         if (mode === 'edit' || fromStart) {
-            if (!fromStart && flagStep > 0) { seek(flagStep); say('playing from the flag'); } else { freshRide(); say('off he goes...'); }
+            if (!fromStart && flagStep > 0) { seek(flagStep); say('playing from the thumbtack'); } else { freshRide(); say('off he goes...'); }
             stats.rides++; store(STATS_KEY, stats);
             awarded = false;
         } else ensureRide();
@@ -648,23 +650,23 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
     }
     function toggleFlag() {
         if (mode !== 'edit' && ride && ride.steps > 0) {
-            flagStep = ride.steps; placeFlag(); say('flag planted at ' + clock(flagStep) + '. play starts here now');
+            flagStep = ride.steps; placeFlag(); say('thumbtack in at ' + clock(flagStep) + '. play starts here now');
         } else if (flagStep > 0) {
-            flagStep = -1; flagPos = null; say('flag pulled out. play starts at the top');
-        } else say('play, pause, then plant the flag');
+            flagStep = -1; flagPos = null; say('thumbtack out. play starts at the top');
+        } else say('play, pause, then pin the thumbtack');
         queueSave(); syncButtons(); dirty = true;
     }
     function stepRide() {
         ride.step();
         if (!awarded && ride.qualifies()) {
-            awarded = true;
+            awarded = true; happyStep = ride.steps;
             achieve('linesled_ride');
-            say('15 seconds on the sled. i meant to do that');
+            say('15 seconds on a tea tray. i meant to do that');
         }
         if (ride.crashed && !crashNoted) {
             crashNoted = true;
             stats.crashes++;
-            say(ride.sledBroken ? 'the sled broke. so did the dignity' : 'he fell off. the track will be hearing from my lawyer');
+            say(ride.sledBroken ? 'the tray folded in half. it was my good tray' : 'the tray flipped and so did the fox. i blame the pencil');
         }
         const clean = (ride.crashed ? ride.crashStep : ride.steps) / S.STEP_HZ;
         if (clean > stats.best + 0.5 || (ride.crashed && clean > stats.best)) { stats.best = Math.round(clean * 10) / 10; store(STATS_KEY, stats); }
@@ -808,7 +810,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
             if (Math.hypot(end.x - q.x, end.y - q.y) * cam.z >= 2) pts.push(end);
             const lines = [];
             for (let i = 1; i < pts.length; i++) { const l = S.makeLine(lineType, pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y); if (l) lines.push(l); }
-            if (editor.add(lines)) { say(lines.length + (lines.length === 1 ? ' line' : ' lines') + ' of ' + ['snow', 'go-faster snow', 'scenery'][lineType]); edited(); }
+            if (editor.add(lines)) { say(lines.length + (lines.length === 1 ? ' line' : ' lines') + ' of ' + ['graphite', 'orange marker', 'sepia ink'][lineType]); edited(); }
         } else if (gst.tool === 'line') {
             const b = snap(w, e.altKey), l = S.makeLine(lineType, gst.a.x, gst.a.y, b.x, b.y);
             if (l && editor.add([l])) { say('one straight line'); edited(); }
@@ -925,7 +927,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
         if (!t) { say('that is not a track. or it is, and i cannot read it'); return; }
         loadTrack(t, 'imported ' + t.name);
     });
-    $('new-track').addEventListener('click', () => loadTrack(S.makeTrack('untitled', []), 'a blank page. draw under the sled'));
+    $('new-track').addEventListener('click', () => loadTrack(S.makeTrack('untitled', []), 'a blank page. draw under the fox'));
     window.addEventListener('message', e => { if (e.data && e.data.type === 'game-pause') pause(); });
     document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); saveNow(); } });
     window.addEventListener('pagehide', saveNow);
@@ -957,106 +959,317 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
     }
 
     // ------------------------------------------------------------ drawing
+    // the page: cream paper with a speckle tile, a blue squared grid that moves
+    // with the camera, a red margin and a soft vignette. Tiles are made once.
+    function tile(size, dots) {
+        const c = document.createElement('canvas');
+        c.width = c.height = size;
+        const t = c.getContext('2d');
+        for (const d of dots) { t.fillStyle = d[3]; t.fillRect(d[0], d[1], d[2], 1); }
+        return c;
+    }
+    let seed = 7;
+    const rand = () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+    const paperDots = [], grainDots = [];
+    for (let i = 0; i < 900; i++) paperDots.push([rand() * 128 | 0, rand() * 128 | 0, 1 + (rand() * 3 | 0), 'rgba(' + (110 + rand() * 40 | 0) + ',' + (90 + rand() * 30 | 0) + ',50,' + (0.025 + rand() * 0.05).toFixed(3) + ')']);
+    for (let i = 0; i < 110; i++) grainDots.push([rand() * 12 | 0, rand() * 12 | 0, 1, 'rgba(40,40,46,' + (0.25 + rand() * 0.6).toFixed(2) + ')']);
+    const paperTile = tile(128, paperDots), grainTile = tile(12, grainDots);
+    const paperPat = g.createPattern(paperTile, 'repeat'), grainPat = g.createPattern(grainTile, 'repeat');
+    let vignette = null;
     function resize() {
         const r = stage.getBoundingClientRect();
         dpr = Math.min(2, window.devicePixelRatio || 1);
         W = Math.max(1, Math.round(r.width - 4)); H = Math.max(1, Math.round(r.height - 4));
         canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        vignette = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.hypot(W, H) * 0.62);
+        vignette.addColorStop(0, 'rgba(120,90,40,0)'); vignette.addColorStop(1, 'rgba(120,90,40,0.17)');
         dirty = true;
     }
     new ResizeObserver(resize).observe(stage);
-    function drawLines(view) {
-        const wpx = Math.max(2, 1.2 / cam.z);
-        g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = wpx;
-        for (let t = 2; t >= 0; t--) {
-            g.strokeStyle = COLORS[t];
-            g.beginPath();
-            for (const l of editor.lines) {
-                if (l.t !== t) continue;
-                if (Math.max(l.x1, l.x2) < view.x0 || Math.min(l.x1, l.x2) > view.x1 || Math.max(l.y1, l.y2) < view.y0 || Math.min(l.y1, l.y2) > view.y1) continue;
-                g.moveTo(l.x1, l.y1); g.lineTo(l.x2, l.y2);
-            }
-            g.stroke();
+    function drawPaper() {
+        g.fillStyle = '#fbf6e6'; g.fillRect(0, 0, W, H);
+        const ox = (((W / 2 - cam.x * cam.z) % 128) + 128) % 128, oy = (((H / 2 - cam.y * cam.z) % 128) + 128) % 128;
+        g.save(); g.translate(ox - 128, oy - 128); g.fillStyle = paperPat; g.fillRect(0, 0, W + 256, H + 256); g.restore();
+        // squares: 10 units, or 50, or 250 when zoomed far out, so they never turn to mush
+        let step = 10;
+        while (step * cam.z < 9) step *= 5;
+        const px = step * cam.z;
+        const gx = (((W / 2 - cam.x * cam.z) % px) + px) % px, gy = (((H / 2 - cam.y * cam.z) % px) + px) % px;
+        g.strokeStyle = 'rgba(80,130,205,' + Math.min(0.3, 0.12 + px / 200).toFixed(3) + ')'; g.lineWidth = 1;
+        g.beginPath();
+        for (let x = gx; x < W; x += px) { const s = Math.round(x) + 0.5; g.moveTo(s, 0); g.lineTo(s, H); }
+        for (let y = gy; y < H; y += px) { const s = Math.round(y) + 0.5; g.moveTo(0, s); g.lineTo(W, s); }
+        g.stroke();
+        const mx = W < 520 ? 22.5 : 44.5;
+        g.strokeStyle = 'rgba(214,72,72,0.7)'; g.lineWidth = 1.5;
+        g.beginPath(); g.moveTo(mx, 0); g.lineTo(mx, H); g.stroke();
+    }
+    function startX() { // a pencil X where the tray starts, drawn twice like a real one
+        g.strokeStyle = 'rgba(60,60,66,0.55)'; g.lineWidth = Math.max(0.5, 0.9 / cam.z); g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(-9, -8.4); g.quadraticCurveTo(0.6, -0.8, 9.2, 8.8);
+        g.moveTo(8.6, -9.2); g.quadraticCurveTo(-1, 0.5, -8.8, 8.6);
+        g.moveTo(-8.4, -9.1); g.lineTo(8.8, 8.1);
+        g.stroke();
+    }
+    // the three inks: graphite has a grainy edge, the marker is wide and a little
+    // see-through with arrows, the sepia ink is thin and dashed
+    function pathOf(t, view) {
+        g.beginPath();
+        let ex = NaN, ey = NaN, any = false;
+        for (const l of editor.lines) {
+            if (l.t !== t) continue;
+            if (Math.max(l.x1, l.x2) < view.x0 || Math.min(l.x1, l.x2) > view.x1 || Math.max(l.y1, l.y2) < view.y0 || Math.min(l.y1, l.y2) > view.y1) { ex = NaN; continue; }
+            if (l.x1 !== ex || l.y1 !== ey) g.moveTo(l.x1, l.y1); // pencil strokes chain into one path, so dashes run on
+            g.lineTo(l.x2, l.y2); ex = l.x2; ey = l.y2; any = true;
         }
-        if (cam.z < 0.6) return;
-        // accelerate lines: little chevrons pointing the way they push
-        g.strokeStyle = '#8a0000'; g.lineWidth = Math.max(1, 1 / cam.z);
+        return any;
+    }
+    function inkStyle(t, w, preview) {
+        g.setLineDash([]); g.globalAlpha = preview ? 0.6 : 1; g.lineCap = 'round'; g.lineJoin = 'round';
+        if (t === 0) { g.strokeStyle = INK[0]; g.lineWidth = w * 0.8; }
+        else if (t === 1) { g.strokeStyle = INK[1]; g.lineWidth = w * 1.45; g.globalAlpha = preview ? 0.55 : 0.88; }
+        else { g.strokeStyle = INK[2]; g.lineWidth = w * 0.55; const k = Math.max(1, 1.6 / cam.z); g.setLineDash([3.2 * k, 2.4 * k]); }
+    }
+    function drawLines(view) {
+        const w = Math.max(2, 1.2 / cam.z);
+        if (pathOf(2, view)) { inkStyle(2, w); g.stroke(); }
+        if (pathOf(1, view)) {
+            inkStyle(1, w); g.stroke();
+            g.globalAlpha = 0.45; g.strokeStyle = '#ffc879'; g.lineWidth = w * 0.35; g.stroke(); // the wet streak down the middle
+        }
+        if (pathOf(0, view)) {
+            if (grainPat.setTransform && window.DOMMatrix) grainPat.setTransform(new DOMMatrix().scale(1 / cam.z));
+            g.globalAlpha = 0.55; g.strokeStyle = grainPat; g.lineWidth = w * 1.35; g.stroke();
+            inkStyle(0, w); g.globalAlpha = 0.92; g.stroke();
+        }
+        g.globalAlpha = 1; g.setLineDash([]);
+        if (cam.z < 0.45) return;
+        // marker arrows every so far along the ink, pointing the way it pushes
+        const gap = 26 / cam.z, c = Math.max(0.9, 3 / cam.z);
+        let carry = gap / 2, ex = NaN, ey = NaN;
+        g.strokeStyle = '#9a4300'; g.lineWidth = Math.max(0.35, 1.1 / cam.z); g.lineCap = 'round';
         g.beginPath();
         for (const l of editor.lines) {
             if (l.t !== 1) continue;
-            const mx = (l.x1 + l.x2) / 2, my = (l.y1 + l.y2) / 2;
-            if (mx < view.x0 || mx > view.x1 || my < view.y0 || my > view.y1) continue;
-            const len = Math.hypot(l.x2 - l.x1, l.y2 - l.y1), tx = (l.x2 - l.x1) / len, ty = (l.y2 - l.y1) / len;
-            if (len * cam.z < 14) continue;
-            g.moveTo(mx - tx * 3 - ty * 3, my - ty * 3 + tx * 3); g.lineTo(mx, my); g.lineTo(mx - tx * 3 + ty * 3, my - ty * 3 - tx * 3);
+            const len = Math.hypot(l.x2 - l.x1, l.y2 - l.y1);
+            if (l.x1 !== ex || l.y1 !== ey) carry = Math.min(gap / 2, len / 2);
+            ex = l.x2; ey = l.y2;
+            const tx = (l.x2 - l.x1) / len, ty = (l.y2 - l.y1) / len;
+            let u = carry;
+            for (; u <= len; u += gap) {
+                const x = l.x1 + tx * u, y = l.y1 + ty * u;
+                if (x < view.x0 || x > view.x1 || y < view.y0 || y > view.y1) continue;
+                g.moveTo(x - tx * c * 0.6 - ty * c, y - ty * c * 0.6 + tx * c);
+                g.lineTo(x + tx * c * 0.6, y + ty * c * 0.6);
+                g.lineTo(x - tx * c * 0.6 + ty * c, y - ty * c * 0.6 - tx * c);
+            }
+            carry = u - len;
         }
         g.stroke();
     }
-    function drawRider(r, a) {
-        const X = i => r.sx[i] + (r.px[i] - r.sx[i]) * a, Y = i => r.sy[i] + (r.py[i] - r.sy[i]) * a;
-        const seg = (i, j, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(X(i), Y(i)); g.lineTo(X(j), Y(j)); g.stroke(); };
-        g.lineCap = 'round'; g.lineJoin = 'round';
-        // scarf
-        g.strokeStyle = '#d81818'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(X(P.SHOULDER), Y(P.SHOULDER));
-        for (let i = P.BODY; i < P.NPOINTS; i++) g.lineTo(X(i), Y(i));
-        g.stroke();
-        // sled
-        const wood = '#7a4a16';
-        if (!r.sledBroken) {
-            g.strokeStyle = wood; g.lineWidth = 1.3; g.beginPath();
-            g.moveTo(X(P.PEG), Y(P.PEG)); g.lineTo(X(P.TAIL), Y(P.TAIL)); g.lineTo(X(P.NOSE), Y(P.NOSE));
-            const cx = X(P.NOSE) + (X(P.NOSE) - X(P.TAIL)) * 0.18, cy = Y(P.NOSE) + (Y(P.NOSE) - Y(P.TAIL)) * 0.18;
-            g.quadraticCurveTo(cx, cy, X(P.STRING), Y(P.STRING));
-            g.stroke();
-            seg(P.PEG, P.STRING, 0.6, '#a0703a');
-        } else { seg(P.PEG, P.TAIL, 1.3, wood); seg(P.NOSE, P.STRING, 1.3, wood); }
-        if (!r.crashed) seg(P.STRING, P.HAND1, 0.4, '#555');
-        // rider: legs, body, arms, head
-        seg(P.BUTT, P.FOOT2, 2, '#202a50'); seg(P.BUTT, P.FOOT1, 2.2, '#2b376a');
-        seg(P.HAND2, P.SHOULDER, 1.5, '#1b3a8c');
-        seg(P.BUTT, P.SHOULDER, 3.4, '#2350b8');
-        seg(P.SHOULDER, P.HAND1, 1.6, '#2a5ccc');
-        let dx = X(P.SHOULDER) - X(P.BUTT), dy = Y(P.SHOULDER) - Y(P.BUTT);
-        const dl = Math.hypot(dx, dy) || 1; dx /= dl; dy /= dl;
-        const hx = X(P.SHOULDER) + dx * 3, hy = Y(P.SHOULDER) + dy * 3;
-        g.fillStyle = '#f2c9a0'; g.strokeStyle = '#000'; g.lineWidth = 0.4;
-        g.beginPath(); g.arc(hx, hy, 2.6, 0, Math.PI * 2); g.fill(); g.stroke();
-        g.fillStyle = '#d81818'; g.beginPath(); g.arc(hx + dx * 1.6, hy + dy * 1.6, 1.8, Math.PI, 0); g.fill(); // hat
-        g.fillStyle = '#000'; g.beginPath(); g.arc(hx - dy * 1.2, hy + dx * 1.2, 0.45, 0, Math.PI * 2); g.fill(); // eye
+    // ------------------------------------------------------------ the fox and his tray
+    function poseOf(r) {
+        if (!r) return 'ride';
+        if (r.crashed) return 'crash';
+        return happyStep >= 0 && r.steps - happyStep < 80 ? 'happy' : 'ride';
     }
+    function poly(pts, fill, stroke, w) {
+        g.beginPath(); g.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) g.lineTo(pts[i].x, pts[i].y);
+        g.closePath();
+        if (fill) { g.fillStyle = fill; g.fill(); }
+        if (stroke) { g.strokeStyle = stroke; g.lineWidth = w; g.stroke(); }
+    }
+    function dot(p, rad, fill) { g.fillStyle = fill; g.beginPath(); g.arc(p.x, p.y, rad, 0, Math.PI * 2); g.fill(); }
+    function stroke2(a, b, w, c) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+    function lerp(a, b, t) { return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }; }
+    // a painted tin tray seen from the side; flip 0..1 turns it over like a coin
+    function drawTray(A, B, peg, str, flip) {
+        let dx = B.x - A.x, dy = B.y - A.y;
+        const L = Math.hypot(dx, dy) || 1; dx /= L; dy /= L;
+        let nx = dy, ny = -dx;
+        if ((peg.x - A.x) * nx + (peg.y - A.y) * ny + (str.x - B.x) * nx + (str.y - B.y) * ny < 0) { nx = -nx; ny = -ny; }
+        const Hh = 2.4;
+        const at = (x, y) => { y += (Hh - 2 * y) * flip; return { x: A.x + dx * x + nx * y, y: A.y + dy * x + ny * y }; };
+        const side = [at(-0.9, Hh), at(0, 0), at(L, 0), at(L + 1.7, Hh)];
+        const under = flip > 0.5;
+        poly(side, under ? '#9aa1a8' : '#c9cfd4', '#4a525b', 0.35);
+        if (!under) { // the painted band with its little white dots
+            const yb = Hh * 0.48, x0 = -0.9 * yb / Hh + 0.3, x1 = L + 1.7 * yb / Hh - 0.3;
+            stroke2(at(x0, yb), at(x1, yb), 0.75, '#2d5a9e');
+            for (let x = x0 + 1.4; x < x1 - 0.6; x += 2.6) dot(at(x, yb), 0.2, '#f4efe2');
+            stroke2(at(-0.6, Hh * 0.88), at(L + 1.1, Hh * 0.88), 0.25, '#eef2f4'); // shine under the rim
+        } else {
+            g.strokeStyle = '#6d757d'; g.lineWidth = 0.25; g.beginPath();
+            const c = at(L / 2, Hh * 0.5); g.ellipse(c.x, c.y, 2.2, 0.6, Math.atan2(dy, dx), 0, Math.PI * 2); g.stroke(); // maker's stamp
+        }
+        stroke2(side[0], side[3], 0.55, '#59616a'); // rolled rim
+    }
+    function drawTail(pts, half, wag) {
+        const n = pts.length, left = [], right = [];
+        for (let i = 0; i < n; i++) {
+            const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+            let tx = b.x - a.x, ty = b.y - a.y; const tl = Math.hypot(tx, ty) || 1; tx /= tl; ty /= tl;
+            left.push({ x: pts[i].x - ty * half[i], y: pts[i].y + tx * half[i] });
+            right.push({ x: pts[i].x + ty * half[i], y: pts[i].y - tx * half[i] });
+        }
+        const tip = pts[n - 1], prev = pts[n - 2];
+        const outline = () => {
+            g.beginPath(); g.moveTo(left[0].x, left[0].y);
+            for (let i = 1; i < n; i++) { const m = lerp(left[i - 1], left[i], 0.5); g.quadraticCurveTo(left[i - 1].x, left[i - 1].y, m.x, m.y); }
+            g.lineTo(left[n - 1].x, left[n - 1].y);
+            g.quadraticCurveTo(tip.x + (tip.x - prev.x) * 0.6, tip.y + (tip.y - prev.y) * 0.6, right[n - 1].x, right[n - 1].y);
+            for (let i = n - 2; i >= 0; i--) { const m = lerp(right[i + 1], right[i], 0.5); g.quadraticCurveTo(right[i + 1].x, right[i + 1].y, m.x, m.y); }
+            g.lineTo(right[0].x, right[0].y); g.closePath();
+        };
+        outline(); g.fillStyle = '#e2701c'; g.fill();
+        g.save(); g.clip(); dot(lerp(prev, tip, 0.85), 2.2 + wag, '#fbf3e4'); g.restore(); // the white tip
+        outline(); g.strokeStyle = '#7a3a10'; g.lineWidth = 0.3; g.stroke();
+    }
+    function drawRider(r, a) {
+        const pt = i => ({ x: r.sx[i] + (r.px[i] - r.sx[i]) * a, y: r.sy[i] + (r.py[i] - r.sy[i]) * a });
+        const t = r.steps - 1 + a, pose = poseOf(r);
+        g.lineCap = 'round'; g.lineJoin = 'round';
+        const butt = pt(P.BUTT), sh = pt(P.SHOULDER);
+        let ux = sh.x - butt.x, uy = sh.y - butt.y;
+        const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
+        const fx = -uy, fy = ux; // he faces this way
+        const at = (o, f, u) => ({ x: o.x + fx * f + ux * u, y: o.y + fy * f + uy * u });
+        const FUR = '#e2701c', FUR_DARK = '#7a3a10', SOCK = '#3d2412', KNIT = '#3f7f3c', KNIT_DARK = '#2c5f2a', CREAM = '#fbf3e4';
+        // the tail is the trailing chain, hung from the seat instead of the neck
+        const tail = [butt];
+        for (let i = P.BODY; i < P.NPOINTS; i++) {
+            const p = pt(i), k = i - P.BODY + 1;
+            const w = pose === 'happy' ? Math.sin(t * 0.55) * 0.45 * k : 0;
+            tail.push({ x: butt.x + (p.x - sh.x) * 0.85 + fx * w, y: butt.y + (p.y - sh.y) * 0.85 + fy * w });
+        }
+        const puff = pose === 'crash' ? 1.25 : 1;
+        drawTail(tail, [0.9, 1.5, 2.0, 2.15, 1.8, 0.7].map(v => v * puff), pose === 'crash' ? 0.4 : 0);
+        // back paw and leg, then the haunch he sits on
+        const hand1 = pt(P.HAND1), hand2 = pt(P.HAND2), foot1 = pt(P.FOOT1), foot2 = pt(P.FOOT2);
+        const arm = (hand, sleeve, back) => {
+            const elbow = lerp(sh, hand, 0.68);
+            stroke2(sh, elbow, 1.7, sleeve);
+            stroke2(elbow, hand, 1.15, back ? '#2a190c' : SOCK);
+            dot(hand, 0.75, back ? '#2a190c' : SOCK);
+        };
+        const leg = (foot, back) => {
+            const knee = lerp(butt, foot, 0.5);
+            stroke2(butt, knee, 2.1, back ? '#c45f17' : FUR);
+            stroke2(knee, foot, 1.4, back ? '#2a190c' : SOCK);
+            dot(foot, 0.85, back ? '#2a190c' : SOCK);
+        };
+        arm(hand2, KNIT_DARK, true);
+        leg(foot2, true);
+        stroke2(butt, at(butt, 0.7, -1.6), 4.2, FUR);
+        leg(foot1, false);
+        // the tray: whole, flipping over after a crash, or in two bent pieces
+        if (!r.sledBroken) {
+            const flip = r.crashed ? Math.max(0, Math.min(1, (r.steps - 1 - r.crashStep + a) / 10)) : 0;
+            drawTray(pt(P.TAIL), pt(P.NOSE), pt(P.PEG), pt(P.STRING), flip);
+        } else {
+            for (const [i, j] of [[P.PEG, P.TAIL], [P.NOSE, P.STRING]]) { stroke2(pt(i), pt(j), 1.5, '#4a525b'); stroke2(pt(i), pt(j), 0.9, '#c9cfd4'); }
+        }
+        // the jumper: green knit with a ribbed hem and collar
+        stroke2(butt, sh, 4.6, KNIT);
+        stroke2(at(butt, -2.05, 0.45), at(butt, 2.05, 0.45), 0.9, KNIT_DARK);
+        g.strokeStyle = '#2f6a2d'; g.lineWidth = 0.28; g.beginPath();
+        for (const [f, u] of [[-1.1, 1.6], [0.2, 1.6], [1.4, 1.6], [-0.5, 3.0], [0.8, 3.0]]) {
+            const c = at(butt, f, u), l = at(c, -0.45, 0.45), rr = at(c, 0.45, 0.45);
+            g.moveTo(l.x, l.y); g.lineTo(c.x, c.y); g.lineTo(rr.x, rr.y);
+        }
+        g.stroke();
+        stroke2(at(sh, -1.6, -0.2), at(sh, 1.6, -0.2), 1.0, '#5c9c57');
+        // front arm: holds the rim (the wave at fifteen seconds is drawn after the head)
+        const happy = pose === 'happy';
+        if (!happy) arm(hand1, KNIT, false);
+        // the head: ears, snout, cream muzzle, nose and an eye
+        const Hd = at(sh, 0.3, 2.9);
+        const crash = pose === 'crash';
+        const ear = (b0, b1, tip) => {
+            poly([at(Hd, b0[0], b0[1]), at(Hd, tip[0], tip[1]), at(Hd, b1[0], b1[1])], FUR, FUR_DARK, 0.3);
+            poly([lerp(at(Hd, b0[0], b0[1]), at(Hd, tip[0], tip[1]), 0.62), at(Hd, tip[0], tip[1]), lerp(at(Hd, b1[0], b1[1]), at(Hd, tip[0], tip[1]), 0.62)], SOCK);
+        };
+        if (crash) { ear([-2.0, 1.1], [-0.4, 2.1], [-3.9, 2.4]); } else ear([-2.0, 1.3], [-0.4, 2.1], [-1.4, 4.3]);
+        g.fillStyle = FUR; g.strokeStyle = FUR_DARK; g.lineWidth = 0.3;
+        g.beginPath(); g.arc(Hd.x, Hd.y, 2.3, 0, Math.PI * 2); g.fill(); g.stroke();
+        poly([at(Hd, 1.0, 1.0), at(Hd, 4.7, -0.25), at(Hd, 0.9, -1.7)], FUR, FUR_DARK, 0.3);
+        poly([at(Hd, 0.8, -0.35), at(Hd, 4.5, -0.45), at(Hd, 0.8, -1.75)], CREAM);
+        dot(at(Hd, 0.4, -1.05), 1.0, CREAM);
+        if (crash) ear([-0.6, 2.1], [0.9, 1.7], [-3.0, 3.3]); else ear([-0.3, 2.2], [1.3, 1.6], [0.8, 4.4]);
+        dot(at(Hd, 4.65, -0.25), 0.55, '#1c120a');
+        const eye = at(Hd, 1.25, 0.55);
+        g.strokeStyle = '#1c120a'; g.lineWidth = 0.32;
+        if (crash) {
+            const a0 = at(eye, -0.45, 0.45), a1 = at(eye, 0.45, -0.45), b0 = at(eye, -0.45, -0.45), b1 = at(eye, 0.45, 0.45);
+            g.beginPath(); g.moveTo(a0.x, a0.y); g.lineTo(a1.x, a1.y); g.moveTo(b0.x, b0.y); g.lineTo(b1.x, b1.y); g.stroke();
+            dot(at(Hd, 2.3, -1.4), 0.5, '#e2788a'); // tongue out
+            // a pencil scribble going round above his head
+            const c = at(Hd, -0.5, 4.2);
+            g.strokeStyle = 'rgba(60,60,66,0.75)'; g.lineWidth = 0.25; g.beginPath();
+            for (let i = 0; i <= 24; i++) {
+                const ang = t * 0.35 + i * 0.52, rad = 1.6 - i * 0.045;
+                const x = c.x + Math.cos(ang) * rad, y = c.y + Math.sin(ang) * rad * 0.45;
+                if (i) g.lineTo(x, y); else g.moveTo(x, y);
+            }
+            g.stroke();
+        } else if (happy) {
+            const l = at(eye, -0.5, -0.1), m = at(eye, 0, 0.45), rr = at(eye, 0.5, -0.1);
+            g.beginPath(); g.moveTo(l.x, l.y); g.quadraticCurveTo(m.x, m.y, rr.x, rr.y); g.stroke();
+            // and a paw up in the air, waving, with a few pencil swooshes
+            const wave = Math.sin(t * 0.6) * 0.9, from = at(sh, -1.3, 0.3), paw = at(sh, -3.6 + wave, 4.6);
+            const elbow = lerp(from, paw, 0.62);
+            stroke2(from, elbow, 1.7, KNIT); stroke2(elbow, paw, 1.15, SOCK); dot(paw, 0.8, SOCK);
+            g.strokeStyle = 'rgba(60,60,66,0.7)'; g.lineWidth = 0.28; g.beginPath();
+            for (const [f, u] of [[-1.6, 1.0], [-1.3, 1.9], [-0.4, 2.3]]) { const p0 = at(paw, f * 0.8, u * 0.8), p1 = at(paw, f * 1.4, u * 1.4); g.moveTo(p0.x, p0.y); g.lineTo(p1.x, p1.y); }
+            g.stroke();
+        } else dot(eye, 0.42, '#1c120a');
+    }
+    // a thumbtack in the page with a paper tag on a thread
     function drawFlag(x, y) {
-        g.strokeStyle = '#333'; g.lineWidth = Math.max(0.6, 1 / cam.z);
-        g.beginPath(); g.moveTo(x, y + 6); g.lineTo(x, y - 18); g.stroke();
-        g.fillStyle = '#d81818'; g.beginPath(); g.moveTo(x, y - 18); g.lineTo(x + 10, y - 14); g.lineTo(x, y - 10); g.fill();
+        const w = Math.max(0.4, 0.8 / cam.z);
+        g.strokeStyle = 'rgba(60,60,66,0.5)'; g.lineWidth = w; g.setLineDash([1.5, 1.5]);
+        g.beginPath(); g.moveTo(x, y - 19); g.lineTo(x, y + 4); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = '#6b5a40'; g.lineWidth = 0.35; g.beginPath(); g.moveTo(x, y - 22); g.quadraticCurveTo(x + 3, y - 18, x + 5.5, y - 15.5); g.stroke();
+        g.save(); g.translate(x + 5.5, y - 15.5); g.rotate(-0.18);
+        g.fillStyle = '#f6edd2'; g.strokeStyle = '#8a7a5c'; g.lineWidth = 0.35;
+        g.beginPath(); g.moveTo(0, 0); g.lineTo(3, -2.4); g.lineTo(13, -2.4); g.lineTo(13, 4.4); g.lineTo(3, 4.4); g.closePath(); g.fill(); g.stroke();
+        dot({ x: 2.6, y: 1 }, 0.6, '#fbf6e6');
+        g.strokeStyle = 'rgba(60,60,66,0.8)'; g.lineWidth = 0.35; g.beginPath(); g.moveTo(4.6, 0.2); g.lineTo(11.4, 0.2); g.moveTo(4.6, 2.2); g.lineTo(9.2, 2.2); g.stroke();
+        g.restore();
+        dot({ x: x + 0.5, y: y - 21.4 }, 2.2, 'rgba(0,0,0,0.18)');
+        dot({ x, y: y - 22 }, 2.2, '#2f78b5');
+        dot({ x: x - 0.7, y: y - 22.7 }, 0.7, '#a9d2f0');
     }
     function render(alpha) {
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
-        g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+        drawPaper();
         const view = { x0: cam.x - W / 2 / cam.z - 4, x1: cam.x + W / 2 / cam.z + 4, y0: cam.y - H / 2 / cam.z - 4, y1: cam.y + H / 2 / cam.z + 4 };
         g.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (W / 2 - cam.x * cam.z), dpr * (H / 2 - cam.y * cam.z));
-        // where it starts
-        g.strokeStyle = '#c8c8c8'; g.lineWidth = Math.max(0.5, 1 / cam.z);
-        g.beginPath(); g.moveTo(-6, 0); g.lineTo(6, 0); g.moveTo(0, -6); g.lineTo(0, 6); g.stroke();
+        startX();
         drawLines(view);
-        if (gesture && gesture.tool === 'pencil') {
-            g.strokeStyle = COLORS[lineType]; g.globalAlpha = 0.7; g.lineWidth = Math.max(2, 1.2 / cam.z);
-            g.beginPath(); g.moveTo(gesture.points[0].x, gesture.points[0].y);
-            for (const q of gesture.points) g.lineTo(q.x, q.y);
-            if (gesture.tip) g.lineTo(gesture.tip.x, gesture.tip.y);
-            g.stroke(); g.globalAlpha = 1;
-        } else if (gesture && gesture.tool === 'line') {
-            g.strokeStyle = COLORS[lineType]; g.globalAlpha = 0.7; g.lineWidth = Math.max(2, 1.2 / cam.z);
-            g.beginPath(); g.moveTo(gesture.a.x, gesture.a.y); g.lineTo(gesture.b.x, gesture.b.y); g.stroke(); g.globalAlpha = 1;
+        if (gesture && (gesture.tool === 'pencil' || gesture.tool === 'line')) {
+            inkStyle(lineType, Math.max(2, 1.2 / cam.z), true);
+            g.beginPath();
+            if (gesture.tool === 'pencil') {
+                g.moveTo(gesture.points[0].x, gesture.points[0].y);
+                for (const q of gesture.points) g.lineTo(q.x, q.y);
+                if (gesture.tip) g.lineTo(gesture.tip.x, gesture.tip.y);
+            } else { g.moveTo(gesture.a.x, gesture.a.y); g.lineTo(gesture.b.x, gesture.b.y); }
+            g.stroke(); g.globalAlpha = 1; g.setLineDash([]);
         }
         if (flagPos) drawFlag(flagPos.x, flagPos.y);
         if (ride) drawRider(ride, alpha);
         g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.fillStyle = vignette; g.fillRect(0, 0, W, H);
         if (tool === 'eraser' && hover) {
-            g.strokeStyle = '#000'; g.lineWidth = 1; g.setLineDash([3, 3]);
+            g.strokeStyle = '#3b3b3f'; g.lineWidth = 1; g.setLineDash([3, 3]);
             g.beginPath(); g.arc(hover.x, hover.y, 8, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
         }
         if (mode !== 'play' && ride && ride.crashed && ride.steps) {
-            g.fillStyle = '#a00000'; g.font = 'bold 12px Tahoma, sans-serif'; g.fillText('crashed at ' + clock(ride.crashStep), 8, 18);
+            g.fillStyle = '#b23a2a'; g.font = 'italic bold 13px "Segoe Print", "Comic Sans MS", Tahoma, sans-serif';
+            g.fillText('tumbled at ' + clock(ride.crashStep), (W < 520 ? 22 : 44) + 8, 20);
         }
     }
     function frame(now) {
@@ -1067,7 +1280,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
             last = now;
             ensureRide();
             const dt = 1 / S.STEP_HZ;
-            while (acc >= dt) { stepRide(); acc -= dt; if (ride.steps >= MAX_SEEK * 6) { pause('that is enough sledding for one ride'); break; } }
+            while (acc >= dt) { stepRide(); acc -= dt; if (ride.steps >= MAX_SEEK * 6) { pause('that is enough tea tray for one ride'); break; } }
             alpha = mode === 'play' ? acc / dt : 1;
             follow(ride.sx[P.BUTT] + (ride.px[P.BUTT] - ride.sx[P.BUTT]) * alpha, ride.sy[P.BUTT] + (ride.py[P.BUTT] - ride.sy[P.BUTT]) * alpha);
             dirty = true;
@@ -1078,7 +1291,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
 
     window.LS_ENGINE = {
         mode: () => mode, ride: () => ride, editor, cam, tool: () => tool, type: () => lineType,
-        flag: () => flagStep, awarded: () => awarded, stats: () => Object.assign({}, stats),
+        flag: () => flagStep, awarded: () => awarded, stats: () => Object.assign({}, stats), pose: () => poseOf(ride),
         toScreen, toWorld, play, pause, stop, setSpeed: v => { speedMul = Math.max(0.1, Math.min(20, +v || 1)); },
         save: saveNow, loadTrack
     };
@@ -1087,7 +1300,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
     stage.dataset.tool = tool;
     freshRide();
     syncButtons();
-    say(firstVisit ? 'a demo track to start with. press play' : 'your track is where you left it');
+    say(firstVisit ? 'a page i drew earlier. press play' : 'your page is where you left it');
     if (flagStep > 0) placeFlag();
     if (firstVisit && !prefs.help) openHelp();
     last = performance.now();
