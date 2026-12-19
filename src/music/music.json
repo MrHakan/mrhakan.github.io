@@ -293,7 +293,7 @@
             "fontStyle": "Impact"
         },
         "effect": "comic_book_dots",
-        "bg": "Comic book style halftone pattern, red and black grunge texture, breaking the fourth wall chaotic doodles, bullets and chimichangas background",
+        "bg": "Deadpool from the 2013 High Moon game leaning out of a halftone comic panel: red and black suit, white eye lenses, crossed katanas with one drawn and a chimichanga on the tip, logo belt buckle, a thumbs-up for the player, yellow caption boxes, speech bubbles and BANG/BLAM sound effects.",
         "memes": [
             "youtube gaming-channel rock at its most self-aware",
             "the sound of a merc with a mouth and a marshall stack",
@@ -324,9 +324,11 @@
             "the theme song equivalent of breaking the fourth wall mid-sentence"
         ],
         "stage": {
+            "label": "DEADPOOL / THE GAME / THEME",
             "mode": "comic",
             "speed": 1.1,
-            "description": "Halftone chaos, speech bubbles and a fourth-wall break."
+            "colors": ["#cf1b2b", "#ffd73b", "#f6ecd6"],
+            "description": "Hi, it's me, Deadpool. This is my theme song. Yes, I can see you. Grab a chimichanga."
         }
     },
     {
