@@ -794,8 +794,8 @@ section('fullscreen, including where the api will not do it');
 section('who is online');
 // ===================================================================
 // The count is our own now: embed/online.html, in a same-origin frame, pings
-// the board Worker's /presence with a random per-tab id while the tab is
-// visible (mock-board.mjs answers for the Worker; it refuses `Origin: null`
+// the board Worker's /presence with a random id, shared by the browser's tabs
+// and kept across a reload, while the tab is visible (mock-board.mjs answers for the Worker; it refuses `Origin: null`
 // like the real one, which is why the frame is not sandboxed any more). The
 // site stays away from it when a test drives the browser; here the test says
 // it is a person.
@@ -882,7 +882,7 @@ section('who is online');
         const sids = new Set(board.presence.map(r => r.body && r.body.sid));
         expect(board.presence.length > 0 && board.presence.every(r => r.origin === origin) && sids.size === 1
             && /^[0-9a-f-]{36}$/.test([...sids][0] || ''),
-            'every ping carries this site\'s origin and one random id for the tab, nothing else', JSON.stringify(board.presence.map(r => ({ origin: r.origin, body: r.body }))));
+            'every ping carries this site\'s origin and one random id, nothing else', JSON.stringify(board.presence.map(r => ({ origin: r.origin, body: r.body }))));
         expect(!seen.some(r => OLD_COUNTER.test(r.url)), 'nothing asks whos.amung.us, waust.at or dtscout', JSON.stringify(seen.filter(r => OLD_COUNTER.test(r.url)).map(r => r.url)));
         expect((await c.cookies()).length === 0, 'and no cookie is set by anybody', JSON.stringify(await c.cookies()));
 
@@ -928,6 +928,29 @@ section('who is online');
             expect(board.requests.some(r => r.path === '/presence' && r.origin === 'null') && shown === '',
                 'a sandboxed copy would send Origin: null and get no number, so the real one is not sandboxed', JSON.stringify({ shown, origins: board.requests.map(r => r.origin) }));
         }
+        await c.close();
+    }
+    {
+        // a refresh used to make a new id while the old one still counted for
+        // 90 s, so every refresh added one; a reload and a second tab now reuse it
+        const { c, p, board } = await desk({ person: true });
+        const shown = async page => {
+            await page.waitForFunction(() => !document.getElementById('online-col').hidden, null, { timeout: 15000 }).catch(() => { });
+            const f = page.frames().find(x => /embed\/online\.html/.test(x.url()));
+            if (f) await f.waitForFunction(() => document.querySelector('output').textContent !== '', null, { timeout: 10000 }).catch(() => { });
+            return f ? await f.locator('output').textContent() : null;
+        };
+        const counts = [await shown(p)];
+        for (let i = 0; i < 2; i++) {
+            await p.reload({ waitUntil: 'load' });
+            counts.push(await shown(p));
+        }
+        const tab = await c.newPage();
+        await tab.goto(BASE + '/', { waitUntil: 'load' });
+        counts.push(await shown(tab));
+        const sids = new Set(board.presence.map(r => r.body && r.body.sid));
+        expect(counts.join() === '7,7,7,7' && sids.size === 1,
+            'two refreshes and a second tab still count one visitor (six others and this one)', JSON.stringify({ counts, sids: sids.size }));
         await c.close();
     }
     {

@@ -2,9 +2,11 @@
 // This test must report application exceptions and CORS errors, including in
 // the embedded Guestbook document. No console-error filter is used here.
 //
-// Posting goes to the board Worker now (mock-board.mjs stands in for it and
-// for Turnstile); Giscus is only reachable through an explicit composer link
-// (guestbook.html?composer=giscus), and nothing on the desktop offers it.
+// Signing the guestbook goes to the board Worker (mock-board.mjs stands in for
+// it and for Turnstile); a shout is a comment on the shoutbox gist, which the
+// desktop copies and opens. Giscus is only reachable through an explicit
+// composer link (guestbook.html?composer=giscus), and nothing on the desktop
+// offers it.
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium, devices } from 'playwright';
@@ -14,6 +16,11 @@ import { mockBoard } from './mock-board.mjs';
 const BASE = process.env.SITE_URL || 'http://localhost:8099';
 const origin = new URL(BASE).origin;
 const productionGiscus = JSON.parse(fs.readFileSync('data/site.json', 'utf8')).giscus;
+const SHOUT_GIST = JSON.parse(fs.readFileSync('data/site.json', 'utf8')).boards.shouts;
+const SHOUT_COMMENTS = [{
+    id: 10, created_at: '2026-11-05T16:06:15Z', html_url: 'https://gist.github.com/MrHakan/' + SHOUT_GIST + '#gistcomment-10',
+    user: { login: 'lokumisadog', avatar_url: 'https://avatars.githubusercontent.com/u/1?v=4' }, body: 'name: lokumisadog\n\nAlagar is the goat'
+}];
 const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 fs.mkdirSync('.ci-shots', { recursive: true });
 let checks = 0;
@@ -38,7 +45,8 @@ async function setup(options = {}, mode = 'ready', config = { ...productionGiscu
         const request = route.request(), url = new URL(request.url());
         if (url.origin === origin || ['data:', 'blob:'].includes(url.protocol)) return route.continue();
         const headers = { 'Access-Control-Allow-Origin': '*' };
-        if (url.hostname === 'api.github.com') return route.fulfill({ contentType: 'application/json', body: url.pathname.endsWith('/MrHakan') ? '{}' : '[]', headers });
+        if (url.hostname === 'api.github.com') return route.fulfill({ contentType: 'application/json', headers,
+            body: url.pathname.endsWith('/MrHakan') ? '{}' : url.pathname === '/gists/' + SHOUT_GIST + '/comments' ? JSON.stringify(SHOUT_COMMENTS) : '[]' });
         if (request.resourceType() === 'image') return route.fulfill({ contentType: 'image/svg+xml', body: '<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"/>', headers });
         if (request.resourceType() === 'stylesheet') return route.fulfill({ contentType: 'text/css', body: '', headers });
         throw new Error('Unmocked external dependency: ' + url.href);
@@ -93,6 +101,25 @@ async function postToWorker(scope, kind, board, label) {
     check(state.shown && !state.injected && !state.executed, label + ': ' + kind + ' entry is on the wall, its markup as text that never executes');
     check(state.copied === undefined && state.opened === 0, label + ': ' + kind + ' posting copies nothing and opens no gist');
 }
+// a shout is a gist comment: the draft is copied, the gist opens, and
+// neither the Worker nor Turnstile hears of it
+async function shoutOnGist(page, board, label) {
+    const before = { posts: board.posts.length, scripts: board.scripts.length };
+    await page.locator('#shout-name').fill('test visitor');
+    await page.locator('#shout-message').fill(draftMessage);
+    await page.locator('[data-board="shouts"] button').click();
+    const dialog = page.locator('.retro-dialog-overlay');
+    await dialog.waitFor({ timeout: 10000 });
+    check(/shout on the gist/.test(await dialog.textContent()), label + ': shout it! explains the gist comment, it posts nothing by itself');
+    await dialog.locator('.retro-dialog-buttons button').first().click();
+    const state = await page.evaluate(() => ({ copied: window.__copied, opened: window.__openedUrls.slice(), executed: !!window.__draftExecuted }));
+    check(state.opened.length === 1 && state.opened[0] === 'https://gist.github.com/MrHakan/' + SHOUT_GIST + '#comments'
+        && /name: test visitor/.test(state.copied || '') && state.copied.includes(draftMessage) && !state.executed,
+        label + ': it copies the comment and opens the shoutbox gist');
+    check(board.posts.length === before.posts && board.scripts.length === before.scripts,
+        label + ': and nothing goes to the Worker or loads Turnstile');
+    await page.evaluate(() => { window.__openedUrls.length = 0; window.__copied = undefined; });
+}
 const closeContext = async context => {
     await context.unrouteAll({ behavior: 'wait' });
     await context.close();
@@ -119,10 +146,9 @@ try {
         await page.evaluate(() => showSection('guestbook'));
         const guest = page.frameLocator('#guestbook-frame');
         await guest.locator('#guestbook-form').waitFor();
-        for (const [scope, kind] of [[page, 'shouts'], [guest, 'guestbook']]) {
-            await postToWorker(scope, kind, board, 'production');
-            check(await page.locator('.retro-dialog-overlay').count() === 0, kind + ': no chooser and no copy-paste dialog on the way');
-        }
+        await postToWorker(guest, 'guestbook', board, 'production');
+        check(await page.locator('.retro-dialog-overlay').count() === 0, 'guestbook: no chooser and no copy-paste dialog on the way');
+        await shoutOnGist(page, board, 'production');
         await page.goto(BASE + '/guestbook.html?composer=giscus&board=shouts');
         await page.locator('#giscus-mount').filter({ hasText: 'not configured' }).waitFor();
         check(requests.length === 0 && errors.length === 0, 'disabled Giscus makes no widget requests, including direct composer links: ' + errors.join('\n'));
@@ -140,7 +166,8 @@ try {
         await page.locator('#shoutbox-messages').filter({ hasText: 'Alagar is the goat' }).waitFor({ timeout: 10000 }).catch(() => { });
         await embedded.locator('#guestbook-entries').filter({ hasText: 'pekeren' }).waitFor({ timeout: 10000 }).catch(() => { });
         check(/Alagar is the goat/.test(await page.locator('#shoutbox-messages').textContent())
-            && /pekeren/.test(await embedded.locator('#guestbook-entries').textContent()), name + ': both walls read the board Worker');
+            && /pekeren/.test(await embedded.locator('#guestbook-entries').textContent()), name + ': the shoutbox reads its gist, the guestbook the board Worker');
+        check(!board.requests.some(r => r.path.startsWith('/shouts')), name + ': the shoutbox does not ask the Worker');
         check(requests.length === 0, name + ': both original boards load without contacting Giscus, even with it configured');
         await page.evaluate(() => window.dispatchEvent(new MessageEvent('message', {
             origin: location.origin, source: window, data: { guestbookSign: { name: 'forged', message: 'not a visitor submission' } }
@@ -150,18 +177,16 @@ try {
         check(await page.locator('#shout-giscus-mount').count() === 0, name + ': no large widget replaces Shoutbox');
         await page.screenshot({ path: '.ci-shots/boards-legacy-' + name + '.png', fullPage: true });
 
-        await postToWorker(page, 'shouts', board, name);
         await postToWorker(embedded, 'guestbook', board, name);
+        await shoutOnGist(page, board, name);
         check(await page.locator('.retro-dialog-overlay').count() === 0 && requests.length === 0, name + ': configured Giscus is never offered by the desktop forms');
-        check(await page.locator('#shout-message').inputValue() === '' && await page.locator('#shout-name').inputValue() === 'test visitor',
-            name + ': a shout that went up empties the message box and keeps the name');
         for (const frame of page.frames().filter(frame => new URL(frame.url()).origin === origin)) {
             check(await frame.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 2), name + ': board frame ' + new URL(frame.url()).pathname + ' fits the screen');
         }
 
         const composers = [await giscusComposer(context, 'shouts'), await giscusComposer(context, 'guestbook')];
         check(requests.filter(url => url.includes('/client.js')).length === 2, name + ': widgets load only for the two explicit composer links');
-        check(board.posts.length === 2, name + ': and the composers post nothing to the board Worker');
+        check(board.posts.length === 1, name + ': and the composers post nothing to the board Worker');
         const css = await context.request.get(BASE + '/css/giscus-win98.css');
         check(css.ok() && (await css.text()).includes('--w98-face'), name + ': real custom stylesheet remains served');
         await composers[1].screenshot({ path: '.ci-shots/boards-giscus-' + name + '.png', fullPage: true });

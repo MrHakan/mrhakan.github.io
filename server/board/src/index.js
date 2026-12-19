@@ -1,6 +1,9 @@
 // ===================================================================
-// site-board — the guestbook, the shoutbox and the "online" counter
+// site-board — the guestbook, the shoutbox's history and the "online" counter
 //
+// The shoutbox went back to its gist (a shout needs a GitHub account, so it
+// cannot be spammed), so /shouts is read only: GET serves the imported
+// history and POST is a 405.
 // A Worker with a D1 database, so a visitor can sign without a GitHub
 // account. Every write passes Turnstile, the limits in js/guestbook.js
 // (the same file the forms use) and a per-IP rate limit. The IP itself is
@@ -20,7 +23,7 @@ const DENY = new RegExp('\\b(?:' + [
     'buy (?:followers|likes)', 'seo services?', 'nigger\\w*', 'faggot\\w*'
 ].join('|') + ')\\b', 'i');
 const PUBLIC = 'id, name, message, website, timestamp, author AS "by", url, avatar';
-const LIMIT = { shouts: { cap: 1, window: 20000, page: 50 }, guestbook: { cap: 3, window: 3600000, page: 100 } };
+const LIMIT = { shouts: { page: 50 }, guestbook: { cap: 3, window: 3600000, page: 100 } };
 const DAY = 86400000;
 const TTL = 90000;
 
@@ -149,7 +152,7 @@ export default {
         const route = /^\/(shouts|guestbook|presence)(?:\/([1-9]\d{0,15}))?$/.exec(pathname);
         if (!route || (route[2] && route[1] === 'presence')) return reply({ error: 'not_found' }, 404);
         const [, board, id] = route;
-        const methods = id ? ['DELETE'] : ['GET', 'POST'];
+        const methods = id ? ['DELETE'] : board === 'shouts' ? ['GET'] : ['GET', 'POST'];
         if (req.method === 'OPTIONS') {
             return new Response(null, { status: 204, headers: {
                 ...headers, 'Access-Control-Allow-Methods': methods.join(', '),
