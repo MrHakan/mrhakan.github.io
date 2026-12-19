@@ -1583,7 +1583,62 @@ Saves: `bridge3d.input` and `bridge3d.fx` (backed up in My Documents). Tests:
 
 ## hearts 98
 
-`/?app=hearts` and `join/hearts/` open the placeholder for a four-seat table, playing to 100 or 50 points.
+Hearts the way Windows played it, for one to four people with bots in the
+empty seats. `/?app=hearts`, the start menu and `join/hearts/` open it.
+
+- 52 cards, thirteen each. Before each hand pass three cards: left, right,
+  across, then a hand with no passing, and round again. The passes change hands
+  only once all four have chosen.
+- The two of clubs leads. Follow suit if you can; the highest card of the suit
+  led takes the trick. No hearts and no queen of spades on the first trick
+  (unless points are all a hand has: then a heart, and the queen only alone).
+  Hearts are not led until one has been thrown, unless hearts are all you hold;
+  the queen does not break them.
+- Each heart taken is 1 point, the queen of spades 13. Take all 26 and you
+  shoot the moon: 0 for you, 26 for everybody else. Once somebody reaches the
+  target (100, or 50: the menu or the lobby's `to` option) the lowest score
+  wins; a tie shares it.
+- Bots: **easy** plays any legal card; **normal** passes the queen and the
+  high spades it can not cover, empties short suits, dumps high cards and
+  points when void and ducks under the trick; **hard** also counts every card
+  played (masters, suits nobody else holds, who is void), sees a moon coming
+  from somebody else and blocks it (takes a heart off them, throws them
+  nothing that counts), and shoots one itself when the hand allows.
+
+| file | what is in it |
+| --- | --- |
+| `hearts-sim.js` | the rules, the bots, a seat's view and the action reader (`HZ_SIM`). No page in it, so node runs it |
+| `hearts.js` | the window, its styles (inline), the DOM cards in the solitaire deck's look, clicks, keys and taps, the pass, the trick animation, the score sheet, the save, the bots' pace and the wire |
+
+A match is one JSON object with its seeded rng inside; the only ways to change
+it are `act(st, seat, action)` (`{t:'pass', cards:[a,b,c]}` or
+`{t:'play', c}`) and `advance(st)` (sweep a trick, deal the next hand). Bots
+decide from what their seat could see, so a bot on a guest's view picks the
+same card as on the host. Online the host runs it: guests send `hearts:act`
+and `hearts:hi` (send me the table), the host reads and checks them and sends
+each seat its own `hearts:state` view (the other hands are backs, the other
+passes are hidden, the rng stays home). A guest who walks out becomes a bot;
+coming back to the lobby with the same name (or the same connection after a
+dropped line) puts them straight back in their seat with their cards, the host
+re-sending the start until they answer from the table. The host can deal again
+at the end.
+
+Keys: left/right go through the cards (or buttons) and enter picks or plays,
+`s` score sheet, `p` pause (alone only), `h` the rules, `n` next hand. Cards
+the rules allow stand up on your turn; the three passed to you are marked
+until the first trick. A solo game saves as it goes (`mrhakan98-hearts-save`)
+and the menu offers to resume it; records are in `mrhakan98-hearts-stats`,
+the menu choices in `mrhakan98-hearts-prefs`. Achievements: `hearts_win`,
+`hearts_moon`, `hearts_online` (a win with another person at the table).
+
+`check-hearts.mjs` holds the rules and runs 2000 seeded bot games at every
+level and mix, each move checked by a separate referee, every hand summing to
+26 (78 on a moon), plus the levels against each other (normal against easy,
+hard against normal). `browser-hearts.mjs` plays a solo game with real clicks
+and keys (pass, lead, refused card, reload and resume, a moon), a phone with
+taps, and two tabs at one table in `local` mode (passes, plays, hidden hands,
+forged moves, the end, deal again, a guest leaving and coming back).
+`join/hearts/preview.jpg` is a frame of the game itself.
 
 ## skifree 98
 
