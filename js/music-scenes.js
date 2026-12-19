@@ -1594,27 +1594,251 @@
             }
         },
         evolution() {
-            gradient(0, 0, 1440, 900, '#123c33', '#071920');
-            for (let i = 0; i < 22; i++) {
-                const x = 680 + i * 31, y = 320 + Math.sin(i * 0.3 - t * 0.55) * (75 + bass * 24);
-                const mirror = 640 - y;
-                line([[x, y], [x, mirror]], rgba(b, 0.17), 2);
-                rect(x - 5, y - 5, 10, 10, b); rect(x - 5, mirror - 5, 10, 10, a);
-            }
-            line([[590, 615], [1390, 615]], rgba(c, 0.45), 3);
-            for (let i = 0; i < 5; i++) {
-                const x = 650 + i * 170, scale = 0.8 + i * 0.15;
-                const stride = Math.sin(t * 2.8 + i * 0.5) * 19, lean = (4 - i) * 9;
-                transformed(x, 605, 0, scale, () => {
-                    ellipse(lean, -115, 16, 18, i === 4 ? c : a);
-                    line([[lean, -98], [0, -58], [-14, -26]], i === 4 ? c : a, 16);
-                    line([[0, -62], [38 + lean, -55 + stride], [50 + lean, -26 + stride]], b, 11);
-                    line([[-12, -27], [-31 - stride, 0]], b, 13); line([[-12, -27], [23 + stride, 0]], b, 13);
+            const ink = '#051316', shore = 745, walk = 664;
+            // One long dusk across four eras: open water, jungle, savanna, city.
+            function land() {
+                const sky = g.createLinearGradient(0, 0, 0, 640);
+                sky.addColorStop(0, '#03111a'); sky.addColorStop(.45, '#0c3439');
+                sky.addColorStop(.8, '#6f7d52'); sky.addColorStop(1, '#ffc576');
+                rect(0, 0, 1440, 640, sky);
+                const era = g.createLinearGradient(560, 0, 1440, 0);
+                era.addColorStop(0, '#0a5e7d66'); era.addColorStop(.3, '#1c6b3c55');
+                era.addColorStop(.62, '#c8873033'); era.addColorStop(1, '#3a2457aa');
+                rect(0, 0, 1440, 640, era);
+                for (let i = 0; i < 170; i++) {
+                    const y = noise(i + 4) ** 1.6 * 420;
+                    rect(noise(i) * 1440, y, 2, 2, rgba('#e9fff4', .7 * (1 - y / 420) * noise(i + 9)));
+                }
+                glow(1010, 590, 520, c, .5); glow(1010, 590, 190, '#fff0c4', .85);
+                ellipse(1010, 590, 62, 62, '#fff3cf');
+                for (let i = 0; i < 14; i++) {
+                    const u = -1.15 + i * .17, w = .028;
+                    const ray = g.createRadialGradient(1010, 590, 60, 1010, 590, 640);
+                    ray.addColorStop(0, rgba(c, .2)); ray.addColorStop(1, rgba(c, 0));
+                    path([[1010, 590], [1010 + Math.sin(u - w) * 700, 590 - Math.cos(u - w) * 700], [1010 + Math.sin(u + w) * 700, 590 - Math.cos(u + w) * 700]], ray);
+                }
+                // Far ranges fade into the light; each era stands on its own horizon.
+                const ridge = (base, amp, seed, color) => {
+                    const pts = [[-20, 660]];
+                    for (let x = -20; x <= 1460; x += 24) pts.push([x, base - amp * (.35 * noise(x * .3 + seed) + .65 * Math.abs(Math.sin(x * .0052 + seed)))]);
+                    pts.push([1460, 660]); path(pts, color);
+                };
+                ridge(608, 150, 3, '#7f9a7a70'); ridge(612, 90, 11, '#466f6290');
+                // Water era: a smoking cone island on an open sea.
+                const sea = g.createLinearGradient(0, 600, 0, 900);
+                sea.addColorStop(0, '#5e9a95'); sea.addColorStop(.3, '#174a5a'); sea.addColorStop(1, '#041722');
+                path([[0, 604], [shore + 60, 604], [shore + 10, 900], [0, 900]], sea);
+                path([[548, 606], [604, 534], [626, 528], [690, 606]], '#1c3a3e');
+                path([[604, 534], [626, 528], [640, 560], [612, 552]], '#ff8a3a');
+                glow(616, 530, 60, '#ff6a2a', .6);
+                for (let i = 0; i < 130; i++) {
+                    const y = 606 + noise(i) ** 2 * 290;
+                    rect(noise(i + 3) * (shore - (y - 606) * .15), y, 6 + noise(i + 5) * 40, 1.5, rgba(i % 3 ? '#bfeee0' : c, .1 + .3 * noise(i + 8)));
+                }
+                // Jungle era: canopy domes and leaning palms.
+                for (let i = 0; i < 60; i++) {
+                    const x = 740 + noise(i + 20) * 190, r = 14 + noise(i + 21) * 30;
+                    ellipse(x, 606 - noise(i + 22) * 34, r, r * .8, i % 4 ? '#163f33' : '#235344');
+                }
+                for (let i = 0; i < 4; i++) {
+                    const x = 760 + i * 46, h = 120 + noise(i + 40) * 70, lean = 18 + noise(i) * 20;
+                    g.beginPath(); g.moveTo(x, 610); g.quadraticCurveTo(x + lean * .2, 610 - h * .6, x + lean, 610 - h);
+                    g.strokeStyle = '#0d2a26'; g.lineWidth = 6; g.stroke();
+                    for (let j = 0; j < 7; j++) {
+                        const ang = -2.6 + j * .62, len = 42 + noise(i * 7 + j) * 20;
+                        const tx = x + lean + Math.cos(ang) * len, ty = 610 - h + Math.sin(ang) * len * .55 + 16;
+                        path([[x + lean, 610 - h], [(x + lean + tx) / 2, (610 - h + ty) / 2 - 12], [tx, ty], [(x + lean + tx) / 2, (610 - h + ty) / 2 - 2]], '#0f3029');
+                    }
+                }
+                // Savanna era: a mesa and flat-topped thorn trees.
+                path([[880, 606], [905, 560], [990, 552], [1012, 606]], '#5c6a4a88');
+                for (const [x, s] of [[900, 1], [1010, .7], [1062, .5]]) transformed(x, 608, 0, s, () => {
+                    line([[0, 0], [-4, -40], [-18, -62]], '#1d2a22', 5); line([[-4, -40], [14, -66]], '#1d2a22', 4);
+                    ellipse(-2, -68, 52, 10, '#1d2a22'); ellipse(-14, -75, 30, 7, '#1d2a22'); ellipse(10, -73, 28, 6, '#2b3a2c');
                 });
-                text(['01', '02', '03', '04', 'NOW'][i], x, 675, 17, rgba(c, 0.6), 'monospace', 'center');
+                // City era: towers, a crane and a radio mast, lit from inside.
+                for (let i = 0; i < 18; i++) {
+                    const x = 1095 + i * 20 + noise(i) * 8, w = 18 + noise(i + 1) * 22, h = 70 + noise(i + 2) * 230 * Math.min(1, (x - 1085) / 130);
+                    rect(x, 608 - h, w, h, i % 2 ? '#17132b' : '#1f1a36');
+                    rect(x, 608 - h, 2, h, rgba(c, .35));
+                    for (let v = 608 - h + 8; v < 600; v += 11) for (let u = x + 4; u < x + w - 4; u += 7) {
+                        const s = noise(u * 3 + v);
+                        if (s < .35) rect(u, v, 3, 5, rgba(s < .1 ? a : c, .35 + s));
+                    }
+                }
+                line([[1300, 608], [1300, 330]], '#17132b', 4); line([[1270, 338], [1390, 338]], '#17132b', 4);
+                line([[1300, 338], [1380, 400]], '#17132b', 1.5); line([[1258, 338], [1258, 380]], '#17132b', 1.5);
+                rect(1405, 260, 4, 350, '#17132b');
+                // Ground band: wet sand, moss, dry grass, asphalt, then the walkway.
+                const soil = g.createLinearGradient(shore, 0, 1440, 0);
+                soil.addColorStop(0, '#c7b07a'); soil.addColorStop(.12, '#2b5d3e'); soil.addColorStop(.35, '#3f6a3c');
+                soil.addColorStop(.5, '#b5913f'); soil.addColorStop(.66, '#9a7c3e'); soil.addColorStop(.76, '#4a4660'); soil.addColorStop(1, '#2d2a42');
+                path([[shore + 60, 604], [1440, 604], [1440, walk], [shore - 8, walk + 6]], soil);
+                gradient(shore, 604, 700, 60, '#00000000', '#0000004d');
+                const front = g.createLinearGradient(0, walk, 0, 900);
+                front.addColorStop(0, '#16302c'); front.addColorStop(.25, '#0b1c1d'); front.addColorStop(1, ink);
+                const beach = (dx, k) => { g.moveTo(shore - 8 + dx * .1, walk + 6); g.quadraticCurveTo(shore - 150 + dx * .6, 705, shore - 280 + dx, 900); };
+                g.beginPath(); beach(-30); g.lineTo(shore - 280 + 70, 900); g.quadraticCurveTo(shore - 150 + 40, 705, shore - 8, walk + 6);
+                const sand = g.createLinearGradient(0, walk, 0, 900); sand.addColorStop(0, '#d2b77c'); sand.addColorStop(1, '#4a4a3a');
+                g.fillStyle = sand; g.fill();
+                g.beginPath(); beach(70); g.lineTo(1440, 900); g.lineTo(1440, walk); g.closePath(); g.fillStyle = front; g.fill();
+                for (const [dx, w, col] of [[-30, 3, '#e8fff4aa'], [-48, 2, '#d7f2e455'], [62, 3, rgba(c, .55)]]) {
+                    g.beginPath(); beach(dx); g.strokeStyle = col; g.lineWidth = w; g.stroke();
+                }
+                for (let i = 0; i < 16; i++) {
+                    const u = noise(i + 60), x = shore + 20 + u * 650, y = walk + 30 + noise(i + 61) * 150;
+                    ellipse(x, y, 4 + noise(i + 62) * 9, 2 + noise(i + 63) * 3, '#071513');
+                    ellipse(x + 1, y - 2, 2 + noise(i + 62) * 5, 1, rgba(c, .3));
+                }
+                line([[shore - 8, walk + 6], [1440, walk]], rgba(c, .7), 2.5);
+                line([[640, 700], [1420, 700]], rgba(b, .25), 1);
             }
-            text('RIGHT HERE.', 1000, 180, 65, rgba(c, 0.22), 'Impact', 'center');
-            text('RIGHT NOW.', 1000, 765, 65, rgba(c, 0.22), 'Impact', 'center');
+            const plate = layer('evolution', 1440, 900, land);
+            if (plate) g.drawImage(plate, 0, 0); else land();
+            const beat = at * 2.2;
+            g.save(); g.globalCompositeOperation = 'lighter';
+            glow(1010, 590, 260 + bass * 120, c, .12 + bass * .3);
+            // Smoke from the island, and city windows that answer the kick.
+            for (let i = 0; i < 6; i++) {
+                const p = (t * .08 + i / 6) % 1;
+                glow(616 + p * 60 + Math.sin(p * 5 + i) * 10, 520 - p * 180, 22 + p * 50, '#9ab3ad', .18 * (1 - p));
+            }
+            for (let i = 0; i < 18; i++) {
+                const x = 1110 + noise(i + 70) * 320, y = 330 + noise(i + 71) * 260;
+                if (noise(i + Math.floor(beat)) < .4 + bass * .5) rect(x, y, 3, 5, rgba(i % 3 ? c : a, .5 + bass * .5));
+            }
+            // The helix spans the whole walk; a bright packet runs along it with the song.
+            const run = 600 + (at * .11 % 1) * 840, A = 44 + bass * 14;
+            for (const sgn of [1, -1]) {
+                const pts = [];
+                for (let x = 590; x <= 1430; x += 10) pts.push([x, 240 + sgn * Math.sin((x - 600) / 19 * .42 + t * 1.1) * A]);
+                line(pts, rgba(sgn > 0 ? b : c, .35 + bass * .2), 2);
+            }
+            for (let i = 0; i < 44; i++) {
+                const x = 600 + i * 19, th = i * .42 + t * 1.1, s = Math.sin(th), z = Math.cos(th);
+                const hot = Math.exp(-(((x - run) / 70) ** 2)), y1 = 240 + s * A, y2 = 240 - s * A;
+                line([[x, y1], [x, y2]], rgba(i % 2 ? a : c, .14 + .2 * hot + .2 * bass), 2.5);
+                ellipse(x, y1, 3.5 + 1.8 * z + hot * 3, 3.5 + 1.8 * z + hot * 3, rgba(b, .45 + .3 * z + hot * .3));
+                ellipse(x, y2, 3.5 - 1.8 * z + hot * 3, 3.5 - 1.8 * z + hot * 3, rgba(c, .45 - .3 * z + hot * .3));
+                if (hot > .2) glow(x, 240, 50, i % 2 ? a : c, hot * (.25 + bass * .35));
+                if (noise(i + Math.floor(t * 3)) < air * .25) glow(x, y1, 16, b, .7);
+            }
+            g.restore();
+            const here = Math.floor(at / 2.6) % 2 === 0;
+            for (const [word, y, size, lit] of [['RIGHT HERE', 140, 92, here], ['RIGHT NOW', 852, 76, !here]]) {
+                text(word, 1010, y, size, rgba(lit ? c : b, lit ? .38 + bass * .5 : .16), 'Impact', 'center');
+                g.strokeStyle = rgba(b, lit ? .5 : .18); g.lineWidth = 1.5; g.strokeText(word, 1010, y);
+            }
+            // Scrolling ground: tufts, pebbles and footprints slide back under the walkers.
+            for (let i = 0; i < 46; i++) {
+                const x = shore - 20 + ((noise(i) * 720 - t * 52) % 720 + 720) % 720, y = walk + 4 + noise(i + 5) * 26;
+                const h = 6 + noise(i + 2) * 16 * (1 + (y - walk) / 20);
+                path([[x - 4, y], [x - 1, y - h], [x + 2, y - h * .4], [x + 5, y - h * .9], [x + 7, y]], i % 3 ? '#0f2422' : '#1e3a30');
+            }
+            const fig = (x, s, phase, draw) => {
+                g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+                transformed(x, walk, 0, s, () => {
+                    ellipse(4, 2, 46, 6, '#00000066');
+                    g.save(); g.translate(2.4, -2.2); draw(rgba(c, .95), phase); g.restore();
+                    draw(ink, phase);
+                });
+                g.restore();
+                const hit = Math.abs(Math.cos(phase));
+                if (hit > .9) glow(x - 10, walk + 2, 18 + bass * 26, c, (hit - .9) * 4 * (.2 + bass * .6));
+            };
+            const limb = (x, y, ang, l1, bend, l2, w, col) => {
+                const kx = x + Math.sin(ang) * l1, ky = y + Math.cos(ang) * l1;
+                line([[x, y], [kx, ky], [kx + Math.sin(ang - bend) * l2, ky + Math.cos(ang - bend) * l2]], col, w);
+            };
+            const step = t * 4.2;
+            // 01: a lobe-finned fish leaps out of the shallows and back in.
+            const jump = (t * .45) % 1;
+            if (jump < .62) {
+                const q = jump / .62, x = 655 + q * 70, y = walk + 22 - Math.sin(q * Math.PI) * 120;
+                const ang = Math.atan2(-Math.cos(q * Math.PI) * 120 * Math.PI, 90);
+                g.save(); g.lineJoin = 'round';
+                transformed(x, y, ang, 1, () => {
+                    for (const [col, dx, dy] of [[rgba(c, .9), 2, -2], [ink, 0, 0]]) {
+                        g.save(); g.translate(dx, dy);
+                        path([[34, 0], [22, -10], [2, -13], [-18, -9], [-30, -2], [-46, -14], [-41, 0], [-46, 14], [-30, 2], [-18, 9], [2, 13], [22, 10]], col);
+                        for (const sd of [-1, 1]) path([[8, sd * 10], [0, sd * 24 + Math.sin(t * 9) * 4], [-6, sd * 10]], col);
+                        g.restore();
+                    }
+                    ellipse(24, -3, 2.5, 2.5, b);
+                });
+                g.restore();
+            }
+            for (const [x0, p0] of [[655, 0], [725, .62]]) {
+                const age = ((jump - p0) % 1 + 1) % 1;
+                if (age < .35) for (let r = 0; r < 2; r++) ellipse(x0, walk + 24, 10 + age * 140 + r * 14, 3 + age * 20, null, rgba(b, (1 - age / .35) * (.5 + air * .5)), 2);
+            }
+            // 02: a small furry early mammal on four quick legs.
+            fig(795, .95, step * 1.6, (col, p) => {
+                const bob = -Math.abs(Math.sin(p)) * 3;
+                for (const [hx, ph] of [[-20, p + Math.PI], [24, p]]) limb(hx, -28 + bob, .5 * Math.sin(ph), 14, .5 * Math.max(0, Math.sin(ph + 1.3)), 14, 6, col);
+                g.beginPath(); g.moveTo(-32, -34 + bob); g.bezierCurveTo(-60, -40, -72, -60 + 6 * Math.sin(p), -88, -52 + 6 * Math.sin(p));
+                g.strokeStyle = col; g.lineWidth = 4; g.stroke();
+                ellipse(0, -34 + bob, 36, 15, col);
+                ellipse(40, -42 + bob, 15, 12, col);
+                path([[48, -48 + bob], [70, -38 + bob], [50, -34 + bob]], col);
+                path([[33, -50 + bob], [36, -64 + bob], [44, -52 + bob]], col);
+                if (col === ink) ellipse(48, -45 + bob, 2, 2, c);
+            });
+            // 03: a heavy, hunched ape on its knuckles.
+            fig(910, 1, step, (col, p) => {
+                const bob = -Math.abs(Math.sin(p)) * 4;
+                limb(-14, -66 + bob, .4 * Math.sin(p + Math.PI), 30, .6 * Math.max(0, Math.sin(p + 4.4)), 34, 13, col);
+                limb(24, -108 + bob, .25 + .35 * Math.sin(p), 52, -.25, 52, 12, col);
+                path([[-30, -70 + bob], [-24, -100 + bob], [4, -126 + bob], [40, -122 + bob], [48, -100 + bob], [20, -70 + bob], [-6, -56 + bob]], col);
+                ellipse(48, -122 + bob, 17, 15, col);
+                path([[38, -134 + bob], [66, -128 + bob], [64, -118 + bob]], col);
+                path([[52, -118 + bob], [68, -112 + bob], [58, -104 + bob]], col);
+                limb(-14, -66 + bob, .4 * Math.sin(p), 30, .6 * Math.max(0, Math.sin(p + 1.3)), 34, 13, col);
+                limb(20, -110 + bob, .25 + .35 * Math.sin(p + Math.PI), 52, -.25, 52, 12, col);
+                if (col === ink) ellipse(56, -124 + bob, 2, 2, c);
+            });
+            // 04: upright, carrying fire.
+            fig(1025, 1, step, (col, p) => {
+                const bob = -Math.abs(Math.cos(p)) * 4;
+                limb(0, -92 + bob, .42 * Math.sin(p + Math.PI), 46, .8 * Math.max(0, Math.sin(p + 4.4)), 46, 12, col);
+                limb(4, -150 + bob, .35 * Math.sin(p), 30, -.5, 30, 9, col);
+                path([[-10, -94 + bob], [-8, -152 + bob], [18, -154 + bob], [14, -94 + bob]], col);
+                ellipse(10, -170 + bob, 13, 15, col);
+                path([[-2, -180 + bob], [20, -186 + bob], [16, -168 + bob], [-4, -168 + bob]], col);
+                limb(0, -92 + bob, .42 * Math.sin(p), 46, .8 * Math.max(0, Math.sin(p + 1.3)), 46, 12, col);
+                limb(6, -150 + bob, .45, 28, -1.5, 26, 9, col);
+                line([[30, -138 + bob], [40, -190 + bob]], col, 5);
+            });
+            const flick = .8 + .2 * Math.sin(t * 19) + bass * .5;
+            g.save(); g.globalCompositeOperation = 'lighter';
+            const tx = 1025 + 40, ty = walk - 194 - Math.abs(Math.cos(step)) * 4;
+            glow(tx, ty, 90 * flick, '#ff9a3c', .45);
+            path([[tx - 7, ty + 6], [tx - 4, ty - 14 * flick], [tx, ty - 26 * flick + Math.sin(t * 13) * 4], [tx + 5, ty - 12 * flick], [tx + 8, ty + 6]], '#ffcf6a');
+            ellipse(tx, ty + 1, 4, 6, '#fff4cf');
+            g.restore();
+            // 05: online. Hunched again, lit by a laptop he will not put down.
+            fig(1140, 1, step * .8, (col, p) => {
+                const bob = -Math.abs(Math.cos(p)) * 3;
+                limb(0, -92 + bob, .32 * Math.sin(p + Math.PI), 46, .6 * Math.max(0, Math.sin(p + 4.4)), 46, 13, col);
+                path([[-14, -96 + bob], [-6, -140 + bob], [22, -156 + bob], [36, -140 + bob], [16, -96 + bob]], col);
+                ellipse(36, -158 + bob, 14, 15, col);
+                path([[22, -170 + bob], [44, -174 + bob], [50, -150 + bob], [26, -146 + bob]], col);
+                limb(0, -92 + bob, .32 * Math.sin(p), 46, .6 * Math.max(0, Math.sin(p + 1.3)), 46, 13, col);
+                limb(24, -144 + bob, .9, 26, -1.3, 24, 9, col);
+                path([[44, -121 + bob], [86, -121 + bob], [84, -115 + bob], [46, -115 + bob]], col);
+                path([[46, -121 + bob], [72, -156 + bob], [77, -154 + bob], [52, -119 + bob]], col);
+            });
+            const sx = 1140 + 59, sy = walk - 135 - Math.abs(Math.cos(step * .8)) * 3;
+            g.save(); g.globalCompositeOperation = 'lighter';
+            glow(sx - 18, sy - 22, 34 + bass * 22, a, .28 + bass * .3);
+            path([[1140 + 47, sy + 12], [1140 + 51, sy + 12], [1140 + 73, sy - 19], [1140 + 70, sy - 20]], rgba(b, .95));
+            glow(sx + 2, sy - 2, 22, b, .5);
+            g.restore();
+            const names = ['WET', 'FURRY', 'HAIRY', 'UPRIGHT', 'ONLINE'];
+            [680, 795, 910, 1025, 1140].forEach((x, i) => {
+                rect(x - 1, 694, 2, 12, rgba(b, .45));
+                text(`0${i + 1} ${names[i]}`, x, 724, 14, rgba(i === 4 ? c : b, .62), 'monospace', 'center');
+            });
         },
         line() {
             g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
