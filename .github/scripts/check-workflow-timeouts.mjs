@@ -48,8 +48,9 @@ const checkLayout = (text, pages) => {
     const expectedNode = commands(pkg.scripts.test).sort();
     assert.deepEqual(commands(job(text, 'games')).sort(), expectedNode, 'every npm test command must run exactly once');
     // These five CI-only suites are outside the existing local test:browser command.
+    // mobile runs twice: as a Pixel 7 in chromium and as an iPhone 13 in webkit.
     const expectedBrowser = [...browserCommands(pkg.scripts['test:browser']),
-        ...['playground', 'waveshaper', 'mobile', 'giscus', 'echoes'].map(name => '.github/scripts/browser-' + name + '.mjs')].sort();
+        ...['playground', 'waveshaper', 'mobile', 'mobile', 'giscus', 'echoes'].map(name => '.github/scripts/browser-' + name + '.mjs')].sort();
     assert.deepEqual(browserCommands(browser).sort(), expectedBrowser, 'every browser script must run exactly once');
     const counts = Object.fromEntries(groups.map(group => [group, 0]));
     for (const step of browser.matchAll(/^            - name: ([^\n]+)\n([\s\S]*?)(?=^            - name:|(?![\s\S]))/gm)) {
