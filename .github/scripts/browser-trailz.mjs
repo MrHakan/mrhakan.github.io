@@ -360,17 +360,52 @@ try {
         const [hs, gs] = [await seats(host), await seats(guest)];
         expect(hs.split(' me=')[0] === gs.split(' me=')[0] && / me=0 /.test(hs) && / me=1 /.test(gs) && (hs.match(/bot:/g) || []).length === 2,
             'one match on both screens: two people, two bots to make four, a seat each', hs + ' | ' + gs);
-        await race(host); await race(guest);
+        await race(host);
+        // nobody steers the guest's cycle until the test turns it, and riding straight it meets a
+        // wall about four seconds into the race, which a slow CI runner can reach before the press
+        // below: the host's autopilot keeps it riding until then
+        await host.evaluate(() => TZ_ENGINE.drive(1, 'hard'));
+        await race(guest);
         await guest.waitForTimeout(400);
         // a bot seen from both sides
         const where = p => state(p, g => { const v = g.view[2]; return [v.x, v.z, g.s.cycles[2].dir]; });
         const [hb, gb] = [await where(host), await where(guest)];
         expect(Math.abs(hb[0] - gb[0]) + Math.abs(hb[1] - gb[1]) < 4 && hb[2] === gb[2], 'a bot is in the same place on both screens', (Math.abs(hb[0] - gb[0]) + Math.abs(hb[1] - gb[1])).toFixed(2) + ' units apart');
+        // the autopilot lets go where there is room to ride on and to turn, and the press waits for
+        // the guest's screen to have its cycle on the host's line again
+        for (const p of [host, guest]) await p.evaluate(() => { window.__room = (g, i) => { const c = g.s.cycles[i]; return [0, -1, 1].map(d => TZ_SIM.rayDist(g.s, i, (c.dir + d + 4) & 3, 999)); }; });
+        let poised = null;
+        for (let i = 0; i < 6 && !poised; i++) {
+            // let go on open floor, the way the race starts: room ahead and to a side, no wall close
+            // enough to grind along (and be sped up by), and a while since the autopilot's last turn
+            const released = await host.waitForFunction(() => {
+                const g = TZ_ENGINE.state(), c = g.s.cycles[1], r = __room(g, 1);
+                if (!c.alive || g.s.phase !== 'race' || r[0] < 30 || Math.max(r[1], r[2]) < 20 || Math.min(r[1], r[2]) < TZ.GRIND_RANGE + 1 || g.s.tick - c.lastTurn < 30) return false;
+                TZ_ENGINE.drive(1, null);
+                return true;
+            }, null, { timeout: 8000 }).then(() => true, () => false);
+            if (!released) continue;
+            poised = await guest.waitForFunction(() => {
+                const g = TZ_ENGINE.state(), c = g.s.cycles[g.me], p = g.pred;
+                if (!p || !p.alive || !c.alive || g.s.phase !== 'race' || g.pending.length || p.dir !== c.dir || p.pts.length !== c.pts.length) return false;
+                const r = __room(g, g.me);
+                return r[0] > 10 && Math.max(r[1], r[2]) > 10 ? r : false;
+            }, null, { timeout: 2000 }).then(h => h.jsonValue(), () => null);
+            if (!poised) await host.evaluate(() => TZ_ENGINE.drive(1, 'hard'));
+        }
         // the guest turns: at once on its own screen, and at that same spot on the host
+        const left = !poised || poised[1] >= poised[2];
         const before = await state(guest, g => [g.pred.dir, g.pred.x, g.pred.z]);
-        await guest.keyboard.press('ArrowLeft');
+        await guest.keyboard.press(left ? 'ArrowLeft' : 'ArrowRight');
         const mine = await state(guest, g => [g.pred.dir, g.pred.pts.slice(-2)]);
-        expect(mine[0] === ((before[0] + 3) & 3), 'a guest\'s turn shows on its own screen the moment the key goes down');
+        // what the press met, should it not have turned: the keys go nowhere unless the game is on top and
+        // in play, and a turn waits (localQ) if it comes too soon after the last
+        const seen = await state(guest, g => JSON.stringify({ screen: TZ_ENGINE.screen(), phase: g.s.phase, alive: g.s.cycles[g.me].alive, pred: g.pred && { dir: g.pred.dir, alive: g.pred.alive, pts: g.pred.pts.length },
+            pending: g.pending.length, localQ: g.localQ.length, sinceTurn: +(g.t - g.lastTurnT).toFixed(3), focus: document.activeElement && (document.activeElement.tagName + '#' + document.activeElement.id + '.' + document.activeElement.className),
+            wins: [...document.querySelectorAll('.app-window, .ie-window')].filter(w => w.style.display !== 'none').map(w => ((w.querySelector('.app-window-title') || {}).textContent || w.id) + '@' + (w.style.zIndex || 0)),
+            saver: !!document.getElementById('screensaver') }));
+        expect(mine[0] === ((before[0] + (left ? 3 : 1)) & 3), 'a guest\'s turn shows on its own screen the moment the key goes down',
+            'dir ' + before[0] + ' -> ' + mine[0] + (left ? ' (left)' : ' (right)') + ', room ' + JSON.stringify(poised) + ' ' + seen);
         await host.waitForFunction(d => TZ_ENGINE.state().s.cycles[1].dir === d, mine[0], { timeout: 3000 });
         const hostPt = await state(host, g => g.s.cycles[1].pts.slice(-2));
         const off = Math.abs(hostPt[0] - mine[1][0]) + Math.abs(hostPt[1] - mine[1][1]);

@@ -2174,6 +2174,11 @@
             if (!s) return renderConnect();
             stopList();
             const game = NP.byId(s.gameId) || lobbyCatalog()[0] || NP.CATALOG[0];
+            // a re-render (the host's game pick lands just after you join) must
+            // not eat a chat line half typed, or one typed and about to be sent
+            const oldChatin = body.querySelector('#np-chatin');
+            const draft = oldChatin ? oldChatin.value : '';
+            const typing = !!oldChatin && document.activeElement === oldChatin;
             body.innerHTML = `
                 <div class="np-head">
                     <span class="material-symbols-outlined">group</span>
@@ -2231,6 +2236,8 @@
             };
             body.querySelector('#np-leave').onclick = () => { s.leave(); session = null; renderConnect(); };
             const chatin = body.querySelector('#np-chatin');
+            chatin.value = draft;
+            if (typing) chatin.focus({ preventScroll: true });
             const send = () => { if (chatin.value.trim()) { s.chat(chatin.value); chatin.value = ''; } };
             body.querySelector('#np-send').onclick = send;
             chatin.addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); send(); } });

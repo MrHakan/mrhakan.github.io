@@ -375,12 +375,14 @@ try {
         expect(hv.me === 0 && gv.me === 1 && hv.seats[2].bot && hv.seats[3].bot, 'two people and two bots');
         expect(!gv.hand.some(id => hv.hand.includes(id)) && gv.reveal === null, "the guest never holds or sees the host's tiles");
         await E(host, () => OKEY_ENGINE.speed(5));
-        // play: whoever of the two is to move draws and throws, by keys and clicks
+        // play: whoever of the two is to move draws and throws, by keys and clicks, until both have
+        // twice and it is the host's turn again: then nothing at the table moves until the test does
         const moved = [0, 0];
-        for (let i = 0; i < 120 && (moved[0] < 2 || moved[1] < 2); i++) {
+        for (let i = 0; i < 160; i++) {
             hv = await view(host);
             if (hv.result) break;
             const who = hv.turn;
+            if (who === 0 && moved[0] >= 2 && moved[1] >= 2) break;
             if (who > 1) { await host.waitForTimeout(120); continue; }
             const p = who === 0 ? host : guest;
             const v = await view(p);
@@ -399,15 +401,24 @@ try {
             moved[who]++;
         }
         expect(moved[0] >= 2 && moved[1] >= 2, 'host and guest each drew and threw at least twice', moved.join(' / '));
-        await guest.waitForTimeout(500);
-        const same = await Promise.all([host, guest].map(p => E(p, () => { const v = OKEY_ENGINE.view(); return JSON.stringify([v.turn, v.phase, v.pile, v.discardCounts, v.seats.map(s => [s.count, s.score, s.opened]), v.table.length, v.ind]); })));
+        const table = p => E(p, () => { const v = OKEY_ENGINE.view(); return JSON.stringify([v.turn, v.phase, v.pile, v.discardCounts, v.seats.map(s => [s.count, s.score, s.opened]), v.table.length, v.ind]); });
+        // the guest hears of the last move a moment after the host makes it
+        await guest.waitForFunction(t => { const v = OKEY_ENGINE.view(); return JSON.stringify([v.turn, v.phase, v.pile, v.discardCounts, v.seats.map(s => [s.count, s.score, s.opened]), v.table.length, v.ind]) === t; }, await table(host), { timeout: 5000 }).catch(() => { });
+        const same = await Promise.all([host, guest].map(table));
         expect(same[0] === same[1], 'both screens show the same table', same.join(' vs '));
-        // a guest asking for a move out of turn changes nothing on the host
-        const before = await view(host);
+        // a guest asking for a move out of turn changes nothing on the host. It is asked on the
+        // host's own turn, which only this test moves (or with the hand just over, for fifteen
+        // seconds), so no bot changes the table meanwhile, and the host's refusal (okey:no)
+        // coming back to the guest says it was heard
+        const still = await host.waitForFunction(() => { const v = OKEY_ENGINE.view(); return v && (v.result || v.turn === 0); }, null, { timeout: 15000 }).then(() => true, () => false);
+        const seat1 = () => E(host, () => { const h = OKEY_ENGINE.match().hand; return JSON.stringify([h.hands[1].slice().sort((a, b) => a - b), h.discards[1], h.acted[1], h.turn, h.turns]); });
+        const before = await seat1();
+        await E(guest, () => { window.__okNo = null; OKEY_ENGINE.state().session.on('okey:no', d => { window.__okNo = (d && d.err) || '?'; }); });
         await E(guest, () => OKEY_ENGINE.state().session.sendToHost('okey:act', { a: { t: 'discard', tile: OKEY_ENGINE.view().hand[0] } }));
-        await host.waitForTimeout(300);
-        const after = await view(host);
-        expect(before.turn === 1 || JSON.stringify(after.discardCounts) === JSON.stringify(before.discardCounts) || after.turns > before.turns, "a guest's forged move out of turn is refused by the host");
+        const refused = await guest.waitForFunction(() => window.__okNo, null, { timeout: 5000 }).then(h => h.jsonValue(), () => null);
+        const after = await seat1();
+        expect(still && refused && after === before, "a guest's forged move out of turn is refused by the host",
+            JSON.stringify({ still, refused, turn: (await view(host)).turn }) + ' ' + before + ' -> ' + after);
         await host.screenshot({ path: path.join(SHOTS, 'okey-online-host.png') });
         await guest.close();
         await host.waitForFunction(() => OKEY_ENGINE.match().seats[1].bot, null, { timeout: 15000 }).catch(() => { });
@@ -415,7 +426,9 @@ try {
         const turnsNow = (await view(host)).turns;
         await E(host, () => OKEY_ENGINE.match().seats[0].bot = true);
         await host.waitForFunction(t => OKEY_ENGINE.view().turns > t + 2 || OKEY_ENGINE.view().result, turnsNow, { timeout: 15000 }).catch(() => { });
-        expect((await view(host)).turns > turnsNow, 'and the game goes on');
+        // a bot going out ends the hand, which is the game going on too
+        const later = await view(host);
+        expect(later.turns > turnsNow || !!later.result, 'and the game goes on', JSON.stringify({ turnsNow, turns: later.turns, result: !!later.result }));
         await ctx.close();
     }
 } catch (e) {

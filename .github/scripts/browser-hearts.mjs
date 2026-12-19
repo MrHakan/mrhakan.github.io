@@ -67,6 +67,9 @@ async function context(opts, name) {
             sessionStorage.setItem('welcomed', '1');
             sessionStorage.setItem('booted', '1');
             localStorage.setItem('sound-enabled', 'false');
+            // a page left watching the bots play for a minute and a half gets the desktop's
+            // screensaver, which then takes the next click; this test is not about that
+            localStorage.setItem('screensaver', 'none');
             if (who && !localStorage.getItem('mrhakan98-netplay-profile')) localStorage.setItem('mrhakan98-netplay-profile', JSON.stringify({ id: who + Math.random().toString(36).slice(2, 8), name: who, avatar: null }));
         } catch (e) { }
     }, name || null);
