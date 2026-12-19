@@ -438,7 +438,7 @@ section('the touch layer');
     expect(/swipe|swipeX/.test(apps), 'and a swipe across the board');
     expect(/pointermove/.test(apps) && /touchAction/.test(apps), 'pong follows a dragged finger');
 
-    expect(/TOUCH\.longPress\(cell/.test(indexJs), 'minesweeper flags with a long press, since a finger has no right button');
+    expect(/TOUCH\.longPress\(cell/.test(read('js/programs.js')), 'minesweeper flags with a long press, since a finger has no right button');
     expect(/viewportWidth\(\) < 768/.test(indexJs), 'and windows are placed from the real viewport width');
     expect(!/window\.innerWidth < 768/.test(indexJs), 'with no innerWidth width tests left to go wrong');
 

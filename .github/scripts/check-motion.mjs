@@ -415,9 +415,12 @@ section('wired into the desktop');
     expect(/if \(!FX\.on\(\)\) return;/.test(indexJs), 'cursor sparkles respect it too');
 
     const css = read('css/style.css');
+    const programs = read('js/programs.js');
     expect(/\.tm-canvas/.test(css) && /\.tm-perf/.test(css), 'the performance tab has styles');
-    expect(/id="tm-cpu"/.test(indexJs) && /Charts\.history/.test(indexJs), 'and a chart in it');
-    expect(/clearInterval\(ticker\)/.test(indexJs), 'whose ticker is cleaned up with the window');
+    expect(/id="tm-cpu"/.test(programs) && /Charts\.history/.test(programs), 'and a chart in it');
+    expect(/clearInterval\(ticker\)/.test(programs), 'whose ticker is cleaned up with the window');
+    expect(/LAZY\.load\('js\/charts\.js'\)/.test(programs) && !/src="js\/charts\.js"/.test(read('index.html')),
+        'and charts.js is fetched by the task manager, not by every visit');
 }
 
 // ===================================================================

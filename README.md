@@ -89,7 +89,9 @@ js/                   everything the pages load
   index.js              the desktop: windows, taskbar, start menu, repo grid
   extras.js             the lazy loaders and find: files
   apps.js  fun.js       the accessories and the toys
-  pages.js  charts.js   /now, /uses, /colophon, and the graphs on them
+  pages.js              /now, /uses, /colophon
+  programs.js           minesweeper, paint and the task manager (on demand)
+  charts.js             the task manager's performance graphs (on demand)
   fx.js                 the motion layer, and the reduced-motion promise
   music-stage.js        per-track concert scenes, live audio lighting and
                         the immersive music room
