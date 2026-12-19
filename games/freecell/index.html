@@ -33,7 +33,7 @@ main{max-width:1000px;height:calc(100vh - 24px);height:calc(100dvh - 24px);min-h
 .card .ix i{font-style:normal;margin-left:1px}
 .card .bt{left:auto;top:auto;right:3px;bottom:2px;transform:rotate(180deg)}
 .card .pc{position:absolute;left:0;right:0;top:24%;bottom:10%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--cw)*.5)}
-.card.face .pc{left:16%;right:16%;top:30%;bottom:12%;border:1px solid currentColor;font-size:calc(var(--cw)*.3);font-weight:bold;flex-direction:column;background:#fff8d8}
+.card.face .pc{left:18%;right:18%;top:30%;bottom:20%;border:1px solid currentColor;font-size:calc(var(--cw)*.3);font-weight:bold;flex-direction:column;background:#fff8d8}
 .card.face .pc b{font-size:calc(var(--cw)*.34)}
 .table.small .card .bt{display:none}
 .table.small .card .ix{left:2px;top:1px}
@@ -317,6 +317,7 @@ html[data-embedded] main{height:100vh;height:100dvh;min-height:0;max-width:none;
     for (const t of ['cell', 'found']) for (let i = 0; i < 4; i++) {
         const e = document.createElement('div');
         e.className = 'slot ' + t;
+        e.dataset.slot = t + i;
         if (t === 'found') e.dataset.mark = R.GLYPH[[3, 2, 1, 0][i]];
         table.insertBefore(e, table.firstChild);
         slots[t].push(e);
@@ -541,6 +542,8 @@ html[data-embedded] main{height:100vh;height:100dvh;min-height:0;max-width:none;
         if (sel) {
             const from = sel;
             sel = null;
+            // a quick click after a drop is a new click, not a double click
+            lastClick = null;
             if (!same(from, loc)) attempt(from, loc);
             render();
             return;
