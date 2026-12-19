@@ -1,20 +1,17 @@
 // ===================================================================
-// guestbook.js — the guestbook is a gist, and signing it is a comment
+// guestbook.js — what a board entry is allowed to be
 //
-// The old trick from the personal-readme crowd: make a public gist,
-// and its comment thread *is* the guestbook. Nothing here needs a
-// fork, a branch, a pull request, an issue, or a robot with write
-// access to this repo — a visitor writes a comment on a gist, the site
-// reads the comments off the public gist api and puts them on the
-// wall.
+// The boards (guestbook, shoutbox) live in a small Cloudflare Worker with
+// a D1 database now (server/board/). Before that they were the comment
+// threads of two public gists, and those are still read when the Worker
+// is down, so the gist half stays: composing and reading a comment, and
+// deciding which gist a board points at.
 //
-//   https://gist.github.com/traumverloren/a7fa4c89c27fc3adedf1ff96b0514472
-//
-// This file is the pure half: composing the comment a visitor pastes,
-// reading one back out, and deciding which gist a board points at. No
-// dom and no network in here on purpose, so the test suite can load it
-// on its own — .github/scripts/check-guestbook.mjs. The fetching and
-// the rendering live in index.js.
+// This file is the pure half, shared by the forms, the Worker and the
+// history importer, so all three agree on the limits. No dom and no
+// network in here on purpose, so the test suite can load it on its own —
+// .github/scripts/check-guestbook.mjs. The fetching and the rendering
+// live in index.js, posting in board.js.
 // ===================================================================
 
 (function () {
@@ -36,7 +33,7 @@
     const strip = s => String(s === null || s === undefined ? '' : s)
         .replace(/\r\n?/g, '\n')
         .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, '')
-        .replace(/[\u200b-\u200f\u2028\u2029\ufeff]/g, '');
+        .replace(/[\u200b-\u200f\u2028-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/g, '');
     // a single line: no newlines, no runs of whitespace, capped
     const line = (s, max) => strip(s).replace(/\s+/g, ' ').trim().slice(0, max || 80);
     // a block: newlines survive, but not five of them in a row
@@ -60,6 +57,28 @@
         } catch (e) {
             return '';
         }
+    }
+
+    // New posts reject rather than silently clip. The form can expand a bare
+    // domain; on the wire a website must already be an absolute http(s) URL.
+    function validate(kind, fields, bare = false) {
+        const l = limitsFor(kind);
+        if (!fields || typeof fields.name !== 'string' || typeof fields.message !== 'string') return { error: 'fields' };
+        const name = line(fields.name, l.name + 1);
+        // a shout is one line; a guestbook entry can have paragraphs
+        const message = (kind === 'shouts' ? line : text)(fields.message, l.message + 1);
+        if (!name || !message || name.length > l.name || message.length > l.message) return { error: 'fields' };
+        const entry = { name, message };
+        if (fields.website !== undefined && fields.website !== '') {
+            if (typeof fields.website !== 'string' || !l.website) return { error: 'website' };
+            const url = line(fields.website, l.website + 1);
+            if (url) {
+                if (url.length > l.website || (!bare && !/^https?:\/\//i.test(url))) return { error: 'website' };
+                entry.website = cleanUrl(url, l.website);
+                if (!entry.website) return { error: 'website' };
+            }
+        }
+        return { entry };
     }
 
     // ---------- the comment ----------
@@ -207,7 +226,7 @@
     }
 
     const API = {
-        LIMITS: LIMITS, limitsFor: limitsFor,
+        LIMITS: LIMITS, limitsFor: limitsFor, validate: validate,
         strip: strip, line: line, text: text, cleanUrl: cleanUrl,
         composeSignature: composeSignature, parseSignature: parseSignature,
         entryFromComment: entryFromComment,
@@ -215,5 +234,6 @@
         gistPage: gistPage, gistCommentsUrl: gistCommentsUrl,
         mergeEntries: mergeEntries
     };
-    if (typeof window !== 'undefined') window.GUESTBOOK = API;
+    // the Worker and node have no window; they import this for its side effect
+    (typeof window !== 'undefined' ? window : globalThis).GUESTBOOK = API;
 })();

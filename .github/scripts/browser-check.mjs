@@ -1,4 +1,5 @@
 import { mockGiscus } from './mock-giscus.mjs';
+import { mockBoard } from './mock-board.mjs';
 // ===================================================================
 // browser-check.mjs — open the actual site in a real browser and play
 //
@@ -29,6 +30,8 @@ const section = n => console.log('\n== ' + n + ' ==');
 const browser = await chromium.launch(Object.assign({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] }, process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}));
 const ctx = await browser.newContext({ viewport: { width: 1180, height: 860 } });
 await mockGiscus(ctx);
+// CI has no network to the board Worker: every page here gets the stand-in
+await mockBoard(ctx);
 await honestMouse(ctx);
 // the welcome popup fires 1.4s after every boot and, being a retro dialog,
 // evicts whatever dialog is already on screen — including one a test just
@@ -182,33 +185,118 @@ try {
     await solo.close();
 
     // ---------------------------------------------------------------
-    section('signing the guestbook');
+    section('signing the guestbook and shouting');
     //
-    // The guestbook is a public gist and signing it is a comment on
-    // that gist. This is the real thing: a stubbed gist api hands the
-    // page a comment thread (including one written by somebody with
-    // bad intentions), and then the form is filled in and "sign it!"
-    // pressed to see what ends up on the clipboard.
+    // The boards live in the board Worker now (server/board/), and signing
+    // is a POST with a Turnstile token. mock-board.mjs stands in for both,
+    // as a small model of the Worker: the wall is what it holds (including
+    // an entry written by somebody with bad intentions), the form is filled
+    // in and "sign it!" pressed, and both what the Worker received and what
+    // the form says are checked, for every answer the Worker can give. Then
+    // the Worker goes down and the old gist thread carries the wall alone.
     // ---------------------------------------------------------------
-    // The desktop now embeds this same document so its Giscus client cannot
-    // replace Shoutbox. Exercise legacy signing in that document, with Giscus
-    // deliberately unconfigured before any loader or service worker can run.
-    const legacyCtx = await browser.newContext({ serviceWorkers: 'block' });
-    await legacyCtx.route('**/data/site.json', async route => {
-        const data = await (await route.fetch()).json();
-        data.giscus = {};
-        data.boards = { owner: 'MrHakan', guestbook: 'a7fa4c89c27fc3adedf1ff96b0514472', shouts: 'a7fa4c89c27fc3adedf1ff96b0514472' };
-        await route.fulfill({ json: data });
-    });
-    await legacyCtx.route('**://api.github.com/gists/**', route => route.fulfill({ json: [] }));
-    await legacyCtx.route('**://api.github.com/repos/**', route => route.fulfill({ json: [] }));
-    const gb = await legacyCtx.newPage();
-    gb.on('pageerror', e => errors.push('legacy guestbook: ' + e.message));
-    await gb.goto(BASE.replace(/[^/]*$/, 'guestbook.html'), { waitUntil: 'load' });
-    // The original wall now loads immediately. Finish that first read before
-    // swapping in the hostile-comment fixture below, so its cache cannot race it.
-    await gb.waitForFunction(() => !document.getElementById('guestbook-entries').textContent.includes('loading entries...'));
-    const board = await gb.evaluate(async () => {
+    {
+        const wctx = await browser.newContext({ viewport: { width: 1180, height: 860 }, serviceWorkers: 'block' });
+        await wctx.addInitScript(() => { try { sessionStorage.setItem('welcomed', '1'); } catch (e) { } });
+        const asked = [];
+        wctx.on('request', r => asked.push(r.url()));
+        await wctx.route('**://api.github.com/**', route => route.fulfill({ json: [] }));
+        const board = await mockBoard(wctx);
+        const watch = (p, tag) => {
+            p.on('pageerror', e => errors.push(tag + ': ' + e.message));
+            // the Worker's 4xx/5xx answers below are on purpose, and chrome logs each one
+            p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errors.push(tag + ' console: ' + m.text()); });
+            return p;
+        };
+        const statusOf = async (p, form) => {
+            const status = p.locator(form + ' [role="status"]');
+            await status.filter({ hasText: /shouted|signed|slow down|robot check|spam filter|did not|could not|down|link/ }).waitFor({ timeout: 15000 }).catch(() => { });
+            return (await status.textContent()) || '';
+        };
+
+        const gb = watch(await wctx.newPage(), 'guestbook');
+        await gb.goto(BASE.replace(/[^/]*$/, 'guestbook.html'), { waitUntil: 'load' });
+        await gb.locator('#guestbook-entries').filter({ hasText: 'pekeren' }).waitFor({ timeout: 15000 }).catch(() => { });
+        const wall = await gb.evaluate(() => {
+            const w = document.getElementById('guestbook-entries');
+            return { html: w.innerHTML, text: w.textContent, injected: !!document.querySelector('#guestbook-entries script, #guestbook-entries img[onerror]'), pwned: !!window.__pwned };
+        });
+        expect(/pekeren/.test(wall.text) && /ilk imza benden/.test(wall.text), 'the wall is what the board Worker holds', wall.text.slice(0, 200));
+        expect(/2026-07-17/.test(wall.text) && /href="https:\/\/example\.org\/"/.test(wall.html), 'old date-only entries keep their dates, websites are links', wall.html.slice(0, 300));
+        expect(!wall.injected && !wall.pwned && /&lt;script&gt;/.test(wall.html), 'an entry full of markup renders as text and runs nothing', wall.html.slice(0, 200));
+        expect(!asked.some(u => /api\.github\.com\/gists/.test(u)) && await gb.locator('#guestbook-form [role="status"]').textContent() === '',
+            'and with the Worker answering, the gist is not asked and nobody is told posting is down');
+        expect(!asked.some(u => /challenges\.cloudflare\.com|\/js\/board\.js/.test(u)), 'a visit that only reads loads no Turnstile and no board.js');
+
+        await gb.locator('#gb-name').fill('test visitor');
+        await gb.waitForFunction(() => !!window.turnstile, null, { timeout: 10000 }).catch(() => { });
+        expect(asked.some(u => /\/js\/board\.js/.test(u)) && board.scripts.length === 1, 'touching the form fetches board.js and Turnstile');
+        await gb.locator('#gb-website').fill('example.com');
+        await gb.locator('#gb-message').fill('hello <b>from</b> the browser test');
+        await gb.locator('#guestbook-form button[type="submit"]').click();
+        const signed = await statusOf(gb, '#guestbook-form');
+        expect(/^signed\. thanks/.test(signed), 'signing goes straight to the Worker and says so', signed);
+        const post = board.posts.at(-1) || {};
+        expect(post.path === '/guestbook' && post.origin === new URL(BASE).origin && post.body.name === 'test visitor'
+            && post.body.message === 'hello <b>from</b> the browser test' && post.body.website === 'https://example.com/'
+            && /^XXXX\.DUMMY\.TOKEN\./.test(post.body.turnstile || ''),
+            'with exactly what was typed, the bare domain made a link, and a Turnstile token', JSON.stringify(post.body));
+        const ts = await gb.evaluate(() => window.__turnstile && window.__turnstile.renders);
+        expect(ts && ts.length === 1 && ts[0].action === 'guestbook' && ts[0].appearance === 'interaction-only' && /^0x4/.test(ts[0].sitekey),
+            'Turnstile is asked once, for the guestbook action, out of sight unless it has doubts', JSON.stringify(ts));
+        await gb.locator('#guestbook-entries').filter({ hasText: 'the browser test' }).waitFor({ timeout: 10000 }).catch(() => { });
+        const after = await gb.locator('#guestbook-entries').innerHTML();
+        expect(after.includes('hello &lt;b&gt;from&lt;/b&gt; the browser test') && /href="https:\/\/example\.com\/"/.test(after),
+            'the new entry is on the wall at once, markup as text', after.slice(0, 300));
+        expect(await gb.locator('#gb-message').inputValue() === '' && await gb.locator('#gb-name').inputValue() === 'test visitor',
+            'the message box empties, the name stays');
+
+        // every other answer the Worker gives, and what the form makes of it
+        const answers = [
+            ['javascript:alert(1)', null, /website is not a link/, 'a javascript: website is refused before anything is sent'],
+            ['', [403, { error: 'turnstile' }], /robot check said no/, 'a token the Worker refuses is reported as such'],
+            ['', [400, { error: 'blocked' }], /spam filter/, 'the spam filter says so'],
+            ['', [429, { error: 'rate', retryAfter: 1800 }], /slow down bradar\. three signatures an hour, try again in 30 min\./, 'a rate limit says how long to wait'],
+            ['', [503, { error: 'unavailable' }], /did not answer/, 'a Worker with a bad day says try again']
+        ];
+        for (const [website, canned, want, label] of answers) {
+            const before = board.posts.length;
+            if (canned) board.next(...canned);
+            await gb.locator('#gb-website').fill(website);
+            await gb.locator('#gb-message').fill('take ' + label);
+            await gb.locator('#guestbook-form [role="status"]').evaluate(el => { el.textContent = ''; });
+            await gb.locator('#guestbook-form button[type="submit"]').click();
+            const said = await statusOf(gb, '#guestbook-form');
+            expect(want.test(said) && board.posts.length === before + (canned ? 1 : 0) && await gb.locator('#gb-message').inputValue() === 'take ' + label,
+                label + ', and keeps what was typed', JSON.stringify({ said, posts: board.posts.length - before }));
+        }
+
+        // the shoutbox: one shout per 20 s is the Worker's rule, not the test's
+        const desk = watch(await wctx.newPage(), 'shoutbox');
+        await desk.goto(BASE, { waitUntil: 'domcontentloaded' });
+        await desk.keyboard.press('Enter');
+        await desk.evaluate(() => document.getElementById('boot-screen')?.remove());
+        await desk.locator('#shoutbox-messages').filter({ hasText: 'Alagar is the goat' }).waitFor({ timeout: 15000 }).catch(() => { });
+        const shouts = await desk.locator('#shoutbox-messages').textContent();
+        expect(/Alagar is the goat/.test(shouts) && /@KenzoNight/.test(shouts), 'the shoutbox reads the Worker, with the github account an old shout came from', shouts.slice(0, 200));
+        await desk.locator('#shout-name').fill('test visitor');
+        await desk.locator('#shout-message').fill('ahoy from the browser test');
+        await desk.locator('#shout-form button[type="submit"]').click();
+        expect(/^shouted/.test(await statusOf(desk, '#shout-form')), 'a shout goes up and says so', await desk.locator('#shout-form [role="status"]').textContent());
+        await desk.locator('#shoutbox-messages').filter({ hasText: 'ahoy from the browser test' }).waitFor({ timeout: 10000 }).catch(() => { });
+        expect((await desk.locator('#shoutbox-messages').textContent()).includes('ahoy from the browser test'), 'and is on the wall');
+        await desk.locator('#shout-message').fill('and again');
+        await desk.locator('#shout-form button[type="submit"]').click();
+        await desk.locator('#shout-form [role="status"]').filter({ hasText: 'slow down' }).waitFor({ timeout: 10000 }).catch(() => { });
+        const slow = await desk.locator('#shout-form [role="status"]').textContent();
+        expect(/slow down bradar\. one shout per 20 s, try again in (1\d|20) s\./.test(slow) && await desk.locator('#shout-message').inputValue() === 'and again',
+            'a second shout inside 20 s is told to wait, and keeps what was typed', slow);
+        const sts = await desk.evaluate(() => window.__turnstile && window.__turnstile.renders);
+        expect(sts && sts[0] && sts[0].action === 'shouts' && sts[0].size === 'compact', 'the shoutbox asks Turnstile for its own action, compact', JSON.stringify(sts));
+        await desk.close();
+
+        // the Worker is down: the gist thread is read instead, and posting stops
+        board.mode = 'down';
         const GIST = 'a7fa4c89c27fc3adedf1ff96b0514472';
         const comments = [
             {
@@ -224,87 +312,33 @@ try {
                 body: 'name: <img src=x onerror="window.__pwned=1">\n\n<script>window.__pwned=1<\/script> hello'
             }
         ];
-        // the gist api and site.json both stubbed; everything else on the
-        // page keeps its normal fetch
-        const real = window.fetch.bind(window);
-        window.fetch = (url, opts) => {
-            const u = String(url && url.url ? url.url : url);
-            if (u.indexOf('api.github.com/gists/') >= 0) {
-                return Promise.resolve(new Response(JSON.stringify(comments), { headers: { 'content-type': 'application/json' } }));
-            }
-            if (u.indexOf('api.github.com/repos/') >= 0) {
-                return Promise.resolve(new Response('[]', { headers: { 'content-type': 'application/json' } }));
-            }
-            if (/data\/site\.json/.test(u)) {
-                return Promise.resolve(new Response(JSON.stringify({ boards: { owner: 'MrHakan', guestbook: GIST, shouts: GIST } }),
-                    { headers: { 'content-type': 'application/json' } }));
-            }
-            return real(url, opts);
-        };
-        // the tray status widget already read the real site.json; drop
-        // both caches so the stub above is what the boards see
-        if (typeof siteData !== 'undefined') siteData = null;
-        boardsCache = null;
-        siteCache = null;
-        await loadGuestbook();
-        const wall = document.getElementById('guestbook-entries');
-        return {
-            html: wall.innerHTML,
-            text: wall.textContent,
-            injected: !!document.querySelector('#guestbook-entries script, #guestbook-entries img[onerror]'),
-            pwned: !!window.__pwned
-        };
-    });
-    expect(/signed from a gist comment/.test(board.text), 'the wall is the gist comment thread', board.text.slice(0, 200));
-    expect(/@visitor/.test(board.text), 'each entry carries the github account that wrote it', board.text.slice(0, 200));
-    expect(/gistcomment-1/.test(board.html), 'and links back to the comment', board.html.slice(0, 200));
-    expect(!board.injected && !board.pwned, 'a comment full of markup renders as text and runs nothing',
-        board.html.slice(0, 200));
-
-    const opened = await gb.evaluate(async () => {
-        window.__opened = null;
-        window.open = (url) => { window.__opened = url; return null; };
-        window.__copied = null;
-        // headless chromium has no clipboard permission; catch what it tried
-        Object.defineProperty(navigator, 'clipboard', {
-            configurable: true,
-            value: { writeText: v => { window.__copied = v; return Promise.resolve(); } }
+        await gb.route('**://api.github.com/gists/**', route => route.fulfill({ json: comments }));
+        await gb.reload({ waitUntil: 'load' });
+        await gb.locator('#guestbook-entries').filter({ hasText: 'signed from a gist comment' }).waitFor({ timeout: 15000 }).catch(() => { });
+        const old = await gb.evaluate(() => {
+            const w = document.getElementById('guestbook-entries');
+            return { html: w.innerHTML, text: w.textContent, injected: !!document.querySelector('#guestbook-entries script, #guestbook-entries img[onerror]'), pwned: !!window.__pwned };
         });
-        document.getElementById('gb-name').value = 'test visitor';
-        document.getElementById('gb-website').value = 'example.com';
-        document.getElementById('gb-message').value = 'hello from the browser test';
-        document.getElementById('guestbook-form').dispatchEvent(new Event('submit', { cancelable: true }));
-        // signing reads the config before it can name the gist, so the
-        // dialog arrives a tick later — wait for the one it opens rather
-        // than for whatever dialog happens to be on screen
-        for (let i = 0; i < 60; i++) {
-            const t = document.querySelector('.retro-dialog-title');
-            if (t && /gist/i.test(t.textContent)) break;
-            await new Promise(r => setTimeout(r, 100));
-        }
-        const dialog = document.querySelector('.retro-dialog');
-        const text = dialog ? dialog.textContent : '';
-        const preview = dialog && dialog.querySelector('.retro-dialog-pre');
-        const okBtn = dialog && [...dialog.querySelectorAll('button')].find(b => /copy \+ open/i.test(b.textContent));
-        if (okBtn) okBtn.click();
-        await new Promise(r => setTimeout(r, 200));
-        return { text, preview: preview ? preview.textContent : '', url: window.__opened, copied: window.__copied };
-    });
-    // saying "no pull request" is fine; promising one is not
-    expect(/gist/i.test(opened.text) && /comment/i.test(opened.text)
-        && !/(opens?|via|through) (a )?(github )?(pull request|issue)/i.test(opened.text),
-        'the dialog explains the gist comment, not a fork or an issue', opened.text.slice(0, 200));
-    expect(/^name: test visitor\nsite: https:\/\/example\.com\/\n\nhello from the browser test/.test(opened.preview),
-        'it shows exactly what is going on the clipboard', JSON.stringify(opened.preview));
-    expect(opened.copied === opened.preview, 'and that is what it copies', JSON.stringify(opened.copied));
-    expect(opened.url === 'https://gist.github.com/MrHakan/a7fa4c89c27fc3adedf1ff96b0514472#comments',
-        'then opens the gist at the comment box', opened.url);
-    await gb.close();
-    await legacyCtx.close();
+        expect(/signed from a gist comment/.test(old.text), 'with the Worker down the wall falls back to the gist comment thread', old.text.slice(0, 200));
+        expect(/@visitor/.test(old.text) && /gistcomment-1/.test(old.html), 'each entry carries the github account that wrote it, and links back to the comment', old.html.slice(0, 200));
+        expect(!old.injected && !old.pwned, 'a comment full of markup renders as text and runs nothing', old.html.slice(0, 200));
+        expect(/posting is down/.test(await gb.locator('#guestbook-form [role="status"]').textContent()), 'and the form says posting is down');
+        const before = { posts: board.posts.length, scripts: board.scripts.length };
+        await gb.locator('#gb-name').fill('x');
+        await gb.locator('#gb-message').fill('y');
+        await gb.locator('#guestbook-form button[type="submit"]').click();
+        await gb.waitForTimeout(500);
+        expect(board.posts.length === before.posts && board.scripts.length === before.scripts && /posting is down/.test(await gb.locator('#guestbook-form [role="status"]').textContent()),
+            'a submit then posts nothing, loads no Turnstile and says why', JSON.stringify(before));
+        expect((await wctx.cookies()).length === 0, 'and in all of that, not one cookie', JSON.stringify(await wctx.cookies()));
+        await gb.close();
+        await wctx.close();
+    }
 
     // guestbook.html is the standalone page — index.js without the rest of
     // the desktop's scripts. it is easy to break from index.js and nothing
-    // was ever opening it, so: open it, on the real config.
+    // was ever opening it, so: open it, on the real config. The gists are
+    // only read now, when the Worker is down, but they still have to be there.
     const page2 = await boot('guestbook.html', BASE.replace(/[^/]*$/, 'guestbook.html'));
     await page2.waitForTimeout(1500);
     const standalone = await page2.evaluate(async () => {
@@ -312,7 +346,7 @@ try {
         return { cfg, form: !!document.getElementById('guestbook-form'), gist: GUESTBOOK.gistPage(cfg, 'guestbook') };
     });
     expect(standalone.form && /^https:\/\/gist\.github\.com\/./.test(standalone.gist),
-        'the standalone guestbook page knows which gist it signs', JSON.stringify(standalone));
+        'the standalone guestbook page knows which gist it falls back to', JSON.stringify(standalone));
     expect(!!standalone.cfg.guestbook && !!standalone.cfg.shouts && standalone.cfg.guestbook !== standalone.cfg.shouts,
         'and both boards are pointed at their own gist', JSON.stringify(standalone.cfg));
     await page2.close();
@@ -863,6 +897,7 @@ try {
             await gctx.addInitScript(() => { try { sessionStorage.setItem('welcomed', '1'); } catch (e) { } });
             const page = await gctx.newPage();
             const giscusRequests = await mockGiscus(gctx);
+            await mockBoard(gctx);
 
             if (giscus !== undefined) {
                 await page.route('**/data/site.json', async r => {
@@ -931,6 +966,7 @@ try {
         // a device pixel ratio, and the touch events that come with it.
         const phone = await browser.newContext({ ...devices['Pixel 7'], serviceWorkers: 'block' });
         await mockGiscus(phone);
+        await mockBoard(phone);
         await phone.addInitScript(() => { try { sessionStorage.setItem('welcomed', '1'); } catch (e) { } });
         const p = await phone.newPage();
         const perrs = [];

@@ -222,10 +222,10 @@
             class="hidden text-red-600 font-pixel font-bold tracking-[4px] text-xl shadow-[0_0_10px_rgba(220,38,38,0.8)]">...</span>
         </div>
         </div>
-        <!-- whos.amung.us, for who is here right now, in a sandboxed frame
-             (embed/online.html) that js/index.js adds once the page has settled.
-             This stays hidden until the frame says it has drawn, so a blocked
-             script leaves the visitor counter on its own, centred. -->
+        <!-- our own "online" count (embed/online.html, served by server/board/),
+             added by js/index.js once the page has settled. This stays hidden
+             until the frame has a number, so the visitor counter sits centred
+             on its own when the Worker is down. -->
         <div id="online-col" class="counter-col" hidden>
           <span class="text-[#0df259] text-xs font-header uppercase">online:</span>
           <div id="online-box"
@@ -605,15 +605,17 @@
           style="background-image: linear-gradient(#f0f0ff 1px, transparent 1px); background-size: 100% 18px;">
           <div class="text-center text-gray-500">loading shouts...</div>
         </div>
-        <div class="flex flex-col gap-1" data-board="shouts">
+        <form id="shout-form" class="flex flex-col gap-1" data-board="shouts" onsubmit="event.preventDefault(); this.dataset.early = '1'">
           <input id="shout-name" class="w-full text-xs font-pixel p-1 border border-gray-400 bg-white text-black"
-            placeholder="name" type="text" name="name" aria-label="your name" autocomplete="nickname" spellcheck="false" maxlength="40" />
+            placeholder="name" type="text" name="name" aria-label="your name" autocomplete="nickname" spellcheck="false" maxlength="20" required />
           <input id="shout-message" class="w-full text-xs font-pixel p-1 border border-gray-400 bg-white text-black"
-            placeholder="message" type="text" name="message" aria-label="your message" autocomplete="off" />
-          <button type="button" onclick="postShout()"
+            placeholder="message" type="text" name="message" aria-label="your message" autocomplete="off" maxlength="140" required />
+          <div data-challenge></div>
+          <button type="submit"
             class="w-full bg-retro-gray bevel-out active:translate-y-[1px] py-1 text-xs font-bold text-black font-header">shout
             it!</button>
-        </div>
+          <div role="status" class="text-xs font-pixel text-black"></div>
+        </form>
       </div>
 
 
