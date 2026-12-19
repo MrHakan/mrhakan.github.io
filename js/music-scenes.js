@@ -4743,251 +4743,308 @@
             }
         },
         lanewar() {
-            const ink = '#211729', red = '#fb5141', stone = '#a18272';
-            // The site's taskbar lane and keycap battlements, weathered by a few millennia.
-            function block(x, y, w, h, face) {
-                rect(x, y, w, h, ink); rect(x + 2, y + 2, w - 5, h - 5, face);
-                line([[x + 2, y + h - 4], [x + 2, y + 2], [x + w - 4, y + 2]], '#fff3bbd1', 3);
-                line([[x + 5, y + h - 5], [x + w - 5, y + h - 5], [x + w - 5, y + 4]], '#351f32a8', 5);
+            // Age of War (Max Games, 2007): two bases, one dirt lane, five ages of units.
+            const ink = '#1c130b', ground = 790, L = 625, R = 1345, US = 1.55, BS = 1.25;
+            const names = ['STONE AGE', 'MEDIEVAL AGE', 'RENAISSANCE', 'MODERN AGE', 'FUTURE AGE'];
+            const span = dur > 0 ? Math.min(.999, Math.max(0, at / dur)) : (t / 150) % 1;
+            const age = Math.min(4, Math.floor(span * 5));
+            const clash = 990 + Math.sin(t * .21) * 36 + Math.sin(t * .07) * 20;
+            const limb = (pts, color, w) => { line(pts, ink, w + 3); line(pts, color, w); };
+            g.lineCap = 'round'; g.lineJoin = 'round';
+            // A flash-cartoon foot soldier, feet at 0,0, facing +x.
+            function man(o, walk, swing) {
+                const st = Math.sin(walk) * 8;
+                limb([[-2, -30], [-st, 0]], o.legs, 6); limb([[2, -30], [st, 0]], o.legs, 6);
+                if (o.back) o.back();
+                path([[-9, -60], [9, -60], [10, -27], [-10, -27]], o.body, ink, 2);
+                if (o.belt) rect(-10, -34, 20, 4, o.belt);
+                ellipse(0, -70, 9.5, 10.5, o.skin, ink, 2);
+                ellipse(5, -71, 1.6, 1.8, ink);
+                if (o.head) o.head();
+                transformed(2, -55, swing, 1, () => { limb([[0, 0], [12, 12]], o.arm || o.body, 5); if (o.weapon) o.weapon(); });
             }
-            function valley() {
-                gradient(0, 0, 1440, 225, '#102839', '#955364');
-                gradient(0, 225, 1440, 276, '#955364', '#ff8a3e');
-                gradient(0, 501, 1440, 399, '#ff8a3e', '#371e3e');
-                glow(959, 398, 514, '#ff772d', .86); glow(959, 398, 318, '#ffca4a', .91);
-                // Scalloped thunderheads, picked out in copper along the bottoms.
-                for (let i = 0; i < 29; i++) {
-                    const x = noise(i + 1) * 1550, y = 49 + noise(i) * 244 - 117 * Math.max(0, 1 - Math.abs(x - 960) / 346);
-                    for (let j = 0; j < 32; j++) {
-                        const dx = noise(41 * i + j) * 280 - 140, h = (160 - Math.abs(dx)) * noise(j + 43) * .44;
-                        const top = y - h + 16 * Math.sin(j);
-                        ellipse(x + dx, top + 4, 31 + h, h + 4, '#ffa34465');
-                        ellipse(x + dx, top, 34 + h, h + 4, y < 130 ? '#262338fa' : '#673449ec');
+            const skin = '#e8b07a';
+            // Each age: [light melee, ranged, heavy]. Weapons sit at the hand (12,12) in arm space.
+            const roster = [
+                [
+                    (w, s) => man({ skin, body: skin, legs: skin, arm: skin, belt: '#7a4a22',
+                        back: () => path([[-11, -36], [11, -36], [13, -22], [-13, -22]], '#8b5a2b', ink, 2),
+                        head: () => path([[-10, -74], [-6, -82], [0, -80], [6, -83], [10, -74], [4, -77], [-4, -76]], '#2a1a10'),
+                        weapon: () => { limb([[12, 12], [30, -16]], '#8a5a2c', 6); ellipse(31, -18, 7, 8, '#9a6a36', ink, 2); } }, w, s),
+                    (w, s) => man({ skin, body: skin, legs: skin, arm: skin, belt: '#7a4a22',
+                        back: () => path([[-11, -36], [11, -36], [13, -22], [-13, -22]], '#a0703c', ink, 2),
+                        head: () => path([[-10, -74], [-7, -81], [6, -82], [10, -74]], '#4a2a12'),
+                        weapon: () => { line([[12, 12], [20, -6], [12, -12]], '#7a5a3a', 2); ellipse(20, -6, 3, 3, '#999', ink, 1); } }, w, s),
+                    (w, s) => {
+                        const bob = Math.sin(w * 2) * 2;
+                        path([[-60, -40], [-96, -34], [-60, -30]], '#5e8f3a', ink, 2);
+                        for (const k of [-1, 1]) limb([[k * 22, -36], [k * 22 + Math.sin(w + k) * 9, 0]], '#4f7d30', 9);
+                        ellipse(0, -48 + bob, 58, 26, '#6aa045', ink, 2.5);
+                        path([[40, -60 + bob], [62, -96 + bob], [96, -98 + bob], [104, -84 + bob], [70, -76 + bob], [56, -50 + bob]], '#6aa045', ink, 2.5);
+                        line([[74, -82 + bob], [102, -84 + bob]], ink, 2); ellipse(86, -92 + bob, 2.4, 2.4, ink);
+                        for (let i = 0; i < 5; i++) path([[-30 + i * 14, -72 + bob], [-24 + i * 14, -84 + bob], [-18 + i * 14, -72 + bob]], '#e0c23a', ink, 1.5);
+                        transformed(-4, -62 + bob, 0, .85, () => man({ skin, body: '#8b5a2b', legs: skin, arm: skin,
+                            head: () => path([[-10, -74], [-6, -82], [6, -82], [10, -74]], '#2a1a10'),
+                            weapon: () => { limb([[12, 12], [50, -6]], '#7a5a3a', 3); path([[50, -12], [62, -7], [50, -1]], '#ccc', ink, 1.5); } }, 0, s * .3));
                     }
-                }
-                gradient(0, 40, 1440, 317, '#ff724000', '#ff88499c');
-                ellipse(960, 366, 144, 144, '#fff7be'); glow(960, 371, 221, '#fff991', .51);
-                for (let i = 0; i < 120; i++) {
-                    const x = noise(i + 187) * 1430, y = 224 + noise(i) * 232;
-                    rect(x, y, 15 + noise(i + 32) * 207, 1 + noise(i + 56) ** 4 * 9, i % 2 ? '#ffd37277' : '#fff8b16b');
-                }
-                for (let k = 0; k < 4; k++) {
-                    const ridge = [], color = ['#da6941', '#a1473c', '#693042', '#371f35'][k];
-                    for (let i = 0; i <= 144; i++) {
-                        const x = i * 10, y = 423 + 53 * k + Math.sin(x * .019 + k) * 38 + 13 * Math.cos(x * .057) - 15 * noise(i + k);
-                        ridge.push([x, y]);
-                        if (k === 2) for (let j = 0; j < 3; j++) {
-                            const h = noise(i * 3 + j) * 42;
-                            path([[x - 10, y + 9], [x + 3 * j, y - h], [x + 15, y + 9]], color);
+                ],
+                [
+                    (w, s) => man({ skin, body: '#a6aeb8', legs: '#6c7480', arm: '#a6aeb8',
+                        head: () => { path([[-10, -70], [-10, -80], [0, -84], [10, -80], [10, -70]], '#8d96a1', ink, 2); rect(2, -74, 9, 2.5, ink); },
+                        back: () => { g.beginPath(); g.roundRect(4, -62, 16, 30, 6); g.fillStyle = '#9a2a22'; g.fill(); g.strokeStyle = ink; g.lineWidth = 2; g.stroke(); },
+                        weapon: () => { limb([[12, 12], [40, -14]], '#e6ecf2', 3); line([[8, 8], [16, 16]], '#7a5a2a', 4); } }, w, s),
+                    (w, s) => man({ skin, body: '#3f7a3a', legs: '#5a4a2a', arm: '#3f7a3a',
+                        head: () => path([[-11, -66], [-10, -80], [0, -86], [8, -80], [11, -72], [4, -78], [-4, -78]], '#2f5f2a', ink, 2),
+                        weapon: () => { g.beginPath(); g.arc(8, 12, 20, -1.2, 1.2); g.strokeStyle = '#6a3e1a'; g.lineWidth = 3; g.stroke(); line([[15, -6], [15, 30]], '#ddd', 1); } }, w, s),
+                    (w, s) => {
+                        const bob = Math.sin(w * 2) * 2;
+                        for (const k of [-1, 1]) for (const j of [0, 1]) limb([[k * 30 + j * 8, -40], [k * 30 + j * 8 + Math.sin(w + k + j * 2) * 10, 0]], '#6a4424', 5);
+                        ellipse(0, -50 + bob, 44, 18, '#8a5a30', ink, 2.5);
+                        path([[30, -58 + bob], [46, -88 + bob], [62, -86 + bob], [66, -74 + bob], [44, -52 + bob]], '#8a5a30', ink, 2.5);
+                        path([[34, -66 + bob], [42, -86 + bob], [30, -70 + bob]], '#3a2412');
+                        path([[-44, -56 + bob], [-60, -30 + bob], [-50, -54 + bob]], '#3a2412', ink, 1.5);
+                        path([[-30, -62 + bob], [30, -62 + bob], [34, -42 + bob], [-34, -42 + bob]], '#2f4f9a', ink, 2);
+                        transformed(-4, -60 + bob, 0, .85, () => man({ skin, body: '#a6aeb8', legs: '#6c7480', arm: '#a6aeb8',
+                            head: () => { path([[-10, -70], [-10, -82], [0, -86], [10, -82], [10, -70]], '#8d96a1', ink, 2); rect(2, -76, 9, 2.5, ink); path([[0, -86], [-6, -98], [4, -92]], '#d33'); },
+                            weapon: () => { limb([[12, 12], [74, -2]], '#d8c08a', 4); path([[74, -6], [88, -1], [74, 4]], '#ddd', ink, 1.5); } }, 0, -.1));
+                    }
+                ],
+                [
+                    (w, s) => man({ skin, body: '#b0342a', legs: '#3a3a4a', arm: '#b0342a', belt: '#e0b84a',
+                        head: () => { ellipse(0, -79, 15, 4, '#2a1a12', ink, 1.5); path([[-8, -80], [-6, -90], [6, -90], [8, -80]], '#2a1a12'); path([[-4, -88], [-16, -100], [-10, -88]], '#f2f2f2', ink, 1); },
+                        weapon: () => { limb([[12, 12], [46, -4]], '#e6ecf2', 2); ellipse(13, 12, 4, 4, '#e0b84a'); } }, w, s),
+                    (w, s) => man({ skin, body: '#2f4f9f', legs: '#e8e0c8', arm: '#2f4f9f', belt: '#e8e0c8',
+                        head: () => path([[-14, -76], [0, -90], [14, -76], [0, -80]], '#1a1a22', ink, 1.5),
+                        weapon: () => { limb([[4, 10], [52, 0]], '#6a4424', 4); line([[30, 4], [54, 0]], '#4a4a52', 2.5); } }, w, s),
+                    (w, s) => {
+                        for (const k of [-1, 1]) {
+                            ellipse(k * 20, -16, 16, 16, '#7a4a22', ink, 2.5);
+                            for (let j = 0; j < 4; j++) line([[k * 20, -16], [k * 20 + Math.cos(w + j) * 14, -16 + Math.sin(w + j) * 14]], ink, 1.5);
                         }
+                        path([[-34, -28], [24, -28], [24, -20], [-34, -20]], '#6a4424', ink, 2);
+                        transformed(0, -34, -.12, 1, () => {
+                            g.beginPath(); g.roundRect(-30, -12, 78, 24, 10); g.fillStyle = '#26282c'; g.fill(); g.strokeStyle = ink; g.lineWidth = 2; g.stroke();
+                            rect(40, -14, 10, 28, '#3a3d42'); rect(-22, -6, 54, 3, '#55595f');
+                        });
+                        transformed(-44, 0, 0, .95, () => man({ skin, body: '#2f4f9f', legs: '#e8e0c8', arm: '#2f4f9f',
+                            head: () => path([[-14, -76], [0, -90], [14, -76], [0, -80]], '#1a1a22', ink, 1.5),
+                            weapon: () => limb([[12, 12], [26, 30]], '#6a4424', 3) }, w * .5, -.3));
                     }
-                    path([...ridge, [1440, 690], [0, 690]], color);
-                    for (let i = 1; i < ridge.length; i++) {
-                        const [x, y] = ridge[i];
-                        path([ridge[i - 1], [x, y], [x - 43, y + 66]], '#ffc16a26');
+                ],
+                [
+                    (w, s) => man({ skin, body: '#5f6b3a', legs: '#4c5530', arm: '#5f6b3a', belt: '#2a2a1a',
+                        head: () => { g.beginPath(); g.ellipse(0, -74, 12, 9, 0, Math.PI, TAU); g.fillStyle = '#4a5530'; g.fill(); g.strokeStyle = ink; g.lineWidth = 2; g.stroke(); rect(-13, -75, 26, 3, '#3a4426'); },
+                        weapon: () => { limb([[12, 12], [26, 4]], '#c8ccd0', 2.5); } }, w, s),
+                    (w, s) => man({ skin, body: '#5f6b3a', legs: '#4c5530', arm: '#5f6b3a', belt: '#2a2a1a',
+                        head: () => { g.beginPath(); g.ellipse(0, -74, 12, 9, 0, Math.PI, TAU); g.fillStyle = '#4a5530'; g.fill(); g.strokeStyle = ink; g.lineWidth = 2; g.stroke(); rect(-13, -75, 26, 3, '#3a4426'); },
+                        weapon: () => { limb([[2, 10], [44, 4]], '#222', 4); rect(14, 8, 6, 10, '#222'); } }, w, s),
+                    (w, s) => {
+                        path([[-70, -8], [70, -8], [80, -24], [-78, -24]], '#3a4426', ink, 2.5);
+                        g.beginPath(); g.roundRect(-76, -14, 152, 18, 9); g.fillStyle = '#2a2e22'; g.fill(); g.strokeStyle = ink; g.lineWidth = 2; g.stroke();
+                        for (let i = 0; i < 7; i++) ellipse(-60 + i * 20, -5, 7, 7, '#4a4e42', ink, 1.5);
+                        for (let i = 0; i < 12; i++) rect(-72 + ((i * 13 + w * 6) % 148), -15, 4, 3, '#55594c');
+                        path([[-66, -24], [70, -24], [58, -44], [-60, -44]], '#5f6b3a', ink, 2.5);
+                        path([[-34, -44], [30, -44], [22, -66], [-26, -66]], '#6b7842', ink, 2.5);
+                        rect(28, -60, 76, 8, '#4a5530'); rect(100, -62, 10, 12, ink);
+                        star(-46, -34, 7, '#e8e0b0', 0, 5);
                     }
-                    const y = 415 + k * 53;
-                    gradient(0, y, 1440, 104, '#ffbc5b00', '#ffad58be');
-                }
-                glow(962, 428, 244, '#ffdf71', .56);
-                for (let i = 0; i < 77; i++) {
-                    const x = 469 + i * 13, h = 521 + noise(i) * 79;
-                    line([[x, 645], [x + 23, h]], '#56213499', 3);
-                    if (!(i % 7)) path([[x + 23, h], [x - 40, h + 15], [x - 4, h + 20], [x + 18, h + 30]], '#602637ab');
-                }
-                for (let y = 0; y < 620; y += 6) for (let x = y % 12; x < 1440; x += 12) rect(x, y, 2, 2, '#21152d21');
-                gradient(0, 630, 1440, 270, '#6e3837', '#120f22');
-                for (let x = 0; x < 1440; x += 152) {
-                    rect(x, 676, 43, 230, ink); rect(x + 8, 676, 9, 201, '#593039');
-                    line([[x + 16, 787], [x + 91, 675], [x + 166, 787]], ink, 29);
-                    block(x, 630, 152, 52, '#765259');
-                    for (let j = 0; j < 7; j++) rect(x + 15 + 18 * j, 644, 11, 20, '#382533');
-                }
-                rect(0, 625, 1440, 7, a); rect(0, 625, 1440, 3, c);
-                // The 56K cave has a glowing CRT for a gate and two fossil tusks.
-                const crag = [[91, 631], [289, 516], [368, 380], [447, 356], [481, 302], [563, 317], [601, 383], [652, 399], [704, 485], [699, 552], [741, 629]];
-                path(crag, '#4b3038', ink, 6);
-                for (let j = 1; j < crag.length; j++) {
-                    const [x, y] = crag[j];
-                    path([crag[j - 1], [x, y], [x - 73, y + 68]], ['#6d4141', '#995139', '#432639'][j % 3]);
-                    line([crag[j - 1], [x, y]], a, 4);
-                }
-                path([[456, 628], [484, 502], [552, 456], [648, 471], [694, 525], [708, 628]], '#120f22', '#ab603e', 8);
-                glow(596, 577, 114, b, .72);
-                block(528, 512, 115, 85, '#ceb592'); rect(540, 524, 90, 55, '#102820');
-                text('56K', 585, 562, 33, b, 'monospace', 'center');
-                rect(501, 597, 181, 12, '#af6140'); rect(520, 609, 15, 17, ink); rect(658, 609, 15, 17, ink);
-                for (const x of [488, 690]) {
-                    const side = x === 488 ? 1 : -1;
-                    path([[x - 14, 625], [x - 12, 567], [x + 48 * side, 467], [x + 12, 572], [x + 14, 625]], '#eac58e', ink, 4);
-                }
-                // Server keep: a stack of drive bays and two red-tiled spires.
-                for (const [x, y, w] of [[1360, 285, 82], [1276, 237, 95], [1204, 446, 83]]) {
-                    for (let j = y; j < 627; j += 25) {
-                        block(x, j, w, Math.min(26, 634 - j), stone);
-                        rect(x + w * (j % 2 ? .69 : .37), j, 3, 24, '#372133a8');
-                    }
-                    block(x - 9, y - 10, w + 18, 46, '#d2ac7e');
-                    for (let j = 0; j < 4; j++) block(x - 9 + j * (w - 4) / 3, y - 29, 22, 24, '#e3c799');
-                    if (x > 1250) {
-                        for (let j = 0; j < 9; j++) {
-                            const half = w * .54 - j * 5, u = x + w / 2;
-                            rect(u - half, y - 38 - j * 11, half * 2, 12, ink);
-                            rect(u - half + 3, y - 38 - j * 11, half * 1.52, 8, j % 2 ? '#c12432' : '#fa5536');
-                            rect(u - half + 3, y - 38 - j * 11, 5, 9, a);
+                ],
+                [
+                    (w, s) => man({ skin: '#cfd8e2', body: '#e2e8ee', legs: '#a8b4c2', arm: '#e2e8ee', belt: '#36e0ff',
+                        head: () => { path([[-10, -66], [-10, -80], [0, -84], [10, -78], [10, -66]], '#e2e8ee', ink, 2); rect(1, -74, 10, 3, '#36e0ff'); },
+                        weapon: () => { limb([[12, 12], [44, -18]], '#bff6ff', 3); line([[12, 12], [44, -18]], 'rgba(54,224,255,.5)', 8); } }, w, s),
+                    (w, s) => man({ skin: '#cfd8e2', body: '#3b4660', legs: '#2a3248', arm: '#3b4660', belt: '#36e0ff',
+                        head: () => { path([[-10, -64], [-11, -80], [0, -85], [10, -78], [10, -64]], '#3b4660', ink, 2); rect(0, -75, 11, 4, '#36e0ff'); },
+                        weapon: () => { path([[4, 6], [36, 2], [36, 10], [4, 14]], '#9aa6b8', ink, 2); ellipse(38, 6, 3, 3, '#36e0ff'); } }, w, s),
+                    (w, s) => {
+                        for (const k of [-1, 1]) {
+                            const lift = Math.max(0, Math.sin(w + (k > 0 ? 0 : Math.PI))) * 10;
+                            limb([[k * 18, -70], [k * 30, -36 - lift], [k * 20 + 6, -lift]], '#7c8aa0', 8);
+                            path([[k * 20 - 10, -lift], [k * 20 + 20, -lift], [k * 20 + 16, 4 - lift], [k * 20 - 12, 4 - lift]], '#4a566a', ink, 2);
                         }
+                        g.beginPath(); g.roundRect(-40, -120, 80, 58, 12); g.fillStyle = '#c4ced8'; g.fill(); g.strokeStyle = ink; g.lineWidth = 2.5; g.stroke();
+                        rect(4, -108, 30, 10, '#36e0ff'); rect(-30, -86, 54, 4, '#8a96a8');
+                        limb([[30, -90], [76, -84]], '#7c8aa0', 9); rect(70, -90, 20, 12, '#36e0ff');
                     }
-                    if (x === 1276) for (let i = 0; i < 5; i++) {
-                        const v = 287 + i * 35;
-                        block(x + 11, v, 74, 33, '#65505a'); rect(x + 18, v + 8, 42, 7, ink);
-                    } else for (let i = 0; i < 2; i++) {
-                        rect(x + 19 + 32 * i, y + 56, 15, 42, ink); rect(x + 22 + 32 * i, y + 59, 8, 23, a);
-                    }
-                }
-                g.beginPath(); g.arc(1319, 558, 47, Math.PI, TAU); g.lineTo(1366, 627); g.lineTo(1272, 627);
-                g.fillStyle = ink; g.fill(); g.strokeStyle = '#f1ba7c'; g.lineWidth = 6; g.stroke();
-                for (let i = 0; i < 7; i++) rect(1279 + 12 * i, 542, 6, 82, '#592939');
-                glow(1316, 590, 93, red, .64);
-                for (const x of [466, 697, 1261, 1371]) {
-                    rect(x - 4, 504, 8, 35, ink); block(x - 14, 497, 28, 14, stone);
-                }
-                for (const x of [580, 1324]) rect(x, x === 580 ? 194 : 46, 6, 154, ink);
-                // Broken spears in the foreground frame a plate bolted to the bridge.
-                for (let i = 0; i < 178; i++) {
-                    const x = noise(i) * 1500, y = 890 - Math.abs(x - 963) * .33 - noise(i + 72) * 68;
-                    if (y < 653) continue;
-                    path([[x - 72, 906], [x - 32, y + 25], [x, y], [x + 51, y + 7], [x + 128, 911]], '#161122');
-                    line([[x - 32, y + 25], [x, y], [x + 33, y + 4]], '#73363b', 3);
-                }
-                for (const [x, tilt] of [[567, -.5], [662, .39], [1290, -.33], [1352, .56]]) transformed(x, 847, tilt, 1, () => {
-                    rect(-6, -187, 12, 320, '#100e1c'); path([[-15, -174], [0, -224], [15, -174], [0, -158]], '#100e1c');
-                    rect(-12, -159, 24, 7, '#713236');
-                });
-                block(735, 699, 446, 58, '#73545a'); rect(746, 709, 423, 36, ink);
-                text('DIAL-UP VS THE INTERNET', 958, 736, 25, c, 'monospace', 'center');
-                for (const x of [756, 1157]) ellipse(x, 727, 5, 5, stone);
-                g.save(); g.globalCompositeOperation = 'lighter';
-                for (let j = 0; j < 18; j++) transformed(960, 375, j * .087 + .69, 1, () => {
-                    const light = g.createLinearGradient(59, 0, 361, 0);
-                    light.addColorStop(0, '#ffcb6877'); light.addColorStop(1, '#ff934000');
-                    path([[58, 0], [362, -27 * noise(j)], [362, 21 * noise(j)]], light);
-                });
-                glow(972, 362, 255, '#ff982f', .36);
-                glow(685, 445, 157, '#ff7136', .34); glow(1257, 308, 182, '#ff7837', .38);
-                g.restore();
-            }
-            const field = layer('lanewar-valley', 1440, 900, valley);
-            if (field) g.drawImage(field, 0, 0); else valley();
-            for (const [x, y, color] of [[581, 199, b], [1325, 49, red]]) {
-                const flap = 13 * Math.sin(t * 4) + 9 * air;
-                path([[x, y], [x - 48, y + 5], [x - 116, y + flap], [x - 89, y + 23 + flap], [x - 107, y + 45 + flap], [x - 41, y + 53], [x, y + 44]], color, ink, 4);
-                path([[x - 15, y + 11], [x - 48, y + 25], [x - 15, y + 34]], ink);
-            }
-            for (let j = 0; j < 5; j++) rect(1342, 298 + j * 35, 9, 9, noise(j + Math.floor(t * 5)) < .47 + air * .42 ? red : ink);
-            for (let j = 0; j < 11; j++) {
-                const x = 1570 - (t * 48 + j * 39) % 1800, y = 177 + 32 * Math.sin(j) + 23 * Math.sin(t + j);
-                const wing = 9 * Math.sin(t * 6 + j);
-                if (x < 1210) line([[x - 13, y + wing], [x, y + 4], [x + 12, y + wing]], ink, 3);
-            }
-            g.save(); g.globalCompositeOperation = 'lighter';
-            for (const x of [466, 697, 1261, 1371]) {
-                const flicker = Math.sin(t * 13 + x), y = x < 800 ? 505 : 509;
-                const tip = y - 32 - flicker * 7 - air * 9;
-                glow(x, y, 77 + 23 * air, '#ff5e17', .81 + flicker * .13);
-                path([[x, y], [x - 11, y - 14], [x + flicker * 8, tip], [x + 8, y - 13]], a);
-                ellipse(x, y - 9, 6, 10, c);
-            }
-            glow(585, 555, 89, b, .24 + air * .31); g.restore();
-            const clash = 961 + Math.sin(t * .73) * 24, shot = t * .58 % 1;
-            glow(clash, 498, 198 + bass * 67, c, .23 + bass * .48);
-            // Mounted ballista and spring-loaded mortar. Projectiles follow their own tangents.
-            for (const s of [1, -1]) {
-                const left = s === 1, x = left ? 621 : 1240, y = left ? 359 : 398;
-                transformed(x, y, -.56 * s, 1, () => {
-                    g.scale(s, 1);
-                    if (left) {
-                        line([[24, -41], [-36, 0], [24, 41]], c, 3);
-                        line([[24, -41], [45, 0], [24, 41]], ink, 9); rect(-42, -6, 114, 13, ink);
-                    } else {
-                        g.translate(-19 * Math.max(0, 1 - shot * 7), 0);
-                        block(-12, -16, 84, 32, '#4c3947'); block(55, -20, 23, 40, '#665564');
-                        glow(74, 1, 101, '#ff8c2d', Math.max(0, 1 - shot * 6));
-                    }
-                    ellipse(0, 0, 28, 28, '#6a3c3c', ink, 7); ellipse(0, 0, 12, 12, a, ink, 4);
-                });
-                for (let j = 0; j < (left ? 4 : 1); j++) {
-                    const p = (shot + j * .25) % 1, h = left ? 650 + 156 * noise(j) : 1020;
-                    const u = x + s * 59, v = y - 38;
-                    const dx = clash + s * (left ? 68 : 0) - u, dy = 578 - v;
-                    transformed(u + p * dx, v + p * (dy - h * (1 - p)), Math.atan2(dy + h * (2 * p - 1), dx), 1, () => {
-                        g.scale(Math.min(1, .22 + p * 11), 1);
-                        if (left) {
-                            line([[-19, 0], [19, 0]], ink, 4); path([[25, 0], [10, -7], [10, 7]], ink);
-                            path([[-21, 0], [-31, -8], [-18, -8], [-10, 0], [-18, 8], [-31, 8]], '#327147');
-                        } else {
-                            path([[-102, 18], [-11, -10], [2, 11]], '#ff5424'); path([[-64, 10], [0, -6], [0, 7]], c);
-                            glow(-16, 0, 53, a, .87); ellipse(0, 0, 13, 13, ink, '#fff2ac', 3);
-                        }
-                    });
+                ]
+            ];
+            // Each base: [body, turret]. Facing +x (the gate side), feet at 0,0.
+            function base(k) {
+                if (k === 0) {
+                    path([[-120, 0], [-118, -60], [-96, -120], [-60, -160], [-10, -176], [40, -162], [84, -126], [110, -70], [118, 0]], '#8f8274', ink, 3);
+                    path([[-96, -120], [-60, -160], [-10, -176], [-20, -150], [-70, -130]], '#b2a594');
+                    for (let i = 0; i < 9; i++) ellipse(-90 + noise(i) * 180, -20 - noise(i + 4) * 130, 10 + noise(i + 7) * 14, 7 + noise(i + 2) * 8, '#7a6e61', ink, 1.5);
+                    path([[30, 0], [34, -62], [62, -84], [92, -62], [98, 0]], '#1a120c', ink, 2.5);
+                    ellipse(100, -6, 8, 5, '#eee6d0', ink, 1); line([[92, -6], [108, -6]], '#eee6d0', 3);
+                    rect(-34, -196, 68, 22, '#7a5a2c'); for (let i = 0; i < 4; i++) rect(-30 + i * 18, -198, 6, 26, '#5a3e1c');
+                } else if (k === 1) {
+                    rect(-110, -170, 190, 170, '#a9a49a'); g.strokeStyle = ink; g.lineWidth = 3; g.strokeRect(-110, -170, 190, 170);
+                    for (let y = -160; y < 0; y += 18) for (let x = -110 + (y / 18 % 2 ? 0 : 16); x < 78; x += 32) g.strokeRect(x, y, 32, 18);
+                    for (let i = 0; i < 6; i++) rect(-110 + i * 34, -192, 20, 24, '#a9a49a');
+                    rect(-130, -250, 64, 250, '#b5b0a5'); g.strokeRect(-130, -250, 64, 250);
+                    path([[-138, -250], [-98, -310], [-58, -250]], '#b23a2a', ink, 3);
+                    line([[-98, -310], [-98, -340]], ink, 3); path([[-98, -340], [-70, -332], [-98, -324]], '#2f6fd0', ink, 1.5);
+                    g.beginPath(); g.moveTo(20, 0); g.lineTo(20, -70); g.arc(46, -70, 26, Math.PI, 0); g.lineTo(72, 0); g.fillStyle = '#3a2412'; g.fill(); g.stroke();
+                    for (let i = 0; i < 4; i++) line([[26 + i * 13, -86], [26 + i * 13, 0]], '#1a120a', 3);
+                    rect(-108, -130, 14, 30, ink); rect(-20, -130, 14, 30, ink);
+                    rect(-40, -204, 80, 14, '#6a4a2a');
+                } else if (k === 2) {
+                    path([[-120, 0], [-110, -150], [90, -150], [104, 0]], '#c9b48e', ink, 3);
+                    for (let y = -130; y < 0; y += 22) line([[-116, y], [98, y]], '#a8946e', 2);
+                    path([[-80, -150], [-70, -190], [50, -190], [60, -150]], '#bba57e', ink, 3);
+                    g.beginPath(); g.arc(-10, -190, 46, Math.PI, 0); g.fillStyle = '#4f7a8a'; g.fill(); g.strokeStyle = ink; g.lineWidth = 3; g.stroke();
+                    line([[-10, -236], [-10, -280]], ink, 3); path([[-10, -280], [22, -270], [-10, -260]], '#d0302a', ink, 1.5);
+                    for (const x of [-80, -30, 20]) { g.beginPath(); g.arc(x + 12, -100, 12, Math.PI, 0); g.lineTo(x + 24, -76); g.lineTo(x, -76); g.closePath(); g.fillStyle = '#2a1e14'; g.fill(); }
+                    g.beginPath(); g.moveTo(40, 0); g.lineTo(40, -60); g.arc(64, -60, 24, Math.PI, 0); g.lineTo(88, 0); g.fillStyle = '#3a2412'; g.fill(); g.strokeStyle = ink; g.lineWidth = 2.5; g.stroke();
+                    rect(-60, -212, 50, 12, '#6a4a2a');
+                } else if (k === 3) {
+                    path([[-124, 0], [-118, -120], [96, -120], [106, 0]], '#8c9087', ink, 3);
+                    for (let i = 0; i < 5; i++) rect(-110 + i * 44, -112, 3, 112, '#767a71');
+                    rect(-90, -84, 150, 14, ink); rect(-86, -81, 142, 8, '#ffd84a');
+                    for (let i = 0; i < 8; i++) ellipse(-112 + i * 30, -6, 17, 10, '#b8a678', ink, 1.5);
+                    for (let i = 0; i < 7; i++) ellipse(-98 + i * 30, -22, 17, 10, '#a8966a', ink, 1.5);
+                    rect(36, -70, 44, 70, '#5a5e56'); g.strokeStyle = ink; g.lineWidth = 2.5; g.strokeRect(36, -70, 44, 70);
+                    line([[-90, -120], [-90, -200]], ink, 3); g.beginPath(); g.arc(-90, -204, 22, .3, Math.PI - .3); g.strokeStyle = '#c8ccd0'; g.lineWidth = 5; g.stroke();
+                    rect(-40, -140, 80, 20, '#6a6e66');
+                } else {
+                    path([[-110, 0], [-94, -200], [-40, -250], [40, -250], [86, -200], [100, 0]], '#d8e4ee', ink, 3);
+                    path([[-94, -200], [-40, -250], [-30, -220], [-80, -180]], '#f4f8fb');
+                    for (const y of [-60, -120, -180]) line([[-104 + (y + 200) * .02, y], [94 - (y + 200) * .03, y]], '#36e0ff', 3);
+                    ellipse(0, -150, 26, 26, '#123', ink, 2.5); glow(0, -150, 40, '#36e0ff', .7); ellipse(0, -150, 12, 12, '#bff6ff');
+                    path([[30, 0], [36, -64], [80, -64], [84, 0]], '#2a3348', ink, 2.5); rect(36, -40, 46, 3, '#36e0ff');
+                    rect(-40, -270, 80, 20, '#8a96a8');
                 }
             }
-            // Three generations of tiny tusked foot soldiers. March in from the gates,
-            // swing once at the front and fly backwards out of the dust.
-            g.lineJoin = 'round';
-            for (const s of [1, -1]) for (let i = 0; i < 4; i++) {
-                const phase = (t * .72 + i + (s < 0 ? .43 : 0)) % 4, out = Math.max(0, phase - 3.45) / .55;
-                const stride = Math.sin(t * 11 + i * 2), size = Math.min(1, .56 + phase, 1.38 - out * 1.38);
-                const x = clash - s * (49 + Math.max(0, 3.16 - phase) * 88 + out * 119);
-                const y = 624 - out * (269 - out * 108) - Math.abs(stride) * (4 + bass * 6);
-                const age = i % 3, team = s > 0 ? b : red;
-                ellipse(x, 627, 38 * size, 6, '#221023aa');
-                transformed(x, y, s * (.05 * stride - out * 4), size, () => {
-                    g.scale(s, 1);
-                    for (const leg of [-1, 1]) {
-                        const foot = leg * (11 + stride * 13);
-                        line([[leg * 10, -38], [foot, -7], [foot + 11, -7]], ink, 15);
-                    }
-                    path([[-26, -60], [18, -62], [26, -22], [-31, -22]], age ? '#534254' : '#a95933', ink, 5);
-                    rect(-24, -36, 45, 8, team);
-                    path([[-25, -79], [-43, -90], [-35, -64], [-21, -53], [-9, -42], [23, -42], [33, -63], [26, -84], [4, -95]], team, ink, 5);
-                    path([[-16, -54], [27, -62], [20, -49], [2, -45]], ink);
-                    path([[11, -49], [19, -67], [22, -50]], c);
-                    ellipse(15, -72, 7, 6, c); rect(16, -75, 5, 7, ink);
-                    line([[1, -83], [21, -76]], ink, 5);
-                    if (age === 0) path([[-28, -80], [-34, -99], [-19, -94], [-22, -111], [8, -101], [3, -112], [25, -90]], '#63313a', ink, 4);
-                    if (age === 1) {
-                        path([[-32, -75], [-28, -95], [-6, -106], [22, -98], [33, -83]], stone, ink, 5);
-                        path([[-24, -87], [-41, -96], [-44, -118], [-33, -104], [-16, -99]], c, ink, 4);
-                    }
-                    if (age === 2) {
-                        block(-32, -104, 64, 26, stone); rect(-19, -82, 53, 19, ink); rect(2, -78, 29, 6, c);
-                        rect(-21, -127, 4, 26, ink); ellipse(-19, -127, 6, 6, team);
-                    }
-                    const swing = Math.sin(Math.min(1, Math.max(0, phase - 2.66) * 1.45) * Math.PI);
-                    transformed(24, -37, .29 + .17 * stride + swing * (1.1 + bass * .3), 1, () => {
-                        rect(-4, -57, 9, 78, ink);
-                        if (!age) path([[-5, -29], [-16, -77], [2, -85], [16, -79], [7, -29]], '#884a34', ink, 5);
-                        if (age === 1) {
-                            path([[-8, -19], [-8, -81], [0, -99], [9, -81], [9, -19]], c, ink, 4); rect(-18, -24, 36, 8, a);
-                        }
-                        if (age === 2) { block(-14, -75, 31, 61, '#58485c'); rect(-9, -70, 20, 7, team); }
-                        ellipse(0, 0, 12, 11, team, ink, 4);
-                    });
-                });
+            function turret(k) {
+                if (k === 0) { limb([[0, 0], [0, -24], [-12, -40]], '#7a5a2c', 5); limb([[0, -24], [12, -40]], '#7a5a2c', 5); line([[-12, -40], [8, -30], [12, -40]], '#d8c8a8', 2); }
+                else if (k === 1) { rect(-26, -14, 52, 14, '#7a5a2c'); limb([[-16, -14], [26, -52]], '#8a6a3a', 5); ellipse(28, -54, 8, 6, '#5a3e1c', ink, 1.5); ellipse(-14, -4, 8, 8, '#5a3e1c', ink, 2); ellipse(14, -4, 8, 8, '#5a3e1c', ink, 2); }
+                else if (k === 2) { ellipse(-8, -8, 10, 10, '#7a4a22', ink, 2); transformed(0, -16, -.25, 1, () => { g.beginPath(); g.roundRect(-20, -9, 60, 18, 8); g.fillStyle = '#26282c'; g.fill(); g.strokeStyle = ink; g.lineWidth = 2; g.stroke(); }); }
+                else if (k === 3) { rect(-20, -26, 40, 26, '#5f6b3a'); g.strokeStyle = ink; g.lineWidth = 2; g.strokeRect(-20, -26, 40, 26); rect(18, -22, 40, 5, '#222'); rect(18, -12, 40, 5, '#222'); }
+                else { g.beginPath(); g.arc(0, -10, 22, Math.PI, 0); g.fillStyle = '#c4ced8'; g.fill(); g.strokeStyle = ink; g.lineWidth = 2; g.stroke(); rect(10, -26, 46, 8, '#7c8aa0'); rect(52, -27, 8, 10, '#36e0ff'); }
             }
-            const power = Math.max(bass, Math.max(0, 1 - shot * 5)), blast = .21 + power * .92;
-            transformed(clash, 585, 0, blast, () => {
-                g.globalCompositeOperation = 'lighter'; glow(0, 0, 143, '#ff5219', .96);
-                for (let i = 0; i < 27; i++) {
-                    const p = (noise(i) + t * 1.64) % 1, x = (noise(i + 81) - .5) * 312, y = -76 - noise(i + 3) * 209;
-                    line([[x * p, y * p + 106 * p * p], [x * (p + .07), y * (p + .07) + 106 * p * p]], rgba(c, 1 - p), 3 + air * 4);
+            function field() {
+                gradient(0, 0, 1440, 560, '#5f9fd8', '#d4ecf6'); rect(0, 559, 1440, 240, '#d4ecf6');
+                glow(1160, 150, 260, '#fff6c8', .7); ellipse(1160, 150, 46, 46, '#fff8d8');
+                for (let i = 0; i < 7; i++) {
+                    const x = 120 + i * 210 + noise(i) * 80, y = 70 + noise(i + 9) * 150;
+                    for (let j = 0; j < 6; j++) ellipse(x + (j - 2.5) * 26, y - Math.sin(j / 5 * Math.PI) * 18, 34, 20, j % 2 ? '#ffffff' : '#f2f8fc');
+                    rect(x - 80, y + 6, 160, 12, '#d8e8f2');
                 }
-                star(0, -12, 68, '#ff622d', t * 2, 9); star(0, -12, 47, c, -t, 7);
+                // A smoking volcano on the horizon, then the ranges in front of it.
+                path([[700, 640], [930, 300], [990, 290], [1050, 305], [1300, 640]], '#8a8f9e');
+                path([[930, 300], [990, 290], [1050, 305], [1010, 330], [960, 318]], '#5a3a2a');
+                for (let i = 0; i < 9; i++) ellipse(990 + Math.sin(i * 1.7) * 20 + i * 14, 270 - i * 26, 24 + i * 7, 18 + i * 5, i % 2 ? '#b8bec8cc' : '#a4aab6cc');
+                mountain(640, '#93a9c4', 220, 3); mountain(670, '#7f97b2', 150, 11, -60);
+                hills(700, '#86b05e', 60, 5); hills(740, '#6a9a44', 50, 9, -120);
+                for (let i = 0; i < 40; i++) {
+                    const x = noise(i + 50) * 1440, y = 700 + noise(i + 60) * 50;
+                    path([[x - 12, y + 10], [x, y - 26 - noise(i) * 20], [x + 12, y + 10]], '#4f7f34'); rect(x - 2, y + 8, 4, 8, '#5a3e1c');
+                }
+                rect(0, 762, 1440, 138, '#8b6a43');
+                gradient(0, 762, 1440, 138, '#9a774a', '#4f3822');
+                rect(0, 756, 1440, 12, '#5d9a35'); line([[0, 768], [1440, 768]], '#3e6e22', 3);
+                for (let i = 0; i < 160; i++) { const x = noise(i) * 1440; path([[x, 760], [x + 4, 746 - noise(i + 3) * 8], [x + 8, 760]], '#6aaa3e'); }
+                gradient(0, 780, 1440, 34, '#a8865400', '#7a5a3488');
+                for (let i = 0; i < 260; i++) ellipse(noise(i + 7) * 1440, 800 + noise(i + 17) ** 1.5 * 100, 2 + noise(i) * 6, 1.5 + noise(i + 1) * 3, i % 3 ? '#6a4e30' : '#b09068');
+                for (let i = 0; i < 6; i++) ellipse(300 + noise(i + 30) * 1100, 830 + noise(i + 31) * 60, 16, 6, '#e8e0cc', ink, 1);
+                gradient(0, 0, 640, 900, '#0c0a0a99', '#0c0a0a00', true);
+            }
+            const backdrop = layer('lanewar-field', 1440, 900, field);
+            if (backdrop) g.drawImage(backdrop, 0, 0); else field();
+            // The two bases of the current age (enemy mirrored) with HP bars that drift.
+            const fort = layer('lanewar-base' + age, 340, 380, () => transformed(170, 360, 0, 1, () => { base(age); transformed(0, age === 0 ? -196 : age === 1 ? -204 : age === 2 ? -212 : age === 3 ? -140 : -270, 0, 1, () => turret(age)); }));
+            for (const s of [1, -1]) transformed(s > 0 ? L : R, ground, 0, 1, () => {
+                g.scale(s * BS, BS);
+                if (fort) g.drawImage(fort, -170, -360); else { base(age); }
             });
-            for (let i = 0; i < 69; i++) {
-                const p = (t * .21 + noise(i)) % 1, x = 392 + 1105 * noise(i + 12) + p * 81;
-                rect(x, 905 - p * 357, 3, 5 + air * 6, rgba(a, 1 - p));
+            const hp = [.62 + .22 * Math.sin(t * .11) - bass * .04, .48 + .2 * Math.sin(t * .09 + 2) - bass * .06];
+            for (const [i, x] of [[0, L], [1, R]]) {
+                const top = ground - BS * [245, 345, 285, 230, 300][age] - 40, w = 190, v = Math.max(.08, Math.min(1, hp[i]));
+                rect(x - w / 2 - 3, top - 3, w + 6, 22, ink); rect(x - w / 2, top, w, 16, '#7a1a14');
+                rect(x - w / 2, top, w * v, 16, v > .35 ? '#4ccf3a' : '#e8c23a'); rect(x - w / 2, top, w * v, 5, '#ffffff55');
+                text(`${Math.round(v * [500, 1100, 2000, 3200, 4500][age])} HP`, x, top - 8, 14, '#fff', 'Arial', 'center');
             }
+            // Turret shots arc from each base into the front line.
+            const turretY = ground - BS * ([196, 204, 212, 140, 270][age] + 20);
+            for (const s of [1, -1]) {
+                const p = (t * .7 + (s < 0 ? .5 : 0)) % 1, x0 = (s > 0 ? L : R) + s * 30, x1 = clash + s * 50;
+                const x = x0 + (x1 - x0) * p, y = turretY + (ground - 40 - turretY) * p - Math.sin(p * Math.PI) * 120;
+                if (age === 4) line([[x0 + s * 30, turretY], [x1, ground - 40]], rgba('#36e0ff', .3 + .5 * Math.sin(p * Math.PI)), 3);
+                else ellipse(x, y, age === 1 ? 7 : 5, age === 1 ? 7 : 5, ['#8a8074', '#5a3e1c', '#222', '#ffd84a', '#36e0ff'][age], ink, 1.5);
+            }
+            // Units: march from the gate, fight at the front, fall back and get replaced.
+            const units = roster[age], lineup = [0, 1, 0, 2, 1];
+            for (const s of [1, -1]) for (let i = 0; i < 5; i++) {
+                const kind = lineup[i], cycle = (t / 7 + i / 5 + (s < 0 ? .1 : 0)) % 1;
+                const front = clash - s * (kind === 1 ? 150 + i * 8 : kind === 2 ? 90 : 36 + (i % 3) * 22);
+                const gate = (s > 0 ? L : R) + s * 100;
+                const march = Math.min(1, cycle / .5), fight = cycle > .5 && cycle < .9, die = Math.max(0, (cycle - .9) / .1);
+                const x = gate + (front - gate) * march - s * die * 30, y = ground + (kind === 2 ? 4 : 0) + i % 2 * 6 - Math.sin(die * Math.PI) * 18;
+                const swing = fight ? (kind === 1 ? -.2 : Math.sin(t * 9 + i) * .9 - .2) : Math.sin(t * 8 + i) * .2;
+                transformed(x, y, s * die * -1.2, US, () => {
+                    g.globalAlpha = 1 - die; g.scale(s, 1);
+                    units[kind](fight ? 0 : t * 9 + i, swing);
+                });
+                g.globalAlpha = 1;
+                if (fight && kind === 1) {
+                    const p = (t * 2.2 + i * .3) % 1, sx = x + s * 56, ex = clash + s * 10;
+                    const col = ['#8a8074', '#d8c08a', '#ffe08a', '#ffd84a', '#36e0ff'][age];
+                    if (age === 4) line([[sx + (ex - sx) * p, ground - 82], [sx + (ex - sx) * Math.min(1, p + .15), ground - 82]], col, 4);
+                    else ellipse(sx + (ex - sx) * p, ground - 82 - Math.sin(p * Math.PI) * (age < 2 ? 50 : 4), 4, 4, col, ink, 1);
+                }
+            }
+            // Hit flashes at the front line on the beat.
+            g.save(); g.globalCompositeOperation = 'lighter';
+            for (let k = 0; k < 3; k++) {
+                const hit = Math.max(0, Math.sin(t * 9 + k * 2.1)) ** 6 * (.35 + bass * .9);
+                if (hit > .05) { glow(clash + (k - 1) * 30, ground - 70 - k * 14, 30 + hit * 40, '#fff2a0', hit); star(clash + (k - 1) * 30, ground - 70 - k * 14, 6 + hit * 14, rgba('#ffffff', hit), t * 3, 4); }
+            }
+            g.restore();
+            // The special: a meteor shower that rains on the enemy side when the bass hits.
+            const shower = Math.max(0, bass - .1) / .9;
+            for (let k = 0; k < 9; k++) {
+                if (noise(k + 77) > shower * 1.15) continue;
+                const p = (t * .7 + noise(k)) % 1, tx = clash + 40 + noise(k + 5) * 260, sx = tx + 200;
+                const x = sx + (tx - sx) * p, y = -80 + (ground + 80) * p, r = 16 + noise(k + 9) * 12;
+                g.save(); g.globalCompositeOperation = 'lighter';
+                for (let j = 1; j <= 7; j++) {
+                    const q = j / 7;
+                    glow(x + 200 * .32 * q, y - (ground + 80) * .32 * q, r * (1.8 - q), j < 3 ? '#ffd860' : '#ff5a1a', .55 * (1 - q));
+                }
+                glow(x, y, r * 2.4, '#ff9a3a', .8);
+                g.restore();
+                ellipse(x, y, r, r, '#5a3a24', '#ffb04a', 3);
+                ellipse(x - r * .3, y - r * .3, r * .35, r * .3, '#8a5a34');
+                if (p > .9) { const f = (p - .9) / .1; g.save(); g.globalCompositeOperation = 'lighter'; glow(tx, ground - 10, 40 + f * 80, '#ff9a3a', 1 - f); g.restore(); }
+            }
+            // The game's HUD: gold and experience top left, unit buttons top right.
+            const gold = 175 + Math.floor((at * 41 + t * 3) % 900), xp = Math.floor(Math.pow(span, 1.6) * 200000 + at * 13);
+            transformed(0, 0, 0, 1, () => {
+                const label = (v, x, y, size) => { g.font = `700 ${size}px Arial`; g.textAlign = 'left'; g.lineWidth = 4; g.strokeStyle = ink; g.strokeText(v, x, y); g.fillStyle = '#fff'; g.fillText(v, x, y); };
+                ellipse(48, 46, 13, 13, '#ffd23a', ink, 2.5); text('$', 48, 53, 18, '#a87a10', 'Arial', 'center');
+                label(`GOLD: ${gold}`, 70, 54, 24);
+                star(48, 86, 13, '#8fd8ff', 0, 5); label(`EXP: ${xp}`, 70, 94, 24);
+                label(names[age], 36, 132, 18);
+            });
+            const panel = layer('lanewar-hud' + age, 470, 110, () => {
+                g.lineCap = 'round'; g.lineJoin = 'round';
+                g.beginPath(); g.roundRect(4, 4, 460, 100, 10); g.fillStyle = '#d8c49a'; g.fill(); g.strokeStyle = ink; g.lineWidth = 3; g.stroke();
+                for (let i = 0; i < 6; i++) {
+                    const x = 16 + i * 74;
+                    g.beginPath(); g.roundRect(x, 16, 64, 64, 8); g.fillStyle = i < 3 ? '#f4ead2' : i === 5 ? '#ffe08a' : '#e8dcc0'; g.fill(); g.strokeStyle = ink; g.lineWidth = 2.5; g.stroke();
+                    g.save(); g.beginPath(); g.rect(x + 2, 18, 60, 60); g.clip();
+                    if (i < 3) transformed(x + 32 - (i === 2 ? 4 : 0), 74, 0, i === 2 ? .4 : .62, () => roster[age][i](0, 0));
+                    else if (i === 3) transformed(x + 26, 70, 0, 1, () => turret(age));
+                    else if (i === 4) { star(x + 32, 48, 22, '#ffd23a', 0, 5); text('UP', x + 32, 56, 14, ink, 'Arial', 'center'); }
+                    else { ellipse(x + 38, 40, 12, 12, '#5a3a24', '#ff8a2a', 3); path([[x + 30, 46], [x + 14, 70], [x + 26, 50]], '#ff8a2a'); }
+                    g.restore();
+                    text(['15', '25', '100', 'TURRET', 'EVOLVE', 'SPECIAL'][i].replace(/^\d+$/, v => '$' + v * [1, 2, 4, 40, 100][age]), x + 32, 96, 11, ink, 'Arial', 'center');
+                }
+            });
+            if (panel) g.drawImage(panel, 950, 14);
+            // Training bar and the special's recharge (full when the bass hits).
+            rect(966, 128, 200, 10, ink); rect(968, 130, 196 * ((t * .35) % 1), 6, '#4ccf3a');
+            rect(1180, 128, 220, 10, ink); rect(1182, 130, 216 * Math.min(1, .3 + bass), 6, bass > .5 ? '#ff8a2a' : '#8fd8ff');
         },
         villain() {
             // An original rogue for the comic page: a lacquered porcelain mask with a

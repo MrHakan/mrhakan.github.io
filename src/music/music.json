@@ -892,13 +892,14 @@
             "fontStyle": "Georgia, Times New Roman, serif"
         },
         "effect": "lane_war",
-        "bg": "A dusk battlefield seen from the side: a dial-up desk on the left, a server tower on the right, two lines of trolls marching into each other in the middle.",
+        "bg": "Age of War from the side: a player base on the left and an enemy base on the right with big health bars and turrets, a dirt lane where cavemen, knights, musketeers, tanks and laser troopers clash, a meteor shower overhead and the gold, XP and unit-button HUD.",
         "stage": {
-            "label": "AGE OF TROLL / THE LANE AT DUSK",
+            "label": "AGE OF WAR / EVOLVE",
             "speed": 1.0,
             "font": "Georgia, Times New Roman, serif",
             "mode": "lanewar",
-            "description": "Two bases. One lane. Nobody remembers who started it."
+            "colors": ["#e0a23c", "#4ccf3a", "#ffe9b0"],
+            "description": "Club to laser in one song. Spend the gold, hold the lane, save the meteors for the drop."
         },
         "memes": [
             "somewhere a flash game is loading at 56k and it is worth the wait",
