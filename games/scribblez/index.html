@@ -125,10 +125,10 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
 </div>
 <p class="status" id="status" aria-live="polite"><span id="st-time">0:00.00</span><span id="st-speed">0 u/s</span><span id="st-lines">0 lines</span><span id="st-msg">sharpening the pencil...</span></p>
 </main>
-<script id="linesled-sim">
+<script id="scribblez-sim">
 // scribblez 98 rules: tracks, the rider and the physics, no DOM. A fixed
 // 40 Hz verlet step with only + - * / and sqrt, so the same track gives the
-// same ride in every browser and in node (check-linesled.mjs runs this block).
+// same ride in every browser and in node (check-scribblez.mjs runs this block).
 (function (root) {
     'use strict';
     const STEP_HZ = 40;
@@ -466,7 +466,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
     }
 
     // ------------------------------------------------------------ saved tracks
-    const TRACKS_KEY = 'mrhakan98-linesled-tracks';
+    const TRACKS_KEY = 'mrhakan98-scribblez-tracks';
     const MAX_SLOTS = 20;
     function slots(storage) {
         function read() {
@@ -554,7 +554,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
     }
     const DEMOS = [demoFirstRun, demoCeiling, demoBadIdea];
 
-    root.LineSledSim = {
+    root.ScribblezSim = {
         STEP_HZ, GRAVITY, SKIN, NORMAL, ACCELERATE, SCENERY, MAX_LINES, TRACKS_KEY, MAX_SLOTS,
         POINTS: { PEG, TAIL, NOSE, STRING, BUTT, SHOULDER, HAND1, HAND2, FOOT1, FOOT2, BODY, NPOINTS },
         round1, makeLine, makeTrack, cleanName, encode, decode,
@@ -570,9 +570,9 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
 // LS_ENGINE is the test hook.
 (function () {
     'use strict';
-    const S = window.LineSledSim;
+    const S = window.ScribblezSim;
     const P = S.POINTS;
-    const SAVE_KEY = 'mrhakan98-linesled-save', PREFS_KEY = 'mrhakan98-linesled-prefs', STATS_KEY = 'mrhakan98-linesled-stats';
+    const SAVE_KEY = 'mrhakan98-scribblez-save', PREFS_KEY = 'mrhakan98-scribblez-prefs', STATS_KEY = 'mrhakan98-scribblez-stats';
     const INK = ['#3b3b3f', '#f7931e', '#a5835a'];   // graphite, orange marker, sepia ink
     const TOOLS = ['pencil', 'line', 'eraser', 'pan', 'zoom'];
     const MAX_SEEK = S.STEP_HZ * 60 * 10;
@@ -660,7 +660,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
         ride.step();
         if (!awarded && ride.qualifies()) {
             awarded = true; happyStep = ride.steps;
-            achieve('linesled_ride');
+            achieve('scribblez_ride');
             say('15 seconds on a tea tray. i meant to do that');
         }
         if (ride.crashed && !crashNoted) {

@@ -208,8 +208,8 @@ jobs:
               run: node .github/scripts/check-lobz.mjs
             - name: Check arrowz
               run: node .github/scripts/check-arrowz.mjs
-            - name: Check line sled
-              run: node .github/scripts/check-linesled.mjs
+            - name: Check scribblez
+              run: node .github/scripts/check-scribblez.mjs
             - name: Check chainz
               run: node .github/scripts/check-chainz.mjs
 
@@ -535,9 +535,9 @@ jobs:
             - name: Open arrowz
               if: matrix.group == 'worlds'
               run: node .github/scripts/browser-arrowz.mjs
-            - name: Open line sled
+            - name: Open scribblez
               if: matrix.group == 'arena'
-              run: node .github/scripts/browser-linesled.mjs
+              run: node .github/scripts/browser-scribblez.mjs
             - name: Open chainz
               if: matrix.group == 'worlds'
               run: node .github/scripts/browser-chainz.mjs

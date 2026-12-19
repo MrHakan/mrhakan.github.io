@@ -320,7 +320,7 @@ function appActions() {
         bombz: () => openClassic('bombz'),
         lobz: () => openClassic('lobz'),
         arrowz: () => openClassic('arrowz'),
-        linesled: () => openClassic('linesled'),
+        scribblez: () => openClassic('scribblez'),
         chainz: () => openClassic('chainz'),
         bridge3d: () => openClassic('bridge3d'),
         becomeuser: openBecomeUser,

@@ -1,7 +1,7 @@
-// browser-linesled.mjs - scribblez 98 from the start menu: the how-to, a track
+// browser-scribblez.mjs - scribblez 98 from the start menu: the how-to, a track
 // drawn with real mouse drags (pencil, straight line, eraser, undo), a ride on
 // it on the notebook page, game-pause from the desktop, the demo ride that earns
-// linesled_ride with the fox's happy pose, a crash that flips the tray, save
+// scribblez_ride with the fox's happy pose, a crash that flips the tray, save
 // slots and export/import through the dialog, the track kept across a reload,
 // the same ride hash as node, and a phone with a real finger. Own static
 // server, nothing from outside.
@@ -24,7 +24,7 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = 'http://127.0.0.1:' + server.address().port;
 // the node rules check keeps the stored ride hashes; the browser has to agree with them
-const HASH_FIRST = (fs.readFileSync(path.join(ROOT, '.github/scripts/check-linesled.mjs'), 'utf8').match(/'first run': '([^']+)'/) || [])[1];
+const HASH_FIRST = (fs.readFileSync(path.join(ROOT, '.github/scripts/check-scribblez.mjs'), 'utf8').match(/'first run': '([^']+)'/) || [])[1];
 
 const browser = await chromium.launch({ headless: true, args: ['--mute-audio'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) });
 let checks = 0;
@@ -50,8 +50,8 @@ async function openGame(page) {
     await page.goto(BASE + '/', { waitUntil: 'load' });
     await page.waitForFunction(() => typeof startMenuAction === 'function');
     await page.evaluate(() => document.getElementById('boot-screen')?.remove());
-    await page.evaluate(() => startMenuAction('linesled'));
-    const win = page.locator('.app-window').filter({ has: page.locator('iframe.framed-game[src*="line-sled"]') });
+    await page.evaluate(() => startMenuAction('scribblez'));
+    const win = page.locator('.app-window').filter({ has: page.locator('iframe.framed-game[src*="scribblez"]') });
     await win.waitFor({ timeout: 15000 });
     const iframe = win.locator('iframe.framed-game');
     const frame = await (await iframe.elementHandle()).contentFrame();
@@ -78,10 +78,10 @@ try {
     const ctx = await desktop({ viewport: { width: 1280, height: 800 } });
     const page = await ctx.newPage(), errors = watch(page);
     const { frame, iframe } = await openGame(page);
-    assert.match(await iframe.getAttribute('src'), /games\/line-sled\/.*embed=1/);
+    assert.match(await iframe.getAttribute('src'), /games\/scribblez\/.*embed=1/);
     assert.equal(await E(frame, () => document.documentElement.dataset.embedded), 'true');
     assert.equal(await frame.locator('.titlebar').isVisible(), false, 'embedded: the desktop owns the titlebar');
-    ok('the start menu frames games/line-sled/?embed=1 in a desktop window');
+    ok('the start menu frames games/scribblez/?embed=1 in a desktop window');
 
     await frame.getByRole('dialog', { name: 'how to play' }).waitFor();
     assert.equal(await lines(frame) > 50, true, 'a first visit starts on a demo');
@@ -139,10 +139,10 @@ try {
     // the page is cream notebook paper, not a white canvas
     const paper = await E(frame, () => { const c = document.getElementById('view'), d = c.getContext('2d').getImageData(Math.round(c.width * 0.6), 8, 40, 40).data, m = [0, 0, 0]; for (let i = 0; i < d.length; i += 4) for (let k = 0; k < 3; k++) m[k] += d[i + k] / (d.length / 4); return m.map(Math.round); });
     assert.ok(paper[0] > 200 && paper[2] < paper[0] - 12 && !(paper[0] === 255 && paper[1] === 255 && paper[2] === 255), 'cream paper under the grid (average colour of a patch): ' + paper);
-    await page.screenshot({ path: path.join(SHOTS, 'linesled-ride.png') });
+    await page.screenshot({ path: path.join(SHOTS, 'scribblez-ride.png') });
     ok('space plays: the fox rides his tray down the drawn hill on cream paper and the camera follows');
 
-    await page.evaluate(() => document.querySelector('iframe.framed-game[src*="line-sled"]').contentWindow.postMessage({ type: 'game-pause' }, location.origin));
+    await page.evaluate(() => document.querySelector('iframe.framed-game[src*="scribblez"]').contentWindow.postMessage({ type: 'game-pause' }, location.origin));
     await frame.waitForFunction(() => LS_ENGINE.mode() === 'pause');
     const held = await E(frame, () => LS_ENGINE.ride().steps);
     await page.waitForTimeout(300);
@@ -162,7 +162,7 @@ try {
     ok('flag, stop and rewind, play from the flag');
 
     // the same ride as node, in this browser's engine
-    const browserHash = await E(frame, () => LineSledSim.createRide(LineSledSim.demos()[0]).run(400).hash());
+    const browserHash = await E(frame, () => ScribblezSim.createRide(ScribblezSim.demos()[0]).run(400).hash());
     assert.equal(browserHash, HASH_FIRST, 'the browser rides first run exactly like node');
     ok('determinism: first run hashes to ' + HASH_FIRST + ' in the browser too');
 
@@ -170,7 +170,7 @@ try {
     await frame.getByRole('button', { name: 'tracks' }).click();
     await frame.getByLabel('track name').fill('my hill');
     await frame.getByRole('button', { name: 'save', exact: true }).click();
-    const stored = await E(frame, () => JSON.parse(localStorage.getItem('mrhakan98-linesled-tracks')));
+    const stored = await E(frame, () => JSON.parse(localStorage.getItem('mrhakan98-scribblez-tracks')));
     assert.equal(stored.length, 1); assert.equal(stored[0].name, 'my hill'); assert.equal(stored[0].n, drawn + 1);
     await frame.getByRole('button', { name: 'export' }).click();
     const exported = await frame.locator('#io').inputValue();
@@ -199,10 +199,10 @@ try {
     await frame.getByRole('button', { name: 'play' }).click();
     await frame.waitForFunction(() => LS_ENGINE.awarded() && LS_ENGINE.pose() === 'happy', null, { timeout: 20000, polling: 'raf' });
     assert.equal(await E(frame, () => LS_ENGINE.ride().crashed), false);
-    await page.waitForFunction(() => { try { return !!JSON.parse(localStorage.getItem('achievements') || '{}').linesled_ride; } catch (_) { return false; } }, null, { timeout: 5000 });
+    await page.waitForFunction(() => { try { return !!JSON.parse(localStorage.getItem('achievements') || '{}').scribblez_ride; } catch (_) { return false; } }, null, { timeout: 5000 });
     await E(frame, () => { LS_ENGINE.setSpeed(1); LS_ENGINE.pause(); });
-    await page.screenshot({ path: path.join(SHOTS, 'linesled-demo.png') });
-    ok('first run: 15 seconds on the tray, a happy fox, and linesled_ride unlocks on the desktop');
+    await page.screenshot({ path: path.join(SHOTS, 'scribblez-demo.png') });
+    ok('first run: 15 seconds on the tray, a happy fox, and scribblez_ride unlocks on the desktop');
 
     // bad idea ends upside down: the tray flips, the fox tumbles
     await frame.getByRole('button', { name: 'tracks' }).click();
@@ -213,13 +213,13 @@ try {
     const said = await E(frame, () => { const m = document.getElementById('st-msg').textContent; LS_ENGINE.setSpeed(1); LS_ENGINE.pause(); return m; });
     assert.equal(await E(frame, () => LS_ENGINE.pose()), 'crash');
     assert.match(said, /tray/);
-    await page.screenshot({ path: path.join(SHOTS, 'linesled-crash.png') });
+    await page.screenshot({ path: path.join(SHOTS, 'scribblez-crash.png') });
     ok('bad idea: the crash pose, and the status line blames the tray');
 
     // the track survives a reload of the window
     await E(frame, () => LS_ENGINE.save());
     const keep = await lines(frame);
-    await frame.goto(BASE + '/games/line-sled/?embed=1');
+    await frame.goto(BASE + '/games/scribblez/?embed=1');
     await frame.waitForFunction(() => window.LS_ENGINE);
     assert.equal(await lines(frame), keep);
     assert.equal(await frame.getByRole('dialog', { name: 'how to play' }).isVisible(), false, 'no how-to the second time');
@@ -233,7 +233,7 @@ try {
         const c = await browser.newContext({ viewport: { width: 1000, height: 700 } });
         await c.addInitScript(() => { Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } }); });
         const p = await c.newPage(), errs = watch(p);
-        await p.goto(BASE + '/games/line-sled/');
+        await p.goto(BASE + '/games/scribblez/');
         await p.waitForFunction(() => window.LS_ENGINE);
         assert.equal(await p.locator('.titlebar').isVisible(), true, 'standalone: its own titlebar');
         await p.getByRole('button', { name: 'got it' }).click();
@@ -250,7 +250,7 @@ try {
     // ------------------------------------------------------------ phone
     {
         const c = await desktop({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
-        await c.addInitScript(() => { try { localStorage.setItem('mrhakan98-linesled-prefs', JSON.stringify({ help: true })); localStorage.setItem('mrhakan98-linesled-save', JSON.stringify({ t: '{"v":1,"name":"blank","l":[]}', f: -1 })); } catch (_) { /* blocked */ } });
+        await c.addInitScript(() => { try { localStorage.setItem('mrhakan98-scribblez-prefs', JSON.stringify({ help: true })); localStorage.setItem('mrhakan98-scribblez-save', JSON.stringify({ t: '{"v":1,"name":"blank","l":[]}', f: -1 })); } catch (_) { /* blocked */ } });
         const p = await c.newPage(), errs = watch(p);
         const { frame: f, iframe } = await openGame(p);
         assert.equal(await lines(f), 0);
@@ -276,7 +276,7 @@ try {
         const offside = await E(f, () => [...document.querySelectorAll('.toolbar button')].filter(x => { const r = x.getBoundingClientRect(); return r.right > innerWidth + 1 || r.width < 24 || r.height < 28; }).map(x => x.textContent));
         assert.deepEqual(offside, [], 'every toolbar button is on screen and big enough to hit');
         assert.ok((await f.locator('#view').boundingBox()).height > 200, 'and there is room left to draw');
-        await p.screenshot({ path: path.join(SHOTS, 'linesled-phone.png') });
+        await p.screenshot({ path: path.join(SHOTS, 'scribblez-phone.png') });
         assert.deepEqual(errs, []);
         ok('390x844 phone: a finger draws, a tap plays, nothing overflows sideways');
         await c.close();
@@ -285,4 +285,4 @@ try {
     await browser.close();
     server.close();
 }
-console.log(checks + ' linesled browser checks passed');
+console.log(checks + ' scribblez browser checks passed');

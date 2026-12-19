@@ -136,7 +136,7 @@ const ACHIEVEMENTS = {
     arrowz_win: { icon: 'target', name: 'take a bow', desc: 'won a duel in arrowz 98' },
     arrowz_headshot: { icon: 'target', name: 'missed the apple', desc: 'landed a headshot in arrowz 98' },
     arrowz_online: { icon: 'target', name: 'point taken', desc: 'won arrowz 98 online' },
-    linesled_ride: { icon: 'pen', name: 'i meant to do that', desc: 'rode for 15 seconds without crashing in line sled 98' },
+    scribblez_ride: { icon: 'pen', name: 'i meant to do that', desc: 'rode for 15 seconds without crashing in scribblez 98' },
     chainz_level5: { icon: 'gem', name: 'still got my marbles', desc: 'reached level 5 in chainz 98' },
     playground: { icon: 'puzzle', name: 'on the board', desc: 'kept a record in a playground game' },
     playground_5: { icon: 'clipboard', name: 'regular', desc: 'kept records in five playground games' },
