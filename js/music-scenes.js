@@ -426,22 +426,139 @@
             text('a little line. a lot of attitude.', 1040, 738, 15, rgba(c, 0.65), 'monospace', 'center');
         },
         dust() {
-            gradient(0, 0, 1440, 900, '#34414a', '#101e2b');
-            glow(1120, 230, 260, c, 0.19 + bass * 0.06); mountain(590, '#384344', 210, 24); mountain(700, '#252d31', 95, 67);
-            for (let i = 0; i < 3; i++) {
-                const x = 810 + i * 180, h = 160 + i % 2 * 155;
-                path([[x - 28, 655], [x - 18, 655 - h], [x + 28, 634 - h], [x + 49, 655]], '#15232c', '#57605b', 2);
-                line([[x - 17, 657 - h], [x + 24, 639 - h], [x + 29, 648]], '#697067', 3);
+            // Cross-light from a break in the storm. The ridges lose contrast into the sand.
+            const wasteland = () => {
+                gradient(0, 0, 1440, 520, '#193046', '#acc1be');
+                gradient(0, 392, 1440, 508, '#dfb47a00', '#b78653');
+                glow(943, 219, 422, '#fffad6', 0.95);
+                for (let row = 0; row < 4; row++) {
+                    const edge = [];
+                    for (let i = 0; i <= 180; i++) {
+                        const x = i * 8, y = 457 + row * 69 + 41 * Math.sin(x * 0.012 + row * 2) + 24 * Math.sin(x * 0.036) - 19 * noise(i + row);
+                        edge.push([x, y]);
+                    }
+                    path([...edge, [1440, 900], [0, 900]], ['#829697', '#647780', '#3a5463', '#273d48'][row]);
+                    for (let i = 1; i < edge.length; i++) {
+                        const [x, y] = edge[i];
+                        path([edge[i - 1], [x, y], [x - 21 - noise(i) * 41, y + 65]], rgba(b, noise(i) * 0.13));
+                    }
+                    gradient(0, 421 + row * 67, 1440, 181, '#ffdea400', rgba('#ffdda0', 0.81 - row * 0.09));
+                }
+                for (let i = 0; i < 17; i++) {
+                    const x = 375 + noise(i) * 1080, y = 529 + noise(i + 9) * 80, w = 8 + noise(i + 2) * 13;
+                    path([[x - w, y + 202], [x, y], [x + w, y - 13], [x + w + 7, y + 192]], '#4f585a66');
+                }
+                gradient(0, 548, 1440, 352, '#ffd39500', '#c1915c');
+            };
+            const sky = layer('dust', 1440, 900, wasteland);
+            if (sky) g.drawImage(sky, 0, 0); else wasteland();
+            const clouds = () => {
+                for (let j = 0; j < 4; j++) for (let i = 0; i < 110; i++) {
+                    const k = j * 110 + i, x = noise(k) * 1780;
+                    const y = 107 + Math.min(196, Math.abs(x - 1100) * 0.54) - j * 67 + noise(k + 29) * 76;
+                    transformed(x, y, -0.08, 1, () => {
+                        g.scale(1, 0.23 + noise(k + 92) * 0.32);
+                        const r = 41 + noise(k + 11) * 174;
+                        glow(0, 0, r, j ? '#0c1b29' : '#465761', 0.86);
+                        glow(0, 26, r * 0.62, j ? '#4e6977' : '#9aafab', 0.47);
+                        glow(0, -17, r * 0.57, '#0c1b29', 0.56);
+                    });
+                }
+            };
+            const bank = layer('dust-storm', 1780, 464, clouds);
+            const wind = Math.sin(t * 0.087), sun = 935 + wind * 54;
+            if (bank) g.drawImage(bank, -164 + wind * 86, 0); else transformed(-164 + wind * 86, 0, 0, 1, clouds);
+            glow(sun, 215, 307 + bass * 131, c, 0.24 + bass * 0.59);
+            glow(sun, 215, 160 + bass * 98, '#fff5cb', 0.94);
+            for (let i = 0; i < 14; i++) {
+                const x = sun - 93 + noise(i) * 187, reach = x + (x - sun) * 5 - 238, w = noise(i + 7) * 14 + 2;
+                const shaft = g.createLinearGradient(0, 136, 0, 723);
+                shaft.addColorStop(0, '#ffffec00'); shaft.addColorStop(0.19, rgba('#fffadc', 0.11 + bass * 0.12)); shaft.addColorStop(1, '#ffedc400');
+                path([[x, 136], [x + w, 136], [reach + w * 6, 723], [reach, 723]], shaft);
             }
-            transformed(1000, 330 + Math.sin(t * 0.3) * 4, 0, 1, () => {
-                const lift = Math.sin(t * 0.6) * 12 + bass * 9;
-                path([[0, 55], [-30, 12], [-64, -14], [-186, -78 - lift], [-145, -8], [-91, 2], [-114, 42], [-46, 25], [-19, 58]], '#11212d');
-                path([[0, 55], [30, 12], [64, -14], [186, -78 - lift], [145, -8], [91, 2], [114, 42], [46, 25], [19, 58]], '#11212d');
-                ellipse(0, 8, 13, 16, '#11212d'); path([[-16, 31], [16, 31], [25, 92], [-24, 92]], '#11212d');
-            });
-            for (let i = 0; i < 40; i++) {
-                const x = (noise(i) * 1500 + t * (18 + noise(i) * 18)) % 1500, y = 180 + noise(i + 5) * 600;
-                line([[x, y], [x + 9, y - 1]], rgba(b, 0.12 + air * 0.12));
+            const monument = () => {
+                // Wind-eroded pillars and the split basalt outcrop.
+                for (const [x, y, width, lean] of [[524, 355, 73, 67], [710, 484, 48, -16], [1305, 446, 87, 27], [1400, 402, 40, 15]]) {
+                    path([[x - lean, 850], [x, y], [x + width * 0.7, y + 18], [x + width, y + 11], [x + width - lean, 850]], '#2c3d45');
+                    path([[x, y], [x + 13, y + 4], [x - lean + 8, 777], [x - lean, 850]], '#a69d81');
+                    line([[x + 7, y + 2], [x + 33, y + 57], [x + 19, y + 87]], '#182931', 3);
+                }
+                gradient(0, 532, 1440, 368, '#d2a57300', '#d2a573c6');
+                const ridge = [[0, 692], [414, 677], [610, 803], [817, 850], [869, 782], [845, 743], [852, 704], [813, 669], [879, 635], [981, 617], [1145, 648], [1156, 684], [1256, 729], [1328, 693], [1440, 674]];
+                path([...ridge, [1440, 900], [0, 900]], '#101d28');
+                for (let i = 1; i < ridge.length; i++) {
+                    const [x, y] = ridge[i];
+                    path([ridge[i - 1], [x, y], [x + 63, y + noise(i) * 242]], i % 2 ? '#30404a' : '#1f2e38');
+                    line([ridge[i - 1], [x, y]], rgba(a, 0.7), 3);
+                }
+                for (let i = 0; i < 68; i++) {
+                    const x = 858 + 300 * noise(i), y = 634 + Math.abs(x - 998) * 0.27 + noise(i + 41) * 21, r = noise(i + 53) * 21;
+                    path([[x - r, y], [x, y - r], [x + r, y - 7], [x + 4, y + r]], '#1c2a33', '#465155', 1);
+                }
+                gradient(0, 702, 1440, 198, '#0d182000', '#08121e');
+                transformed(1000, 356, 0, 1, () => {
+                    for (const side of [-1, 1]) {
+                        g.save(); g.scale(side, 1);
+                        // Three overlapping ranks of carved and occasionally broken pinions.
+                        for (let row = 0; row < 3; row++) for (let i = 12; i >= 1; i--) {
+                            const f = i / 12, length = 1 - row * 0.24, chip = (i === 4 && side === 1) || (i === 8 && side === -1) ? 25 : 0;
+                            const x = (346 - 258 * f ** 1.46 - chip) * length, y = (-244 + 540 * f - 174 * f * f + chip) * length + row * 6;
+                            const root = 15 + 64 * (1 - f), h = -77 + 102 * f;
+                            const stone = g.createLinearGradient(root, h, x, y);
+                            stone.addColorStop(0, '#142430'); stone.addColorStop(0.68, row === 1 ? '#354651' : '#24343e'); stone.addColorStop(1, '#687573');
+                            g.beginPath(); g.moveTo(12, 32); g.quadraticCurveTo(root + 43, h - 24 * length, x, y);
+                            g.quadraticCurveTo(x * 0.86, y + 69 * length, 12, 52); g.fillStyle = stone; g.fill();
+                            g.strokeStyle = '#162530'; g.lineWidth = 3; g.stroke();
+                            g.beginPath(); g.moveTo(root, h + 22); g.quadraticCurveTo(x * 0.72, y + 61 * length, x, y);
+                            g.strokeStyle = rgba(b, 0.26); g.lineWidth = 1.7; g.stroke();
+                        }
+                        const crest = [[29, 14], [106, -99], [145, -115], [189, -126], [276, -181], [346, -244]];
+                        path([...crest, [315, -181], [172, -75], [109, -44], [45, 37]], '#263744');
+                        line(crest, '#f9dba0', 4);
+                        line([[40, 13], [112, -89], [156, -107], [218, -139]], '#77827f', 6);
+                        g.restore();
+                    }
+                    // Bowed stone guardian, hands at the pommel of a grounded sword.
+                    const edge = '#f6da9f', rock = '#192732';
+                    path([[-41, -5], [-22, -25], [25, -28], [53, 5], [36, 83], [58, 162], [102, 239], [20, 252], [-61, 241], [-37, 138], [-26, 81]], rock);
+                    path([[-32, 12], [0, 88], [-40, 223], [-51, 235], [-24, 88]], '#78817a');
+                    path([[37, 45], [21, 123], [74, 232], [34, 211], [0, 110]], '#3b4d55');
+                    path([[-25, 237], [5, 116], [18, 236], [1, 211]], '#49606a');
+                    line([[-54, 230], [-27, 96], [-36, 20]], edge, 3);
+                    path([[-46, -42], [-39, -68], [-19, -80], [3, -73], [17, -52], [22, -26], [36, -6], [7, -13], [-15, -2], [-27, -23], [-39, -20], [-43, -31], [-49, -34]], '#1b2831');
+                    path([[-45, -45], [-39, -68], [-19, -80], [1, -73], [-22, -64]], '#737d76');
+                    line([[-40, -23], [-49, -34], [-46, -45], [-39, -68], [-19, -80], [3, -73]], edge, 3);
+                    path([[-22, -44], [-3, -61], [-5, -26], [7, -16], [-20, -26]], '#3d4e54');
+                    path([[-79, 91], [-62, 91], [-65, 221], [-72, 245], [-79, 222]], '#64737b', rock, 3);
+                    line([[-75, 96], [-72, 236]], edge, 3); line([[-71, 37], [-71, 101]], rock, 10);
+                    line([[-106, 101], [-98, 91], [-43, 91], [-35, 101]], '#111d26', 10);
+                    line([[-103, 95], [-98, 89], [-43, 89]], a, 3);
+                    path([[-24, -20], [-42, -3], [-56, 39], [-84, 48], [-81, 69], [-39, 63], [-14, 20]], rock);
+                    line([[-28, -19], [-42, -3], [-56, 39], [-84, 48], [-81, 66]], edge, 4);
+                    path([[24, -17], [48, 0], [38, 61], [18, 80], [-76, 62], [-82, 45], [-56, 36], [6, 41]], '#364952', rock, 3);
+                    path([[31, 4], [15, 58], [-53, 48], [-65, 59], [16, 77], [34, 54]], rock);
+                    line([[26, 0], [6, 41], [-56, 36], [-82, 45]], '#9c9d87', 4);
+                    for (let i = 0; i < 3; i++) {
+                        const y = 238 + i * 18, w = 105 + i * 13;
+                        rect(-w, y, w * 2, 18, rock); rect(-w, y, w * 2, 4, i ? '#666962' : a);
+                    }
+                });
+            };
+            const stone = layer('dust-angel', 1440, 900, monument);
+            if (stone) g.drawImage(stone, 0, 0); else monument();
+            glow(sun, 233, 121 + 41 * bass, '#fff8de', 0.21 + bass * 0.26);
+            for (let i = 0; i < 7; i++) {
+                const x = (noise(i) * 2100 + t * (25 + i * 6)) % 2100 - 340;
+                transformed(x, 587 + noise(i + 6) * 255, -0.09, 1, () => {
+                    g.scale(1, 0.18); glow(0, 0, 365, a, 0.13 + air * 0.14);
+                });
+            }
+            for (let i = 0; i < 113; i++) {
+                const d = noise(i + 32), x = (noise(i) * 1510 + t * (48 + d * 127)) % 1510 - 45;
+                const y = 166 + noise(i + 7) * 705 + 42 * Math.sin(t * 1.2 + i) - x * 0.06;
+                line([[x, y], [x + d * d * 16 + 2, y - 3 * d]], rgba(i % 3 ? b : a, 0.28 + d * air * 0.66), d * 3 + 0.5);
+                const sand = 676 + Math.sin(x * 0.013 - t + i * 0.03) * 28 + 44 * Math.cos(i) - x * 0.064;
+                line([[x, sand], [x + d * 17, sand - 3]], rgba(a, 0.28 + d * air * 0.53), 1 + d * 2);
             }
         },
         memory() {
