@@ -4805,423 +4805,331 @@
             }
         },
         villain() {
-            // An original rogue for the comic page: a lacquered porcelain mask with a
-            // gold-mended crack, a coat collar turned up like a pair of wings and a
-            // leather-gloved hand on the mic, printed against a halftone moon.
-            const ink = '#0d0a17', plum = '#2c1842', aubergine = '#43235e', lining = '#b3243b';
-            const steel = '#a6b4bd', shade = '#505768', light = '#ebf4eb', gold = '#ffca36';
-            const leather = '#2a1d3c', hide = '#3f2d5c', sheen = '#8f7cc8';
-            const porcelain = '#fbf6ec', cool = '#b7aad6', deep = '#8a79b8';
-            const dusk = Math.min(1, Math.max(0, (at - 111) / 4));
-            const live = 1 - dusk, kick = bass * live, fizz = air * live;
-            const head = [1040, 318, .09];
-            // The plates are registered to the artboard, even when cropped to a small cel.
-            function cel(key, x, y, w, h, paint) {
-                const image = layer('villain:' + key, w, h, () => {
-                    g.translate(-x, -y); g.lineJoin = 'round'; g.lineCap = 'round'; paint();
-                });
-                if (image) g.drawImage(image, x, y, w, h);
-                else paint();
+            // Madvillainy, recast: Doctor Doom sits for the grey cover photograph. Three-quarter
+            // view, hard side light, film grain and the one small orange square in the corner.
+            const SX = 984, SY = 440, K = .9, TILT = -.035, ORANGE = '#f26a1f';
+            const yaw = .44, cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+            const FX = 380, FY = 318, FS = 1.36;
+            const progress = dur > 0 ? Math.min(1, Math.max(0, at / dur)) : 0;
+            const unit = v => { const n = Math.hypot(v[0], v[1], v[2]); return v.map(x => x / n); };
+            const KEY = unit([.6, -.38, .72]), HALF = unit([.6, -.38, 1.72]);
+            // Frontal mask coordinates, turned about the vertical axis and projected.
+            const depth = (x, y) => 64 * Math.sqrt(Math.max(0, 1 - (x / 124) ** 2)) +
+                (y > -34 && y < 52 ? 24 * Math.max(0, 1 - Math.abs(x) / 17) * Math.min(1, (y + 34) / 22) : 0);
+            const P = (x, y, dz = 0) => [FX + FS * (x * cosY - (depth(x, y) + dz) * sinY), FY + FS * y];
+            const mirror = poly => poly.map(([x, y]) => [-x, y]);
+            function tone(nx, ny) {
+                const nz = Math.sqrt(Math.max(.02, 1 - nx * nx - ny * ny));
+                const rx = nx * cosY - nz * sinY, rz = nx * sinY + nz * cosY;
+                const lam = Math.max(0, rx * KEY[0] + ny * KEY[1] + rz * KEY[2]);
+                const spec = Math.max(0, rx * HALF[0] + ny * HALF[1] + rz * HALF[2]) ** 28;
+                return Math.min(1.2, .03 + 1.05 * lam ** 1.6 + .85 * spec + .06 * Math.max(0, -rx));
             }
-            // Lines, quadratic folds and cubic sweeps in a single ink contour.
-            function shape(fill, weight, start, ...segments) {
-                g.beginPath(); g.moveTo(...start);
-                for (const s of segments) {
-                    if (s.length === 2) g.lineTo(...s);
-                    else if (s.length === 4) g.quadraticCurveTo(...s);
-                    else g.bezierCurveTo(...s);
-                }
-                if (fill) { g.closePath(); g.fillStyle = fill; g.fill(); }
-                if (weight) { g.strokeStyle = ink; g.lineWidth = weight; g.stroke(); }
+            // The spec pass repaints the steel as a white gloss mask for the light sweep.
+            let gloss = false;
+            function steel(v) {
+                if (gloss) return `rgba(255,255,255,${Math.min(1, .15 + .75 * v).toFixed(3)})`;
+                const k = Math.min(1, Math.max(0, v));
+                return `rgb(${Math.round(13 + k * 215)},${Math.round(14 + k * 219)},${Math.round(14 + k * 221)})`;
             }
-            g.lineJoin = 'round'; g.lineCap = 'round';
-            g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
-            // Night sky and a halftone moon, printed once and registered to the board.
-            cel('sky', 0, 0, 1440, 900, () => {
-                gradient(0, 0, 1440, 900, '#2e2361', '#7a63a8');
-                for (let i = 0; i < 90; i++) {
-                    const x = noise(i + 4) * 1440, y = noise(i + 9) * 520, r = 1 + 2.5 * noise(i + 2) ** 3;
-                    star(x, y, r * 2, i % 5 ? '#d9cff5' : '#ffe7bb', .3);
+            const seam = a => gloss ? null : `rgba(4,5,5,${a})`;
+            function facet(poly, nxA, nxB, ny, dz = 0, edge = .55) {
+                const pts = poly.map(([x, y]) => P(x, y, dz));
+                let lo = Infinity, hi = -Infinity;
+                for (const [x] of pts) { lo = Math.min(lo, x); hi = Math.max(hi, x); }
+                const fill = g.createLinearGradient(lo, 0, hi + .5, 0);
+                for (let i = 0; i <= 4; i++) fill.addColorStop(i / 4, steel(tone(nxA + (nxB - nxA) * i / 4, ny)));
+                path(pts, fill, edge ? seam(edge) : null, 1.6);
+            }
+            const half = [[0,-152],[42,-150],[78,-138],[100,-112],[108,-70],[110,-30],[108,10],[104,58],[98,100],[84,134],[62,158],[30,170],[0,172]];
+            const outline = [...half, ...mirror(half.slice(1, -1)).reverse()];
+            const browTop = [[-110,-62],[-52,-57],[0,-45],[52,-57],[110,-62]];
+            const browLow = [[110,-34],[84,-40],[22,-29],[0,-25],[-22,-29],[-84,-40],[-110,-34]];
+            const slit = [[22,-27],[84,-38],[82,-30],[23,-20]];
+            const eyes = [-1, 1].map(s => P(s * 53, -30, 2));
+            function faceplate() {
+                // Forged planes: crown, brow band, cheeks, nose, muzzle, jaw and chin.
+                facet([[-102,-100],[-100,-112],[-78,-138],[-42,-150],[0,-152],[42,-150],[78,-138],[100,-112],[102,-100],[50,-105],[0,-107],[-50,-105]], -.66, .66, -.5);
+                facet([[-102,-100],[-50,-105],[0,-107],[50,-105],[102,-100],[108,-70],[110,-62],[52,-57],[0,-45],[-52,-57],[-110,-62],[-108,-70]], -.7, .7, -.16);
+                facet([...browTop, ...browLow], -.72, .72, -.52, 4, .8);
+                facet(mirror([[13,-22],[23,-20],[82,-30],[110,-33],[108,10],[17,44]]), -.62, -.1, .05);
+                facet(mirror([[17,44],[108,10],[104,58],[98,100],[70,108],[44,62]]), -.72, -.22, .3);
+                facet(mirror([[70,108],[98,100],[84,134],[62,158]]), -.8, -.55, .45);
+                facet([[-44,62],[-17,44],[-12,54],[12,54],[17,44],[44,62],[70,108],[62,158],[30,170],[0,172],[-30,170],[-62,158],[-70,108]], -.42, .42, .16);
+                facet([[0,-25],[0,50],[-17,44],[-13,-21]], -.74, -.6, .02, 0, .4);
+                facet([[13,-22],[23,-20],[82,-30],[110,-33],[108,10],[17,44]], .1, .62, .05);
+                facet([[17,44],[108,10],[104,58],[98,100],[70,108],[44,62]], .22, .72, .3);
+                facet([[70,108],[98,100],[84,134],[62,158]], .55, .8, .45);
+                facet([[0,-25],[13,-21],[17,44],[0,50]], .3, .42, .06, 0, .4);
+                facet([[-17,44],[0,50],[17,44],[12,55],[-12,55]], -.2, .2, .78);
+                facet([[-42,116],[42,116],[62,158],[30,170],[0,172],[-30,170],[-62,158]], -.4, .4, .42, 3);
+                if (!gloss) {
+                    // The ridge of the nose catches the key light; the brow throws a shadow.
+                    line([P(0, -44, 4), P(0, -25), P(0, 48)], 'rgba(235,240,240,.45)', 2);
+                    line([P(-104, -35, 2), P(-22, -28, 2), P(0, -24, 2), P(22, -28, 2), P(104, -35, 2)], 'rgba(0,0,0,.6)', 5);
+                    line([P(-100, -61, 5), P(-52, -56, 5), P(0, -44, 5), P(52, -56, 5), P(100, -61, 5)], 'rgba(240,244,244,.55)', 2);
                 }
-                glow(1060, 298, 420, '#ffca36', .26);
-                ellipse(1068, 304, 270, 270, '#ef4b3c');
-                ellipse(1060, 298, 266, 266, ink);
-                const moon = g.createRadialGradient(990, 220, 20, 1060, 298, 258);
-                moon.addColorStop(0, '#fff6c4'); moon.addColorStop(.55, '#ffd75a'); moon.addColorStop(1, '#f29b38');
-                ellipse(1060, 298, 258, 258, moon);
-                g.save(); g.beginPath(); g.ellipse(1060, 298, 258, 258, 0, 0, TAU); g.clip();
-                for (let row = 0; row < 40; row++) for (let col = 0; col < 40; col++) {
-                    const x = 800 + col * 13 + row % 2 * 6.5, y = 40 + row * 13;
-                    const d = ((x - 990) * .62 + (y - 210) * .78) / 260;
-                    const r = Math.min(6.4, (d - .35) * 6);
-                    if (r > .5) ellipse(x, y, r, r, '#d9722c');
+                // Eye slits and the mouth grille.
+                for (const poly of [mirror(slit), slit]) path(poly.map(([x, y]) => P(x, y, 1)), gloss ? 'rgba(0,0,0,0)' : '#030404');
+                path([[-38,86],[38,86],[35,104],[-35,104]].map(([x, y]) => P(x, y)), gloss ? 'rgba(0,0,0,0)' : '#040505');
+                for (let i = -3; i <= 3; i++) {
+                    const x = i * 10;
+                    path([[x - 2.4, 87], [x + 2.4, 87], [x + 2.2, 103], [x - 2.2, 103]].map(([u, v]) => P(u, v, 1)), steel(tone(i * .09 + .1, 0)));
                 }
-                for (const [x, y, r] of [[876, 210, 30], [1236, 178, 24], [1262, 404, 38], [892, 418, 22], [1170, 118, 16]]) {
-                    ellipse(x, y, r, r * .86, '#f6b84c', ink, 3);
-                    ellipse(x + r * .22, y + r * .18, r * .66, r * .52, '#e38a35');
+                if (!gloss) {
+                    line([P(-40, 84, 1), P(40, 84, 1)], 'rgba(230,236,236,.5)', 2);
+                    line([P(-36, 107), P(36, 107)], 'rgba(0,0,0,.55)', 3);
+                }
+                // Rivets around the plate and across the brow.
+                const studs = [[90,-104],[100,-50],[101,-12],[99,28],[93,68],[80,108],[60,142]];
+                for (const [x, y] of [...studs, ...mirror(studs), [-56,-134],[-20,-143],[20,-143],[56,-134],[-50,96],[50,96]]) {
+                    const [px, py] = P(x, y, 2), nx = x / 150, ny = y / 260;
+                    const squash = Math.max(.45, cosY - nx * sinY * 1.3);
+                    g.beginPath(); g.ellipse(px + 1.5, py + 1.5, 7 * squash, 7, 0, 0, TAU); g.fillStyle = seam(.7) || 'rgba(0,0,0,0)'; g.fill();
+                    const dome = g.createRadialGradient(px + 2, py - 2, .5, px, py, 6.5);
+                    dome.addColorStop(0, steel(1.1)); dome.addColorStop(.4, steel(tone(nx + .3, ny - .3)));
+                    dome.addColorStop(1, steel(tone(nx - .5, ny + .4) * .7));
+                    g.beginPath(); g.ellipse(px, py, 6.2 * squash, 6.2, 0, 0, TAU); g.fillStyle = dome; g.fill();
+                }
+                if (gloss) return;
+                // Battle scars, scratches and dents, kept inside the plate.
+                g.save(); g.beginPath(); outline.forEach(([x, y], i) => { const [px, py] = P(x, y); i ? g.lineTo(px, py) : g.moveTo(px, py); });
+                g.closePath(); g.clip();
+                for (let i = 0; i < 34; i++) {
+                    const x = -70 + noise(i + 4) * 170, y = -146 + noise(i + 11) * 300, a = noise(i + 2) * 2.4 - 1.2, len = 6 + noise(i + 8) * 30;
+                    const p0 = P(x, y), p1 = P(x + Math.cos(a) * len, y + Math.sin(a) * len);
+                    line([[p0[0] + 1, p0[1] + 1], [p1[0] + 1, p1[1] + 1]], 'rgba(0,0,0,.35)', 1.4);
+                    line([p0, p1], `rgba(235,240,240,${(.18 + noise(i + 5) * .35).toFixed(2)})`, 1);
+                }
+                // A long sword scar from the brow, across the cheek, to the jaw.
+                const scar = [[46,-92],[58,-66],[64,-40],[72,-4],[70,30],[80,70]].map(([x, y]) => P(x, y, 1));
+                line(scar.map(([x, y]) => [x + 2, y + 1]), 'rgba(0,0,0,.6)', 4); line(scar, 'rgba(225,232,232,.6)', 1.6);
+                for (const [x, y, r] of [[30,-120,16],[86,40,12],[-30,128,14],[64,120,10]]) {
+                    const [px, py] = P(x, y), dent = g.createRadialGradient(px + r * .3, py + r * .3, 1, px, py, r);
+                    dent.addColorStop(0, 'rgba(0,0,0,.42)'); dent.addColorStop(.7, 'rgba(0,0,0,.12)'); dent.addColorStop(1, 'rgba(255,255,255,0)');
+                    ellipse(px, py, r, r, dent); line([[px - r * .7, py - r * .6], [px + r * .2, py - r * .9]], 'rgba(240,244,244,.35)', 1.2);
                 }
                 g.restore();
-                ellipse(1060, 298, 260, 260, null, ink, 7);
-                // Speed lines burst from the moon and stop short of the rim.
-                for (let i = 0; i < 64; i++) {
-                    const angle = i * TAU / 64 + noise(i) * .06, end = 300 + noise(i + 72) * 380;
-                    transformed(1060, 298, angle, 1, () => {
-                        path([[end, 0], [1210, -4], [1210, 9 + 22 * noise(i + 21)]], rgba(i % 3 ? '#261845' : '#ffe7bb', .2));
-                    });
-                }
-            });
-            // On the kick, every third line flashes and reaches in towards the moon.
-            if (kick > .04) for (let i = 0; i < 64; i += 3) {
-                const angle = i * TAU / 64 + noise(i) * .06, end = 290 + noise(i + 72) * 300 - kick * 40;
-                transformed(1060, 298, angle, 1, () => {
-                    path([[end, 0], [980, -3], [980, 7 + 18 * noise(i + 21)]], rgba('#ffe7bb', .45 * kick));
-                });
+                path(outline.map(([x, y]) => P(x, y)), null, '#040505', 3);
+                line(half.slice(2, 10).map(([x, y]) => { const [px, py] = P(x, y); return [px - 2.5, py]; }), 'rgba(238,242,242,.7)', 2.4);
             }
-            // The moon's rim rings out on the kick.
-            ellipse(1060, 298, 268 + kick * 26, 268 + kick * 26, null, rgba('#ffe7bb', .12 + .5 * kick), 3 + 5 * kick);
-            function smoke() {
-                // A rolling bank of red smoke with pockets of loose printer's ink.
-                const banks = [[-50,310,158],[90,355,97],[170,413,74],[261,443,60],[338,440,42],
-                    [398,403,60],[448,382,34],[509,335,63],[587,317,46],[635,285,34],[700,252,60],
-                    [777,302,74],[832,334,60],[1200,451,130],[1320,383,85],[1388,321,63],[1485,233,112]];
-                for (const [x, y, r] of banks) {
-                    for (let j = 0; j < 9; j++) {
-                        const angle = noise(x + j) * 3.8 - 3.4, d = r + 10 + noise(y - j) * 72;
-                        const size = 2 + 21 * noise(x - j - 9) ** 3;
-                        ellipse(x + Math.cos(angle) * d, y + Math.sin(angle) * d, size, size, ink);
+            function hood() {
+                // Cloak over the shoulders, then the hood framing the plate.
+                const cloth = g.createLinearGradient(0, 0, 700, 0);
+                cloth.addColorStop(0, '#060b08'); cloth.addColorStop(.45, '#122017'); cloth.addColorStop(.82, '#2b4431'); cloth.addColorStop(1, '#46684c');
+                path([[-10,710],[-10,600],[80,548],[210,560],[360,604],[520,566],[640,592],[712,640],[712,710]], cloth);
+                g.beginPath(); g.moveTo(360, 2);
+                g.bezierCurveTo(480, 0, 574, 74, 598, 196); g.bezierCurveTo(620, 306, 606, 438, 584, 526);
+                g.bezierCurveTo(616, 584, 664, 612, 712, 640); g.lineTo(712, 712); g.lineTo(392, 712);
+                g.bezierCurveTo(306, 690, 206, 642, 146, 602); g.bezierCurveTo(96, 562, 84, 470, 102, 362);
+                g.bezierCurveTo(118, 240, 156, 112, 236, 42); g.bezierCurveTo(276, 14, 318, 2, 360, 2); g.closePath();
+                const drape = g.createLinearGradient(96, 0, 614, 0);
+                drape.addColorStop(0, '#050906'); drape.addColorStop(.36, '#101d14'); drape.addColorStop(.62, '#22382a');
+                drape.addColorStop(.86, '#45644a'); drape.addColorStop(1, '#6f906f');
+                g.fillStyle = drape; g.fill();
+                g.strokeStyle = 'rgba(150,180,150,.16)'; g.lineWidth = 4; g.stroke();
+                g.save(); g.clip();
+                gradient(0, 420, 712, 300, 'rgba(0,0,0,0)', 'rgba(0,0,0,.55)');
+                // Heavy wool folds fall from the crown.
+                for (let i = 0; i < 9; i++) {
+                    const side = i % 2 ? 1 : -1, k = (i >> 1) / 4, x0 = 360 + side * (30 + k * 90);
+                    const x1 = 360 + side * (150 + k * 120), x2 = 360 + side * (200 + k * 70);
+                    const fold = [[x0, 10], [x1, 220 + k * 60], [x2, 470 + k * 60]];
+                    g.beginPath(); g.moveTo(...fold[0]); g.quadraticCurveTo(...fold[1], ...fold[2]);
+                    g.strokeStyle = 'rgba(0,0,0,.32)'; g.lineWidth = 16 - k * 6; g.stroke();
+                    if (side > 0) {
+                        g.beginPath(); g.moveTo(x0 + 12, 12); g.quadraticCurveTo(x1 + 14, 220 + k * 60, x2 + 12, 470 + k * 60);
+                        g.strokeStyle = 'rgba(150,186,150,.16)'; g.lineWidth = 5; g.stroke();
                     }
                 }
-                for (const [color, extra, dy] of [[ink,7,40], [ink,6,0], ['#b63250',0,40], ['#ff6254',0,0]]) {
-                    for (const [x, y, r] of banks) {
-                        ellipse(x, y + dy, r + extra, r + extra, color);
-                        ellipse(x - 16, y + r + dy, r * 1.32 + extra, r + extra, color);
-                    }
-                }
-                for (const [x, y, r] of banks) transformed(x, y, -.32, r / 100, () => {
-                    shape('#ff9c72', 0, [-78,-45], [-58,-96,6,-90], [-39,-81,-78,-45]);
-                    shape(ink, 0, [49,-89], [88,-74,102,-26], [83,-64,49,-89]);
-                    shape('#b63250', 0, [-43,135], [-17,158,39,146,52,113], [50,146,10,174,-43,135]);
-                });
-                // Flecks on the underside break up the long scalloped shadow.
-                for (let i = 0; i < 37; i++) {
-                    const x = 181 + noise(i) * 444, y = 730 - x * .45 + noise(i - 9) * 66;
-                    const size = 2 + 14 * noise(i + 56) ** 3;
-                    ellipse(x, y, size * 1.1, size, ink);
-                }
-            }
-            const breath = live * Math.sin(t * .77);
-            g.save(); g.translate(8 * live * Math.sin(t * .32), 54 * dusk - 37 * kick + breath * 9);
-            g.scale(1, 1 + .063 * kick);
-            cel('smoke', -16, 0, 1472, 730, smoke); g.restore();
-            // Smaller lobes billow independently of the main plume.
-            for (const [x,y,r] of [[435,347,24],[540,273,34],[601,213,12],[1383,270,31],[1425,220,19]]) {
-                const puff = r * (1 + .19 * kick + .07 * breath);
-                transformed(x, y + 54 * dusk - 22 * kick + live * Math.sin(t + x) * 8, 0, puff / 32, () => {
-                    ellipse(0,0,32,34,'#ff6254',ink,5);
-                    if (r > 15) ellipse(1,33,30,24,'#ff6254');
-                    shape('#ffb57b', 0, [-24,-8], [-15,-34,12,-24], [0,-23,-24,-8]);
-                    ellipse(-26,-55,5,6,ink);
-                });
-            }
-
-            // Dry brush cuts in the deep folds and along the bevels of the steel.
-            function hatch(x, y, angle, length, count, color = ink) {
-                transformed(x, y, angle, 1, () => {
-                    for (let i = 0; i < count; i++) {
-                        const h = i * 5, w = length * (.6 + noise(i) * .4) * (1 - .6 * i / count);
-                        path([[0,h],[w,h-7],[0,h+2.6]],color);
-                    }
-                });
-            }
-            function mask() {
-                // Porcelain, sharp at the chin. The left half falls into cool shadow.
-                const outline = () => {
-                    g.beginPath(); g.moveTo(0, -196);
-                    g.bezierCurveTo(-82, -196, -130, -142, -126, -70);
-                    g.bezierCurveTo(-122, 0, -112, 60, -72, 122);
-                    g.quadraticCurveTo(-34, 176, 0, 210);
-                    g.quadraticCurveTo(34, 176, 72, 122);
-                    g.bezierCurveTo(112, 60, 122, 0, 126, -70);
-                    g.bezierCurveTo(130, -142, 82, -196, 0, -196);
-                    g.closePath();
-                };
-                outline(); g.fillStyle = ink; g.save(); g.translate(-9, 9); g.fill(); g.restore();
-                outline(); const glaze = g.createLinearGradient(-90, -180, 90, 180);
-                glaze.addColorStop(0, '#fffdf6'); glaze.addColorStop(.6, porcelain); glaze.addColorStop(1, '#e4d9ea');
-                g.fillStyle = glaze; g.fill();
-                g.save(); outline(); g.clip();
-                ellipse(-168, 10, 96, 270, cool);
-                ellipse(-150, 40, 52, 210, deep);
-                ellipse(10, 262, 150, 88, cool);
-                for (let row = 0; row < 32; row++) for (let col = 0; col < 12; col++) {
-                    const x = -126 + col * 9 + row % 2 * 4.5, y = -150 + row * 11;
-                    const r = Math.min(3.2, (-50 - x) / 18);
-                    if (r > .4) ellipse(x, y, r, r, deep);
-                }
-                // Sculpted brows: two sharp planes meeting over the bridge.
-                shape(cool, 0, [-118, -84], [-66, -86, -14, -50], [-6, -34], [-58, -60, -118, -66]);
-                shape('#e9e0f0', 0, [118, -84], [66, -86, 14, -50], [6, -34], [58, -60, 118, -66]);
-                shape(cool, 0, [-4, -40], [-14, 30, -26, 52], [0, 64], [10, 48], [2, 0]);
-                line([[6, -36], [16, 40], [6, 58]], '#ffffff', 3);
-                // A red lacquer keel down the forehead.
-                path([[0, -194], [14, -128], [0, -78], [-14, -128]], '#c42a3c', ink, 3);
-                path([[2, -180], [9, -130], [2, -102]], '#ff8a7a');
-                // Mended with gold: the crack runs brow to cheek across the left eye.
-                const crack = [[-34, -196], [-46, -156], [-30, -128], [-58, -92], [-50, -62], [-74, -8], [-60, 34], [-88, 92], [-80, 138]];
-                line(crack, ink, 8); line(crack, '#d69a1e', 4.5); line(crack.slice(0, 5), '#fff1a0', 1.5);
-                line([[-58, -92], [-92, -112]], ink, 6); line([[-58, -92], [-92, -112]], '#d69a1e', 3);
-                line([[-60, 34], [-30, 58]], ink, 6); line([[-60, 34], [-30, 58]], '#d69a1e', 3);
-                // A short, flat mouth line: no smile, no comment.
-                line([[-20, 150], [4, 146], [24, 140]], ink, 4);
                 g.restore();
-                // Upturned crescent eye slits, glowing from inside.
-                for (const side of [-1, 1]) {
-                    transformed(0, 0, 0, 1, () => {
-                        g.scale(side, 1);
-                        shape(ink, 4, [-110, -60], [-70, -10, -20, -18], [-62, -38, -110, -60]);
-                        shape('#5a0a18', 0, [-96, -48], [-64, -20, -30, -20], [-64, -32, -96, -48]);
-                    });
-                }
-                // Glaze highlights and an ink keyline.
-                shape('#ffffff', 0, [40, -176], [96, -160, 112, -110], [86, -146, 40, -176]);
-                path([[92, -10], [104, 30], [86, 74], [96, 30]], '#ffffff');
-                outline(); g.strokeStyle = ink; g.lineWidth = 8; g.stroke();
-                hatch(-112, 20, .2, 26, 5, deep); hatch(-70, 120, .9, 22, 4, deep);
+                // The thick hood rim, lit on the near side, and the black inside it.
+                const ring = (k, dy, dz) => outline.map(([x, y]) => P(x * k, y * (k * .92 + .08) + dy, dz));
+                const rim = g.createLinearGradient(P(-130, 0)[0], 0, P(130, 0)[0], 0);
+                rim.addColorStop(0, '#0a120c'); rim.addColorStop(.5, '#2a4430'); rim.addColorStop(.85, '#5f845f'); rim.addColorStop(1, '#88a885');
+                path(ring(1.3, -10, -22), rim);
+                path(ring(1.1, -3, -12), '#030504');
+                line([P(118, -120, -14), P(134, -40, -16), P(132, 40, -16), P(118, 120, -16)], 'rgba(170,200,165,.35)', 3);
+                const [nx0, ny0] = P(0, 200), neck = g.createRadialGradient(nx0, ny0, 10, nx0, ny0, 170);
+                neck.addColorStop(0, 'rgba(0,0,0,.9)'); neck.addColorStop(1, 'rgba(0,0,0,0)'); ellipse(nx0, ny0, 170, 90, neck);
             }
-            function masthead() {
-                const letters = {
-                    A: [[1,78],[9,40,22,10],[26,-2,53,-2,57,9],[76,79],[77,92,47,89],[43,74],[29,75],[25,89],[-2,96,1,78]],
-                    L: [[4,5],[14,-3,35,2],[32,57],[59,54],[67,61,60,86],[23,95,3,87],[-2,69,4,5]],
-                    C: [[70,19],[72,32,47,35],[43,15,29,34,32,56],[34,69,47,64,50,49],[73,48,72,60],
-                        [70,98,-1,114,1,52],[-1,-6,60,-14,70,19]],
-                    P: [[4,7],[21,-1,52,-6,67,13],[87,39,62,66,35,65],[33,87],[16,95,3,89],[-1,56,4,7]],
-                    S: [[66,12],[72,19,54,33],[39,15,20,28,47,35],[90,47,72,96,28,92],
-                        [9,91,-4,83,0,74],[12,58],[31,75,54,62,27,56],[-35,36,27,-26,66,12]]
-                };
-                const layout = [['A',39,2,-.08],['L',115,0,.035],['L',182,-7,.09],
-                    ['C',0,88,-.11],['A',72,80,.03],['P',145,76,.07],['S',211,85,-.06]];
-                g.transform(1,0,-.17,1,0,0);
-                for (const drop of [15, 9, 0]) for (const [letter,x,y,angle] of layout) {
-                    transformed(x - drop * .35, y + drop, angle, 1, () => {
-                        if (drop) {
-                            shape(drop === 9 ? '#ec4132' : ink, drop === 9 ? 4 : 14, ...letters[letter]);
-                            return;
+            function hardware() {
+                // A 1950s chrome capsule microphone, pitched towards the grille.
+                transformed(566, 456, -.2, 1, () => {
+                    const chrome = (x0, x1, v) => {
+                        const f = g.createLinearGradient(x0, 0, x1, 0);
+                        f.addColorStop(0, steel(.1 * v)); f.addColorStop(.28, steel(.9 * v)); f.addColorStop(.45, steel(.3 * v));
+                        f.addColorStop(.78, steel(.55 * v)); f.addColorStop(.92, steel(1.15 * v)); f.addColorStop(1, steel(.18 * v));
+                        return f;
+                    };
+                    path([[-17,58],[17,58],[20,260],[-20,260]], chrome(-20, 20, .95), seam(.9), 2);
+                    path([[-10,44],[10,44],[13,62],[-13,62]], chrome(-13, 13, .8), seam(.9), 2);
+                    g.beginPath(); g.moveTo(-30, 50); g.bezierCurveTo(-46, 10, -48, -42, -37, -64);
+                    g.bezierCurveTo(-26, -86, 26, -86, 37, -64); g.bezierCurveTo(48, -42, 46, 10, 30, 50); g.closePath();
+                    g.fillStyle = chrome(-48, 48, 1); g.fill();
+                    if (!gloss) {
+                        g.strokeStyle = '#040505'; g.lineWidth = 2.5; g.stroke();
+                        g.save(); g.clip();
+                        for (let y = -78; y < 50; y += 6.5) line([[-48, y], [48, y]], 'rgba(4,5,5,.6)', 2.6);
+                        g.restore();
+                    }
+                    path([[-7,-84],[7,-84],[6,52],[-6,52]], chrome(-7, 7, 1.1), seam(.6), 1.2);
+                    // Steel gauntlet: rolled finger plates, a thumb over the top, a flared cuff.
+                    const cuff = g.createLinearGradient(40, 0, 190, 0);
+                    cuff.addColorStop(0, steel(.18)); cuff.addColorStop(.55, steel(.7)); cuff.addColorStop(.8, steel(1)); cuff.addColorStop(1, steel(.3));
+                    path([[126,300],[182,280],[240,420],[120,420]], gloss ? null : '#1d3022');
+                    path([[30,150],[78,128],[150,250],[184,276],[132,312],[90,286],[40,210]], cuff, seam(.9), 2.5);
+                    path([[96,276],[176,252],[194,282],[116,312]], steel(.85), seam(.9), 2);
+                    line([[110,290],[184,266]], gloss ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.45)', 2);
+                    for (let i = 0; i < 4; i++) {
+                        const y = 112 + i * 24, w = 82 - i * 6;
+                        const roll = g.createLinearGradient(0, y - 12, 0, y + 12);
+                        roll.addColorStop(0, steel(.95 - i * .08)); roll.addColorStop(.45, steel(.5 - i * .05)); roll.addColorStop(1, steel(.08));
+                        g.beginPath(); g.moveTo(-34, y - 11); g.lineTo(w - 10, y - 12);
+                        g.quadraticCurveTo(w + 6, y - 11, w + 6, y); g.quadraticCurveTo(w + 6, y + 12, w - 10, y + 12);
+                        g.lineTo(-34, y + 11); g.quadraticCurveTo(-44, y, -34, y - 11); g.closePath();
+                        g.fillStyle = roll; g.fill();
+                        if (!gloss) {
+                            g.strokeStyle = '#040505'; g.lineWidth = 2; g.stroke();
+                            for (const jx of [4, 34]) { line([[jx + i * 3, y - 11], [jx + 2 + i * 3, y + 11]], 'rgba(0,0,0,.55)', 2); line([[jx + 3 + i * 3, y - 10], [jx + 5 + i * 3, y + 6]], 'rgba(230,235,235,.35)', 1.2); }
                         }
-                        const fill = g.createLinearGradient(0,0,8,91);
-                        fill.addColorStop(0,'#fff683'); fill.addColorStop(.55,'#ffd527');
-                        fill.addColorStop(.56,'#ffad20'); fill.addColorStop(1,'#ff7221');
-                        shape(fill, 6, ...letters[letter]);
-                        if (letter === 'A') path([[31,54],[39,26],[43,54]],ink,ink,3);
-                        if (letter === 'P') shape(ink,2,[34,21],[54,20,48,44,33,43]);
-                        if (letter === 'L') shape('#fffdda',0,[10,10],[28,7],[14,16],[9,50]);
-                        else shape('#fffdda',0,[21,21],[31,4,48,9],[32,12,21,21]);
-                    });
-                }
-                path([[47,198],[263,190],[255,224],[49,228]],ink,ink,5);
-                text('MADVILLAIN',152,219,25,'#fff3c5','Arial Black, Arial','center');
-                path([[14,77],[-27,53],[3,54],[-17,25],[29,68],[4,62]],gold,ink,4);
-                path([[254,63],[290,21],[276,51],[313,48],[268,74],[280,60]],gold,ink,4);
-            }
-            function coat() {
-                // Swept-back hair, ink spikes cut out against the moon.
-                const [hx, hy, tilt] = head;
-                ellipse(hx - 4, hy + 6, 136, 186, ink);
-                for (const [layerIndex, color, count] of [[0, ink, 9], [1, '#1d1430', 7]]) for (let i = 0; i < count; i++) {
-                    const angle = -3.0 + i * (2.9 / (count - 1)) + layerIndex * .1;
-                    const reach = (110 + 90 * Math.sin(Math.PI * i / (count - 1)) + 30 * noise(i + 5)) * (1 - layerIndex * .38);
-                    const R = (u, r) => [hx + Math.cos(u) * r * .86, hy - 10 + Math.sin(u) * r * 1.18];
-                    const [x0, y0] = R(angle - .3, 120), [x1, y1] = R(angle + .3, 120);
-                    const [tx, ty] = R(angle + .5, 128 + reach);
-                    const [cx, cy] = R(angle + .1, 128 + reach * .55);
-                    shape(color, layerIndex ? 0 : 5, [x0, y0], [cx - 24, cy - 10, tx, ty], [cx + 18, cy + 14, x1, y1]);
-                    if (!layerIndex) line([[(x0 * 2 + tx) / 3, (y0 * 2 + ty) / 3], [(x0 + cx + tx) / 3 + 4, (y0 + cy + ty) / 3], [tx - 8, ty + 6]], '#7d6bb8', 4);
-                    else line([[(x1 * 2 + tx) / 3, (y1 * 2 + ty) / 3], [tx - 4, ty + 6]], '#4a3a78', 3);
-                }
-                // The coat: broad, plum, double-breasted.
-                shape(plum, 8, [500, 930], [540, 760, 640, 680, 780, 650], [940, 612], [1150, 612],
-                    [1320, 640, 1420, 690, 1470, 760], [1470, 930]);
-                shape(aubergine, 0, [560, 920], [600, 780, 690, 712, 800, 690], [720, 760, 680, 860], [660, 930]);
-                path([[968, 600], [1112, 600], [1080, 720], [1040, 790], [1000, 720]], '#140c1f', ink, 5);
-                for (const side of [-1, 1]) {
-                    const m = x => 1040 + side * (x - 1040);
-                    path([[m(960), 612], [m(1000), 720], [m(1040), 800], [m(1010), 930], [m(880), 930], [m(860), 760], [m(900), 640]], aubergine, ink, 6);
-                    line([[m(968), 640], [m(1006), 740], [m(1030), 800]], sheen, 2);
-                }
-                for (const [x, y] of [[930, 830], [972, 890], [1110, 830]]) {
-                    ellipse(x, y, 13, 13, gold, ink, 4); ellipse(x - 3, y - 3, 5, 5, '#fff6c4');
-                }
-                hatch(620, 760, -.5, 60, 6); hatch(780, 860, -.3, 50, 5, aubergine);
-                // The collar is turned all the way up and flares past the ears.
-                for (const side of [-1, 1]) {
-                    const m = (...seg) => seg.map((v, i) => i % 2 ? v : 1040 + side * (v - 1040));
-                    shape(plum, 8, m(690, 704), m(626, 520, 664, 340, 736, 214), m(800, 220, 846, 250),
-                        m(884, 380, 934, 520, 968, 640), m(850, 690, 690, 704));
-                    shape(lining, 0, m(752, 236), m(800, 238, 840, 256), m(880, 384, 928, 514, 960, 624),
-                        m(900, 580, 836, 450, 804, 330), m(790, 290, 772, 262, 752, 236));
-                    shape('#7c1428', 0, m(804, 330), m(836, 450, 900, 580, 960, 624), m(930, 600), m(860, 480, 818, 380));
-                    line([m(736, 214), m(790, 220), m(846, 250)], ink, 9);
-                    line([m(736, 214), m(790, 220), m(846, 250)], gold, 4);
-                    line([m(704, 640), m(660, 480), m(694, 330), m(734, 222)], sheen, 3);
-                    hatch(...m(700, 560), side < 0 ? -1.2 : 1.2 + Math.PI, 40, 6);
-                }
-                // A high dark neck, and a pin shaped like a die face showing five.
-                path([[944, 470], [1136, 470], [1118, 640], [962, 640]], '#140c1f');
-                shape(ink, 0, [962, 560], [1040, 600, 1118, 560], [1118, 640], [962, 640]);
-                transformed(1040, 626, Math.PI / 4, 1, () => {
-                    rect(-22, -22, 44, 44, ink); rect(-17, -17, 34, 34, gold); rect(-13, -13, 26, 26, '#fff7d7');
-                    for (const [x, y] of [[-7, -7], [7, -7], [0, 0], [-7, 7], [7, 7]]) ellipse(x, y, 2.8, 2.8, ink);
+                    }
+                    path([[-46,118],[-30,96],[6,90],[24,98],[10,112],[-24,118],[-34,134]], chrome(-46, 24, .9), seam(.9), 2);
+                    path([[56,104],[84,112],[96,146],[88,196],[66,204]], steel(.75), seam(.8), 2);
                 });
-                transformed(hx, hy, tilt, 1, mask);
-                transformed(645, 638, -.138, .85, masthead);
             }
-            cel('cover', 360, 0, 1080, 900, coat);
-            // Embers behind the slits flare on the kick; the lining throws red up the chin.
+            function photo() {
+                const backdrop = g.createRadialGradient(560, 210, 20, 420, 360, 620);
+                backdrop.addColorStop(0, '#666865'); backdrop.addColorStop(.45, '#3a3c3a'); backdrop.addColorStop(1, '#121312');
+                rect(0, 0, 700, 700, backdrop);
+                g.lineJoin = 'round'; g.lineCap = 'round';
+                hood(); faceplate(); hardware();
+                // A lens, not a vector: soften the edges a touch before the grain goes on.
+                if (g.canvas && 'filter' in g) {
+                    g.save(); g.filter = 'blur(.7px)'; g.globalAlpha = .8; g.drawImage(g.canvas, 0, 0); g.restore();
+                }
+                // Film grain, an S-curve and a vignette, burned in once like a print.
+                const image = g.getImageData && g.getImageData(0, 0, 700, 700);
+                if (image && image.data) {
+                    const d = image.data;
+                    for (let p = 0, i = 0; i < d.length; p++, i += 4) {
+                        const x = p % 700, y = (p / 700) | 0, vx = (x - 390) / 560, vy = (y - 330) / 560;
+                        let h = Math.imul(p ^ (p >>> 13), 0x5bd1e995); h ^= h >>> 15;
+                        const grain = ((h & 255) / 255 - .5) * 18, vig = 1 - .45 * (vx * vx + vy * vy);
+                        for (let k = 0; k < 3; k++) {
+                            const v = Math.min(1, Math.max(0, (d[i + k] * vig + grain) / 255));
+                            d[i + k] = 255 * (v * .55 + v * v * (3 - 2 * v) * .45);
+                        }
+                    }
+                    g.putImageData(image, 0, 0);
+                }
+            }
+            // The room: a dark wall, a soft pool of light and the sleeve's shadow.
+            const room = () => {
+                gradient(0, 0, 1440, 900, '#070807', '#111312');
+                glow(1040, 430, 720, '#3c423e', .55);
+                // The card is drawn far off the board; only its shadow lands behind the sleeve.
+                g.save(); g.translate(-4000, 0); g.translate(SX + 18, SY + 28); g.rotate(TILT); g.scale(K, K);
+                g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 70; g.shadowOffsetX = 4000;
+                rect(-350, -350, 700, 700, '#000'); g.restore();
+            };
+            const wall = layer('villain:room', 1440, 900, room);
+            if (wall) g.drawImage(wall, 0, 0); else { g.save(); room(); g.restore(); }
+            // The record slides out of the sleeve over the song.
+            const disc = () => {
+                const vinyl = g.createRadialGradient(330, 330, 20, 330, 330, 330);
+                vinyl.addColorStop(0, '#1b1c1c'); vinyl.addColorStop(1, '#090a0a');
+                ellipse(330, 330, 328, 328, vinyl);
+                for (let r = 118; r < 322; r += 2.3) ellipse(330, 330, r, r, null, `rgba(255,255,255,${(.015 + noise(r) * .035).toFixed(3)})`, 1);
+                ellipse(330, 330, 327, 327, null, 'rgba(200,205,200,.25)', 2);
+                ellipse(330, 330, 112, 112, ORANGE); ellipse(330, 330, 8, 8, '#050505');
+            };
+            const record = layer('villain:disc', 660, 660, disc);
+            const vx = SX - 155 - 42 * progress - 4 * bass, vy = SY - 7;
+            transformed(vx, vy, 0, K, () => { if (record) g.drawImage(record, -330, -330); else transformed(-330, -330, 0, 1, disc); });
             g.save(); g.globalCompositeOperation = 'lighter';
-            glow(1040, 590, 170, '#ef4b3c', .06 + .3 * kick);
-            transformed(head[0], head[1], head[2], 1, () => {
-                for (const side of [-1, 1]) {
-                    glow(side * 62, -34, 46 + 44 * kick, '#ef4b3c', .5 + .5 * kick);
-                    glow(side * 62, -32, 16 + 12 * kick, '#ffca36', .55 + .45 * kick);
-                }
+            transformed(vx, vy, -.5 + .06 * Math.sin(t * .3), K, () => {
+                for (const s of [-1, 1]) path([[0, 0], [s * -320, -46], [s * -320, 46]], rgba('#9aa4a8', .04 + .1 * air + .05 * bass));
             });
             g.restore();
-            transformed(head[0], head[1], head[2], 1, () => {
-                for (const side of [-1, 1]) transformed(0, 0, 0, 1, () => {
-                    g.scale(side, 1);
-                    shape(rgba('#ffd27a', .45 + .55 * kick), 0, [-90, -44], [-62, -24, -34, -22], [-62, -30, -90, -44]);
-                });
+            // The sleeve: the photograph pushes in slowly inside a fixed square.
+            g.save(); g.translate(SX, SY); g.rotate(TILT); g.scale(K, K);
+            rect(-352, -352, 704, 704, '#cfcac0');
+            g.beginPath(); g.rect(-350, -350, 700, 700); g.clip();
+            const zoom = 1.08 + .07 * progress + .005 * bass, ax = FX - 350, ay = FY - 350;
+            g.save(); g.translate(ax, ay); g.scale(zoom, zoom); g.translate(-ax - 350, -ay - 350);
+            const print = layer('villain:photo', 700, 700, photo);
+            if (print) g.drawImage(print, 0, 0); else { g.save(); photo(); g.restore(); }
+            // A light sweep travels across the steel; the bass turns it up.
+            const sweep = (t * .23) % 1.4, bx = -120 + sweep * 760;
+            const lift = .12 + .8 * bass;
+            const spec = layer('villain:gloss', 350, 350, () => {
+                gloss = true; g.lineJoin = 'round'; g.scale(.5, .5);
+                try { faceplate(); hardware(); } finally { gloss = false; }
             });
-
-            function grip() {
-                // The microphone is pitched back towards the mouth, not straight up.
-                transformed(1161, 479, -.19, 1, () => {
-                    path([[-38,40],[38,40],[27,401],[-26,401]], shade, ink, 9);
-                    path([[-6,61],[32,53],[23,394],[2,395]], steel);
-                    line([[21,70],[17,185]],light,7);
-                    rect(-37,73,74,24,ink); rect(-36,77,72,12,gold); rect(-29,77,23,12,'#b75c22');
-                    ellipse(0,0,76,76,ink,ink,9);
-                    g.save(); g.clip();
-                    ellipse(20,-21,62,72,shade); ellipse(36,-41,46,45,steel);
-                    for (let i = -15; i <= 15; i++) {
-                        for (const side of [-1,1]) {
-                            shape(null, 3, [-86,i*10+side*86], [10,i*10-26,86,i*10-side*86]);
-                            g.strokeStyle = i < 1 ? light : steel; g.lineWidth = 2; g.stroke();
-                        }
-                    }
-                    // The mesh falls away to black on the underside of the ball.
-                    shape('#08071299',0,[-77,-61],[-63,40,0,67,78,15],[80,80],[-80,80]);
-                    shape('#fffcd6a6',0,[3,-43],[20,-75,58,-49,49,-25],[32,-45,3,-43]);
-                    shape(steel,5,[-80,-9],[-5,13,81,-10],[79,5],[-2,32,-80,9]);
-                    shape(light,0,[-68,-3],[-12,11,73,-5],[38,9,-24,8]);
-                    g.restore(); ellipse(0,0,74,74,null,ink,5);
-                });
-                // A gloved hand: four rolled fingers, the thumb over the top, a cuff below.
-                const finger = (x, y, w, h, rot) => transformed(x, y, rot, 1, () => {
-                    shape(leather, 7, [-w / 2, -h / 2], [w / 2 - h / 2, -h / 2], [w / 2 + h * .2, -h / 2, w / 2 + h * .2, h / 2, w / 2 - h / 2, h / 2],
-                        [-w / 2, h / 2]);
-                    shape(hide, 0, [-w / 2 + 6, -h / 2 + 6], [w / 2 - h / 2, -h / 2 + 6], [w / 2 + h * .05, -h / 2 + 8, w / 2 + h * .1, 0, w / 2 - 4, 2], [-w / 2 + 6, 0]);
-                    line([[-w / 2 + 30, -h / 2 + 11], [w / 2 - h / 2 + 4, -h / 2 + 10]], sheen, 4);
-                    for (let s = -w / 2 + 34; s < w / 2 - 30; s += 13) rect(s, h / 2 - 9, 6, 2, '#7a6aa8');
-                });
-                shape(plum, 8, [1250, 780], [1340, 700], [1470, 740], [1470, 930], [1300, 930]);
-                path([[1258, 772], [1336, 704], [1356, 730], [1282, 806]], gold, ink, 5);
-                shape(leather, 8, [1140, 600], [1250, 560, 1330, 640], [1350, 740, 1300, 800], [1210, 820], [1150, 780]);
-                shape(hide, 0, [1230, 590], [1300, 610, 1320, 690], [1290, 650, 1250, 640]);
-                for (let i = 0; i < 4; i++) finger(1196 + i * 8, 636 + i * 50, 168 - i * 10, 54, -.16 + i * .03);
-                shape(leather, 7, [1300, 610], [1240, 586, 1170, 596, 1138, 614], [1122, 634, 1150, 646, 1180, 638],
-                    [1230, 628, 1286, 650], [1330, 660]);
-                line([[1150, 616], [1200, 604], [1260, 608]], sheen, 4);
-                hatch(1290, 760, -.3, 40, 6);
+            const scratch = layer('villain:sweep', 350, 350, () => {});
+            const s = scratch && scratch.getContext && scratch.getContext('2d');
+            if (spec && s) {
+                s.globalCompositeOperation = 'copy'; s.drawImage(spec, 0, 0);
+                const band = s.createLinearGradient(bx / 2 - 55, 165, bx / 2 + 55, 125);
+                band.addColorStop(0, 'rgba(255,255,255,0)'); band.addColorStop(.5, `rgba(235,242,240,${(.35 + .5 * lift).toFixed(3)})`);
+                band.addColorStop(1, 'rgba(255,255,255,0)');
+                s.globalCompositeOperation = 'source-in'; s.fillStyle = band; s.fillRect(0, 0, 350, 350);
+                s.globalCompositeOperation = 'source-over';
+                g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = Math.min(1, lift); g.drawImage(scratch, 0, 0, 700, 700); g.restore();
+            } else {
+                const band = g.createLinearGradient(bx - 110, 330, bx + 110, 250);
+                band.addColorStop(0, 'rgba(255,255,255,0)'); band.addColorStop(.5, rgba('#ebf2f0', .2 * lift)); band.addColorStop(1, 'rgba(255,255,255,0)');
+                path(outline.map(([x, y]) => P(x, y)), band);
             }
-            function glint(x, y, size, angle) {
-                transformed(x, y, angle, size, () => {
-                    path([[-1,0],[-.15,-.12],[0,-1.2],[.15,-.12],[1,0],[.15,.12],[0,1.2],[-.15,.12]], '#fffed8');
-                });
+            // The eye slits glow behind the steel, harder on the kick.
+            g.save(); g.globalCompositeOperation = 'lighter';
+            const flick = .85 + .15 * Math.sin(t * 9.3) * Math.sin(t * 3.1);
+            for (const [ex, ey] of eyes) {
+                glow(ex, ey, 30 + 26 * bass, '#d6ecd0', (.1 + .42 * bass) * flick);
+                ellipse(ex, ey + 1, 14 + 6 * bass, 2.2, rgba('#f2fff0', (.25 + .6 * bass) * flick));
             }
-            function sparkle(x, y) {
-                const pulse = Math.max(0, Math.sin(t * 3.2 + x)) ** 6;
-                glint(x, y, 3 + 5 * fizz + (8 * live + fizz * 23) * pulse, .22);
-            }
-            const bob = 2 * live * Math.sin(t * 1.9) - 11 * kick;
-            g.save(); g.translate(-4 * kick, bob);
-            cel('mic', 960, 390, 500, 550, grip);
-            sparkle(1177, 427); sparkle(1206, 600);
+            // A glint runs up the chrome on the high end.
+            const tip = [566 - 22 * Math.cos(-.2) + 58 * Math.sin(-.2), 456 - 22 * Math.sin(-.2) - 58 * Math.cos(-.2)];
+            glow(tip[0], tip[1], 20 + 46 * air, '#ffffff', .18 + .5 * air);
+            star(tip[0], tip[1], 7 + 30 * air, rgba('#ffffff', .5 + .5 * air), .2, 4);
             g.restore();
-            for (const [x, y] of [[742, 216], [1338, 216]]) glint(x, y, 3 + kick * 16, .18);
-            sparkle(1104, 164); sparkle(990, 252); sparkle(930, 826); sparkle(1172, 120);
-            // Song cues are seekable: no accumulated state or timers between frames.
-            if (at > 74.5 && at < 78.5) {
-                const enter = Math.min(1, (at - 74.5) / .31), exit = Math.min(1, (78.5 - at) / .22);
-                const pop = (1 + (enter - 1) ** 2 * (2.6 * enter - 1)) * exit * exit;
-                transformed(768, 190, -.083, pop, () => {
-                    // A sound-effect burst, the kind a page prints when a lock clicks.
-                    const burst = r => Array.from({ length: 28 }, (_, i) => {
-                        const u = i * TAU / 28, k = i % 2 ? .66 : 1 + .14 * noise(i + 3);
-                        return [Math.cos(u) * r * 1.5 * k, Math.sin(u) * r * .82 * k];
-                    });
-                    g.save(); g.translate(10, 12); path(burst(126), ink); g.restore();
-                    path(burst(126), '#ef4b3c', ink, 7);
-                    path(burst(98), gold);
-                    g.transform(1, 0, -.12, 1, 0, 0);
-                    g.textAlign = 'center'; g.font = '700 70px Impact, Arial';
-                    g.fillStyle = ink; g.fillText('ALL CAPS', 4, 30, 250);
-                    g.fillStyle = '#ffffff'; g.fillText('ALL CAPS', 0, 24, 250);
-                    g.font = '700 20px Arial Black, Arial'; g.fillStyle = ink; g.fillText('CAPS LOCK: ON', 0, 58, 200);
-                });
-            }
-            // Orthographic dice. Project the three local axes; each visible face
-            // supplies its own basis for the pips, even as it rolls edge-on.
-            function die(turn, tilt, red) {
-                const cos = Math.cos(turn), sin = Math.sin(turn), up = Math.sin(tilt), down = Math.cos(tilt);
-                const axes = [[cos,sin*up,-sin*down], [0,down,up], [sin,-cos*up,cos*down]];
-                const colors = red ? ['#b82142','#ff9880','#ff473a'] : ['#e4b478','#fffde7','#ffe59f'];
-                for (let i = 0; i < 3; i++) {
-                    const n = axes[i], u = axes[(i + 1) % 3], v = axes[(i + 2) % 3];
-                    if (Math.abs(n[2]) < .001) continue;
-                    const side = Math.sign(n[2]), face = side > 0 ? i + 1 : 6 - i;
-                    const corners = [[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y]) =>
-                        [0,1].map(j => 38 * (n[j] * side + x * u[j] + y * v[j])));
-                    path(corners, colors[i], ink, 5);
-                    g.save(); g.transform(u[0], u[1], v[0], v[1], side * n[0] * 38, side * n[1] * 38);
-                    const pip = (x,y) => ellipse(x, y, face === 1 ? 11 : 6.8, face === 1 ? 11 : 6.8, red ? '#fff7d7' : ink);
-                    if (face % 2) pip(0,0);
-                    for (const s of [-19,19]) {
-                        if (face > 1) pip(s,s);
-                        if (face > 3) pip(s,-s);
-                        if (face === 6) pip(s,0);
-                    }
-                    g.restore();
+            g.restore();
+            // Fresh grain each film frame, a touch of exposure flicker, then the square.
+            const frame = Math.floor(t * 12);
+            const tile = layer('villain:grain', 256, 256, () => {
+                const image = g.getImageData && g.getImageData(0, 0, 256, 256);
+                if (!image || !image.data) return;
+                const d = image.data;
+                for (let p = 0; p < 65536; p++) {
+                    let h = Math.imul(p ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
+                    const v = h & 255, i = p * 4;
+                    d[i] = d[i + 1] = d[i + 2] = v > 127 ? 255 : 0; d[i + 3] = Math.abs(v - 127) * .5;
                 }
-            }
-            if (at > 92.5 && at < 96) for (const red of [0, 1]) {
-                const u = (at - 92.5 - red * .14) / (3.5 - red * .14);
-                if (u <= 0) continue;
-                const arc = 4 * u * (1 - u), spread = Math.sin(Math.PI * u) ** .62;
-                const x = 1040 - (343 - red * 122) * spread;
-                const y = 651 - (430 + red * 66) * arc;
-                const spin = u * TAU * (red ? -1 : 1);
-                const size = Math.min(1, arc * 1.7);
-                transformed(x, y, u < .5 ? -.53 : Math.PI - .53, size * Math.abs(1 - 2 * u), () => {
-                    path([[-35,57],[-22,92],[-25,208]], '#ffedac');
-                    path([[6,60],[18,99],[10,242]], ink);
-                    path([[34,64],[48,73],[47,161]], '#ffedac');
-                });
-                transformed(x, y, spin, size, () => {
-                    die(spin * 1.4 + (red ? -.19 : .4), .6 + .3 * Math.sin(spin * 2), red);
-                });
-            }
-            // A small, fixed screen keeps the paper grain still as the cels move.
-            const paper = layer('villain:paper', 240, 240, () => {
-                for (let row = 0; row < 60; row++) for (let col = 0; col < 30; col++) {
-                    ellipse(2 + col * 8 + row % 2 * 4, row * 4 + 2, 1.3, 1.3, '#220d34');
-                }
-                for (let i = 0; i < 4500; i++) rect(noise(i) * 240, noise(i + 17) * 240, 1.5, 1, i % 2 ? ink : '#fff4d3');
+                g.putImageData(image, 0, 0);
             });
-            if (paper) {
-                g.save(); g.globalAlpha = .14 + kick * .12;
-                g.fillStyle = g.createPattern(paper, 'repeat'); g.fillRect(0, 0, 1440, 900); g.restore();
+            if (tile) {
+                const ox = Math.floor(noise(frame) * 256), oy = Math.floor(noise(frame + 9) * 256);
+                g.save(); g.globalAlpha = .22 + .2 * bass; g.translate(-350 - ox, -350 - oy);
+                g.fillStyle = g.createPattern(tile, 'repeat'); g.fillRect(ox, oy, 700, 700); g.restore();
             }
-            if (dusk) rect(0,0,1440,900,rgba('#190e32', dusk * .26));
+            rect(-350, -350, 700, 700, `rgba(0,0,0,${(.05 * noise(frame + 3) * (1 - bass * .6)).toFixed(3)})`);
+            const sleeve = () => {
+                // Ring wear from the record inside and scuffed corners on the card.
+                ellipse(350, 350, 318, 318, null, 'rgba(255,255,255,.05)', 9);
+                for (let i = 0; i < 90; i++) {
+                    const e = noise(i) * 700, side = i % 4, w = .6 + noise(i + 3) ** 3 * 5;
+                    const [x, y] = [[e, 1], [699, e], [e, 699], [1, e]][side];
+                    ellipse(x, y, w, w * .6, `rgba(230,226,215,${(.06 + noise(i + 7) * .16).toFixed(2)})`);
+                }
+                gradient(0, 0, 700, 700, 'rgba(255,255,255,.04)', 'rgba(0,0,0,.08)');
+                rect(598, 44, 56, 56, ORANGE);
+                for (let i = 0; i < 40; i++) rect(598 + noise(i) * 55, 44 + noise(i + 4) * 55, 2, 1, 'rgba(120,40,0,.25)');
+            };
+            const card = layer('villain:card', 700, 700, sleeve);
+            if (card) g.drawImage(card, -350, -350); else transformed(-350, -350, 0, 1, sleeve);
+            glow(276, -278, 60 + 30 * bass, ORANGE, .05 + .12 * bass);
+            g.restore();
         },
         incursion() {
             const unit = x => Math.min(1, Math.max(0, x));
