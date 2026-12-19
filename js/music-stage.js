@@ -26,7 +26,7 @@
         eastern_mist: ['eastern', 'ENTER THE EAST / VILLAGE 01', '#58c6ae', '#ffb6c5', '#ead7a0'],
         retro_tv_stage: ['retro', 'LIVE FROM STUDIO 1976', '#ffb85c', '#81d6c7', '#fff0bd'],
         lane_war: ['lanewar', 'THE LANE AT DUSK', '#e0a23c', '#8fd14f', '#ffe9b0'],
-        midnight_karaoke: ['karaoke', 'KAMUROCHO / LAST CALL', '#d34e78', '#f2c879', '#77c7db'],
+        midnight_karaoke: ['karaoke', 'MOTH QUAY / LAST CALL', '#d34e78', '#f2c879', '#77c7db'],
         cyber_cathedral: ['ultrachurch', 'ULTRACHURCH / CYBER GRIND', '#c44338', '#d7b578', '#9fbad0'],
         doom_mic: ['villain', 'OPERATION: ALL CAPS', '#2f8a5f', '#ffc93c', '#ef4b3c'],
         world_incursion: ['incursion', 'INCURSION / THE LAST SUNRISE', '#3f7cff', '#ffb46a', '#e9f1ff']
