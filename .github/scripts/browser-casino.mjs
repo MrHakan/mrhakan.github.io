@@ -161,10 +161,13 @@ try {
         const seated = await p.evaluate(e => window[e].state().seats.map(s => s.char || s.id).join(), E);
         expect(seated === 'me,riza,dot98,rosa,lou', 'you and the four regulars sit down', seated);
         // the regulars wear their rigged models (games/casino/models) and answer to all eight clips from them
-        const wore = await p.waitForFunction(e => { const c = window[e].stage().clips(); return ['riza', 'dot98', 'rosa', 'lou'].every(k => c[k] && c[k].model); }, E, { timeout: 30000 }).then(() => true, () => false);
-        const worn = await p.evaluate(e => ({ c: window[e].stage().clips(), s: window[e].stage().stats() }), E);
-        expect(wore && ['riza', 'dot98', 'rosa', 'lou'].every(k => worn.c[k].anims === 8) && !worn.s.modelErrors.length, 'the four wear their rigged models, eight clips each',
-            JSON.stringify({ models: worn.s.models, anims: Object.values(worn.c).map(c => c.anims), errors: worn.s.modelErrors }).slice(0, 200));
+        // (the flat picture, with no WebGL, has no models to wear)
+        if (await p.evaluate(e => window[e].stage().stats().mode, E) === '3d') {
+            const wore = await p.waitForFunction(e => { const c = window[e].stage().clips(); return ['riza', 'dot98', 'rosa', 'lou'].every(k => c[k] && c[k].model); }, E, { timeout: 30000 }).then(() => true, () => false);
+            const worn = await p.evaluate(e => ({ c: window[e].stage().clips(), s: window[e].stage().stats() }), E);
+            expect(wore && ['riza', 'dot98', 'rosa', 'lou'].every(k => worn.c[k].anims === 8) && !worn.s.modelErrors.length, 'the four wear their rigged models, eight clips each',
+                JSON.stringify({ models: worn.s.models, anims: Object.values(worn.c).map(c => c.anims), errors: worn.s.modelErrors }).slice(0, 200));
+        }
         const did = { fold: 0, check: 0, call: 0, raise: 0, keys: 0 };
         for (let k = 0; k < 120 && (did.check + did.call < 3 || did.raise < 1 || did.keys < 1); k++) {
             const mine = await p.waitForFunction(e => { const g = window[e].game(); return g && !g.pending && window[e].legal(); }, E, { timeout: 30000 }).then(() => true, () => false);
@@ -196,9 +199,10 @@ try {
         await p.waitForFunction(() => typeof startMenuAction === 'function');
         await p.evaluate(ACH);
         await p.evaluate(() => { document.getElementById('boot-screen')?.remove(); startMenuAction('poker'); });
-        await press(p, W + ' .cz-dlg [data-a="resume"]');
-        await p.waitForFunction(e => window[e].state(), E, { timeout: 10000 });
-        const after = await p.evaluate(e => { const s = window[e].state(); return JSON.stringify([s.handNo, s.seats.map(x => x.stack)]); }, E);
+        // read the table the moment it comes back: the resumed game keeps playing, so a read
+        // a moment later (a slow runner) can already see the next hand dealt
+        await p.locator(W + ' .cz-dlg [data-a="resume"]').first().waitFor({ state: 'visible', timeout: 10000 });
+        const after = await p.evaluate(([e, sel]) => { document.querySelector(sel).click(); const s = window[e].state(); return s && JSON.stringify([s.handNo, s.seats.map(x => x.stack)]); }, [E, W + ' .cz-dlg [data-a="resume"]']);
         expect(after === saved && saved, 'a reload: pick up where i left off gives back the same table', after + ' (before ' + before + ')');
         // the four as the sheet says, live: the captain's beads and DOT's face
         await p.evaluate(e => { window[e].auto(true); window[e].ff(40); }, E);
@@ -225,7 +229,8 @@ try {
         await p.evaluate(e => { window[e].ff(1); window[e].auto(false); }, E);
         // frame times, on a fresh hand
         await p.evaluate(e => { window[e].startSolo({ mode: 'cash', opps: 4, seed: 9, quiet: true }); }, E);
-        await p.waitForTimeout(4000);
+        // thirty frames, not a fixed 4 s: after a reload the four models load and compile first
+        await p.waitForFunction(e => window[e].stage().stats().frames > 30, E, { timeout: 20000 }).catch(() => { });
         timings.poker = await frameTimes(p, E);
         expect(timings.poker.frames > 30, 'frame times: ' + mode + ', ' + (timings.poker.fps || '-') + ' fps, ' + timings.poker.ms + ' ms a frame', JSON.stringify(timings.poker).slice(0, 160));
         await ctx.close();
@@ -304,7 +309,8 @@ try {
         await p.waitForSelector(W + ' .cz-dlg [data-a="play"]', { timeout: 20000 });
         await pictureUp(p, E);
         await press(p, W + ' .cz-dlg [data-a="play"]');
-        await p.waitForTimeout(4000);
+        // thirty frames, not a fixed 4 s: after a reload the four models load and compile first
+        await p.waitForFunction(e => window[e].stage().stats().frames > 30, E, { timeout: 20000 }).catch(() => { });
         timings.twentyone = await frameTimes(p, E);
         expect(timings.twentyone.frames > 30, 'frame times: ' + timings.twentyone.mode + ', ' + (timings.twentyone.fps || '-') + ' fps, ' + timings.twentyone.ms + ' ms a frame', JSON.stringify(timings.twentyone).slice(0, 160));
         await ctx.close();
