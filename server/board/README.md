@@ -6,7 +6,9 @@ Turnstile.
 
 The shoutbox went back to its gist: a shout is a GitHub comment on it (see
 `postShout()` in `js/index.js`), so an anonymous form cannot be used to spam
-it. `/shouts` is read only now, and the site reads the gist instead.
+it. `/shouts` is read only now. The wall reads the gist's comments through
+`/shouts/gist/<id>`, a minute-long cache in front of GitHub (below), and
+GitHub itself when that fails.
 
 - Worker: https://site-board.mrhakan.workers.dev
 - D1 database: `site-board` (binding `DB`)
@@ -15,7 +17,10 @@ it. `/shouts` is read only now, and the site reads the gist instead.
   `js/board.js`); its secret is only a Worker secret.
 - Secrets: `TURNSTILE_SECRET`, `RATE_SALT`, `ADMIN_TOKEN`. The admin token's
   only copy outside Cloudflare is `~/.hermes/board-admin-token.txt` (0600).
-  Never commit or print it.
+  Never commit or print it. Optional: `GITHUB_TOKEN` (below).
+- Var: `SHOUTS_GIST` in `wrangler.jsonc`, the one gist `/shouts/gist/` will
+  read. It must be `data/site.json`'s `boards.shouts`; `test/worker.mjs`
+  checks that.
 
 ## API
 
@@ -25,6 +30,7 @@ A request without an Origin (curl) is served, without CORS headers.
 
     GET    /shouts?limit=50[&before=<id>]       {entries: [...]}  newest first, max 50
     POST   /shouts                                405, the shoutbox is the gist
+    GET    /shouts/gist/<SHOUTS_GIST>            [comments]  GitHub's shape, cached 60 s
     GET    /guestbook?limit=100[&before=<id>]    {entries: [...]}  max 100
     POST   /guestbook  {name, website, message, turnstile}   201 {entry}
     POST   /presence   {sid}                     {online}
@@ -60,6 +66,43 @@ last ping), so a reload or a second tab in the same browser is one visitor.
 
 An hourly cron (`17 * * * *`) deletes old receipts and heartbeats.
 
+## The shoutbox gist
+
+Unauthenticated, GitHub allows 60 API calls an hour per IP, and the wall used
+to spend one of the visitor's on every page open (an office or school NAT
+shares those). `GET /shouts/gist/<id>` asks GitHub for the thread at most once
+a minute and serves everybody from that copy. No cron: it is fetched when it is
+asked for and is older than its TTL.
+
+- Only `SHOUTS_GIST` is fetched; any other id is a 404 without a GitHub call.
+- 60 s TTL: GitHub sends the thread with `Cache-Control: max-age=60` itself,
+  so a shorter one would not be fresher, and a longer one would keep a new
+  shout from everybody else for longer.
+- Two copies: the Cache API (per data centre, may be a no-op on workers.dev)
+  and D1's `gists` table (global, with GitHub's ETag). A refresh sends
+  `If-None-Match`; a 304 keeps the copy.
+- GitHub erroring, timing out (5 s) or rate-limiting (403/429): the last good
+  copy is served (`X-Cache: stale`), and GitHub is left alone for a minute,
+  or until `Retry-After` / `X-RateLimit-Reset` (at most 15 minutes). With no
+  copy at all it is a 503 and the wall reads GitHub itself.
+- Comments are trimmed to the fields the wall reads, bodies to 1000
+  characters (a shout is 140), so a huge comment cannot outgrow a D1 row.
+- `X-Cache` says `hit`, `miss`, `revalidated` or `stale`.
+
+Workers share their outgoing IPs, so the anonymous limit can run out for
+reasons that are not this site. An optional GitHub token with no scopes or
+permissions at all (public gists need none) raises it to 5000 an hour, and
+a 304 then costs nothing:
+
+    npx wrangler secret put GITHUB_TOKEN
+
+Without it everything still works; a rate limit just means a staler wall.
+
+The page side (`fetchGistEntries()` in `js/index.js`) waits 4 s for the
+Worker, then reads GitHub directly. For 10 minutes after "shout it!" it skips
+the cache and reads GitHub, and reads it again when the tab gets focus back,
+so whoever shouted sees their shout at once.
+
 ## Tests
 
     node server/board/test/worker.mjs     # part of npm test; node 22.5+, no network
@@ -85,6 +128,8 @@ real servers, so they are not in `npm test`:
 
 Start the second `wrangler dev` once the first says "Ready": the two share
 the local D1 file, and starting both at once can fail with SQLITE_BUSY.
+`PASS_WORKER` / `FAIL_WORKER` point the test at other ports. The local wall
+asks the real GitHub for the shoutbox gist, once a minute.
 
 Do not test posting against the live board.
 
@@ -97,17 +142,20 @@ From `server/board/`, with `npx wrangler login` done once:
     npx wrangler secret put TURNSTILE_SECRET # from the Turnstile widget
     npx wrangler secret put RATE_SALT        # any long random string
     npx wrangler secret put ADMIN_TOKEN      # see below
+    npx wrangler secret put GITHUB_TOKEN     # optional, see the shoutbox gist
     npx wrangler deploy
     node import.mjs --remote                 # once, before the first public write
 
-`schema.sql` is idempotent. `import.mjs` copies the two gist threads and the
-old `data/{guestbook,shouts}/*.json` files, keeping names and dates; it skips
-anything already imported, so re-running it is safe. `node import.mjs --check`
-shows what it would import, without writing.
+`schema.sql` is idempotent; run it again whenever it gains a table (the
+`gists` table came with `/shouts/gist/`). `import.mjs` copies the two gist
+threads and the old `data/{guestbook,shouts}/*.json` files, keeping names and
+dates; it skips anything already imported, so re-running it is safe.
+`node import.mjs --check` shows what it would import, without writing.
 
 Check it from anywhere:
 
     curl -s https://site-board.mrhakan.workers.dev/shouts?limit=3
+    curl -sD - -o /dev/null https://site-board.mrhakan.workers.dev/shouts/gist/73cb5a6e7e8325e0858427b255a95a87   # X-Cache
     curl -s https://site-board.mrhakan.workers.dev/presence
     curl -s -X POST https://site-board.mrhakan.workers.dev/guestbook \
       -H 'Content-Type: application/json' -d '{"name":"x","message":"y"}'   # -> 403 turnstile

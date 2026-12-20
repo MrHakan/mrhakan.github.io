@@ -1992,15 +1992,27 @@ function showGiscusBoard(kind) {
     });
 }
 
-// one request for the whole board: the gist's comment thread
+// one request for the whole board: the gist's comment thread. The shoutbox
+// reads it through the board Worker's minute-long cache (GitHub allows 60
+// calls an hour per IP); GitHub itself when the Worker fails or is slow, and
+// for 10 minutes after a shout, so the cache never hides it from its author.
+const shoutedLately = () => Date.now() - (+readDesktopPreference('shouted-at') || 0) < 6e5;
 async function fetchGistEntries(kind) {
     const cfg = await boardConfig();
     const url = GUESTBOOK.gistCommentsUrl(cfg, kind);
     if (!url) return [];
-    const res = await fetch(url, { headers: { 'Accept': 'application/vnd.github+json' } });
-    const comments = await res.json();
+    let comments = kind === 'shouts' && !shoutedLately() ? await fetch(BOARD_API + '/shouts/gist/' + cfg.shouts, {
+        credentials: 'omit', signal: AbortSignal.timeout ? AbortSignal.timeout(4000) : undefined
+    }).then(r => r.json()).catch(() => null) : null;
+    if (!Array.isArray(comments)) comments = await (await fetch(url, { headers: { 'Accept': 'application/vnd.github+json' } })).json();
     if (!Array.isArray(comments)) throw new Error((comments && comments.message) || 'unexpected response');
     return comments.map(c => GUESTBOOK.entryFromComment(kind, c)).filter(Boolean);
+}
+// back from the gist tab: read the wall again, straight from GitHub
+let shoutboxBack = 0;
+function rereadShouts() {
+    clearTimeout(shoutboxBack);
+    if (!document.hidden && shoutedLately()) shoutboxBack = setTimeout(fetchShoutbox, 300);
 }
 
 // The guestbook lives in a Worker with a D1 database (server/board/), so
@@ -2057,13 +2069,18 @@ async function signViaGist(kind, entry) {
             'the shoutbox is a github gist and a shout is a comment on it:',
             '1. this gets copied to your clipboard',
             '2. the gist opens, scroll down to the comment box',
-            '3. paste, hit "comment". it shows up here on the next load.'
+            '3. paste, hit "comment", come back here: it shows up.'
         ],
         preview: comment,
         okLabel: page ? 'copy + open the gist' : 'copy it',
         cancelLabel: 'nevermind',
         onOk: () => {
             navigator.clipboard?.writeText(comment).catch(() => { });
+            if (kind === 'shouts') {
+                saveDesktopPreference('shouted-at', String(Date.now()));
+                window.addEventListener('focus', rereadShouts);
+                document.addEventListener('visibilitychange', rereadShouts);
+            }
             if (page) window.open(page + '#comments', '_blank', 'noopener');
         }
     });

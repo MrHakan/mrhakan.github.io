@@ -19,6 +19,8 @@ const MODE = process.argv[2];
 if (!['--live', '--local'].includes(MODE)) throw Error('use --live or --local');
 const BASE = process.env.BASE || 'http://127.0.0.1:8240';
 const LIVE = 'https://site-board.mrhakan.workers.dev';
+// the two wrangler dev servers for --local (override with PASS_WORKER / FAIL_WORKER)
+const PASS = process.env.PASS_WORKER || 'http://127.0.0.1:8787', FAIL = process.env.FAIL_WORKER || 'http://127.0.0.1:8788';
 const PASS_KEY = '1x00000000000000000000AA', BLOCK_KEY = '2x00000000000000000000AB';
 const RUN_IP = '10.' + [0, 0, 0].map(() => Math.floor(Math.random() * 250) + 1).join('.');
 
@@ -49,8 +51,9 @@ async function open(path, opts = {}) {
             const url = route.request().url().replace(LIVE, opts.api);
             // wrangler dev takes the client's word for its ip (the edge would
             // not), so each run gets its own rate-limit bucket
-            const res = await route.fetch({ url, headers: { ...route.request().headers(), 'cf-connecting-ip': RUN_IP } });
-            return route.fulfill({ response: res });
+            // a context closed mid-request just drops it
+            const res = await route.fetch({ url, headers: { ...route.request().headers(), 'cf-connecting-ip': RUN_IP } }).catch(() => null);
+            return res ? route.fulfill({ response: res }).catch(() => { }) : route.abort().catch(() => { });
         });
     }
     if (opts.sitekey) {
@@ -67,6 +70,8 @@ async function open(path, opts = {}) {
     }
     const page = await ctx.newPage();
     const tag = path;
+    // what the Worker said to the shoutbox's gist read, if it was asked
+    page.on('response', r => { if (r.url().includes('/shouts/gist/')) log.gist = { status: r.status(), cache: r.headers()['x-cache'] }; });
     page.on('pageerror', e => log.errors.push(tag + ' pageerror: ' + e.message));
     page.on('console', m => {
         if (m.type() !== 'error') return;
@@ -88,8 +93,8 @@ if (MODE === '--live') {
     const wall = await text(page, '#shoutbox-messages');
     expect(/lokumisadog/.test(wall) && /Alagar is the goat/.test(wall), 'the shoutbox reads its gist', wall.slice(0, 160));
     expect(/@KenzoNight/.test(wall), 'with the github account each shout came from', wall.slice(0, 300));
-    expect(!log.requests.some(u => u.startsWith(LIVE + '/shouts')) && log.requests.some(u => /api\.github\.com\/gists/.test(u)),
-        'from the gist, not the Worker: a shout is a gist comment again');
+    expect(log.gist && log.gist.status === 200 && !log.requests.some(u => /api\.github\.com\/gists/.test(u)),
+        'through the Worker\'s cached copy (GET /shouts/gist/<id>), not GitHub', JSON.stringify(log.gist));
     await page.waitForFunction(() => !document.getElementById('online-col').hidden, null, { timeout: 20000 }).catch(() => { });
     const frame = page.frames().find(f => /embed\/online\.html/.test(f.url()));
     const online = frame ? await frame.locator('output').textContent() : null;
@@ -133,15 +138,25 @@ if (MODE === '--live') {
     // ===============================================================
     // the shoutbox is a gist comment thread: the Worker refuses a shout
     {
-        const r = await fetch('http://127.0.0.1:8787/shouts', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://mrhakan.github.io' }, body: JSON.stringify({ name: 'x', message: 'y', turnstile: 'XXXX.DUMMY.TOKEN.XXXX' }) });
+        const r = await fetch(PASS + '/shouts', { method: 'POST', headers: { 'Content-Type': 'application/json', Origin: 'https://mrhakan.github.io' }, body: JSON.stringify({ name: 'x', message: 'y', turnstile: 'XXXX.DUMMY.TOKEN.XXXX' }) });
         expect(r.status === 405, 'a shout posted to the Worker is a 405', r.status);
+    }
+    // and reads the gist for the wall (this one asks the real GitHub, once a
+    // minute; the old json listing's own GitHub call may be rate limited here)
+    {
+        const { ctx, page, log } = await open('index.html', { api: PASS, errorsOk: /status of 403 \(\) @ https:\/\/api\.github\.com\/repos\// });
+        await page.waitForFunction(() => /lokumisadog/.test(document.getElementById('shoutbox-messages').textContent), null, { timeout: 20000 }).catch(() => { });
+        expect(/Alagar is the goat/.test(await text(page, '#shoutbox-messages')) && log.gist && log.gist.status === 200
+            && !log.requests.some(u => /api\.github\.com\/gists/.test(u)), 'the shoutbox reads its gist through the Worker, not GitHub', JSON.stringify(log.gist));
+        expect(log.errors.length === 0, 'with no errors', log.errors.join('\n        '));
+        await ctx.close();
     }
 
     // ===============================================================
     section('the guestbook page');
     // ===============================================================
     {
-        const { ctx, page, log } = await open('guestbook.html', { api: 'http://127.0.0.1:8787', sitekey: PASS_KEY, errorsOk: expected });
+        const { ctx, page, log } = await open('guestbook.html', { api: PASS, sitekey: PASS_KEY, errorsOk: expected });
         await page.locator('#guestbook-entries').filter({ hasText: 'pekeren' }).waitFor({ timeout: 20000 }).catch(() => { });
         const say = 'hello <b>from</b> the local test ' + Date.now().toString(36);
         await page.locator('#gb-name').fill('playwright');
@@ -167,7 +182,7 @@ if (MODE === '--live') {
     }
     {
         // a submit in the gap before the scripts arrive is kept, then sent
-        const { ctx, page, log } = await open('about:blank', { api: 'http://127.0.0.1:8787', sitekey: PASS_KEY, errorsOk: expected });
+        const { ctx, page, log } = await open('about:blank', { api: PASS, sitekey: PASS_KEY, errorsOk: expected });
         await page.route('**/js/index.js', async r => { await new Promise(x => setTimeout(x, 800)); r.continue(); });
         await page.goto(BASE + '/guestbook.html', { waitUntil: 'commit' });
         await page.locator('#gb-name').fill('early bird');
@@ -184,7 +199,7 @@ if (MODE === '--live') {
     section('when the robot check says no');
     // ===============================================================
     {
-        const { ctx, page, log } = await open('guestbook.html', { api: 'http://127.0.0.1:8788', sitekey: PASS_KEY, errorsOk: expected });
+        const { ctx, page, log } = await open('guestbook.html', { api: FAIL, sitekey: PASS_KEY, errorsOk: expected });
         await page.locator('#gb-name').fill('playwright');
         await page.locator('#gb-message').fill('the server-side check fails');
         await page.locator('#guestbook-form button[type="submit"]').click();
@@ -193,7 +208,7 @@ if (MODE === '--live') {
         await ctx.close();
     }
     {
-        const { ctx, page, log } = await open('guestbook.html', { api: 'http://127.0.0.1:8787', sitekey: BLOCK_KEY, errorsOk: /./ });
+        const { ctx, page, log } = await open('guestbook.html', { api: PASS, sitekey: BLOCK_KEY, errorsOk: /./ });
         await page.locator('#gb-name').fill('playwright');
         await page.locator('#gb-message').fill('the widget blocks');
         await page.locator('#guestbook-form button[type="submit"]').click();
@@ -210,7 +225,8 @@ if (MODE === '--live') {
         const gist = [{ id: 1, body: 'name: old friend\n\nfrom the gist', created_at: '2026-08-14T10:00:00Z', user: { login: 'visitor' } }];
         const { ctx, page, log } = await open('index.html', { api: 'down', gist, errorsOk: /Failed to load resource|ERR_FAILED/ });
         await page.waitForFunction(() => /old friend/.test(document.getElementById('shoutbox-messages').textContent), null, { timeout: 20000 }).catch(() => { });
-        expect(/from the gist/.test(await text(page, '#shoutbox-messages')), 'the shoutbox reads the gist as always');
+        expect(/from the gist/.test(await text(page, '#shoutbox-messages')) && log.requests.some(u => u.startsWith(LIVE + '/shouts/gist/')),
+            'the shoutbox tries the Worker, then reads the gist from GitHub');
         expect(log.errors.length === 0, 'and nothing throws', log.errors.join('\n        '));
         await ctx.close();
     }

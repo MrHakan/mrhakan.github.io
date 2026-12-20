@@ -1,5 +1,31 @@
 [
   {
+    "name": "Kayles Alley 98",
+    "type": "game",
+    "date": "2026-12-20",
+    "url": "/games/kayles-alley/",
+    "description": "Knock down one or two neighboring pins and try to take the last pin against a computer opponent.",
+    "icon": "puzzle",
+    "tags": [
+      "strategy",
+      "logic",
+      "offline"
+    ]
+  },
+  {
+    "name": "Thermal Expansion Desk 98",
+    "type": "app",
+    "date": "2026-12-20",
+    "url": "/apps/thermal-expansion-desk/",
+    "description": "Estimate free linear expansion or contraction from length, temperature change and material coefficient.",
+    "icon": "calculator",
+    "tags": [
+      "engineering",
+      "calculator",
+      "offline"
+    ]
+  },
+  {
     "name": "Euclid Duel 98",
     "type": "game",
     "date": "2026-12-17",

@@ -42,7 +42,8 @@ games and useful tools, all dressed up as a late-1990s PC.
   directly (no account) through a small Cloudflare Worker + D1
   ([`server/board/`](server/board/)), which also counts who is online, one
   browser as one visitor. A shout is a comment on a GitHub gist, so the
-  shoutbox needs an account and cannot be spammed anonymously.
+  shoutbox needs an account and cannot be spammed anonymously; the wall reads
+  the gist through the same Worker's one-minute cache.
 - **Installable and offline-aware:** a web manifest, root service worker,
   lazy-loaded features and reduced-motion support.
 

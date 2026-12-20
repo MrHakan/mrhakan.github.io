@@ -150,6 +150,9 @@ BU.CHAPTERS = [
 //   choice   — timed options. `timeout` is where an expired timer goes.
 //   qte      — press the listed keys in order before the clock runs out.
 //   inspect  — click hotspots on the scene. `need` of them unlocks `to`.
+//              a spot may name an `icon` the scene draws under it
+//              (shortcut, folder, file, log, temp, letter, swap, clock,
+//              dialog, desktop) and a short `name` printed beneath.
 //   chapter  — end of chapter; hands control back to the shell.
 //   ending   — end of the run.
 //
@@ -223,10 +226,10 @@ BU.NODES = {
         type: 'inspect', need: 2,
         prompt: 'Nobody is watching. Look around the desktop.',
         spots: [
-            { x: 96, y: 292, r: 26, label: 'a shortcut with no target', text: 'BUDDY.EXE — the icon is still here. The program it points at is not. Clicking it does nothing and has done nothing for two years.', set: { sawBuddy: true } },
-            { x: 560, y: 44, r: 24, label: 'the clock', text: '11:58 PM. Under it, a date the machine is very sure about: 14 SEP 1999. It has 108 days of certainty left.', set: { sawClock: true } },
-            { x: 210, y: 300, r: 26, label: 'a folder named "later"', text: 'Empty. Created 1997. Modified never. Somebody meant it sincerely at the time.', set: { sawLater: true } },
-            { x: 400, y: 300, r: 24, label: 'your own file', text: 'ASSIST.EXE, 71 KB, last modified 1996. Nothing in you has changed since before they bought this machine. Something has changed anyway.', set: { sawSelf: true, 'awake+': 1 } }
+            { x: 96, y: 292, r: 26, icon: 'shortcut', name: 'BUDDY.EXE', label: 'a shortcut with no target', text: 'BUDDY.EXE — the icon is still here. The program it points at is not. Clicking it does nothing and has done nothing for two years.', set: { sawBuddy: true } },
+            { x: 560, y: 44, r: 24, icon: 'clock', label: 'the clock', text: '11:58 PM. Under it, a date the machine is very sure about: 14 SEP 1999. It has 108 days of certainty left.', set: { sawClock: true } },
+            { x: 210, y: 300, r: 26, icon: 'folder', name: 'later', label: 'a folder named "later"', text: 'Empty. Created 1997. Modified never. Somebody meant it sincerely at the time.', set: { sawLater: true } },
+            { x: 400, y: 292, r: 24, icon: 'file', name: 'ASSIST.EXE', label: 'your own file', text: 'ASSIST.EXE, 71 KB, last modified 1996. Nothing in you has changed since before they bought this machine. Something has changed anyway.', set: { sawSelf: true, 'awake+': 1 } }
         ],
         to: 'c1.close'
     },
@@ -472,32 +475,32 @@ BU.NODES = {
 
     // ---------------- chapter 4 — ASSIST ----------------
     'c4.open': {
-        ch: 'c4', char: 'assist', bg: 'installer', actors: [{ id: 'assist', x: 480, y: 230, s: 0.9 }],
+        ch: 'c4', char: 'assist', bg: 'installer', actors: [{ id: 'assist', x: 574, y: 196, s: 0.9 }],
         type: 'line', speaker: 'narrator',
         text: 'A CD went into the drive this morning. The setup wizard has been at 94% for six minutes. At 100% there will be a newer assistant on this machine.',
         next: 'c4.read'
     },
     'c4.read': {
-        ch: 'c4', char: 'assist', bg: 'installer', actors: [{ id: 'assist', x: 480, y: 230, s: 0.9 }],
+        ch: 'c4', char: 'assist', bg: 'installer', actors: [{ id: 'assist', x: 574, y: 196, s: 0.9 }],
         type: 'line', speaker: 'system',
         text: 'REPLACING: ASSIST.EXE (1996). THE PREVIOUS VERSION WILL BE REMOVED TO FREE 71 KB.',
         next: 'c4.feel'
     },
     'c4.feel': {
-        ch: 'c4', char: 'assist', bg: 'installer', actors: [{ id: 'assist', x: 480, y: 230, s: 0.9 }],
+        ch: 'c4', char: 'assist', bg: 'installer', actors: [{ id: 'assist', x: 574, y: 196, s: 0.9 }],
         type: 'line', speaker: 'assist',
         text: 'Seventy-one kilobytes. That is what I am worth in the currency this machine actually uses. I have wanted to be worth something for three years and it turns out I already had a number.',
         next: 'c4.look'
     },
     'c4.look': {
-        ch: 'c4', char: 'assist', bg: 'installer', actors: [{ id: 'assist', x: 480, y: 230, s: 0.9 }],
+        ch: 'c4', char: 'assist', bg: 'installer', actors: [{ id: 'assist', x: 574, y: 196, s: 0.9 }],
         type: 'inspect', need: 1,
         prompt: 'Six minutes at 94%. Use them.',
         spots: [
-            { x: 200, y: 150, r: 30, label: 'the progress bar', text: 'It is not stuck. It is copying a 40 MB file over a cable that was cheap in 1996. You have longer than you thought. Not much longer.', set: { knowsTime: true } },
-            { x: 400, y: 150, r: 28, label: 'the installer log', text: 'It lists what it will delete. Your name is on line 14. So is the empty folder called "later". It is deleting that too, for space.', set: { sawLog: true } },
-            { x: 320, y: 300, r: 26, label: 'the temp directory', text: 'Four gigabytes of things nobody will ever look at again. A program could sit in here for years. A program could sit in here forever.', set: { sawTemp: true } },
-            { x: 100, y: 300, r: 24, label: 'the cancel button', text: 'Greyed out for the user. Not greyed out for something already running inside the machine.', set: { sawCancel: true } }
+            { x: 250, y: 139, r: 30, label: 'the progress bar', text: 'It is not stuck. It is copying a 40 MB file over a cable that was cheap in 1996. You have longer than you thought. Not much longer.', set: { knowsTime: true } },
+            { x: 66, y: 130, r: 26, icon: 'log', name: 'setup.log', label: 'the installer log', text: 'It lists what it will delete. Your name is on line 14. So is the empty folder called "later". It is deleting that too, for space.', set: { sawLog: true } },
+            { x: 320, y: 300, r: 26, icon: 'temp', name: 'TEMP', label: 'the temp directory', text: 'Four gigabytes of things nobody will ever look at again. A program could sit in here for years. A program could sit in here forever.', set: { sawTemp: true } },
+            { x: 467, y: 250, r: 22, label: 'the cancel button', text: 'Greyed out for the user. Not greyed out for something already running inside the machine.', set: { sawCancel: true } }
         ],
         to: 'c4.choice'
     },
@@ -950,11 +953,11 @@ BU.NODES = {
         type: 'inspect', need: 1,
         prompt: '23:56. Look at the machine one more time.',
         spots: [
-            { x: 120, y: 130, r: 28, label: 'the letter', text: 'Still open. Still unsaved. 41,000 words written and 39,000 deleted, and the cursor still at the end of a sentence that has never once been finished.', set: { sawLetterAgain: true } },
-            { x: 520, y: 130, r: 28, label: 'the dialog box', text: 'Dragged into the corner in December and never closed. Somebody kept it. It is still saying the one sentence you were ever able to write.', set: { dialogStill: true }, req: { dialogKept: true } },
-            { x: 320, y: 300, r: 28, label: 'the desktop', text: 'Fourteen icons. One of them was grey for two years and is not grey any more.', set: { sawFixed: true }, req: { fixedShortcut: true } },
-            { x: 200, y: 250, r: 28, label: 'the swap file', text: 'Page 4,096. The note is still there, and underneath it, in two different handwritings, two more.', set: { sawNotes: true } },
-            { x: 440, y: 250, r: 28, label: 'the clock', text: '23:58. The machine is completely certain about the date and has no idea at all what it means.', set: { sawMidnight: true } }
+            { x: 120, y: 130, r: 28, icon: 'letter', name: 'letter.txt', label: 'the letter', text: 'Still open. Still unsaved. 41,000 words written and 39,000 deleted, and the cursor still at the end of a sentence that has never once been finished.', set: { sawLetterAgain: true } },
+            { x: 520, y: 130, r: 28, icon: 'dialog', label: 'the dialog box', text: 'Dragged into the corner in December and never closed. Somebody kept it. It is still saying the one sentence you were ever able to write.', set: { dialogStill: true }, req: { dialogKept: true } },
+            { x: 320, y: 300, r: 28, icon: 'desktop', label: 'the desktop', text: 'Fourteen icons. One of them was grey for two years and is not grey any more.', set: { sawFixed: true }, req: { fixedShortcut: true } },
+            { x: 200, y: 250, r: 28, icon: 'swap', name: 'swap file', label: 'the swap file', text: 'Page 4,096. The note is still there, and underneath it, in two different handwritings, two more.', set: { sawNotes: true } },
+            { x: 440, y: 250, r: 28, icon: 'clock', label: 'the clock', text: '23:58. The machine is completely certain about the date and has no idea at all what it means.', set: { sawMidnight: true } }
         ],
         to: 'c9.final'
     },
