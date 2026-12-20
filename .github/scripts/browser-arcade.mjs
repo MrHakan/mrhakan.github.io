@@ -60,7 +60,7 @@ section('surprise keeps the link while a cold app loads');
 // covers a synchronous call. The games are still cold, which is what this tests.
 await p.evaluate(() => LAZY.load('js/toys.js'));
 for (const [slug, ready, entry] of [
-    ['jokerz', '.bj-body', 'startBalatro'],
+    ['jokerz', '.jk-body', 'startJokerz'],
     ['trollproblem', '.tg-body', 'startTrollProblem'],
     ['becomeuser', '.bu-body', 'startBecomeUser'],
     ['echoes', '#et-seed', 'startEchoes'],
@@ -233,7 +233,9 @@ is(r1===r3, 'and it does not change between tries');
 section('scandisk finishes');
 await fresh('scandisk');
 await p.locator('[data-go]').click({force:true});
-await p.waitForTimeout(7000);
+// 360 clusters, three every 45 ms: 5.4 s on time, longer when a busy runner's timers fall behind,
+// so wait for the verdict rather than for a fixed 7 s
+await p.waitForFunction(() => /did not find any errors|bad cluster/.test(document.querySelector('[data-status]').textContent), null, { timeout: 30000 }).catch(() => {});
 const st = await p.locator('[data-status]').textContent();
 is(/did not find any errors|bad cluster/.test(st), 'it reaches a verdict', st.slice(0,70));
 is(await p.evaluate(()=>document.querySelector('[data-bar]').style.width)==='100%', 'and the bar gets to the end');

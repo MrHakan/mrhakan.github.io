@@ -373,16 +373,16 @@ function solitaireCascade(win) {
 // It is by far the biggest thing on this site, so it stays out of the
 // initial page load and only arrives when somebody actually opens it.
 // ===================================================================
-let balLoading = null;
-function balLoadScripts() {
-    if (window.startBalatro) return Promise.resolve();
-    if (balLoading) return balLoading;
+let jkLoading = null;
+function jkLoadScripts() {
+    if (window.startJokerz) return Promise.resolve();
+    if (jkLoading) return jkLoading;
     const load = LAZY.load;
-    // data first: the engine reads BAL at definition time
-    balLoading = load('games/jokerz/balatro-data.js')
-        .then(() => load('games/jokerz/balatro-fx.js'))
-        .then(() => load('games/jokerz/balatro.js'));
-    return balLoading;
+    // content first: the engine reads JKZ at definition time
+    jkLoading = load('games/jokerz/jokerz-data.js')
+        .then(() => load('games/jokerz/jokerz-fx.js'))
+        .then(() => load('games/jokerz/jokerz.js'));
+    return jkLoading;
 }
 
 // a game that was never saved for offline, asked for with the cable out
@@ -398,12 +398,12 @@ function replaceLazyWindow(win, launch) {
     return launch();
 }
 
-function openBalatro() {
-    if (window.startBalatro) { startBalatro(); return; }
+function openJokerz() {
+    if (window.startJokerz) { startJokerz(); return; }
     const { body, win } = createAppWindow('jokerz 98', { icon: 'casino', width: 320 });
-    body.innerHTML = '<div class="bj-loading">shuffling deck...</div>';
-    balLoadScripts().then(() => {
-        replaceLazyWindow(win, () => startBalatro());
+    body.innerHTML = '<div class="bj-loading">clocking in...</div>';
+    jkLoadScripts().then(() => {
+        replaceLazyWindow(win, () => startJokerz());
     }).catch(() => {
         body.innerHTML = lazyFail('could not load the game files bradar');
     });
@@ -1039,7 +1039,7 @@ function siteSearchIndex() {
         ['status bar scroller', 'toy', () => toggleStatusScroller(), 'window.status marquee crawl'],
         ['cursor trail', 'toy', () => toggleCursorTrail(), 'mouse rainbow dots follow'],
         ['echoes of the tide', 'game', () => openEchoes(), 'rpg grimdark leviathan nemesis drowned lords faction dungeon dredging fishing smithing forge realms sanity tide lore'],
-        ['jokerz 98', 'game', () => openBalatro(), 'balatro poker roguelike deckbuilder jokers blinds antes shop tarot planet spectral voucher'],
+        ['jokerz 98', 'game', () => openJokerz(), 'poker roguelike deckbuilder cards office deadlines plug-ins macros patches catalogue'],
         ['sir, we have a troll problem', 'game', () => openTrollProblem(), 'tower defense td orcs trolls waves towers maze path lives upgrade crystals strategy'],
         ['become user', 'game', () => openBecomeUser(), 'interactive drama story branching choices adventure narrative visual novel qte flowchart endings 1999 y2k androids'],
         ['wizardz 98', 'game', () => openWizardz(), 'wizard duel multiplayer 1v1 2v2 3v3 4v4 teams maps loadout id preset spells drawing sigils glyphs magic fireball online invite code avatar customise grimoire 3d shooter tps third person ps1 playstation low poly'],

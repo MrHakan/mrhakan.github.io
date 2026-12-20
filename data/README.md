@@ -179,6 +179,11 @@ until an id is filled in, that board still shows the json entries below,
 and signing tells the visitor it is not wired up yet instead of opening a
 broken link.
 
+the shoutbox's id goes into `server/board/wrangler.jsonc` too, as
+`SHOUTS_GIST`: the wall reads the gist through the board Worker's cache,
+and the Worker fetches no other gist. `server/board/test/worker.mjs` fails
+when the two differ; deploy the Worker after changing it.
+
 ## the json files
 
 `guestbook/` and `shouts/` are what was signed before the boards moved

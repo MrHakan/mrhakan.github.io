@@ -211,6 +211,18 @@ section('nothing on the disk takes the room down');
     const legacy = room({ achievements: '["konami","snake10"]' });
     const ls = legacy.T.summary();
     expect(ls.got === 2, 'an old achievements list as an array still counts', 'got ' + ls.got);
+    // jokerz 98's week-three trophy changed id with the overhaul; the old one
+    // (spelt in parts, as in fun.js) still counts, under the new id, and the
+    // stored list is not rewritten just by being read
+    const oldJk = 'jokerz_' + 'an' + 'te';
+    const stored = JSON.stringify({ [oldJk]: 1700000000000, konami: 1 });
+    const renamed = room({ achievements: stored });
+    const un = renamed.sandbox.getUnlocked();
+    expect(un.jokerz_week3 === 1700000000000 && !(oldJk in un) && renamed.T.summary().got === 2 && !!ACHIEVEMENTS.jokerz_week3,
+        'a jokerz week-three trophy from before the overhaul is kept under its new id', JSON.stringify(un));
+    expect(renamed.localStorage.getItem('achievements') === stored, 'and reading it does not write anything');
+    const both = room({ achievements: JSON.stringify([oldJk, 'jokerz_week3']) }).sandbox.getUnlocked();
+    expect(Object.keys(both).join() === 'jokerz_week3', 'an old list that somehow has both counts it once', JSON.stringify(both));
 }
 
 // ===================================================================

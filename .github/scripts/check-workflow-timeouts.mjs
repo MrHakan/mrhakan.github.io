@@ -62,12 +62,20 @@ const checkLayout = (text, pages) => {
     }
     assert.ok(groups.every(group => counts[group] > 0), 'every browser group has test coverage');
     assert.match(pages, /^    push:\n        branches: \[main\]$/m, 'Pages owns verification on every main push');
-    assert.match(job(pages, 'verify'), /^        uses: \.\/\.github\/workflows\/games-ci\.yml$/m, 'Pages must call the complete reusable verification workflow');
-    for (const [name, needs] of [['build', 'verify'], ['deploy', 'build']]) {
-        const block = job(pages, name);
-        assert.match(block, new RegExp('^        needs: ' + needs + '$', 'm'), name + ': successful verification gates publication');
-        assert.doesNotMatch(block, /^        if:/m, name + ': no job condition may bypass its prerequisite');
-    }
+    const verify = job(pages, 'verify');
+    assert.match(verify, /^        uses: \.\/\.github\/workflows\/games-ci\.yml$/m, 'Pages must call the complete reusable verification workflow');
+    // the one way past verify: tested-tree.mjs found the pull request run that passed this exact tree
+    assert.match(job(pages, 'tested'), /^              run: node \.github\/scripts\/tested-tree\.mjs >> "\$GITHUB_OUTPUT"$/m, 'tested: the skip comes from tested-tree.mjs');
+    assert.match(verify, /^        if: \$\{\{ !cancelled\(\) && needs\.tested\.outputs\.run == '' \}\}$/m, 'verify: only a found tested run may skip it');
+    const build = job(pages, 'build');
+    assert.match(build, /^        needs: \[tested, verify\]$/m, 'build: successful verification gates publication');
+    assert.match(build, /^        if: \$\{\{ !cancelled\(\) && \(needs\.verify\.result == 'success' \|\| \(needs\.verify\.result == 'skipped' && needs\.tested\.outputs\.run != ''\)\) \}\}$/m, 'build: successful verification gates publication');
+    const publish = job(pages, 'deploy');
+    assert.match(publish, /^        needs: build$/m, 'deploy: a successful build gates publication');
+    // GitHub's implicit success() is false after any skipped ancestor, so deploy names build's result itself
+    assert.deepEqual(publish.match(/^        if:.*$/gm), ["        if: ${{ !cancelled() && needs.build.result == 'success' }}"], 'deploy: no job condition may bypass its prerequisite');
+    // only a pull request run records the tree it passed
+    assert.match(job(text, 'games'), /^            - name: Record the tested tree\n              if: github\.event_name == 'pull_request'\n              run: git rev-parse 'HEAD\^\{tree\}' > tested-tree\.txt$/m, 'only a pull request run records its tested tree');
     assert.match(text, /^    group: games-\$\{\{ github.workflow \}\}-\$\{\{ github.event.pull_request.number \|\| github.ref \}\}$/m, 'verification concurrency must not share the parent Pages group');
     assert.match(text, /^    cancel-in-progress: \$\{\{ github.event_name == 'pull_request' \}\}$/m, 'only superseded PR runs may be cancelled');
     return counts;
@@ -94,7 +102,12 @@ const brokenLayouts = [
     ['duplicate test', source.replace('node .github/scripts/browser-trailz.mjs', 'node .github/scripts/browser-trailz.mjs && node .github/scripts/browser-trailz.mjs'), deploy, /every browser script/],
     ['unknown group', source.replace("if: matrix.group == 'arena'", "if: matrix.group == 'typo'"), deploy, /known group/],
     ['ungrouped test', source.replace("              if: matrix.group == 'arena'\n", ''), deploy, /known group/],
-    ['bypass deploy gate', source, deploy.replace('needs: verify', 'needs: []'), /gates publication/],
+    ['bypass deploy gate', source, deploy.replace('needs: [tested, verify]', 'needs: tested'), /gates publication/],
+    ['build ignores verify', source, deploy.replace("if: ${{ !cancelled() && (needs.verify.result == 'success'", "if: ${{ always() || (needs.verify.result == 'success'"), /gates publication/],
+    ['verify always skipped', source, deploy.replace("if: ${{ !cancelled() && needs.tested.outputs.run == '' }}", 'if: false'), /only a found tested run/],
+    ['deploy bypasses build', source, deploy.replace("if: ${{ !cancelled() && needs.build.result == 'success' }}", 'if: always()'), /no job condition/],
+    ['deploy after a skipped build', source, deploy.replace("needs.build.result == 'success' }}", "needs.build.result != 'failure' }}"), /no job condition/],
+    ['tested tree on any event', source.replace("            - name: Record the tested tree\n              if: github.event_name == 'pull_request'\n", '            - name: Record the tested tree\n'), deploy, /records its tested tree/],
     ['cancel main verification', source.replace("cancel-in-progress: ${{ github.event_name == 'pull_request' }}", 'cancel-in-progress: true'), deploy, /only superseded PR/],
 ];
 for (const [name, text, pages, error] of brokenLayouts) {

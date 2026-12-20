@@ -265,6 +265,39 @@ section('the budget');
     const unsized = [...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<img\b[^>]*>/g)].map(m => m[0])
         .filter(t => !/\b(?:width|height)=/.test(t) && !/\bclass="[^"]*\bw-/.test(t));
     expect(!unsized.length, 'and every one has a size before it loads', unsized.join(' '));
+
+    // A size whose shape is not the picture's squashes it (Lighthouse flags
+    // that), unless object-fit keeps the picture's shape inside the box.
+    const dims = f => {
+        const b = fs.readFileSync(path.join(ROOT, f));
+        if (b.toString('ascii', 0, 3) === 'GIF') return [b.readUInt16LE(6), b.readUInt16LE(8)];
+        if (b.readUInt32BE(0) === 0x89504e47) return [b.readUInt32BE(16), b.readUInt32BE(20)];
+        if (b.toString('ascii', 8, 12) === 'WEBP') {
+            const kind = b.toString('ascii', 12, 16);
+            if (kind === 'VP8X') return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3)];
+            if (kind === 'VP8L') { const v = b.readUInt32LE(21); return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)]; }
+            if (kind === 'VP8 ') return [b.readUInt16LE(26) & 0x3fff, b.readUInt16LE(28) & 0x3fff];
+        }
+        return null;
+    };
+    const tags = [...html.replace(/<!--[\s\S]*?-->/g, '').matchAll(/<img\b[^>]*>/g)].map(m => m[0]);
+    const squashed = tags.filter(t => {
+        const src = (t.match(/\bsrc="([^"]+)"/) || [])[1], w = +(t.match(/\bwidth="(\d+)"/) || [])[1], h = +(t.match(/\bheight="(\d+)"/) || [])[1];
+        if (!src || /^https?:/.test(src) || !w || !h || !exists(src) || /\bobject-(?:contain|cover)\b/.test(t)) return false;
+        const d = dims(src);
+        return d && Math.abs(d[0] / d[1] - w / h) > 0.05 * (w / h);
+    }).map(t => (t.match(/\bsrc="([^"]+)"/) || [])[1]);
+    expect(!squashed.length, 'and none is drawn in a shape that is not its own', squashed.join(', '));
+
+    // the picture on the first screen is what the browser should fetch first
+    const lcp = tags.find(t => /alt="pixel avatar"/.test(t)) || '';
+    expect(/\bfetchpriority="high"/.test(lcp), 'the avatar on the first screen is fetched first', lcp.slice(0, 80));
+    expect(tags.filter(t => /\bfetchpriority="high"/.test(t)).length === 1, 'and nothing else claims to be');
+
+    // the icon font draws words as pictures; a screen reader would read "folder_open"
+    const icons = [...html.matchAll(/<(span|i)\b[^>]*\bmaterial-symbols-outlined\b[^>]*>/g)].map(m => m[0]);
+    const loud = icons.filter(t => !/\baria-hidden="true"/.test(t));
+    expect(icons.length > 50 && !loud.length, 'every icon glyph in the markup is hidden from screen readers (' + icons.length + ')', loud.slice(0, 3).join(' '));
 }
 
 console.log('\n' + (failures ? failures + ' of ' + checks + ' checks FAILED' : 'all ' + checks + ' checks passed'));

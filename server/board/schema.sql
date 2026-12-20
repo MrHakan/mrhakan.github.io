@@ -26,3 +26,11 @@ CREATE TABLE IF NOT EXISTS presence (
     sid_hash TEXT PRIMARY KEY,
     seen INTEGER NOT NULL
 ) WITHOUT ROWID;
+
+-- The shoutbox gist's comments as GitHub last sent them; next is when to ask again.
+CREATE TABLE IF NOT EXISTS gists (
+    id TEXT PRIMARY KEY,
+    body TEXT NOT NULL,
+    etag TEXT NOT NULL DEFAULT '',
+    next INTEGER NOT NULL
+) WITHOUT ROWID;

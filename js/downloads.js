@@ -164,7 +164,7 @@
                     <span class="dl-n"><b>${fmt(r.downloads)}</b> ${r.downloads === 1 ? 'download' : 'downloads'}</span>
                     <span class="dl-bar bevel-in" aria-hidden="true"><span class="dl-fill" style="width:${pct}%"></span></span>
                 </span>
-                <a class="dl-get bevel-out" href="${esc(href)}" target="_blank" rel="noopener" aria-label="get ${esc(r.name)} ${tag === 'no tag' ? '' : tag} on github">get it</a>
+                <a class="dl-get bevel-out" href="${esc(href)}" target="_blank" rel="noopener" aria-label="get it: ${esc(r.name)}${tag === 'no tag' ? '' : ' ' + tag} on github">get it</a>
             </li>`;
         }
 

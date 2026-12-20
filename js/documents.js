@@ -103,16 +103,17 @@
             id: 'jokerz',
             name: 'jokerz 98',
             icon: 'cards',
-            keys: ['jokerz98-run'],
+            keys: ['jokerz98-run', 'jokerz98-best'],
             open: 'jokerz',
             summary() {
                 const d = json('jokerz98-run');
                 if (!d) return null;
                 const bits = [];
-                if (d.ante) bits.push('ante ' + d.ante);
+                // saves from before the overhaul only share round and money
+                if (d.week) bits.push('week ' + d.week);
                 if (d.round) bits.push('round ' + d.round);
                 if (typeof d.money === 'number') bits.push('$' + d.money);
-                if (Array.isArray(d.jokers)) bits.push(plural(d.jokers.length, 'joker'));
+                if (Array.isArray(d.plugins)) bits.push(plural(d.plugins.length, 'plug-in'));
                 return { line: bits.length ? bits.join(' · ') : 'a run in progress', when: '' };
             }
         },
@@ -120,16 +121,15 @@
             id: 'becomeuser',
             name: 'become user',
             icon: 'computer',
-            keys: ['becomeuser-run-v1', 'becomeuser-meta-v1'],
+            keys: ['becomeuser-run-v1', 'becomeuser-meta-v1', 'becomeuser-prefs-v1'],
             open: 'becomeuser',
             summary() {
                 const run = json('becomeuser-run-v1'), meta = json('becomeuser-meta-v1');
                 if (!run && !meta) return null;
                 const bits = [];
-                if (run && run.day) bits.push('day ' + run.day);
-                if (run && run.stage) bits.push(String(run.stage).replace(/_/g, ' '));
+                if (run && /^c\d$/.test(run.chapter)) bits.push('chapter ' + run.chapter.slice(1));
                 if (meta && meta.runs) bits.push(plural(meta.runs, 'run'));
-                if (meta && meta.best) bits.push('best ' + meta.best);
+                if (meta && Array.isArray(meta.endings) && meta.endings.length) bits.push(plural(meta.endings.length, 'ending'));
                 return { line: bits.length ? bits.join(' · ') : (run ? 'a run in progress' : 'no run, but a history'), when: '' };
             }
         },

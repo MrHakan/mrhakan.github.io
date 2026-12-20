@@ -115,6 +115,20 @@ const read = p => p.evaluate(() => {
 
 const sorted = rows => rows.every((r, i) => i === 0 || rows[i - 1].n >= r.n);
 
+// WCAG contrast of an element's text against the first colour painted behind it
+const contrast = (p, sel) => p.$$eval(sel, els => els.map(el => {
+    const rgb = s => (s.match(/[\d.]+/g) || []).map(Number);
+    const lum = c => c.slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; })
+        .reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+    let bg = [255, 255, 255];
+    for (let n = el; n; n = n.parentElement) {
+        const c = rgb(getComputedStyle(n).backgroundColor);
+        if (c.length === 3 || c[3] > 0.5) { bg = c; break; }
+    }
+    const a = lum(rgb(getComputedStyle(el).color)), b = lum(bg);
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}));
+
 try {
     // ---------------------------------------------------------------
     section('the offline snapshot, opened from start > programs');
@@ -144,6 +158,19 @@ try {
             return r.href !== want || r.target !== '_blank' || !/\bnoopener\b/.test(r.rel) || r.text !== 'get it';
         });
         ok(!badLinks.length, 'every "get it" goes to that release, in a new tab, with noopener', JSON.stringify(badLinks[0]));
+        // a voice-control user says what they see: the link's name starts with it
+        const names = await p.$$eval('.dl-room .dl-get', els => els.map(e => ({ text: e.textContent.trim(), name: e.getAttribute('aria-label') || e.textContent.trim() })));
+        const mismatch = names.filter(n => !n.name.toLowerCase().startsWith(n.text.toLowerCase()));
+        ok(names.length && !mismatch.length, 'every "get it" link\'s name starts with "get it"', JSON.stringify(mismatch[0]));
+        // the rows light up under the mouse, so measure both: with the mouse away, and on a row under it
+        // (where the mouse was left after the start menu decided this one on CI)
+        await p.mouse.move(1, 1);
+        const ranks = await contrast(p, '.dl-room .dl-rank');
+        ok(ranks.length && Math.min(...ranks) >= 4.5, 'the rank numbers clear 4.5:1 on white', ranks.length && Math.min(...ranks).toFixed(2));
+        await p.hover('.dl-room .dl-row');
+        const hovered = await contrast(p, '.dl-room .dl-row:hover .dl-rank');
+        ok(hovered.length === 1 && hovered[0] >= 4.5, 'and on a row under the mouse', hovered.length && hovered[0].toFixed(2));
+        await p.mouse.move(1, 1);
         const tags = s.rows.filter(r => byName[r.name].latest && !r.meta.includes(byName[r.name].latest.tag));
         ok(!tags.length, 'and every row shows its latest tag', tags.map(r => r.name).join(', '));
         ok(s.rows.every(r => /\d{4}/.test(r.meta) || !byName[r.name].latest), 'and the date it came out');
@@ -201,6 +228,8 @@ try {
         const s = await read(p);
         ok(s.total === fmt(LIVE.total), 'the total swaps to the live one', s.total);
         ok(/^● live/.test(s.note) && /5 min ago/.test(s.note), 'and the note says live, and when it was counted', s.note);
+        const live = await contrast(p, '.dl-room .dl-note.live');
+        ok(live.length === 1 && live[0] >= 4.5, 'and that note clears 4.5:1 on the grey', live.map(c => c.toFixed(2)).join());
         ok(s.rows.length === LIVE.repos.length, 'the rows are the live rows', s.rows.map(r => r.name).join(', '));
         ok(sorted(s.rows) && s.rows[0].name === 'FolderLens' && s.rows[1].name === 'Minecraft-Client',
             'still sorted by downloads, whatever order the worker sent', s.rows.map(r => r.name).join(', '));

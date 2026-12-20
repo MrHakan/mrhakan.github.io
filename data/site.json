@@ -81,7 +81,7 @@
             "guestbook + shoutbox are the comment threads of two public gists — signing is a comment, nothing is committed",
             "hit counter via komarev's ghpvc badge, the same one on my github profile readme",
             "a service worker keeps the whole desktop working offline",
-            "jokerz 98 is ~150kb of vanilla js, lazy-loaded only when you open it",
+            "jokerz 98 is ~165kb of vanilla js, lazy-loaded only when you open it",
             "its sound effects and music are synthesized in-browser — zero audio files, zero licensing to think about",
             "sir, we have a troll problem reuses the site's own emoji art as monster sprites, no new art needed — each one is composited onto a colour-coded disc so the sprites read as units",
             "become user is a node graph in a json-shaped file — the engine walks it and knows nothing about the story",
@@ -458,8 +458,8 @@
             "version": "8.5",
             "date": "2026-08-15",
             "changes": [
-                "every ante in jokerz 98 has a face now, and they are the cursed pack — ante 1 could not care less, ante 8 wants you dead. the small and big blind of an ante are the same opponent at a different hue, and the boss is somebody else entirely, keeping its own face wherever it turns up.",
-                "beat a blind and a yellow head drops out of the top of the window, lands on theirs with a BONK, bounces once and falls out of the bottom",
+                "every week in jokerz 98 has a face now, and they are the cursed pack — week 1 could not care less, week 8 wants you gone. the memo and the report of a week are the same person at a different hue, and the review is somebody else entirely, keeping its own face wherever it turns up.",
+                "make a deadline and a yellow head drops out of the top of the window, lands on theirs with a BONK, bounces once and falls out of the bottom",
                 "fixed: the chips and mult readout kept showing the previous hand after you played one, which looked exactly like the game had failed to recalculate. it reads zero when nothing is selected — the last hand is still reported on its own line underneath.",
                 "fixed: starting a run floated a cheerful \"$NaN\" over the money counter, because the menu screen has no money to compare against yet"
             ]
@@ -471,7 +471,7 @@
                 "jokerz 98 moves now. the real fix underneath: the table was rebuilt with innerHTML on every click, so the card you selected was destroyed and recreated already raised — the transition it had all along never got to play. selecting a card now touches that card and the readout, nothing else.",
                 "so picking a card lifts with a little overshoot, hovering raises it, and a full hand nudges instead of going quiet",
                 "discarded cards fly to the deck one after another before they leave your hand, and whatever replaces them is dealt back in",
-                "the blind takes the hit visibly: the bar shudders, the fill runs up, the total floats off it as damage, and the score counts up instead of snapping",
+                "the deadline takes the hit visibly: the bar shudders, the fill runs up, the total floats off it as damage, and the score counts up instead of snapping",
                 "jokers jump when they fire and say what they did, every button acknowledges the click, money that changes says so, and a new screen arrives rather than appearing",
                 "all of it through fx.js, so unticking window animations turns off every bit of it — css transitions included — and the game plays exactly the same"
             ]
@@ -589,8 +589,8 @@
             "date": "2026-08",
             "changes": [
                 "jokerz 98 — a full poker roguelike, built into the desktop",
-                "165 jokers, 22 tarots, 12 planets, 21 spectrals, 35 vouchers",
-                "31 boss blinds, 17 decks, 8 stakes, 15 booster packs, 20 skip tags",
+                "a whole run of poker hands, rule-bending cards, packs and permanent upgrades",
+                "boss rounds with real twists, several starting decks and difficulty levels",
                 "seeded runs, saved runs, and 15 jokers that exist nowhere else"
             ]
         },

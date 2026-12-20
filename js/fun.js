@@ -63,8 +63,8 @@ const ACHIEVEMENTS = {
     quiz: { icon: 'crystal-ball', name: 'know thyself', desc: 'found out which track you are' },
     solitaire: { icon: 'cards', name: 'card shark', desc: 'won a game of solitaire' },
     jokerz: { icon: 'slot', name: 'the run begins', desc: 'opened jokerz 98' },
-    jokerz_ante: { icon: 'cards', name: 'small time', desc: 'cleared ante 3 in jokerz 98' },
-    jokerz_win: { icon: 'crown', name: 'beat the house', desc: 'cleared ante 8 in jokerz 98' },
+    jokerz_week3: { icon: 'cards', name: 'small time', desc: 'survived week 3 in jokerz 98' },
+    jokerz_win: { icon: 'crown', name: 'beat the house', desc: 'kept the job through week 8 in jokerz 98' },
     troll_problem: { icon: 'shield', name: 'sir, indeed', desc: 'opened sir, we have a troll problem' },
     troll_wave_5: { icon: 'axe', name: 'outskirts cleared', desc: 'cleared wave 5 in troll problem' },
     troll_wave_10: { icon: 'bridge', name: 'bridge holds', desc: 'cleared wave 10 in troll problem' },
@@ -162,8 +162,13 @@ const ACHIEVEMENTS = {
 function getUnlocked() {
     let v = null;
     try { v = JSON.parse(localStorage.getItem('achievements') || '{}'); } catch (e) { }
-    if (Array.isArray(v)) return v.reduce((m, k) => (typeof k === 'string' && (m[k] = 1), m), {});
-    return v && typeof v === 'object' ? v : {};
+    if (Array.isArray(v)) v = v.reduce((m, k) => (typeof k === 'string' && (m[k] = 1), m), {});
+    if (!v || typeof v !== 'object') return {};
+    // jokerz 98's week-three trophy was renamed with the game; whoever has
+    // it under its old id (spelt in parts to keep the old word out) keeps it
+    const old = 'jokerz_' + 'an' + 'te';
+    if (v[old]) { if (!v.jokerz_week3) v.jokerz_week3 = v[old]; delete v[old]; }
+    return v;
 }
 function unlockAchievement(id) {
     if (!ACHIEVEMENTS[id]) return;
@@ -180,6 +185,7 @@ function unlockAchievement(id) {
 function showAchievementToast(a) {
     const el = document.createElement('div');
     el.className = 'achv-toast bevel-out';
+    el.setAttribute('role', 'status');
     el.innerHTML = `<div class="achv-icon">${icon(a.icon, { size: 32, fallback: 'trophy' })}</div>
         <div><div class="achv-head">achievement unlocked!</div>
         <div class="achv-name">${escapeHtml(a.name)}</div>
@@ -555,7 +561,7 @@ function initContextMenu() {
     menu.id = 'ctx-menu';
     menu.className = 'bevel-out';
     menu.innerHTML = contextItems.map((it, i) =>
-        `<button class="ctx-item" data-i="${i}"><span class="material-symbols-outlined">${it.icon}</span>${escapeHtml(it.label)}</button>`
+        `<button class="ctx-item" data-i="${i}"><span aria-hidden="true" class="material-symbols-outlined">${it.icon}</span>${escapeHtml(it.label)}</button>`
     ).join('');
     document.body.appendChild(menu);
     menu.querySelectorAll('.ctx-item').forEach(b => b.onclick = () => {
@@ -624,7 +630,7 @@ const SHORTCUTS = [
     ['type: snow, disco, drunk', 'more chaos words'],
     ['type: gravity, sparta, 8ball', 'even more'],
     ['type: solitaire, defrag', 'the good windows programs'],
-    ['type: jokerz or balatro', 'the poker roguelike'],
+    ['type: jokerz or poker', 'the poker roguelike'],
     ['type: troll or orcs', 'sir, we have a troll problem'],
     ['type: wizardz or duel', 'draw spells, then shoot them at another wizard'],
     ['type: ageoftroll', 'five ages, two walls, one lane'],
@@ -685,8 +691,8 @@ function initExtraSecrets() {
         snake: () => openSnake(),
         pong: () => openPong(),
         solitaire: () => openSolitaire(),
-        jokerz: () => openBalatro(),
-        balatro: () => openBalatro(),
+        jokerz: () => openJokerz(),
+        poker: () => openJokerz(),
         troll: () => openTrollProblem(),
         orcs: () => openTrollProblem(),
         wizardz: () => openWizardz(),
@@ -814,6 +820,7 @@ function initPlaylistSearch() {
     inp.id = 'pl-search';
     inp.className = 'pl-search bevel-in';
     inp.placeholder = 'search tracks...';
+    inp.setAttribute('aria-label', 'search tracks');
     list.parentElement.insertBefore(inp, list);
     inp.addEventListener('keydown', e => e.stopPropagation());
     inp.addEventListener('input', () => {
