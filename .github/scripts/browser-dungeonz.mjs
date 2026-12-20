@@ -119,6 +119,9 @@ async function context(opts) {
             sessionStorage.setItem('booted', '1');
             localStorage.setItem('mrhakan98-netplay-relays', relays);
             localStorage.setItem('sound-enabled', 'false');
+            // a page left watching the bots play for a minute and a half gets the desktop's
+            // screensaver, which then takes the next click; this test is not about that
+            localStorage.setItem('screensaver', 'none');
         } catch (e) { }
     }, RELAY);
     return ctx;
