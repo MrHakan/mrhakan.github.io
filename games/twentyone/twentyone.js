@@ -32,8 +32,8 @@
     // ===============================================================
     const LESSON = {
         // the captain, you, DOT. round one: 10♠ 8♣ K♦ | Q♥ up, then 9♣ 8♦ 8♠ | 7♣ down;
-        // then 3♦ 9♥ (your first eight), 6♠ 5♥ (your second)
-        shoe: [47, 6, 24, 36, 7, 19, 45, 5, 14, 33, 43, 29],
+        // then 3♦ J♥ (your first eight, doubled), 6♠ 5♥ (your second)
+        shoe: [47, 6, 24, 36, 7, 19, 45, 5, 14, 35, 43, 29],
         steps: [
             { who: 'riza', seat: 0, text: 'hadi bakalım. twenty-one. get closer to 21 than the dealer, without going over. numbers count as they are, jack queen and king count ten, an ace one or eleven.', html: 'hadi bakalım. <b>twenty-one</b>: get closer to 21 than the dealer without going over. over 21 is a <b>bust</b> and you lose, whatever the dealer does.<br>cards count their number. jack, queen and king count <b>ten</b>. an <b>ace</b> counts one or eleven, whichever helps. <button class="cz-tool" data-a="rules">rules</button>' },
             { who: 'dot98', seat: 2, gate: g => g.st.stage === 'bet' && g.st.turn === g.me, wait: ['bet'], waitText: 'press bet 10', text: 'FIRST THE BET. BEFORE THE CARDS. TEN IS THE MINIMUM. PRESS BET. 100.00% MANDATORY.', html: 'FIRST THE <b>BET</b>, BEFORE ANY CARD. the table takes 10 to 500. everyone plays against the house, not against each other. PRESS <b>bet 10</b>.' },

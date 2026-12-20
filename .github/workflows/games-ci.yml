@@ -201,6 +201,9 @@ jobs:
               run: node .github/scripts/check-spider.mjs
             - name: Check hearts
               run: node .github/scripts/check-hearts.mjs
+            # poker 98 and 21 98: hands, chips, the wire, the four regulars measured
+            - name: Check poker & 21
+              run: node .github/scripts/check-casino.mjs
             - name: Check slopez
               run: node .github/scripts/check-slopez.mjs
             - name: Check splitz
