@@ -1843,7 +1843,8 @@ to you and to each other, in Win98 bubbles with a Web Audio babble voice each
 | `casino/casino-ui.js` | the room layer both games share: the window, plates, bubbles, babble, sound, dialogs, the lesson box, the panel (`CASINO`) |
 | `casino/lounge.html`, `casino-3d.js` | the lounge in three.js, in an iframe so three.js loads only here: the room, the round table or the half-moon, cards, chips, the four drawn in code with their clips, DOT's canvas face |
 | `casino/casino-2d.js` | the same picture API on a flat canvas, for a browser with no WebGL (`?gl=0`) |
-| `casino/vendor/three/` | three.js 0.185.1 (MIT) and the GLTF loader, for the models when they come |
+| `casino/vendor/three/` | three.js 0.185.1 (MIT) and the GLTF loader, for the models |
+| `casino/models/` | the four as rigged, animated GLBs and `manifest.json` (loaded only in the lounge) |
 | `poker/poker-sim.js` | hold'em rules, the evaluator, the bots, a seat's view and the action reader (`PK_SIM`) |
 | `poker/poker.js` | the poker page: menu, lesson, panel, keys, pace, save, the wire |
 | `twentyone/twentyone-sim.js` | the shoe, the rules, basic strategy, the count, the bots, a seat's view (`BJ_SIM`) |
@@ -1859,7 +1860,12 @@ through the lobby gives the seat back.
 The lounge looks for `casino/models/manifest.json` (`{key:{file,bytes,faces,
 height,clips:{idle,talk,clap,lose,thumbs,no,think,cheer}}}`, +Z forward, feet
 at y=0, metres); a model listed there replaces the one drawn in code, and
-the drawn ones stay as the fallback. The picture drops from high to low when
+the drawn ones stay as the fallback. The four are there: Meshy image-to-3D from
+their A-pose reference art (smart topology, ~15.5k triangles each), rigged, with
+eight seated library clips (Chair_Sit_Idle_M, Sitting_Answering_Questions,
+Sitting_Clap, Sit_Hands_on_Head_Lean_Back, Sit_Thumbs_Up_Right, Sit_Finger_Wag_No,
+Sit_on_Chair_Arms_Crossed, Seated_Fist_Pump), then squeezed with gltf-transform
+(1024 px WebP paint, quantized mesh): about 0.95 MB a model. The picture drops from high to low when
 frames run slow (`picture` in the window's bar cycles low / high / auto).
 
 Keys: poker `f` fold, `c` check or call, `r` raise, `a` all in; 21 `b` bet,

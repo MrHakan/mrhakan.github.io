@@ -160,6 +160,11 @@ try {
         await p.evaluate(e => { window[e].startSolo({ mode: 'cash', opps: 4, seed: 4242 }); window[e].ff(6); }, E);
         const seated = await p.evaluate(e => window[e].state().seats.map(s => s.char || s.id).join(), E);
         expect(seated === 'me,riza,dot98,rosa,lou', 'you and the four regulars sit down', seated);
+        // the regulars wear their rigged models (games/casino/models) and answer to all eight clips from them
+        const wore = await p.waitForFunction(e => { const c = window[e].stage().clips(); return ['riza', 'dot98', 'rosa', 'lou'].every(k => c[k] && c[k].model); }, E, { timeout: 30000 }).then(() => true, () => false);
+        const worn = await p.evaluate(e => ({ c: window[e].stage().clips(), s: window[e].stage().stats() }), E);
+        expect(wore && ['riza', 'dot98', 'rosa', 'lou'].every(k => worn.c[k].anims === 8) && !worn.s.modelErrors.length, 'the four wear their rigged models, eight clips each',
+            JSON.stringify({ models: worn.s.models, anims: Object.values(worn.c).map(c => c.anims), errors: worn.s.modelErrors }).slice(0, 200));
         const did = { fold: 0, check: 0, call: 0, raise: 0, keys: 0 };
         for (let k = 0; k < 120 && (did.check + did.call < 3 || did.raise < 1 || did.keys < 1); k++) {
             const mine = await p.waitForFunction(e => { const g = window[e].game(); return g && !g.pending && window[e].legal(); }, E, { timeout: 30000 }).then(() => true, () => false);

@@ -1842,7 +1842,7 @@ export function createStage(canvasEl, opts) {
         },
         clips() {
             const o = {};
-            for (const i in people) o[people[i].key] = { seat: +i, clip: people[i].clip, model: !!people[i].model, mood: people[i].body.face.dot ? (people[i].body.face.dot.last || 'idle') : undefined };
+            for (const i in people) o[people[i].key] = { seat: +i, clip: people[i].clip, model: !!people[i].model, anims: Object.keys(people[i].actions).length, mood: people[i].body.face.dot ? (people[i].body.face.dot.last || 'idle') : undefined };
             return o;
         },
         cardsOnTable() { return [...cards.values()].map(c => ({ id: c.id, code: c.code, up: c.up, moving: !!c.to })); },
