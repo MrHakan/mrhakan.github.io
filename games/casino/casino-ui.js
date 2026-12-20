@@ -15,7 +15,7 @@
 (function () {
     'use strict';
     const C = window.CASINO_CREW;
-    const { min, max, floor, round, sin, PI } = Math;
+    const { min, max, floor, round, sin, abs, PI } = Math;
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
     const readJson = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
     const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } };
@@ -158,28 +158,28 @@
     // ===============================================================
     const CSS = `
 .cz-body { padding: 0 !important; overflow: hidden; background: #c0c0c0; }
-.cz-stage { position: relative; overflow: hidden; height: 560px; font: 12px Tahoma, "MS Sans Serif", sans-serif; color: #000; user-select: none; -webkit-user-select: none; background: #120a06; }
+.cz-stage { position: relative; overflow: hidden; height: 560px; font: 13px Tahoma, "MS Sans Serif", sans-serif; color: #000; user-select: none; -webkit-user-select: none; background: #120a06; }
 .cz-bar { position: absolute; left: 0; right: 0; top: 0; height: 26px; display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 0 4px; background: #c0c0c0; border-bottom: 1px solid #808080; white-space: nowrap; overflow: hidden; z-index: 5; }
 .cz-bar-text { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .cz-bar-btns { display: flex; gap: 2px; flex: 0 0 auto; }
-.cz-tool, .cz-btn { height: 20px; padding: 0 6px; font: 11px Tahoma, sans-serif; color: #000; background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; cursor: pointer; }
+.cz-tool, .cz-btn { height: 22px; padding: 0 7px; font: 12px Tahoma, sans-serif; color: #000; background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; cursor: pointer; }
 .cz-tool:active, .cz-btn:active, .cz-tool.cz-on { border-color: #404040 #fff #fff #404040; }
 .cz-tool.cz-on { background: #d8d8d8; }
-.cz-btn { height: 30px; min-width: 64px; padding: 0 10px; font: bold 12px Tahoma, sans-serif; }
+.cz-btn { height: 32px; min-width: 66px; padding: 0 11px; font: bold 13px Tahoma, sans-serif; }
 .cz-btn[disabled] { color: #808080; text-shadow: 1px 1px 0 #fff; cursor: default; }
 .cz-btn.cz-hint { box-shadow: 0 0 0 2px #ffe94a; }
 .cz-view { position: absolute; left: 0; right: 0; top: 27px; bottom: 0; }
 .cz-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #120a06; }
 .cz-hud { position: absolute; left: 0; right: 0; top: 0; bottom: 0; pointer-events: none; overflow: hidden; }
-.cz-load { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 8px 14px; background: #ffffe1; border: 1px solid #000; }
-.cz-plate { position: absolute; transform: translate(-50%, -50%); padding: 1px 5px; background: rgba(255, 255, 225, .92); border: 1px solid #000; font: 11px Tahoma, sans-serif; white-space: nowrap; text-align: center; line-height: 1.25; box-shadow: 1px 1px 0 rgba(0,0,0,.4); }
+.cz-load { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); padding: 8px 14px; font-size: 14px; background: #ffffe1; border: 1px solid #000; }
+.cz-plate { position: absolute; transform: translate(-50%, -50%); padding: 2px 6px; background: rgba(255, 255, 225, .95); border: 1px solid #000; font: 13px Tahoma, sans-serif; white-space: nowrap; text-align: center; line-height: 1.25; box-shadow: 1px 1px 0 rgba(0,0,0,.4); }
 .cz-plate b { font-weight: bold; }
 .cz-plate.cz-turn { background: #ffff80; box-shadow: 0 0 0 2px #000080; }
-.cz-plate.cz-dim { opacity: .55; }
+.cz-plate.cz-dim { opacity: .72; }
 .cz-plate .cz-tag { display: block; color: #000080; font-weight: bold; }
-.cz-bubble { position: absolute; width: max-content; max-width: 210px; padding: 5px 8px 6px; background: #ffffe1; border: 1px solid #000; border-radius: 7px; font: 12px Tahoma, sans-serif; line-height: 1.3; box-shadow: 2px 2px 0 rgba(0,0,0,.35); transform: translate(-50%, -100%); opacity: 0; transition: opacity .15s; }
+.cz-bubble { position: absolute; width: max-content; max-width: 250px; padding: 6px 9px 7px; background: #ffffe1; border: 1px solid #000; border-radius: 7px; font: 14px Tahoma, sans-serif; line-height: 1.3; box-shadow: 2px 2px 0 rgba(0,0,0,.35); transform: translate(-50%, -100%); opacity: 0; transition: opacity .15s; }
 .cz-bubble.cz-show { opacity: 1; }
-.cz-bubble b { display: block; font-size: 11px; color: #000080; margin-bottom: 1px; }
+.cz-bubble b { display: block; font-size: 12px; color: #000080; margin-bottom: 1px; }
 .cz-bubble:after { content: ''; position: absolute; left: calc(50% - 7px + var(--tail, 0px)); bottom: -9px; border: 8px solid transparent; border-top-color: #000; border-bottom: 0; }
 .cz-bubble:before { content: ''; position: absolute; left: calc(50% - 6px + var(--tail, 0px)); bottom: -7px; border: 7px solid transparent; border-top-color: #ffffe1; border-bottom: 0; z-index: 1; }
 .cz-bubble.cz-dot { font-family: "Courier New", monospace; font-weight: bold; }
@@ -191,12 +191,12 @@
 @keyframes cz-clip { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-2px); } }
 @keyframes cz-clip-hop { 0% { transform: none; } 30% { transform: translateY(-14%) scaleY(1.08); } 60% { transform: scaleY(.92); } 100% { transform: none; } }
 .cz-feed { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; z-index: 3; }
-.cz-feed div { padding: 2px 8px; background: rgba(0, 0, 0, .65); color: #fff; border: 1px solid rgba(255,255,255,.35); font: 12px Tahoma, sans-serif; white-space: nowrap; }
+.cz-feed div { padding: 3px 9px; background: rgba(0, 0, 0, .72); color: #fff; border: 1px solid rgba(255,255,255,.35); font: 14px Tahoma, sans-serif; white-space: nowrap; }
 .cz-panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; align-items: flex-end; gap: 8px; padding: 6px; background: linear-gradient(rgba(192,192,192,0), rgba(192,192,192,.0) 2px); pointer-events: none; }
 .cz-panel > * { pointer-events: auto; }
 .cz-box { background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; padding: 5px 6px; }
 .cz-mine { display: flex; gap: 6px; align-items: flex-end; }
-.cz-card { position: relative; width: 52px; height: 74px; box-sizing: border-box; background: #fff; border: 1px solid #000; border-radius: 4px; box-shadow: 2px 2px 0 rgba(0,0,0,.4); font: bold 20px Tahoma, Arial, sans-serif; line-height: 1; color: #141414; flex: 0 0 auto; }
+.cz-card { position: relative; width: 52px; height: 74px; box-sizing: border-box; background: #fff; border: 1px solid #000; border-radius: 4px; box-shadow: 2px 2px 0 rgba(0,0,0,.4); font: bold 20px Tahoma, Arial, sans-serif; line-height: 1; color: #141414; flex: 0 0 auto; display: inline-block; vertical-align: middle; }
 .cz-card.cz-red { color: #c8141e; }
 .cz-card i { position: absolute; left: 4px; top: 4px; font-style: normal; display: flex; flex-direction: column; align-items: center; }
 .cz-card i small { font-size: 15px; }
@@ -207,7 +207,7 @@
 .cz-card.cz-sm i small { font-size: 11px; }
 .cz-card.cz-lit { box-shadow: 0 0 0 3px #ffe94a, 2px 2px 0 rgba(0,0,0,.4); }
 .cz-ctl { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.cz-status { font: 12px Tahoma, sans-serif; min-height: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cz-status { font: 14px Tahoma, sans-serif; min-height: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cz-status b { color: #000080; }
 .cz-btns { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .cz-raise { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
@@ -215,46 +215,50 @@
 .cz-raise .cz-amt { min-width: 52px; font-weight: bold; text-align: right; }
 .cz-over { position: absolute; left: 0; right: 0; top: 27px; bottom: 0; z-index: 8; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, .35); }
 .cz-over.cz-open { display: flex; }
-.cz-dlg { width: min(460px, calc(100% - 20px)); max-height: calc(100% - 20px); display: flex; flex-direction: column; background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 1px 1px 0 #000; }
-.cz-dlg-t { display: flex; align-items: center; justify-content: space-between; padding: 2px 3px 2px 6px; background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font: bold 12px Tahoma, sans-serif; }
+.cz-dlg { width: min(520px, calc(100% - 20px)); max-height: calc(100% - 20px); display: flex; flex-direction: column; background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 1px 1px 0 #000; }
+.cz-dlg-t { display: flex; align-items: center; justify-content: space-between; padding: 2px 3px 2px 6px; background: linear-gradient(90deg, #000080, #1084d0); color: #fff; font: bold 13px Tahoma, sans-serif; }
 .cz-dlg-t button { width: 18px; height: 16px; padding: 0; font: bold 11px Tahoma, sans-serif; line-height: 10px; background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; cursor: pointer; }
-.cz-dlg-b { padding: 10px; overflow: auto; font: 12px Tahoma, sans-serif; line-height: 1.4; }
-.cz-dlg-b h3 { margin: 10px 0 4px; font: bold 12px Tahoma, sans-serif; }
+.cz-dlg-b { padding: 10px 12px; overflow: auto; font: 13px Tahoma, sans-serif; line-height: 1.45; }
+.cz-dlg-b h3 { margin: 12px 0 4px; font: bold 14px Tahoma, sans-serif; }
 .cz-dlg-b h3:first-child { margin-top: 0; }
 .cz-dlg-b p { margin: 0 0 6px; }
 .cz-dlg-b ul { margin: 0 0 6px; padding-left: 18px; }
 .cz-dlg-f { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; padding: 0 10px 10px; }
 .cz-menu { display: grid; gap: 6px; }
 .cz-menu .cz-btn { width: 100%; text-align: left; height: auto; min-height: 30px; padding: 4px 10px; }
-.cz-menu .cz-btn small { display: block; font-weight: normal; color: #333; }
+.cz-menu .cz-btn small { display: block; font-weight: normal; font-size: 12px; color: #222; }
 .cz-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 4px 0; }
 .cz-row label { display: inline-flex; gap: 4px; align-items: center; }
 .cz-crew { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
-.cz-crew div { background: #fff; border: 1px solid #808080; padding: 4px 6px; font-size: 11px; line-height: 1.3; }
+.cz-crew div { background: #fff; border: 1px solid #808080; padding: 4px 6px; font-size: 12px; line-height: 1.3; }
 .cz-crew b { display: block; color: #000080; }
-.cz-tbl { border-collapse: collapse; font: 11px Tahoma, sans-serif; margin: 4px 0 8px; }
-.cz-tbl td, .cz-tbl th { border: 1px solid #808080; padding: 1px 4px; text-align: center; background: #fff; }
+.cz-tbl { border-collapse: collapse; font: 12px Tahoma, sans-serif; margin: 4px 0 8px; }
+.cz-tbl td, .cz-tbl th { border: 1px solid #808080; padding: 2px 5px; text-align: center; background: #fff; }
 .cz-tbl th { background: #d8d8d8; }
 .cz-tbl .H { background: #fff; } .cz-tbl .S { background: #ffe0a0; } .cz-tbl .D { background: #a8e0a8; } .cz-tbl .P { background: #a8c8ff; } .cz-tbl .X { background: #c8f0c8; }
+.cz-tbl .cz-card.cz-sm { width: 26px; height: 34px; margin: 1px; font-size: 12px; box-shadow: 1px 1px 0 rgba(0,0,0,.3); }
+.cz-tbl .cz-card.cz-sm i { left: 3px; top: 2px; }
+.cz-tbl .cz-card.cz-sm i small { font-size: 10px; }
+.cz-tbl .cz-card.cz-sm u { display: none; }
 .cz-tbl .cz-here { outline: 3px solid #c00000; outline-offset: -2px; }
-.cz-lesson { position: absolute; left: 50%; top: 34px; transform: translateX(-50%); z-index: 6; width: min(430px, calc(100% - 16px)); background: #ffffe1; border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.4); padding: 7px 9px; font: 12px Tahoma, sans-serif; line-height: 1.4; pointer-events: auto; }
+.cz-lesson { position: absolute; left: 50%; top: 34px; transform: translateX(-50%); z-index: 6; width: min(430px, calc(100% - 16px)); background: #ffffe1; border: 1px solid #000; box-shadow: 2px 2px 0 rgba(0,0,0,.4); padding: 7px 9px; font: 13px Tahoma, sans-serif; line-height: 1.4; pointer-events: auto; }
 .cz-lesson b.cz-who { color: #000080; }
 .cz-lesson .cz-lfoot { display: flex; justify-content: space-between; align-items: center; margin-top: 5px; gap: 6px; }
-.cz-lesson .cz-lstep { color: #555; font-size: 11px; }
+.cz-lesson .cz-lstep { color: #444; font-size: 12px; }
 .cz-chat { display: flex; gap: 3px; }
-.cz-chat input { width: 150px; font: 11px Tahoma, sans-serif; border: 2px solid; border-color: #404040 #fff #fff #404040; padding: 1px 3px; }
+.cz-chat input { width: 150px; font: 12px Tahoma, sans-serif; border: 2px solid; border-color: #404040 #fff #fff #404040; padding: 1px 3px; }
 .cz-lost { margin-bottom: 8px; padding: 4px 6px; background: #ffffe1; border: 1px solid #000; }
 .cz-narrow .cz-btn { height: 40px; min-width: 70px; font-size: 13px; }
 .cz-narrow .cz-card { width: 58px; height: 82px; font-size: 22px; }
 .cz-narrow .cz-card u { font-size: 30px; }
 .cz-narrow .cz-panel { flex-direction: column; align-items: stretch; }
-.cz-house:not([hidden]) { position: absolute; top: 34px; right: 5px; display: flex; align-items: center; gap: 3px; background: #c0c0c0; padding: 3px; border: 2px outset #fff; color: #111; font: 11px Tahoma, Arial, sans-serif; }
+.cz-house:not([hidden]) { position: absolute; top: 34px; right: 5px; display: flex; align-items: center; gap: 3px; background: #c0c0c0; padding: 3px; border: 2px outset #fff; color: #111; font: 12px Tahoma, Arial, sans-serif; }
 .cz-house .cz-card.cz-sm { width: 29px; height: 40px; font-size: 14px; }
 .cz-house .cz-card.cz-sm u { font-size: 14px; }
 .cz-narrow .cz-mine { justify-content: center; }
 .cz-narrow .cz-raise input[type=range] { flex: 1 1 auto; width: auto; }
-.cz-narrow .cz-bubble { max-width: 150px; font-size: 11px; }
-.cz-narrow .cz-plate { font-size: 10px; padding: 0 3px; }
+.cz-narrow .cz-bubble { max-width: 160px; font-size: 12px; padding: 4px 7px 5px; }
+.cz-narrow .cz-plate { font-size: 11px; padding: 1px 4px; }
 .cz-narrow .cz-crew { grid-template-columns: 1fr; }
 .cz-narrow .cz-chat input { width: 100px; }
 .cz-short .cz-panel { padding: 4px; gap: 6px; }
@@ -268,20 +272,22 @@
 .cz-short .cz-btn { height: 34px; min-width: 60px; }
 .cz-short .cz-panel .cz-tool { height: 30px; min-width: 42px; }
 .cz-short .cz-ctl { gap: 3px; }
-.cz-short .cz-bubble { max-width: 180px; font-size: 11px; padding: 3px 6px 4px; }
-.cz-short .cz-plate { font-size: 10px; padding: 0 3px; }
+.cz-short .cz-bubble { max-width: 190px; font-size: 12px; padding: 3px 6px 4px; }
+.cz-short .cz-plate { font-size: 11px; padding: 0 4px; }
+.cz-short .cz-status { font-size: 13px; }
+.cz-short .cz-btn { font-size: 12px; }
 .cz-short .cz-dlg { width: min(640px, calc(100% - 16px)); max-height: calc(100% - 10px); }
 .cz-short .cz-dlg-b { padding: 6px 8px; }
 .cz-short .cz-menu { grid-template-columns: 1fr 1fr; }
 .cz-short .cz-crew { grid-template-columns: repeat(4, 1fr); }
 .cz-short .cz-lesson { top: 30px; padding: 4px 8px; font-size: 11px; }
 .cz-short .cz-feed { top: 4px; }
-.cz-turn { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(8, 4, 2, .9); }
-.cz-turn[hidden] { display: none; }
-.cz-turn .cz-dlg { width: min(300px, 100%); }
-.cz-turn .cz-dlg-b { text-align: center; }
-.cz-turn i { display: block; width: 34px; height: 56px; margin: 6px auto 12px; border: 3px solid #000; border-radius: 6px; background: #ffffe1; box-shadow: inset 0 -6px 0 #c0c0c0; animation: cz-turn 2.4s ease-in-out infinite; }
-@keyframes cz-turn { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
+.cz-rotate { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(8, 4, 2, .9); }
+.cz-rotate[hidden] { display: none; }
+.cz-rotate .cz-dlg { width: min(300px, 100%); }
+.cz-rotate .cz-dlg-b { text-align: center; }
+.cz-rotate i { display: block; width: 34px; height: 56px; margin: 6px auto 12px; border: 3px solid #000; border-radius: 6px; background: #ffffe1; box-shadow: inset 0 -6px 0 #c0c0c0; animation: cz-rotate 2.4s ease-in-out infinite; }
+@keyframes cz-rotate { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
 `;
     function ensureCss() {
         if (document.getElementById('cz-css')) return;
@@ -319,7 +325,7 @@
                 <div class="cz-panel"></div>
             </div>
             <div class="cz-over" role="dialog"></div>
-            <div class="cz-turn" hidden><div class="cz-dlg"><div class="cz-dlg-t"><span>${esc(o.title)}</span></div><div class="cz-dlg-b"><i aria-hidden="true"></i><p><b>turn your phone sideways.</b></p><p>the table needs the whole width of the screen.</p><p class="cz-turn-go" hidden><button class="cz-btn" data-a="turn-go">turn it for me</button></p></div></div></div>
+            <div class="cz-rotate" hidden><div class="cz-dlg"><div class="cz-dlg-t"><span>${esc(o.title)}</span></div><div class="cz-dlg-b"><i aria-hidden="true"></i><p><b>turn your phone sideways.</b></p><p>the table needs the whole width of the screen.</p><p class="cz-rotate-go" hidden><button class="cz-btn" data-a="turn-go">turn it for me</button></p></div></div></div>
         </div>`;
         const stage = root.querySelector('.cz-stage');
         const T = {
@@ -370,7 +376,7 @@
         // ---- size: above the taskbar, and a phone layout when narrow
         // a phone plays the tables sideways. held upright it is asked to turn; held
         // sideways the window takes the whole screen (once: leaving it is allowed)
-        const turn = stage.querySelector('.cz-turn');
+        const turn = stage.querySelector('.cz-rotate');
         const isPhone = () => { try { return matchMedia('(pointer: coarse)').matches && min(screen.width || 1e4, screen.height || 1e4) < 600; } catch (e) { return false; } };
         const canTurn = () => !!(screen.orientation && typeof screen.orientation.lock === 'function' && app.win.requestFullscreen);
         const lockSideways = () => { try { if (canTurn() && document.fullscreenElement) screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } };
@@ -378,7 +384,7 @@
         turn.addEventListener('click', e => {
             if (!e.target.closest('[data-a="turn-go"]')) return;
             Promise.resolve(document.fullscreenElement || app.win.requestFullscreen()).then(() => screen.orientation.lock('landscape')).catch(() => {
-                turn.querySelector('.cz-turn-go').textContent = 'this browser cannot turn it for you. turn the phone by hand.';
+                turn.querySelector('.cz-rotate-go').textContent = 'this browser cannot turn it for you. turn the phone by hand.';
             });
         });
         function sideways(vw, vh) {
@@ -386,7 +392,7 @@
             if (up !== T.upright) {
                 T.upright = up;
                 turn.hidden = !up;
-                turn.querySelector('.cz-turn-go').hidden = !canTurn();
+                turn.querySelector('.cz-rotate-go').hidden = !canTurn();
                 T.v('pause', up || T.hidden || document.hidden);
             }
             if (up || !isPhone() || T.wentFull || app.win.classList.contains('fs-active') || typeof toggleWindowFullscreen !== 'function') return;
@@ -489,17 +495,47 @@
                 b.el.style.top = y + 'px';
                 b.el.style.setProperty('--tail', clampN(p.x - x, -bw / 2 + 14, bw / 2 - 14) + 'px');
             }
-            // clip's balloon wins its corner: a neighbour's that lands on it goes up over it
-            const cb = T.bubbles.clip;
-            if (cb && now <= cb.until) {
-                const r = cb.el.getBoundingClientRect();
-                for (const k in T.bubbles) {
-                    const o2 = T.bubbles[k];
-                    if (k === 'clip' || now > o2.until) continue;
-                    const q = o2.el.getBoundingClientRect();
-                    if (q.right < r.left || q.left > r.right || q.bottom < r.top || q.top > r.bottom) continue;
-                    o2.el.style.top = max(q.height + 30, parseFloat(o2.el.style.top) - (q.bottom - r.top) - 6) + 'px';
+            if (!replies) unstack(W, now);
+        }
+        // balloons that land on one another, or on a name plate, make room: clip's
+        // first, then the lowest ones; each slides sideways a little if that clears
+        // it, else goes up over what it hit. boxes from the positions just set
+        function unstack(W, now) {
+            const live = [];
+            for (const k in T.bubbles) {
+                const b = T.bubbles[k];
+                if (now > b.until) continue;
+                const w = b.el.offsetWidth, h = b.el.offsetHeight, x = parseFloat(b.el.style.left), y = parseFloat(b.el.style.top);
+                live.push({ b, k, w, h, x, y, l: x - w / 2, r: x + w / 2, t: y - h, bt: y, tail: parseFloat(b.el.style.getPropertyValue('--tail')) || 0 });
+            }
+            if (!live.length || (live.length < 2 && live[0].k !== 'clip')) return;
+            const placed = [];
+            for (const k in T.plates) {
+                const el = T.plates[k];
+                if (el.style.display === 'none') continue;
+                const w = el.offsetWidth, h = el.offsetHeight, x = parseFloat(el.style.left), y = parseFloat(el.style.top);
+                placed.push({ l: x - w / 2, r: x + w / 2, t: y - h / 2, bt: y + h / 2 });
+            }
+            live.sort((p, q) => (p.k === 'clip' ? -1 : q.k === 'clip' ? 1 : q.bt - p.bt));
+            const hits = (o, l, r, t, bt) => o.find(q => l < q.r + 4 && r > q.l - 4 && t < q.bt + 4 && bt > q.t - 4);
+            for (const o of live) {
+                for (let n = 0; n < 6; n++) {
+                    const q = hits(placed, o.l, o.r, o.t, o.bt);
+                    if (!q) break;
+                    // sideways first, by up to a third of the balloon, if that is in the window and clear
+                    const dx = o.x >= (q.l + q.r) / 2 ? q.r + 6 - o.l : q.l - 6 - o.r;
+                    if (abs(dx) <= o.w / 3 && o.l + dx >= 4 && o.r + dx <= W - 4 && !hits(placed, o.l + dx, o.r + dx, o.t, o.bt)) {
+                        o.x += dx; o.l += dx; o.r += dx; o.tail -= dx;
+                        break;
+                    }
+                    const dy = o.bt - (q.t - 6);
+                    if (o.t - dy < 28) break;
+                    o.y -= dy; o.t -= dy; o.bt -= dy;
                 }
+                placed.push(o);
+                o.b.el.style.left = o.x + 'px';
+                o.b.el.style.top = o.y + 'px';
+                o.b.el.style.setProperty('--tail', clampN(o.tail, -o.w / 2 + 14, o.w / 2 - 14) + 'px');
             }
         }
         const clampN = (x, a, b) => (x < a ? a : x > b ? b : x);
@@ -648,7 +684,7 @@
         const feedTick = setInterval(paintFeed, 400);
         // ---- dialogs
         T.dialog = function (title, body, foot, o3) {
-            T.over.innerHTML = `<div class="cz-dlg"${o3 && o3.wide ? ' style="width:min(620px,calc(100% - 20px))"' : ''}><div class="cz-dlg-t"><span>${esc(title)}</span>${o3 && o3.noClose ? '' : '<button data-a="dlgclose" aria-label="close">x</button>'}</div><div class="cz-dlg-b">${body}</div>${foot ? `<div class="cz-dlg-f">${foot}</div>` : ''}</div>`;
+            T.over.innerHTML = `<div class="cz-dlg"${o3 && o3.wide ? ' style="width:min(680px,calc(100% - 20px))"' : ''}><div class="cz-dlg-t"><span>${esc(title)}</span>${o3 && o3.noClose ? '' : '<button data-a="dlgclose" aria-label="close">x</button>'}</div><div class="cz-dlg-b">${body}</div>${foot ? `<div class="cz-dlg-f">${foot}</div>` : ''}</div>`;
             T.over.classList.add('cz-open');
             T.dlgOpen = title;
         };
