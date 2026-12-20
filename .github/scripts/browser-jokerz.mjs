@@ -62,7 +62,9 @@ async function context(opts, init) {
 function watch(page) {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
-    page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED|net::/.test(m.text())) errors.push(m.text()); });
+    // a fetch the test server never answered (cut off by the reload) is a network failure like
+    // the others here, not a page error: it failed this check twice on PR #131's CI
+    page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED|net::|TypeError: Failed to fetch/.test(m.text())) errors.push(m.text()); });
     return errors;
 }
 // a bounded wait that says what it saw when it gives up
