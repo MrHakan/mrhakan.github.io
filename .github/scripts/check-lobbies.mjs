@@ -462,6 +462,12 @@ await test('a game with a page of its own lists under the name and the area its 
     await until(() => list.some(x => x.code === 'BR236'), 4000, 'the mediterranean listing');
     assert.deepEqual(L.optionLabels(NP.byId('bridge3d'), list.find(x => x.code === 'BR236').opts), ['mediterranean sea']);
     s3.leave();
+    // the suez canal lists under its own name too
+    const s4 = fakeSession(host.NP, { code: 'BR237', gameId: 'bridge3d', options: { area: 'suez' } });
+    host.L.announce(s4, { name: 'Canal' });
+    await until(() => list.some(x => x.code === 'BR237'), 4000, 'the suez canal listing');
+    assert.deepEqual(L.optionLabels(NP.byId('bridge3d'), list.find(x => x.code === 'BR237').opts), ['suez canal']);
+    s4.leave();
     stop();
 });
 
