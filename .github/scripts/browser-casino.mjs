@@ -214,14 +214,17 @@ try {
         await p.locator(W + ' .cz-dlg [data-a="resume"]').first().waitFor({ state: 'visible', timeout: 10000 });
         const after = await p.evaluate(([e, sel]) => { document.querySelector(sel).click(); const s = window[e].state(); return s && JSON.stringify([s.handNo, s.seats.map(x => x.stack)]); }, [E, W + ' .cz-dlg [data-a="resume"]']);
         expect(after === saved && saved, 'a reload: pick up where i left off gives back the same table', after + ' (before ' + before + ')');
-        // the four as the sheet says, live: reed's beads and DOT's face
-        await p.evaluate(e => { window[e].auto(true); window[e].ff(40); }, E);
-        const live = await p.waitForFunction(e => {
+        // the four as the sheet says, live: reed's beads and DOT's face.
+        // six hands from wherever the reload left it, not hand 12: from hand 2 that was
+        // ten hands, 84 s of the 90 on a software-gl runner (and over it once)
+        const from = await p.evaluate(e => { window[e].auto(true); window[e].ff(40); return window[e].state().handNo; }, E);
+        const live = await p.waitForFunction(([e, n]) => {
             const s = window[e].state(); if (!s) return false;
-            return s.handNo >= 12;
-        }, E, { timeout: 90000, polling: 250 }).then(() => true, () => false);
-        const clips = await p.evaluate(e => window[e].stage().clips ? window[e].stage().clips() : {}, E);
-        expect(live && Object.keys(clips).length >= 4, 'a dozen hands on auto, the four animated at their seats', Object.entries(clips).map(([k, v]) => k + ':' + v.clip).join(' '));
+            return s.handNo >= n + 6;
+        }, [E, from], { timeout: 90000, polling: 250 }).then(() => true, () => false);
+        const seen = await p.evaluate(e => ({ hand: window[e].state() && window[e].state().handNo, clips: window[e].stage().clips ? window[e].stage().clips() : {} }), E);
+        const clips = seen.clips;
+        expect(live && Object.keys(clips).length >= 4, 'six hands on auto, the four animated at their seats', 'hands ' + from + '->' + seen.hand + ' ' + Object.entries(clips).map(([k, v]) => k + ':' + v.clip).join(' '));
         // the tournament to its end
         // two of the three short already, so the end comes in a few hands
         await p.evaluate(e => {

@@ -507,9 +507,13 @@
         // the 3d picture draws him; the flat one (or a failed model) gets his picture
         let clipImg = null, clipHead = null;
         T.clipOn = false; T.tipHtml = '';
+        let clipWas = false;
         function placeClip(W, H) {
             clipHead = null;
             const on = T.clipOn;
+            // off and already taken down: no layout read on every frame
+            if (!on && !clipWas) return;
+            clipWas = on;
             const top = T.panel.offsetTop || H;
             const tall = clampN(H * (T.narrow ? 0.2 : 0.26), 70, 170);
             const x = W - tall * 0.32 - 8, y = top - 2;
