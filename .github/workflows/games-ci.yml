@@ -543,6 +543,10 @@ jobs:
             - name: Draw and ride a scribblez track
               if: matrix.group == 'desktop'
               run: node .github/scripts/browser-scribblez.mjs
+            # poker 98 and 21 98 share one lounge (three.js in an iframe, or the flat picture)
+            - name: Play poker and 21 against the regulars and online
+              if: matrix.group == 'desktop'
+              run: node .github/scripts/browser-casino.mjs
             - name: Play chainz
               if: matrix.group == 'worlds'
               run: node .github/scripts/browser-chainz.mjs

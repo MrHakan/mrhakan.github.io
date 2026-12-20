@@ -129,7 +129,9 @@
         const g = G;
         if (!g || !g.solo || g.lesson || g.online || !g.st) return;
         const p = g.st.seats[g.me];
-        record(s => { s.bankroll = p.stack + (g.st.stage !== 'bet' && g.st.stage !== 'done' ? p.hands.reduce((a, h) => a + h.bet, 0) + p.ins + (p.hands.length ? 0 : p.bet) : p.bet); s.peak = max(s.peak, s.bankroll); });
+        // chips on the felt are still mine until the round settles; once it has, the stack is all there is
+        const out = g.st.stage === 'done' ? 0 : g.st.stage === 'bet' ? p.bet : p.hands.reduce((a, h) => a + h.bet, 0) + p.ins + (p.hands.length ? 0 : p.bet);
+        record(s => { s.bankroll = p.stack + out; s.peak = max(s.peak, s.bankroll); });
     }
     function greet() {
         const g = G;

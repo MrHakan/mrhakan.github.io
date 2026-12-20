@@ -229,7 +229,8 @@
             const meP = st.seats[g.me];
             if (!g.online && st.mode === 'cash' && meP.stack === 0 && !g.auto) { broke(); return; }
             if (g.lesson && h && h.stage === 'done') return;
-            moved = S.advance(st);
+            // the last hand of a tournament advances to nothing, but the table still has to hear it is over
+            moved = S.advance(st) || st.over;
         } else if (h.stage === 'bet') {
             const t = h.turn;
             if (t >= 0 && isBot(st, t)) {

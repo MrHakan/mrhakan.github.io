@@ -1,0 +1,443 @@
+// ===================================================================
+// browser-casino.mjs — poker 98 and 21 98 played in a real browser
+//
+//   poker     none of it in the first load; the start menu opens it in a
+//             desktop window over the lounge (3d, or the flat picture when
+//             the browser has no webgl); the lesson clicked through to the
+//             end; a seeded cash table played with clicks and keys, a reload
+//             and the hand picked up again; the bots to the end of a
+//             tournament; the four seated, talking, the captain's beads
+//   21        the lesson clicked through; chips and a bet, hit / stand /
+//             double by hand; the count DOT says is the shoe's count; the
+//             bankroll survives a reload
+//   phone     390x844 for both: the table and the panel fit, taps play
+//   online    two tabs in 'local' mode through the lobby, for each game: one
+//             table on both, the guest sees only its own cards, real moves on
+//             both, a forged move changes nothing, a guest who walks out
+//             becomes a bot and gets the seat back
+//
+//   node .github/scripts/browser-casino.mjs
+//   CZ_ONLY=poker,21,phone,online node .github/scripts/browser-casino.mjs
+// ===================================================================
+import { chromium } from 'playwright';
+import http from 'http';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const SHOTS = process.env.CZ_SHOTS || path.join(ROOT, '.ci-shots');
+fs.mkdirSync(SHOTS, { recursive: true });
+const ONLY = (process.env.CZ_ONLY || '').split(',').filter(Boolean);
+const part = n => !ONLY.length || ONLY.includes(n);
+
+let failures = 0, checks = 0;
+const expect = (cond, msg, detail) => {
+    checks++;
+    if (cond) console.log('  ok    ' + msg + (detail !== undefined ? '  (' + detail + ')' : ''));
+    else { failures++; console.log('  FAIL  ' + msg + (detail !== undefined ? '\n        ' + detail : '')); }
+};
+const section = n => console.log('\n== ' + n + ' ==');
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.xml': 'text/xml', '.webmanifest': 'application/json', '.mp3': 'audio/mpeg', '.glb': 'model/gltf-binary' };
+const server = http.createServer((req, res) => {
+    let file = path.join(ROOT, decodeURIComponent(new URL(req.url, 'http://x').pathname));
+    if (!file.startsWith(ROOT)) { res.writeHead(403); return res.end(); }
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    if (!fs.existsSync(file)) { res.writeHead(404); return res.end('not here'); }
+    res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    fs.createReadStream(file).pipe(res);
+});
+await new Promise(r => server.listen(+process.env.CZ_PORT || 0, '127.0.0.1', r));
+const BASE = 'http://127.0.0.1:' + server.address().port;
+
+// a gpu when there is one (a mac), swiftshader or the flat picture when not (ci)
+const GPU = process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : [];
+const browser = await chromium.launch({ args: ['--mute-audio', ...GPU], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) });
+const errors = [];
+function watch(p, label) {
+    p.on('pageerror', e => errors.push(label + ': ' + e.message));
+    p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_FAILED|net::/.test(m.text())) errors.push(label + ' console: ' + m.text()); });
+    p.on('frameattached', () => { });
+}
+async function context(opts, name) {
+    const ctx = await browser.newContext(opts);
+    await ctx.route('**/*', route => {
+        const u = route.request().url();
+        if (u.startsWith(BASE) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
+        return route.abort();
+    });
+    await ctx.addInitScript(who => {
+        try {
+            sessionStorage.setItem('welcomed', '1');
+            sessionStorage.setItem('booted', '1');
+            localStorage.setItem('sound-enabled', 'false');
+            localStorage.setItem('screensaver', 'none');
+            if (who && !localStorage.getItem('mrhakan98-netplay-profile')) localStorage.setItem('mrhakan98-netplay-profile', JSON.stringify({ id: who + Math.random().toString(36).slice(2, 8), name: who, avatar: null }));
+        } catch (e) { }
+    }, name || null);
+    return ctx;
+}
+const ACH = () => { window.__ach = []; const o = window.unlockAchievement; window.unlockAchievement = id => { window.__ach.push(id); if (o) o(id); }; };
+async function open(ctx, label) {
+    const p = await ctx.newPage();
+    watch(p, label || 'page');
+    await p.goto(BASE + '/', { waitUntil: 'load' });
+    await p.waitForFunction(() => typeof startMenuAction === 'function');
+    await p.evaluate(() => document.getElementById('boot-screen')?.remove());
+    await p.evaluate(ACH);
+    return p;
+}
+const GAMES = {
+    poker: { E: 'POKER_ENGINE', W: '.pk-window', start: 'startPoker', title: /poker 98/ },
+    twentyone: { E: 'TWENTYONE_ENGINE', W: '.bj-window', start: 'startTwentyOne', title: /21 98/ }
+};
+// the picture is up: 3d or flat, with its first frames drawn
+const pictureUp = (p, E) => p.waitForFunction(e => { const v = window[e] && window[e].stage(); return v && v.stats().frames > 3; }, E, { timeout: 30000 }).then(() => true, () => false);
+const evN = (p, E) => p.evaluate(e => (window[e].state() ? window[e].state().evN : -1), E);
+const waitEv = (p, E, n, ms) => p.waitForFunction(([e, x]) => window[e].state() && window[e].state().evN > x, [E, n], { timeout: ms || 10000 }).then(() => true, () => false);
+// press a button in the window: wait for it, measure it again, then press
+async function press(p, sel, tap) {
+    const b = p.locator(sel).first();
+    await b.waitFor({ state: 'visible', timeout: 10000 });
+    await b.scrollIntoViewIfNeeded().catch(() => { });
+    if (tap) await b.tap(); else await b.click();
+}
+// the lesson to its end: next when it talks, the lit button when it asks
+async function lessonThrough(p, G, tap) {
+    const { E, W } = G;
+    let clicks = 0, moves = 0;
+    for (let k = 0; k < 160; k++) {
+        const step = await p.evaluate(e => window[e].lessonStep(), E);
+        if (step < 0) break;
+        const what = await p.evaluate(w => {
+            const n = document.querySelector(w + ' .cz-lesson [data-a="lnext"]');
+            if (n && n.offsetParent) return 'next';
+            const h = document.querySelector(w + ' .cz-panel .cz-hint:not([disabled])');
+            if (h) return 'hint';
+            return '';
+        }, W);
+        if (what === 'next') { await press(p, W + ' .cz-lesson [data-a="lnext"]', tap); clicks++; }
+        else if (what === 'hint') { await press(p, W + ' .cz-panel .cz-hint:not([disabled])', tap); moves++; }
+        else await p.waitForTimeout(120);
+    }
+    return { clicks, moves, step: await p.evaluate(e => window[e].lessonStep(), E) };
+}
+async function frameTimes(p, E) {
+    return p.evaluate(e => window[e].stage().stats(), E);
+}
+const timings = {};
+
+try {
+    // ===================================================================
+    if (part('poker')) {
+        section('poker 98, solo');
+        const G = GAMES.poker, { E, W } = G;
+        const ctx = await context({ viewport: { width: 1280, height: 800 } });
+        const p = await open(ctx, 'poker');
+        expect(await p.evaluate(() => typeof window.startPoker !== 'function' && !window.PK_SIM && !window.CASINO), 'nothing of the casino in the first load');
+        await p.evaluate(() => { localStorage.removeItem('mrhakan98-poker-stats'); localStorage.removeItem('mrhakan98-poker-save'); startMenuAction('poker'); });
+        await p.waitForSelector(W + ' .cz-dlg [data-a="cash"]', { timeout: 20000 });
+        const title = await p.locator(W + ' .app-window-title').first().textContent();
+        expect(G.title.test(title), 'the start menu opens poker 98 in a desktop window', title.trim());
+        expect(await pictureUp(p, E), 'the lounge is drawn', JSON.stringify(await frameTimes(p, E)).slice(0, 120));
+        const mode = await p.evaluate(e => window[e].table().mode, E);
+        const crew = await p.evaluate(() => [...document.querySelectorAll('.pk-window .cz-crew b')].map(b => b.textContent));
+        expect(crew.length === 4 && /r[ıi]za/i.test(crew[0]) && /dot-98/i.test(crew[1]) && /rosa/i.test(crew[2]) && /lou/i.test(crew[3]), 'the menu introduces the four', crew.join(', '));
+        await p.screenshot({ path: SHOTS + '/cz-poker-menu.png' });
+
+        // the lesson, by hand
+        await press(p, W + ' .cz-dlg [data-a="lesson"]');
+        await p.waitForSelector(W + ' .cz-lesson', { timeout: 15000 });
+        await p.evaluate(e => window[e].ff(4), E);
+        await p.screenshot({ path: SHOTS + '/cz-poker-lesson.png' });
+        const les = await lessonThrough(p, G);
+        expect(les.step === -1 && les.clicks >= 6 && les.moves >= 3, 'the lesson clicked through to the end: words and real moves', JSON.stringify(les));
+        expect((await p.evaluate(() => window.__ach)).includes('poker_lesson'), 'and unlocks poker_lesson');
+        await p.waitForSelector(W + ' .cz-dlg [data-a="cash"]', { timeout: 10000 });
+
+        // a seeded cash table: buttons and keys
+        await p.evaluate(e => { window[e].startSolo({ mode: 'cash', opps: 4, seed: 4242 }); window[e].ff(6); }, E);
+        const seated = await p.evaluate(e => window[e].state().seats.map(s => s.char || s.id).join(), E);
+        expect(seated === 'me,riza,dot98,rosa,lou', 'you and the four regulars sit down', seated);
+        const did = { fold: 0, check: 0, call: 0, raise: 0, keys: 0 };
+        for (let k = 0; k < 120 && (did.check + did.call < 3 || did.raise < 1 || did.keys < 1); k++) {
+            const mine = await p.waitForFunction(e => { const g = window[e].game(); return g && !g.pending && window[e].legal(); }, E, { timeout: 30000 }).then(() => true, () => false);
+            if (!mine) break;
+            const L = await p.evaluate(e => window[e].legal(), E);
+            const b = await evN(p, E);
+            if (did.keys < 1 && (L.check || L.call)) {
+                await p.locator(W + ' .cz-stage').click({ position: { x: 20, y: 60 } });
+                await p.keyboard.press('c');
+                if (await waitEv(p, E, b, 3000)) { did.keys++; continue; }
+            }
+            if (did.raise < 1 && L.raise) { await press(p, W + ' [data-a="r-pot"]'); await press(p, W + ' [data-a="raise"]'); if (await waitEv(p, E, b)) did.raise++; continue; }
+            const t = L.check ? 'check' : L.call <= 40 ? 'call' : 'fold';
+            await press(p, W + ` [data-a="${t}"]`);
+            if (await waitEv(p, E, b)) did[t]++;
+        }
+        expect(did.check + did.call >= 3 && did.raise >= 1 && did.keys >= 1, 'moves made with the buttons and with the keys', JSON.stringify(did));
+        const talk = await p.evaluate(() => document.querySelectorAll('.pk-window .cz-bubble').length + document.querySelectorAll('.pk-window .cz-feed > *').length);
+        expect(talk > 0, 'the table talks back', talk);
+        await p.screenshot({ path: SHOTS + '/cz-poker-table.png' });
+        // a reload, and the same table
+        await p.waitForFunction(e => { const s = window[e].state(); return s && s.hand && s.hand.stage === 'bet'; }, E, { timeout: 20000 });
+        const before = await p.evaluate(e => { const s = window[e].state(); return JSON.stringify([s.handNo, s.seats.map(x => x.stack)]); }, E);
+        await p.evaluate(e => window[e].ff(1), E);
+        await p.waitForTimeout(300);
+        const saved = await p.evaluate(() => { const s = JSON.parse(localStorage.getItem('mrhakan98-poker-save')); return s && JSON.stringify([s.st.handNo, s.st.seats.map(x => x.stack)]); });
+        await p.reload({ waitUntil: 'load' });
+        await p.waitForFunction(() => typeof startMenuAction === 'function');
+        await p.evaluate(ACH);
+        await p.evaluate(() => { document.getElementById('boot-screen')?.remove(); startMenuAction('poker'); });
+        await press(p, W + ' .cz-dlg [data-a="resume"]');
+        await p.waitForFunction(e => window[e].state(), E, { timeout: 10000 });
+        const after = await p.evaluate(e => { const s = window[e].state(); return JSON.stringify([s.handNo, s.seats.map(x => x.stack)]); }, E);
+        expect(after === saved && saved, 'a reload: pick up where i left off gives back the same table', after + ' (before ' + before + ')');
+        // the four as the sheet says, live: the captain's beads and DOT's face
+        await p.evaluate(e => { window[e].auto(true); window[e].ff(40); }, E);
+        const live = await p.waitForFunction(e => {
+            const s = window[e].state(); if (!s) return false;
+            return s.handNo >= 12;
+        }, E, { timeout: 90000, polling: 250 }).then(() => true, () => false);
+        const clips = await p.evaluate(e => window[e].stage().clips ? window[e].stage().clips() : {}, E);
+        expect(live && Object.keys(clips).length >= 4, 'a dozen hands on auto, the four animated at their seats', Object.entries(clips).map(([k, v]) => k + ':' + v.clip).join(' '));
+        // the tournament to its end
+        // two of the three short already, so the end comes in a few hands
+        await p.evaluate(e => {
+            const E = window[e];
+            E.startSolo({ mode: 'tourney', opps: 2, seed: 777, quiet: true });
+            const s = E.state(), all = s.seats.reduce((a, x) => a + x.stack, 0);
+            s.seats.forEach((x, i) => { x.stack = i === 0 ? all - 120 : 60; });
+            E.auto(true); E.ff(400);
+        }, E);
+        const done = await p.waitForFunction(e => { const s = window[e].state(); return s && s.over; }, E, { timeout: 240000, polling: 500 }).then(() => true, () => false);
+        const fin = await p.evaluate(e => { const s = window[e].state(); return { left: s.seats.filter(x => !x.out).length, chips: s.seats.reduce((a, x) => a + x.stack, 0), want: s.seats.length * window[e].sim.TOURNEY_STACK, hands: s.handNo }; }, E);
+        expect(done && fin.left === 1 && fin.chips === fin.want, 'a tournament on auto ends with one player holding every chip', JSON.stringify(fin));
+        await p.waitForSelector(W + ' .cz-dlg', { timeout: 10000 });
+        await p.screenshot({ path: SHOTS + '/cz-poker-over.png' });
+        await p.evaluate(e => { window[e].ff(1); window[e].auto(false); }, E);
+        // frame times, on a fresh hand
+        await p.evaluate(e => { window[e].startSolo({ mode: 'cash', opps: 4, seed: 9, quiet: true }); }, E);
+        await p.waitForTimeout(4000);
+        timings.poker = await frameTimes(p, E);
+        expect(timings.poker.frames > 30, 'frame times: ' + mode + ', ' + (timings.poker.fps || '-') + ' fps, ' + timings.poker.ms + ' ms a frame', JSON.stringify(timings.poker).slice(0, 160));
+        await ctx.close();
+    }
+
+    // ===================================================================
+    if (part('21')) {
+        section('21 98, solo');
+        const G = GAMES.twentyone, { E, W } = G;
+        const ctx = await context({ viewport: { width: 1280, height: 800 } });
+        const p = await open(ctx, '21');
+        await p.evaluate(() => { localStorage.removeItem('mrhakan98-twentyone-stats'); startMenuAction('twentyone'); });
+        await p.waitForSelector(W + ' .cz-dlg [data-a="play"]', { timeout: 20000 });
+        expect(G.title.test(await p.locator(W + ' .app-window-title').first().textContent()), 'the start menu opens 21 98 in a desktop window');
+        expect(await pictureUp(p, E), 'the lounge is drawn, half-moon table and all');
+        await p.screenshot({ path: SHOTS + '/cz-21-menu.png' });
+        await press(p, W + ' .cz-dlg [data-a="lesson"]');
+        await p.waitForSelector(W + ' .cz-lesson', { timeout: 15000 });
+        await p.evaluate(e => window[e].ff(4), E);
+        const les = await lessonThrough(p, G);
+        expect(les.step === -1 && les.moves >= 3, 'the lesson clicked through: a bet, a split, a double and the rest', JSON.stringify(les));
+        expect((await p.evaluate(() => window.__ach)).includes('twentyone_lesson'), 'and unlocks twentyone_lesson');
+        await p.waitForSelector(W + ' .cz-dlg [data-a="play"]', { timeout: 10000 });
+        await press(p, W + ' .cz-dlg [data-a="play"]');
+        await p.waitForFunction(e => window[e].state(), E, { timeout: 10000 });
+        await p.evaluate(e => window[e].ff(6), E);
+        const bank0 = await p.evaluate(() => JSON.parse(localStorage.getItem('mrhakan98-twentyone-stats') || '{}').bankroll);
+        const did = { bet: 0, hit: 0, stand: 0, double: 0, rounds: 0 };
+        let countOk = true, countSeen = 0;
+        for (let k = 0; k < 200 && (did.bet < 4 || did.hit < 1 || did.stand < 1); k++) {
+            const mine = await p.waitForFunction(e => { const g = window[e].game(); return g && !g.pending && window[e].legal(); }, E, { timeout: 30000 }).then(() => true, () => false);
+            if (!mine) break;
+            const L = await p.evaluate(e => window[e].legal(), E);
+            const b = await evN(p, E);
+            if (L.bet) {
+                await press(p, W + ' [data-a="chipclear"]');
+                await press(p, W + ' [data-a="chip"][data-v="10"]');
+                await press(p, W + ' [data-a="bet"]');
+                if (await waitEv(p, E, b)) did.bet++;
+                continue;
+            }
+            if (L.insure) { await press(p, W + ' [data-a="ins-no"]'); await waitEv(p, E, b); continue; }
+            const t = await p.evaluate(e => { const s = window[e].state(), g = window[e].game(); const L = window[e].legal(); const h = s.seats[g.me].hands[L.hand]; const t = window[e].sim.total(h.cards).t; return t <= 11 && L.double ? 'double' : t < 17 ? 'hit' : 'stand'; }, E);
+            if (t === 'stand' || did[t] < 3) { await press(p, W + ` [data-a="${t}"]`); if (await waitEv(p, E, b)) did[t]++; }
+            else { await p.keyboard.press(t === 'hit' ? 'h' : 'd'); if (await waitEv(p, E, b, 3000)) did[t]++; }
+            // DOT's running count is the count of the cards that are face up
+            const c = await p.evaluate(e => { const s = window[e].state(); const C = window[e].counts && window[e].counts(); return C && { rc: C.rc, real: s.count }; }, E);
+            if (c) { countSeen++; if (+c.rc !== c.real) countOk = false; }
+        }
+        expect(did.bet >= 4 && did.hit + did.double >= 1 && did.stand >= 1, 'chips, bets, hits and stands by hand', JSON.stringify(did));
+        expect(countOk && countSeen > 0, 'the running count DOT-98 calls is the shoe\'s hi-lo count', countSeen + ' looks');
+        await p.screenshot({ path: SHOTS + '/cz-21-table.png' });
+        await p.evaluate(e => { window[e].auto(true); window[e].ff(30); }, E);
+        await p.waitForFunction(e => window[e].state().round >= 12, E, { timeout: 90000, polling: 250 }).catch(() => { });
+        await p.evaluate(e => { window[e].auto(false); window[e].ff(1); }, E);
+        // the menu holds the table still; what is in front of me plus what is on the felt is the bankroll
+        await press(p, W + ' .cz-bar [data-a="menu"]');
+        await p.waitForSelector(W + ' .cz-dlg [data-a="play"]', { timeout: 10000 });
+        const bank1 = await p.evaluate(e => {
+            const s = window[e].state(), me = s.seats[window[e].game().me];
+            const felt = s.stage === 'done' ? 0 : s.stage === 'bet' ? me.bet : me.hands.reduce((a, h) => a + h.bet, 0) + me.ins + (me.hands.length ? 0 : me.bet);
+            return me.stack + felt;
+        }, E);
+        await p.reload({ waitUntil: 'load' });
+        await p.waitForFunction(() => typeof startMenuAction === 'function');
+        const kept = await p.evaluate(() => JSON.parse(localStorage.getItem('mrhakan98-twentyone-stats') || '{}'));
+        // rounds the bots played for me are not mine; the ones by hand are
+        expect(kept.bankroll === bank1 && kept.rounds >= 3, 'the bankroll survives a reload, and the rounds i played by hand are counted', bank0 + ' -> ' + kept.bankroll + ' (table ' + bank1 + ', ' + kept.rounds + ' rounds)');
+        await p.evaluate(() => { document.getElementById('boot-screen')?.remove(); startMenuAction('twentyone'); });
+        await p.waitForSelector(W + ' .cz-dlg [data-a="play"]', { timeout: 20000 });
+        await pictureUp(p, E);
+        await press(p, W + ' .cz-dlg [data-a="play"]');
+        await p.waitForTimeout(4000);
+        timings.twentyone = await frameTimes(p, E);
+        expect(timings.twentyone.frames > 30, 'frame times: ' + timings.twentyone.mode + ', ' + (timings.twentyone.fps || '-') + ' fps, ' + timings.twentyone.ms + ' ms a frame', JSON.stringify(timings.twentyone).slice(0, 160));
+        await ctx.close();
+    }
+
+    // ===================================================================
+    if (part('phone')) {
+        section('phone, 390x844');
+        for (const id of ['poker', 'twentyone']) {
+            const G = GAMES[id], { E, W } = G;
+            const ctx = await context({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+            const p = await open(ctx, id + '-phone');
+            await p.evaluate(g => startMenuAction(g), id);
+            await p.waitForSelector(W + ' .cz-dlg', { timeout: 20000 });
+            await pictureUp(p, E);
+            await p.evaluate(e => { window[e].startSolo({ seed: 31, opps: 4 }); window[e].ff(6); }, E);
+            const mine = await p.waitForFunction(e => { const g = window[e].game(); return g && !g.pending && window[e].legal(); }, E, { timeout: 30000 }).then(() => true, () => false);
+            const fit = await p.evaluate(w => {
+                const win = document.querySelector(w).getBoundingClientRect();
+                const panel = document.querySelector(w + ' .cz-panel').getBoundingClientRect();
+                const btns = [...document.querySelectorAll(w + ' .cz-panel button')].map(b => b.getBoundingClientRect()).filter(r => r.width);
+                const bar = document.getElementById('taskbar')?.getBoundingClientRect().top ?? innerHeight;
+                return { sw: document.documentElement.scrollWidth, w: innerWidth, win: [win.left, win.right, win.bottom], bar, panel: [panel.left, panel.right, panel.bottom], btnsIn: btns.every(r => r.left >= -1 && r.right <= innerWidth + 1 && r.bottom <= bar + 1), small: btns.filter(r => r.height < 30).length, narrow: !!document.querySelector(w + ' .cz-narrow') };
+            }, W);
+            expect(mine && fit.sw <= fit.w && fit.win[0] >= -1 && fit.win[1] <= fit.w + 1 && fit.panel[2] <= fit.bar + 1 && fit.btnsIn && fit.narrow, id + ': the table and every button fit the phone, above the taskbar', JSON.stringify(fit));
+            let taps = 0;
+            for (let k = 0; k < 30 && taps < 3; k++) {
+                const ok = await p.waitForFunction(e => { const g = window[e].game(); return g && !g.pending && window[e].legal(); }, E, { timeout: 30000 }).then(() => true, () => false);
+                if (!ok) break;
+                const L = await p.evaluate(e => window[e].legal(), E);
+                const b = await evN(p, E);
+                const sel = id === 'poker' ? (L.check ? '[data-a="check"]' : '[data-a="call"]') : L.bet ? '[data-a="bet"]' : L.insure ? '[data-a="ins-no"]' : '[data-a="stand"]';
+                await press(p, W + ' ' + sel, true);
+                if (await waitEv(p, E, b)) taps++;
+            }
+            expect(taps >= 3, id + ': taps play', taps);
+            await p.waitForTimeout(1500);
+            await p.screenshot({ path: SHOTS + `/cz-${id}-phone.png` });
+            timings[id + '-phone'] = await frameTimes(p, E);
+            await ctx.close();
+        }
+    }
+
+    // ===================================================================
+    if (part('online')) {
+        for (const id of ['poker', 'twentyone']) {
+            section(id + ': two tabs at one table');
+            const G = GAMES[id], { E, W } = G;
+            const ctx = await context({ viewport: { width: 1100, height: 820 } }, 'ana');
+            const host = await open(ctx, id + '-host');
+            const guest = await ctx.newPage();
+            watch(guest, id + '-guest');
+            await guest.addInitScript(() => { const k = 'mrhakan98-netplay-profile'; const mine = sessionStorage.getItem('__cz_prof'); const v = mine || JSON.stringify({ id: 'bob' + Math.random().toString(36).slice(2, 8), name: 'bob', avatar: null }); sessionStorage.setItem('__cz_prof', v); const g = Storage.prototype.getItem; Storage.prototype.getItem = function (key) { return this === localStorage && key === k ? sessionStorage.getItem('__cz_prof') : g.call(this, key); }; const s = Storage.prototype.setItem; Storage.prototype.setItem = function (key, val) { if (this === localStorage && key === k) return sessionStorage.setItem('__cz_prof', val); return s.call(this, key, val); }; });
+            await guest.goto(BASE + '/', { waitUntil: 'load' });
+            await guest.waitForFunction(() => typeof startMenuAction === 'function');
+            await guest.evaluate(() => document.getElementById('boot-screen')?.remove());
+            await guest.evaluate(ACH);
+            await host.evaluate(g => startMenuAction(g), id);
+            await host.waitForSelector(W + ' .cz-dlg [data-a="online"]', { timeout: 20000 });
+            await press(host, W + ' .cz-dlg [data-a="online"]');
+            await host.waitForSelector('#np-host', { timeout: 15000 });
+            expect(await host.evaluate(i => Netplay.CATALOG.some(g => g.id === i) && !!Netplay.games[i], id), 'online opens the lobby, the game in the catalogue and registered');
+            await host.selectOption('#np-mode', 'local');
+            await host.click('#np-host');
+            await host.waitForSelector('.np-code', { timeout: 15000 });
+            const code = (await host.textContent('.np-code')).trim();
+            await guest.evaluate(i => openNetplay({ gameId: i }), id);
+            await guest.waitForSelector('#np-code', { timeout: 15000 });
+            await guest.selectOption('#np-mode', 'local');
+            await guest.fill('#np-code', code);
+            await guest.click('#np-join');
+            await guest.waitForSelector('.np-code', { timeout: 15000 });
+            await host.waitForFunction(() => document.querySelectorAll('.np-player:not(.np-empty)').length === 2, null, { timeout: 15000 });
+            await guest.click('#np-ready');
+            await host.waitForTimeout(300);
+            await host.click('#np-start');
+            await Promise.all([host, guest].map(p => p.waitForFunction(e => window[e] && window[e].state(), E, { timeout: 30000 })));
+            const seats = p => p.evaluate(e => { const s = window[e].state(), g = window[e].game(); return s.seats.map(x => (x.bot ? 'bot:' : '') + x.name).join(',') + ' me=' + g.me + ' host=' + !!g.host; }, E);
+            const [hs, gs] = [await seats(host), await seats(guest)];
+            expect(hs.split(' me=')[0] === gs.split(' me=')[0] && /ana/.test(hs) && /bob/.test(hs) && /bot:/.test(hs) && /host=true/.test(hs) && /host=false/.test(gs), 'one table on both: two people and the regulars', hs + ' | ' + gs);
+            await Promise.all([host, guest].map(p => p.evaluate(e => window[e].ff(4), E)));
+            // real moves on both
+            const did = { host: 0, guest: 0 };
+            for (let k = 0; k < 400 && (did.host < 2 || did.guest < 2); k++) {
+                const who = await Promise.all([host, guest].map(p => p.evaluate(e => { const g = window[e].game(); return !!(g && !g.pending && window[e].legal()); }, E)));
+                const p = who[0] ? host : who[1] ? guest : null;
+                if (!p) { await host.waitForTimeout(80); continue; }
+                const L = await p.evaluate(e => window[e].legal(), E);
+                const sel = id === 'poker' ? (L.check ? '[data-a="check"]' : '[data-a="call"]') : L.bet ? '[data-a="bet"]' : L.insure ? '[data-a="ins-no"]' : '[data-a="stand"]';
+                const b = await evN(host, E);
+                await press(p, W + ' ' + sel);
+                did[p === host ? 'host' : 'guest']++;
+                await waitEv(host, E, b, 8000);
+            }
+            expect(did.host >= 2 && did.guest >= 2, 'host and guest each move with real clicks', JSON.stringify(did));
+            // the guest sees its own cards only
+            const hidden = await guest.evaluate(e => {
+                const s = window[e].state(), me = window[e].game().me;
+                if (s.hand) return s.hand.hole.every((h, i) => !h || !h.length || i === me || s.hand.shown && s.hand.shown[i] || h.every(c => c === -1)) && !s.hand.deck && !('rng' in s);
+                return !s.shoe && !('rng' in s) && (!s.dealer.hide || s.dealer.cards[1] === -1);
+            }, E);
+            expect(hidden, 'the guest is sent no deck and none of the cards it may not see');
+            // a forged move: out of turn, junk, an absurd raise
+            const mark = await host.evaluate(e => JSON.stringify(window[e].state().seats.map(x => x.stack)), E);
+            const n0 = await evN(host, E);
+            await guest.evaluate(([e, i]) => {
+                const g = window[e].game();
+                g.session.sendToHost(i + ':act', { m: g.mid, a: { t: 'raise', to: 1e9 } });
+                g.session.sendToHost(i + ':act', { m: g.mid, a: { t: 'bet', amt: -500 } });
+                g.session.sendToHost(i + ':act', { m: 'nope', a: { t: 'fold' } });
+                g.session.sendToHost(i + ':act', { m: g.mid, a: 'stand' });
+            }, [E, id]);
+            await host.waitForTimeout(500);
+            const forgedChanged = await host.evaluate(([e, me]) => { const s = window[e].state(); return s.log.some(x => x.s === me && x.n > 0 && (x.amt < 0 || x.to >= 1e9)); }, [E, await guest.evaluate(e => window[e].game().me, E)]);
+            expect(!forgedChanged, 'forged moves from the guest change nothing', mark + ' ev ' + n0);
+            await guest.screenshot({ path: SHOTS + `/cz-${id}-guest.png` });
+            // the guest walks out: a regular takes the seat; and comes back
+            const gseat = await guest.evaluate(e => window[e].game().me, E);
+            await guest.evaluate(e => window[e].game().session.leave(), E);
+            expect(await host.waitForFunction(([e, i]) => window[e].state().seats[i].bot, [E, gseat], { timeout: 15000 }).then(() => true, () => false), 'a guest who walks out becomes a bot');
+            await guest.evaluate(i => openNetplay({ gameId: i }), id);
+            await guest.waitForSelector('#np-code', { timeout: 15000 });
+            await guest.selectOption('#np-mode', 'local');
+            await guest.fill('#np-code', code);
+            await guest.click('#np-join');
+            const back = await host.waitForFunction(([e, i]) => !window[e].state().seats[i].bot, [E, gseat], { timeout: 20000 }).then(() => true, () => false);
+            const reseated = await guest.waitForFunction(([e, i]) => window[e] && window[e].game() && window[e].state() && window[e].game().me === i, [E, gseat], { timeout: 20000 }).then(() => true, () => false);
+            expect(back && reseated, 'and gets the same seat back on coming back');
+            await host.waitForTimeout(600);
+            const same = await Promise.all([host, guest].map(p => p.evaluate(e => { const s = window[e].state(); return JSON.stringify([s.seats.map(x => x.stack), s.handNo || s.round]); }, E)));
+            expect(same[0] === same[1], 'both screens show the same stacks', same.join(' | '));
+            await ctx.close();
+        }
+    }
+
+    section('page errors');
+    expect(errors.length === 0, 'no page or console errors anywhere', errors.slice(0, 6).join(' | '));
+    console.log('\nframe times: ' + JSON.stringify(Object.fromEntries(Object.entries(timings).map(([k, v]) => [k, { mode: v.mode, quality: v.quality, fps: v.fps, ms: v.ms, avgMs: v.avgMs, calls: v.calls, tris: v.tris }]))));
+} catch (e) {
+    failures++;
+    console.log('  FAIL  the test itself fell over: ' + (e && e.stack || e));
+    let n = 0;
+    for (const c of browser.contexts()) for (const pg of c.pages()) await pg.screenshot({ path: SHOTS + '/cz-fell-over-' + (n++) + '.png' }).catch(() => { });
+}
+await browser.close();
+server.close();
+console.log(`\n${failures ? failures + ' of ' + checks + ' checks FAILED' : 'all ' + checks + ' checks passed'}`);
+process.exit(failures ? 1 : 0);
