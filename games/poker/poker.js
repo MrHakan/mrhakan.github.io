@@ -16,7 +16,10 @@
     const PREFS = 'mrhakan98-poker-prefs', STATS = 'mrhakan98-poker-stats', SAVE = 'mrhakan98-poker-save';
     const BANKROLL = 5000;
     // how long the table waits, in ms, before the next thing happens
-    const PACE = { think: { reed: 1300, dot98: 650, patron: 1050, crazyjoe: 900, plain: 900 }, street: 950, show: 1500, paid: 2900, done: 450, first: 900 };
+    // a move is a beat: the camera turns to the one whose turn it is while they think,
+    // they act with their move called out over their plate, and the camera stays on
+    // them for `hold` before it moves on (`mine`: after the player's own move)
+    const PACE = { think: { reed: 2100, dot98: 1300, patron: 1800, crazyjoe: 1500, plain: 1500 }, street: 1300, show: 2300, paid: 3300, done: 600, first: 1200, hold: 1500, mine: 650 };
 
     const prefs = () => Object.assign({ coach: false, tutorialDone: false, opps: 4, quality: 'auto' }, K.readJson(PREFS) || {});
     const savePrefs = p => K.writeJson(PREFS, Object.assign(prefs(), p));
@@ -215,6 +218,7 @@
         const g = G;
         if (!T || !T.alive || !g || !g.st) return;
         const now = performance.now();
+        if (g.hold && now >= g.hold.until) { g.hold = null; render(); }
         if (!g.host) { guestTick(g, now); return; }
         if (g.online) callBack(g);
         if (g.paused || g.st.over || (T.dlgOpen && !g.online)) return;
@@ -241,7 +245,7 @@
                 moved = S.act(st, t, a) || S.act(st, t, S.legal(st, t).check ? { t: 'check' } : { t: 'fold' });
             }
         } else moved = S.advance(st);
-        if (moved) { setWait(g); changed(); }
+        if (moved) { changed(); setWait(g); }
     }
     function setWait(g) {
         const st = g.st, h = st.hand, now = performance.now();
@@ -252,15 +256,20 @@
             if (t >= 0 && isBot(st, t)) {
                 const last = st.log[st.log.length - 1];
                 w = PACE.think[charOf(st, t) || 'plain'] || 900;
-                if (last && (last.e === 'street' || last.e === 'hand' || last.e === 'blind')) w += 500;
+                if (last && (last.e === 'street' || last.e === 'hand' || last.e === 'blind')) w += 700;
                 if (st.seats[t].tilt) w *= 0.6;               // tilted: quick and careless
             }
         } else if (h.stage === 'deal') w = PACE.street;
         else if (h.stage === 'show') w = PACE.show;
         else if (h.stage === 'paid') w = PACE.paid;
         else if (h.stage === 'done') w = PACE.done;
-        g.waitUntil = now + w / ff;
+        // the next one starts thinking once the last move has been seen
+        g.waitUntil = max(now, g.hold ? g.hold.until : 0) + w / ff;
     }
+    // the moment after a move: the camera is still on whoever made it and
+    // nobody's turn is shown yet (the player's buttons come after it too)
+    const held = g => !!(g && g.hold && performance.now() < g.hold.until);
+    const myMove = g => (g && g.st && !held(g) ? S.legal(g.st, g.me) : null);
     function callBack(g) {
         const now = performance.now();
         for (const id of Object.keys(g.calling)) {
@@ -276,7 +285,7 @@
             g.hiAt = now; g.pendingAt = now;
             send(g, 'poker:hi', { m: g.mid });
         }
-        if (g.auto && g.st && !g.pending && S.legal(g.st, g.me) && now >= g.waitUntil) {
+        if (g.auto && g.st && !g.pending && myMove(g) && now >= g.waitUntil) {
             const a = S.advise(g.st, g.me, 120);
             if (a) doAct({ t: a.t, to: a.to });
         }
@@ -332,12 +341,21 @@
                 const bb = st.bb;
                 const pot = h ? S.totalPot(h) : 0;
                 g.tags[e.s] = e.a === 'fold' ? 'folds' : e.a === 'check' ? 'checks' : e.a === 'call' ? 'calls ' + e.amt : e.a === 'allin' ? 'all in ' + e.to : (e.a === 'bet' ? 'bets ' : 'raises to ') + e.to;
+                // the beat, where it can be seen: on a test clock so fast that it would be
+                // over within a tick (50 ms) the table just plays on, as it always did
+                if (PACE.hold / ff >= 50) {
+                    const mine = e.s === g.me;
+                    const hold = (mine ? PACE.mine : PACE.hold) / ff;
+                    g.hold = { s: e.s, until: performance.now() + hold };
+                    const word = e.a === 'fold' ? 'fold' : e.a === 'check' ? 'check' : e.a === 'call' ? 'call ' + e.amt : e.a === 'allin' ? 'all in ' + e.to : (e.a === 'bet' ? 'bet ' : 'raise to ') + e.to;
+                    T.callout(e.s, nameOf(st, e.s), word, e.a, hold + (mine ? 500 : 250) / ff);
+                }
                 if (e.s === g.me) break;
                 const k = charOf(st, e.s);
                 if (e.tell) { T.v('tell', e.s); if (!quick) K.sfx.beads(); }
                 if (!k) break;
                 T.v('mood', e.s, e.a === 'fold' ? 'sad' : e.a === 'allin' || e.a === 'raise' || e.a === 'bet' ? 'grin' : 'idle', 2);
-                if (e.a === 'fold') { if (T.rnd() < 0.5) T.v('play', e.s, 'no', 1.4); say(e.s, 'fold', null, { chance: 0.3 }); }
+                if (e.a === 'fold') { T.v('play', e.s, 'no', 1.4); say(e.s, 'fold', null, { chance: 0.3 }); }
                 else if (e.a === 'check') {
                     g.checked = g.checked || {}; g.checked[e.s] = h ? h.no * 10 + h.street : 0;
                     say(e.s, 'check', null, { chance: 0.15 });
@@ -490,8 +508,8 @@
         }
         if (!S.act(g.st, g.me, a)) return false;
         if (g.lesson) { g.lesson.i++; }
-        setWait(g);
         changed();
+        setWait(g);
         return true;
     }
 
@@ -527,8 +545,10 @@
             h.bet.forEach((b, j) => { if (b > 0 && h.stage !== 'paid') chips['seat' + j + '.bet'] = b; });
         }
         st.seats.forEach((p, j) => { if (!p.out && p.stack > 0) chips['seat' + j + '.stack'] = p.stack; });
-        const turn = h && h.stage === 'bet' ? h.turn : -1;
-        return { seats, me: g.me, cards, chips, dealOrder: order, button: h ? h.button : st.button, turn, focus: turn >= 0 && turn !== g.me ? turn : null, sweepTo: 'deck' };
+        const hold = held(g) ? g.hold.s : -1;
+        const turn = h && h.stage === 'bet' && hold < 0 ? h.turn : -1;
+        const focus = hold >= 0 ? hold : turn;
+        return { seats, me: g.me, cards, chips, dealOrder: order, button: h ? h.button : st.button, turn, focus: focus >= 0 && focus !== g.me ? focus : null, sweepTo: 'deck' };
     }
     function render() {
         const g = G;
@@ -537,8 +557,8 @@
         const st = g.st, h = st.hand;
         T.me = g.me;
         T.v('sync', stageModel(g));
-        // the one whose turn it is thinks
-        const turn = h && h.stage === 'bet' ? h.turn : -1;
+        // the one whose turn it is thinks (once the last move has been seen)
+        const turn = h && h.stage === 'bet' && !held(g) ? h.turn : -1;
         if (turn !== g.turnSeen) {
             g.turnSeen = turn;
             if (turn >= 0 && turn !== g.me && charOf(st, turn)) {
@@ -576,7 +596,7 @@
     }
     function renderPanel(g) {
         const st = g.st, h = st.hand, me = st.seats[g.me];
-        const L = S.legal(st, g.me);
+        const L = myMove(g);
         const step = g.lesson ? LESSON.steps[g.lesson.i] : null;
         const allow = t => !step || (step.wait && step.wait.includes(t));
         const mine = h && h.dealt[g.me] && h.hole[g.me] && !(h.folded[g.me]) ? h.hole[g.me] : null;
@@ -589,7 +609,8 @@
             else if (mine && h.street === 0) status += ' \u00b7 you hold ' + esc(S.label(mine[0]) + ' ' + S.label(mine[1]));
             if (h.folded[g.me]) status += ' \u00b7 you folded';
             if (L) status += ' \u00b7 <b>your move</b>' + (L.call ? ', ' + L.call + ' to call' : '');
-            else if (h.stage === 'bet' && h.turn >= 0) status += ' \u00b7 waiting on ' + esc(nameOf(st, h.turn));
+            else if (held(g) && g.hold.s !== g.me) status += ' \u00b7 ' + esc(nameOf(st, g.hold.s) + ' ' + (g.tags[g.hold.s] || ''));
+            else if (h.stage === 'bet' && h.turn >= 0 && h.turn !== g.me) status += ' \u00b7 waiting on ' + esc(nameOf(st, h.turn));
         } else status = st.over ? 'the table is closed.' : me.sitout || me.stack === 0 ? 'you are out of chips.' : 'next hand coming...';
         if (g.pending) status += ' \u00b7 sending...';
         if (g.netDown) status += ' \u00b7 the line is down, waiting...';
@@ -831,7 +852,7 @@
         if (!G || !T || T.dlgOpen) return;
         const tag = (e.target && e.target.tagName) || '';
         if (tag === 'INPUT' && e.target.type !== 'range' || tag === 'TEXTAREA' || tag === 'SELECT') { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-chat]')) sendChat(); return; }
-        const L = G.st ? S.legal(G.st, G.me) : null;
+        const L = myMove(G);
         const k = e.key.toLowerCase();
         if (k === 'arrowleft' || k === 'arrowright' || k === 'arrowup' || k === 'arrowdown') {
             T.v('nudge', k === 'arrowleft' ? -0.08 : k === 'arrowright' ? 0.08 : 0, k === 'arrowup' ? 0.05 : k === 'arrowdown' ? -0.05 : 0);
@@ -1048,8 +1069,8 @@
         lessonNext,
         lessonStep: () => (G && G.lesson ? G.lesson.i : -1),
         act: a => doAct(a),
-        legal: () => (G && G.st ? S.legal(G.st, G.me) : null),
-        ff: n => { ff = max(1, n | 0); if (G) G.waitUntil = 0; },
+        legal: () => myMove(G),
+        ff: n => { ff = max(1, n | 0); if (G) { G.waitUntil = 0; G.hold = null; } },
         auto: on => { if (G) { G.auto = !!on; G.waitUntil = 0; } },
         stats,
         prefs,

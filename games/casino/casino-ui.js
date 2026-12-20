@@ -186,6 +186,15 @@
 .cz-bubble.cz-sing { font-style: italic; }
 .cz-bubble em { font-style: normal; font-weight: bold; color: #006000; }
 .cz-bubble.cz-tip { z-index: 2; }
+.cz-call { position: absolute; z-index: 3; transform: translate(-50%, -50%) scale(1.6); opacity: 0; padding: 2px 12px 4px; color: #fff; background: #000080; border: 2px solid; border-color: #fff #202020 #202020 #fff; box-shadow: 3px 3px 0 rgba(0,0,0,.45); font: bold 22px Tahoma, sans-serif; line-height: 1.1; text-align: center; text-transform: uppercase; white-space: nowrap; pointer-events: none; transition: transform .22s cubic-bezier(.2, 1.4, .5, 1), opacity .16s; }
+.cz-call small { display: block; font-size: 11px; font-weight: bold; text-transform: none; opacity: .85; }
+.cz-call.cz-show { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+.cz-call.cz-gone { transform: translate(-50%, -50%) scale(.85); opacity: 0; transition-duration: .25s; }
+.cz-call.cz-k-fold { background: #5a5a5a; color: #e8e8e8; }
+.cz-call.cz-k-call { background: #006000; }
+.cz-call.cz-k-bet, .cz-call.cz-k-raise { background: #a04800; }
+.cz-call.cz-k-allin { background: #b00000; animation: cz-allin .5s steps(2) 3; }
+@keyframes cz-allin { 50% { background: #ff2020; } }
 .cz-clip { position: absolute; display: none; transform-origin: 50% 100%; animation: cz-clip 2.6s ease-in-out infinite; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.35)); }
 .cz-clip.cz-hop { animation: cz-clip-hop .7s ease-out; }
 @keyframes cz-clip { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-2px); } }
@@ -259,6 +268,7 @@
 .cz-narrow .cz-raise input[type=range] { flex: 1 1 auto; width: auto; }
 .cz-narrow .cz-bubble { max-width: 160px; font-size: 12px; padding: 4px 7px 5px; }
 .cz-narrow .cz-plate { font-size: 11px; padding: 1px 4px; }
+.cz-narrow .cz-call { font-size: 16px; padding: 1px 8px 3px; }
 .cz-narrow .cz-crew { grid-template-columns: 1fr; }
 .cz-narrow .cz-chat input { width: 100px; }
 .cz-short .cz-panel { padding: 4px; gap: 6px; }
@@ -274,6 +284,8 @@
 .cz-short .cz-ctl { gap: 3px; }
 .cz-short .cz-bubble { max-width: 190px; font-size: 12px; padding: 3px 6px 4px; }
 .cz-short .cz-plate { font-size: 11px; padding: 0 4px; }
+.cz-short .cz-call { font-size: 15px; padding: 0 8px 2px; }
+.cz-short .cz-call small { font-size: 10px; }
 .cz-short .cz-status { font-size: 13px; }
 .cz-short .cz-btn { font-size: 12px; }
 .cz-short .cz-dlg { width: min(640px, calc(100% - 16px)); max-height: calc(100% - 10px); }
@@ -480,6 +492,7 @@
                 el.style.left = clampN(p.x, 40, W - 40) + 'px';
                 el.style.top = clampN(p.y, 30, H - 20) + 'px';
             }
+            placeCalls(W, H);
             // two neighbours can talk at once. give each a half of the
             // window on a phone, above the faces and below the house cards
             const now = performance.now();
@@ -515,6 +528,32 @@
                 b.el.style.setProperty('--tail', clampN(p.x - x, -bw / 2 + 14, bw / 2 - 14) + 'px');
             }
             if (!replies) unstack(W, now);
+        }
+        // a move called out: stamped over the mover's plate (the player's own: low in
+        // the middle, over the panel's edge), then it goes and the plate keeps the tag
+        function placeCalls(W, H) {
+            const now = performance.now();
+            for (const k in T.calls) {
+                const c = T.calls[k];
+                if (now > c.until) {
+                    if (!c.gone) { c.gone = true; c.el.classList.add('cz-gone'); }
+                    if (now > c.until + 300) { c.el.remove(); delete T.calls[k]; }
+                    continue;
+                }
+                const plate = T.plates[k];
+                let x = W / 2, y = H * 0.7;
+                if (+k === T.me) {
+                    // just over the panel, which sits on the picture's bottom edge
+                    const hr = T.hud.getBoundingClientRect(), pr = T.panel.getBoundingClientRect();
+                    if (pr.height) y = min(H, pr.top - hr.top) - c.el.offsetHeight / 2 - 12;
+                } else {
+                    if (plate && plate.style.display !== 'none' && plate.style.left) { x = parseFloat(plate.style.left); y = parseFloat(plate.style.top); }
+                    else { const p = T.view.where('seat' + k + '.head'); if (p) { x = p.x; y = p.y; } }
+                }
+                const w = c.el.offsetWidth, h = c.el.offsetHeight;
+                c.el.style.left = clampN(x, w / 2 + 4, W - w / 2 - 4) + 'px';
+                c.el.style.top = clampN(y, h / 2 + 4, H - h / 2 - 4) + 'px';
+            }
         }
         // balloons that land on one another, or on a name plate, make room: clip's
         // first, then the lowest ones; each slides sideways a little if that clears
@@ -627,6 +666,21 @@
             }
             for (const k of Object.keys(T.plates)) if (!keep.has(k)) { T.plates[k].remove(); delete T.plates[k]; }
         };
+        // ---- a move, called out over the plate: callout(seat, name, 'raise to 80', 'raise', ms)
+        T.calls = {};
+        T.callout = function (seat, name, text, kind, ms) {
+            const id = String(seat);
+            if (T.calls[id]) T.calls[id].el.remove();
+            const el = document.createElement('div');
+            el.className = 'cz-call cz-k-' + (kind || 'move');
+            el.innerHTML = `<small>${esc(name)}</small>${esc(text)}`;
+            T.hud.appendChild(el);
+            T.calls[id] = { el, seat, until: performance.now() + (ms || 1500) };
+            // where the plate is now; the next frame's placeAll settles it (no layout read here)
+            const plate = T.plates[id];
+            if (plate && plate.style.left) { el.style.left = plate.style.left; el.style.top = plate.style.top; }
+            requestAnimationFrame(() => el.classList.add('cz-show'));
+        };
         // ---- talk
         // say(seat, key, text): a bubble over the seat's head and a voice
         T.say = function (seat, key, text, o2) {
@@ -686,7 +740,7 @@
         let rs = (Date.now() ^ 0x5bd1e995) >>> 0;
         T.rnd = () => { rs = (rs + 0x6D2B79F5) >>> 0; let t = rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
         T.talker = C ? C.makeTalk(T.rnd) : null;
-        T.clearTalk = function () { for (const k in T.bubbles) T.bubbles[k].el.remove(); T.bubbles = {}; };
+        T.clearTalk = function () { for (const k in T.bubbles) T.bubbles[k].el.remove(); T.bubbles = {}; for (const k in T.calls) T.calls[k].el.remove(); T.calls = {}; };
         // ---- the news line
         const feed = [];
         T.news = function (text, ms) {

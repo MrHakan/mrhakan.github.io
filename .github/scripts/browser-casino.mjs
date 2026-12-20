@@ -92,8 +92,13 @@ const GAMES = {
     poker: { E: 'POKER_ENGINE', W: '.pk-window', start: 'startPoker', title: /poker 98/ },
     twentyone: { E: 'TWENTYONE_ENGINE', W: '.tw-window', start: 'startTwentyOne', title: /21 98/ }
 };
+// how long a wait that includes loading a lounge (three.js, the room, the rigged regulars) may take.
+// These waits ask whether it happens at all, not how fast: on most CI runners a lounge is up in a few
+// seconds, but some runners run this whole script at half speed, where two lounges loading at once
+// (the online sections) took 30-50 s and a 20-30 s bound failed. They return as soon as it is there.
+const LOAD_MS = 90000;
 // the picture is up: 3d or flat, with its first frames drawn
-const pictureUp = (p, E) => p.waitForFunction(e => { const v = window[e] && window[e].stage(); return v && v.stats().frames > 3; }, E, { timeout: 30000 }).then(() => true, () => false);
+const pictureUp = (p, E) => p.waitForFunction(e => { const v = window[e] && window[e].stage(); return v && v.stats().frames > 3; }, E, { timeout: LOAD_MS }).then(() => true, () => false);
 const evN = (p, E) => p.evaluate(e => (window[e].state() ? window[e].state().evN : -1), E);
 const waitEv = (p, E, n, ms) => p.waitForFunction(([e, x]) => window[e].state() && window[e].state().evN > x, [E, n], { timeout: ms || 10000 }).then(() => true, () => false);
 // press a button in the window: wait for it, measure it again, then press
@@ -149,7 +154,7 @@ try {
         // the lesson, by hand
         await press(p, W + ' .cz-dlg [data-a="lesson"]');
         await p.waitForSelector(W + ' .cz-lesson', { timeout: 15000 });
-        await p.evaluate(e => window[e].ff(4), E);
+        await p.evaluate(e => window[e].ff(10), E);
         await p.screenshot({ path: SHOTS + '/cz-poker-lesson.png' });
         const les = await lessonThrough(p, G);
         expect(les.step === -1 && les.clicks >= 6 && les.moves >= 3, 'the lesson clicked through to the end: words and real moves', JSON.stringify(les));
@@ -157,7 +162,7 @@ try {
         await p.waitForSelector(W + ' .cz-dlg [data-a="cash"]', { timeout: 10000 });
 
         // a seeded cash table: buttons and keys
-        await p.evaluate(e => { window[e].startSolo({ mode: 'cash', opps: 4, seed: 4242 }); window[e].ff(6); }, E);
+        await p.evaluate(e => { window[e].startSolo({ mode: 'cash', opps: 4, seed: 4242 }); window[e].ff(10); }, E);
         const seated = await p.evaluate(e => window[e].state().seats.map(s => s.char || s.id).join(), E);
         expect(seated === 'me,reed,dot98,patron,crazyjoe', 'you and the four regulars sit down', seated);
         // every regular listed in games/casino/models/manifest.json wears that rigged model and answers to its
@@ -165,12 +170,21 @@ try {
         if (await p.evaluate(e => window[e].stage().stats().mode, E) === '3d') {
             const listed = Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'games/casino/models/manifest.json'), 'utf8')));
             const cast = ['reed', 'dot98', 'patron', 'crazyjoe'], drawn = cast.filter(k => !listed.includes(k));
-            const wore = await p.waitForFunction(ks => { const c = window[ks.e].stage().clips(); return ks.listed.every(k => c[k] && c[k].model); }, { e: E, listed }, { timeout: 30000 }).then(() => true, () => false);
+            const wore = await p.waitForFunction(ks => { const c = window[ks.e].stage().clips(); return ks.listed.every(k => c[k] && c[k].model); }, { e: E, listed }, { timeout: LOAD_MS }).then(() => true, () => false);
             const worn = await p.evaluate(e => ({ c: window[e].stage().clips(), s: window[e].stage().stats() }), E);
             expect(wore && listed.every(k => worn.c[k].anims === 8) && !worn.s.modelErrors.length && drawn.every(k => worn.c[k] && !worn.c[k].model),
                 'the ones in the manifest wear their rigged models, eight clips each; the rest are drawn',
                 JSON.stringify({ listed, drawn, c: worn.c, errors: worn.s.modelErrors }).slice(0, 260));
         }
+        // every move called out over the mover's plate, and the next turn held back while it is up
+        await p.evaluate(w => {
+            const P = window.__pace = { calls: [], lit: [] };
+            const hud = document.querySelector(w + ' .cz-hud');
+            new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.classList && n.classList.contains('cz-call')) P.calls.push({ t: performance.now(), text: n.textContent, lit: !!hud.querySelector('.cz-plate.cz-turn') }); }).observe(hud, { childList: true });
+            let was = false;
+            const look = () => { const on = !!hud.querySelector('.cz-plate.cz-turn'); if (on && !was) P.lit.push(performance.now()); was = on; if (hud.isConnected) requestAnimationFrame(look); };
+            look();
+        }, W);
         const did = { fold: 0, check: 0, call: 0, raise: 0, keys: 0 };
         for (let k = 0; k < 120 && (did.check + did.call < 3 || did.raise < 1 || did.keys < 1); k++) {
             const mine = await p.waitForFunction(e => { const g = window[e].game(); return g && !g.pending && window[e].legal(); }, E, { timeout: 30000 }).then(() => true, () => false);
@@ -188,6 +202,15 @@ try {
             if (await waitEv(p, E, b)) did[t]++;
         }
         expect(did.check + did.call >= 3 && did.raise >= 1 && did.keys >= 1, 'moves made with the buttons and with the keys', JSON.stringify(did));
+        {
+            // a bot's move is held 1500 ms (at ff 10: 150) before anyone's turn lights up
+            const P = await p.evaluate(() => window.__pace);
+            const bots = P.calls.filter(c => !/^you/.test(c.text));
+            const gaps = bots.map(c => { const n = P.lit.find(t => t > c.t); return n ? Math.round(n - c.t) : null; }).filter(g => g !== null);
+            expect(bots.length >= 3 && P.calls.some(c => /^you/.test(c.text)) && P.calls.every(c => !c.lit) && gaps.length >= 2 && gaps.every(g => g >= 140),
+                'each move is called out over the mover, and the next turn waits until it has been seen',
+                JSON.stringify({ calls: P.calls.length, bots: bots.slice(0, 3).map(c => c.text), litDuring: P.calls.filter(c => c.lit).length, gaps: gaps.slice(0, 8) }));
+        }
         // every bubble said since the table opened, not just the ones still up
         const talk = await p.evaluate(e => window[e].table().said || 0, E);
         expect(talk > 0, 'the table talks back', talk);
@@ -229,11 +252,13 @@ try {
         // the four as the sheet says, live: reed's beads and DOT's face.
         // six hands from wherever the reload left it, not hand 12: from hand 2 that was
         // ten hands, 84 s of the 90 on a software-gl runner (and over it once)
-        const from = await p.evaluate(e => { window[e].auto(true); window[e].ff(40); return window[e].state().handNo; }, E);
+        const from = await p.evaluate(e => { window[e].auto(true); window[e].ff(60); return window[e].state().handNo; }, E);
+        // the bound is how long a slow runner may take, not a speed check: six hands took
+        // ~60 s on most CI runs and over 90 s on one that ran the whole script at half speed
         const live = await p.waitForFunction(([e, n]) => {
             const s = window[e].state(); if (!s) return false;
             return s.handNo >= n + 6;
-        }, [E, from], { timeout: 90000, polling: 250 }).then(() => true, () => false);
+        }, [E, from], { timeout: 180000, polling: 250 }).then(() => true, () => false);
         const seen = await p.evaluate(e => ({ hand: window[e].state() && window[e].state().handNo, clips: window[e].stage().clips ? window[e].stage().clips() : {} }), E);
         const clips = seen.clips;
         expect(live && Object.keys(clips).length >= 4, 'six hands on auto, the four animated at their seats', 'hands ' + from + '->' + seen.hand + ' ' + Object.entries(clips).map(([k, v]) => k + ':' + v.clip).join(' '));
@@ -362,7 +387,7 @@ try {
             await p.evaluate(g => startMenuAction(g), id);
             await p.waitForSelector(W + ' .cz-dlg', { timeout: 20000 });
             await pictureUp(p, E);
-            await p.evaluate(e => { window[e].startSolo({ seed: 31, opps: 4 }); window[e].ff(6); }, E);
+            await p.evaluate(e => { window[e].startSolo({ seed: 31, opps: 4 }); window[e].ff(e === 'POKER_ENGINE' ? 10 : 6); }, E);
             const mine = await p.waitForFunction(e => { const g = window[e].game(); return g && !g.pending && window[e].legal(); }, E, { timeout: 30000 }).then(() => true, () => false);
             const fit = await p.evaluate(w => {
                 const win = document.querySelector(w).getBoundingClientRect();
@@ -425,11 +450,11 @@ try {
             await guest.click('#np-ready');
             await host.waitForTimeout(300);
             await host.click('#np-start');
-            await Promise.all([host, guest].map(p => p.waitForFunction(e => window[e] && window[e].state(), E, { timeout: 30000 })));
+            await Promise.all([host, guest].map(p => p.waitForFunction(e => window[e] && window[e].state(), E, { timeout: LOAD_MS })));
             const seats = p => p.evaluate(e => { const s = window[e].state(), g = window[e].game(); return s.seats.map(x => (x.bot ? 'bot:' : '') + x.name).join(',') + ' me=' + g.me + ' host=' + !!g.host; }, E);
             const [hs, gs] = [await seats(host), await seats(guest)];
             expect(hs.split(' me=')[0] === gs.split(' me=')[0] && /ana/.test(hs) && /bob/.test(hs) && /bot:/.test(hs) && /host=true/.test(hs) && /host=false/.test(gs), 'one table on both: two people and the regulars', hs + ' | ' + gs);
-            await Promise.all([host, guest].map(p => p.evaluate(e => window[e].ff(4), E)));
+            await Promise.all([host, guest].map(p => p.evaluate(e => window[e].ff(e === 'POKER_ENGINE' ? 8 : 4), E)));
             // real moves on both
             const did = { host: 0, guest: 0 };
             for (let k = 0; k < 400 && (did.host < 2 || did.guest < 2); k++) {
@@ -481,9 +506,11 @@ try {
             await guest.selectOption('#np-mode', 'local');
             await guest.fill('#np-code', code);
             await guest.click('#np-join');
-            const back = await host.waitForFunction(([e, i]) => !window[e].state().seats[i].bot, [E, gseat], { timeout: 20000 }).then(() => true, () => false);
-            const reseated = await guest.waitForFunction(([e, i]) => window[e] && window[e].game() && window[e].state() && window[e].game().me === i, [E, gseat], { timeout: 20000 }).then(() => true, () => false);
-            expect(back && reseated, 'and gets the same seat back on coming back');
+            // coming back loads the lounge on the guest again
+            const back = await host.waitForFunction(([e, i]) => !window[e].state().seats[i].bot, [E, gseat], { timeout: LOAD_MS }).then(() => true, () => false);
+            const reseated = await guest.waitForFunction(([e, i]) => window[e] && window[e].game() && window[e].state() && window[e].game().me === i, [E, gseat], { timeout: LOAD_MS }).then(() => true, () => false);
+            expect(back && reseated, 'and gets the same seat back on coming back', 'host sees the seat back: ' + back + ', guest reseated: ' + reseated);
+            if (!(back && reseated)) { await ctx.close(); continue; }
             await host.waitForTimeout(600);
             const same = await Promise.all([host, guest].map(p => p.evaluate(e => { const s = window[e].state(); return JSON.stringify([s.seats.map(x => x.stack), s.handNo || s.round]); }, E)));
             expect(same[0] === same[1], 'both screens show the same stacks', same.join(' | '));
