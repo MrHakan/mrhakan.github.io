@@ -2045,7 +2045,7 @@
             const game = NP.byId(gameId) || lobbyCatalog()[0] || NP.CATALOG[0];
             body.innerHTML = `
                 <div class="np-head">
-                    <span class="material-symbols-outlined">sports_esports</span>
+                    <span aria-hidden="true" class="material-symbols-outlined">sports_esports</span>
                     <b>play with someone else</b>
                 </div>
                 <div class="np-row">
@@ -2181,7 +2181,7 @@
             const typing = !!oldChatin && document.activeElement === oldChatin;
             body.innerHTML = `
                 <div class="np-head">
-                    <span class="material-symbols-outlined">group</span>
+                    <span aria-hidden="true" class="material-symbols-outlined">group</span>
                     <b>${esc(game.name)}</b>
                     <span class="np-chip" id="np-link"></span>
                 </div>

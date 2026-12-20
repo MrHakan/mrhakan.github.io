@@ -27,6 +27,9 @@
         .guestbook-embedded body { background: transparent; padding: 0; min-height: 0; }
         .guestbook-embedded .crt-overlay, .guestbook-embedded .star-overlay,
         .guestbook-embedded .guestbook-chrome { display: none; }
+        /* in the desktop's window the title bar already says it; a screen
+           reader still gets the page's heading */
+        .guestbook-embedded #guestbook-content > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
         .guestbook-embedded body > div:last-of-type > div { border: 0; padding: 0; box-shadow: none; }
         .giscus-composer p[data-board="giscus"] { display: none !important; }
         .guestbook-embedded.giscus-composer #guestbook-content { padding: 0; border: 0; box-shadow: none; background: transparent; }
@@ -82,12 +85,12 @@
                 <span class="text-white font-bold text-sm font-header">guestbook.exe - sign my guestbook!</span>
                 <div class="flex gap-1">
                     <button onclick="window.location.href='index.html'"
-                        class="w-4 h-4 bg-retro-gray bevel-out flex items-center justify-center text-[10px] text-black font-bold">x</button>
+                        aria-label="close" class="w-4 h-4 bg-retro-gray bevel-out flex items-center justify-center text-[10px] text-black font-bold">x</button>
                 </div>
             </div>
 
-            <div id="guestbook-content" class="bg-white p-4 bevel-in">
-                <h1 class="guestbook-chrome text-2xl font-bold text-black font-header mb-4 border-b-2 border-black pb-2">
+            <div id="guestbook-content" role="main" class="bg-white p-4 bevel-in">
+                <h1 class="text-2xl font-bold text-black font-header mb-4 border-b-2 border-black pb-2">
                     sign my guestbook!
                 </h1>
 

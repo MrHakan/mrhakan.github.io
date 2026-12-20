@@ -100,7 +100,7 @@ function tmRender() {
         <div class="tm-tabs">
             ${TM_TABS.map(([id, label, icon]) => `
                 <button class="tm-tab bevel-out${TM.tab === id ? ' sel' : ''}" data-tab="${id}">
-                    <span class="material-symbols-outlined">${icon}</span>${label}
+                    <span aria-hidden="true" class="material-symbols-outlined">${icon}</span>${label}
                 </button>`).join('')}
             <label class="tm-live"><input type="checkbox" id="tm-preview"${TM.preview ? ' checked' : ''}> live</label>
         </div>
@@ -583,7 +583,7 @@ function tmRenderMusic(panel) {
     panel.innerHTML = `
         <p class="tm-hint">a theme can bring its own track. it gets added to the winamp playlist while the theme is active, and if you publish it, it becomes a permanent track on the site.</p>
         <div class="tm-drop bevel-in" id="tm-drop">
-            <span class="material-symbols-outlined">music_note</span>
+            <span aria-hidden="true" class="material-symbols-outlined">music_note</span>
             <span>drop an mp3 / ogg / wav / flac here, or click to pick one</span>
             <span class="tm-drop-sub">max ${SCAN_LIMITS.audioBytes / 1048576} MB · scanned before it is accepted</span>
             <input type="file" id="tm-file" accept="audio/*,.mp3,.ogg,.wav,.flac,.m4a" hidden>
@@ -853,7 +853,7 @@ function tmRenderPublish(panel) {
         ${res.warnings.length ? `<p class="tm-hint">note: ${escapeHtml(res.warnings.join('; '))}</p>` : ''}
 
         <button class="bevel-out tm-btn tm-publish" id="tm-pub"${blockers.length ? ' disabled' : ''}>
-            <span class="material-symbols-outlined">rocket_launch</span> publish via pull request
+            <span aria-hidden="true" class="material-symbols-outlined">rocket_launch</span> publish via pull request
         </button>
         <p class="tm-hint">it opens github with the file pre-filled — you review it and click "create pull request". you need a github account; forking and the branch are handled for you.</p>
         <details class="tm-json"><summary>see the exact json this will submit</summary><pre>${escapeHtml(json || '—')}</pre></details>`;
