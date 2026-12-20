@@ -19,7 +19,7 @@
 .dl-list { list-style: none; margin: 0; padding: 0; }
 .dl-row { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-bottom: 1px dotted #c0c0c0; min-width: 0; }
 .dl-row:hover { background: #eef; }
-.dl-rank { width: 22px; flex-shrink: 0; text-align: right; font: bold 11px "Courier New", monospace; color: #6e6e6e; }
+.dl-rank { width: 22px; flex-shrink: 0; text-align: right; font: bold 11px "Courier New", monospace; color: #666; }
 .dl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
 .dl-name { font-weight: bold; overflow-wrap: anywhere; }
 .dl-desc { font-size: 11px; color: #333; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

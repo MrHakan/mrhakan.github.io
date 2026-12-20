@@ -162,8 +162,15 @@ try {
         const names = await p.$$eval('.dl-room .dl-get', els => els.map(e => ({ text: e.textContent.trim(), name: e.getAttribute('aria-label') || e.textContent.trim() })));
         const mismatch = names.filter(n => !n.name.toLowerCase().startsWith(n.text.toLowerCase()));
         ok(names.length && !mismatch.length, 'every "get it" link\'s name starts with "get it"', JSON.stringify(mismatch[0]));
+        // the rows light up under the mouse, so measure both: with the mouse away, and on a row under it
+        // (where the mouse was left after the start menu decided this one on CI)
+        await p.mouse.move(1, 1);
         const ranks = await contrast(p, '.dl-room .dl-rank');
         ok(ranks.length && Math.min(...ranks) >= 4.5, 'the rank numbers clear 4.5:1 on white', ranks.length && Math.min(...ranks).toFixed(2));
+        await p.hover('.dl-room .dl-row');
+        const hovered = await contrast(p, '.dl-room .dl-row:hover .dl-rank');
+        ok(hovered.length === 1 && hovered[0] >= 4.5, 'and on a row under the mouse', hovered.length && hovered[0].toFixed(2));
+        await p.mouse.move(1, 1);
         const tags = s.rows.filter(r => byName[r.name].latest && !r.meta.includes(byName[r.name].latest.tag));
         ok(!tags.length, 'and every row shows its latest tag', tags.map(r => r.name).join(', '));
         ok(s.rows.every(r => /\d{4}/.test(r.meta) || !byName[r.name].latest), 'and the date it came out');
