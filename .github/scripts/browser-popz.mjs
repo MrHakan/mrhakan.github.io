@@ -49,7 +49,7 @@ const server = http.createServer((req, res) => {
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const BASE = 'http://127.0.0.1:' + server.address().port;
 
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
 const errors = [];
 async function context(o) {
     const ctx = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 860 } }, o || {}));
@@ -149,9 +149,21 @@ try {
         expect(await st(p, () => POPZ_ENGINE.game().paused), 'minimising the window pauses it');
         await st(p, () => { document.querySelector('.pz-window').style.display = 'flex'; });
         await p.click('[data-act=resume]');
-        // game over and the best score
-        await st(p, () => { const s = POPZ_ENGINE.state(); s.players[0].lives = 1; s.players[0].inv = 0; s.players[0].shield = false; s.bubbles.push({ x: s.players[0].x, y: 380, vx: 0, vy: 0, s: 1 }); });
-        await wait(p, () => !!document.querySelector('.pz-over.on [data-act=again]'), null, 10000);
+        // game over and the best score. The last life and the bubble on top of it go in together,
+        // and only while the level is in play: a rope or a hit during the steps above can leave it
+        // between levels ('clear', 'dead', 'ready'), where the bubbles stand still and the next
+        // level is loaded over the one pushed here
+        await wait(p, () => {
+            const s = POPZ_ENGINE.state(), me = s && s.players[0];
+            if (!s || s.ph !== 'play' || POPZ_ENGINE.game().paused) return false;
+            me.lives = 1; me.inv = 0; me.shield = false;
+            s.bubbles.push({ x: me.x, y: 380, vx: 0, vy: 0, s: 1 });
+            return true;
+        }, null, 15000);
+        await wait(p, () => !!document.querySelector('.pz-over.on [data-act=again]'), null, 10000).catch(async e => {
+            console.log('       no game over:', await st(p, () => { const s = POPZ_ENGINE.state(); return JSON.stringify({ ph: s.ph, lv: s.lv, lives: s.players.map(q => q.lives), inv: s.players.map(q => q.inv), bubbles: s.bubbles.length, paused: POPZ_ENGINE.game().paused }); }));
+            throw e;
+        });
         const best = await st(p, () => POPZ_ENGINE.best());
         expect(best.score > 0 && best.games === 1, 'game over shows play again, and the best score is saved', JSON.stringify(best));
         await p.screenshot({ path: path.join(SHOTS, 'over.png') });

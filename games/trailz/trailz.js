@@ -443,7 +443,9 @@
         if (!c) return;
         const p = g.pred || (g.pred = { x: c.x, z: c.z, dir: c.dir, speed: c.speed, alive: c.alive, pts: c.pts.slice(), confirmed: S.turnsOf(c) });
         const acked = Array.isArray(d.ak) ? (+d.ak[g.me] || 0) : 0;
+        const was = g.pending.length;
         g.pending = g.pending.filter(q => q.n > acked);
+        if (g.pending.length < was) g.ackedAt = performance.now();
         p.speed = c.speed;
         p.confirmed = S.turnsOf(c);
         if (!c.alive || s.phase !== 'race') {
@@ -453,6 +455,11 @@
         }
         p.alive = true;
         if (g.pending.length) return;
+        // the host acks a turn when it hears it, but may make it a moment later: too soon after
+        // its last one (the turn gap), or where this screen was ahead of its cycle (TZ.AHEAD).
+        // Until the host's line has the corner, mine keeps it, instead of riding back onto the
+        // old line and round the corner a second time
+        if (p.pts.length > c.pts.length && performance.now() - (g.ackedAt || 0) < (TZ.AHEAD + 0.3) * 1000) return;
         // everything I did is in: the host's line is my line, and I am where it says, plus the trip
         const lead = min(0.6, (performance.now() - g.lastSnap) / 1000 + latency(g));
         const hx = c.x + S.DX[c.dir] * c.speed * lead, hz = c.z + S.DZ[c.dir] * c.speed * lead;
