@@ -506,85 +506,74 @@
 
     <div id="desk-extras" role="complementary" aria-label="music and shouts" class="w-full md:w-72 flex-shrink-0 flex flex-col gap-6">
 
-      <div id="winamp-window"
-        class="w-72 bg-[#29293d] p-1 rounded-t-lg border-t-2 border-l-2 border-[#505060] border-r-2 border-b-2 border-[#101018] shadow-lg relative overflow-hidden">
-        <div id="winamp-header"
-          class="draggable-header bg-[#191925] h-5 flex items-center justify-between px-2 border-b border-[#000]">
-          <span class="text-[#0df259] text-[10px] font-pixel tracking-tighter">winamp 2.91</span>
-          <div class="flex gap-1">
-            <div class="w-2 h-2 bg-[#0df259] rounded-full"></div>
-            <div class="w-2 h-2 border border-[#0df259] rounded-full"></div>
-          </div>
+      <!-- winamp 2: the main window (title bar, the lcd with the clock and the
+           spectrum, the ticker, the position bar, the transport) over the playlist
+           editor. Drawn by css/style.css ("winamp 2"), no skin bitmaps. -->
+      <div id="winamp-window" class="w-72 relative">
+        <div id="winamp-header" class="draggable-header">
+          <span class="wa-title">winamp 2.91</span>
+          <span class="wa-caps" aria-hidden="true"><i></i><i></i><i></i></span>
         </div>
 
-        <div id="winamp-display" class="bg-black m-2 p-2 border-2 border-[#505060] rounded-sm relative">
-          <div class="flex gap-2 h-16">
-            <div class="flex flex-col justify-between w-16 shrink-0">
-              <div id="winamp-time" class="text-[#0df259] font-mono text-xl leading-none">00:00</div>
-              <div class="text-[#0df259] font-mono text-[9px] leading-none opacity-70">kbps: 128</div>
-              <div class="text-[#0df259] font-mono text-[9px] leading-none opacity-70">khz: 44</div>
-            </div>
-            <div class="flex-1 bg-[#111] flex items-end gap-[1px] px-1 pb-1 border border-[#333]">
-
-              <div class="w-1 bg-[#0df259] eq-bar h-1/2"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-2/3"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-1/3"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-3/4"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-1/4"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-full"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-1/2"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-1/3"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-2/3"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-1/4"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-1/2"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-3/4"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-1/3"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-full"></div>
-              <div class="w-1 bg-[#0df259] eq-bar h-1/2"></div>
+        <div id="winamp-display">
+          <div class="wa-lcd">
+            <div class="wa-clock"><span class="wa-state" aria-hidden="true"></span><span id="winamp-time">00:00</span></div>
+            <div class="wa-spectrum" aria-hidden="true">
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
+              <i class="eq-bar"></i>
             </div>
           </div>
-        </div>
-
-        <div class="mx-2 mb-2 bg-[#111] border border-[#333] h-4 overflow-hidden relative">
-          <div id="winamp-text" class="absolute whitespace-nowrap text-[#0df259] text-[10px] font-pixel w-full left-0">
-            *** select a track to play ***
-          </div>
-        </div>
-
-        <div class="px-2 pb-2 flex flex-col gap-2">
-          <div class="flex gap-2">
-            <div id="winamp-seek" title="seek"
-              class="h-2 w-full bg-[#111] border border-[#555] rounded-full relative overflow-hidden cursor-pointer">
-              <div id="winamp-progress"
-                class="absolute top-0 left-0 h-full w-0 bg-gradient-to-r from-green-900 to-[#0df259] transition-all duration-300 pointer-events-none">
+          <div class="wa-info">
+            <div class="wa-ticker">
+              <div id="winamp-text" class="absolute whitespace-nowrap w-full left-0">
+                *** select a track to play ***
               </div>
             </div>
-          </div>
-          <div class="flex items-center gap-2">
-            <span aria-hidden="true" class="material-symbols-outlined text-[#0df259] text-sm leading-none">volume_up</span>
+            <div class="wa-rates"><b>128</b>kbps <b>44</b>khz <span>stereo</span></div>
             <input id="winamp-volume" type="range" min="0" max="100" value="80" title="volume" aria-label="volume"
-              class="winamp-volume flex-1" />
+              class="winamp-volume" />
           </div>
-          <div class="flex justify-between items-center pt-1">
+        </div>
+
+        <div class="wa-deck">
+          <div id="winamp-seek" title="seek"><div id="winamp-progress"></div></div>
+          <div class="wa-controls">
             <button type="button" onclick="prevTrack()" aria-label="previous track"
-              class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">skip_previous</button>
+              class="material-symbols-outlined">skip_previous</button>
             <button type="button" onclick="playTrack()" aria-label="play"
-              class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">play_arrow</button>
+              class="material-symbols-outlined">play_arrow</button>
             <button type="button" onclick="pauseTrack()" aria-label="pause"
-              class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">pause</button>
+              class="material-symbols-outlined">pause</button>
             <button type="button" onclick="stopTrack()" aria-label="stop"
-              class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">stop</button>
+              class="material-symbols-outlined">stop</button>
             <button type="button" onclick="nextTrack()" aria-label="next track"
-              class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">skip_next</button>
+              class="material-symbols-outlined">skip_next</button>
             <button type="button" id="winamp-shuffle" onclick="toggleShuffle()" title="shuffle" aria-label="shuffle" aria-pressed="false"
-              class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">shuffle</button>
+              class="material-symbols-outlined wa-toggle">shuffle</button>
             <button type="button" id="winamp-repeat" onclick="toggleRepeat()" title="repeat one" aria-label="repeat one" aria-pressed="false"
-              class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">repeat</button>
+              class="material-symbols-outlined wa-toggle">repeat</button>
 
             <audio id="audio-player"></audio>
           </div>
-          <div id="winamp-playlist"
-            class="mx-2 mb-2 bg-[#000] border-2 border-[#505060] h-32 overflow-y-auto p-1 font-pixel text-[10px] text-[#0df259] scrollbar-thin">
+          <div class="wa-pl-title" aria-hidden="true">playlist editor</div>
+          <div id="winamp-playlist" class="scrollbar-thin">
             <!-- Playlist items will be injected here -->
           </div>
           <button id="winamp-concert" type="button" class="music-concert-button" aria-pressed="false"

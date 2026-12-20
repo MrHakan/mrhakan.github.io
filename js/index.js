@@ -182,6 +182,13 @@ function initSeekAndVolume() {
             audio.volume = volume.value / 100;
         });
     }
+    // the lcd's play / pause / stop mark (and the clock blinks while paused)
+    const win = document.getElementById('winamp-window');
+    if (win && audio) {
+        const mark = () => { win.dataset.state = !audio.paused ? 'play' : audio.currentTime > 0 ? 'pause' : 'stop'; };
+        ['play', 'pause', 'emptied', 'seeked'].forEach(e => audio.addEventListener(e, mark));
+        mark();
+    }
 }
 
 function initTypedTagline() {
