@@ -371,7 +371,7 @@ jobs:
             # another between two browsers, direct and over the relays. It brings
             # its own stand-ins for peerjs and the relays
             - name: Play age of troll
-              if: matrix.group == 'worlds'
+              if: matrix.group == 'desktop'
               run: |
                   python3 -m http.server 8103 &
                   site_pid=$!
@@ -461,7 +461,7 @@ jobs:
             # the mouse locked, and firing with the right button held. A stand-in pointer lock that
             # behaves like Chrome's, and its own server
             - name: The 3d shooters, as players found them
-              if: matrix.group == 'worlds'
+              if: matrix.group == 'arena'
               run: node .github/scripts/browser-ps1-feel.mjs
 
             # the auto scaler moves a real mouse by a known number of real pixels on
@@ -582,7 +582,7 @@ jobs:
               run: node .github/scripts/browser-scribblez.mjs
             # poker 98 and 21 98 share one lounge (three.js in an iframe, or the flat picture)
             - name: Play poker and 21 against the regulars and online
-              if: matrix.group == 'desktop'
+              if: matrix.group == 'worlds'
               run: node .github/scripts/browser-casino.mjs
             - name: Play chainz
               if: matrix.group == 'worlds'
