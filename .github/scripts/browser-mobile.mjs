@@ -205,7 +205,7 @@ try {
     await opens('paint', () => window.openPaint());
     await opens('snake', () => window.openSnake());
     await opens('pong', () => window.openPong());
-    await opens('jokerz', () => window.openBalatro(), { ready: '.bj-body .bj-btn', wait: 1400 });
+    await opens('jokerz', () => window.openJokerz(), { ready: '.jk-body .jk-btn', wait: 1400 });
     await opens('troll problem', () => window.openTrollProblem(), { ready: '.tg-body .tg-btn', wait: 1400 });
     await opens('become user', () => window.openBecomeUser(), { ready: '.bu-body', wait: 1400 });
     await opens('wizardz', () => window.openWizardz(), { ready: '.wz-btn', wait: 1400 });

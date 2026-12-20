@@ -1,5 +1,5 @@
 // ===================================================================
-// balatro-fx.js — jokerz 98, but it moves
+// jokerz-fx.js — jokerz 98, but it moves
 //
 // The table used to be redrawn with innerHTML on every click, which is
 // why nothing here ever animated: the card you selected was destroyed
@@ -21,7 +21,7 @@
     const rect = el => el.getBoundingClientRect();
 
     // ---------- picking a card up ----------
-    // the lift itself is css (.bj-card.sel), so this is the extra bit of
+    // the lift itself is css (.jk-card.sel), so this is the extra bit of
     // life on top: a little overshoot going up, a shorter one coming
     // back down, and a nudge if the hand is already full
     function selectCard(el, picked) {
@@ -40,9 +40,9 @@
 
     // ---------- cards leaving ----------
     // they fly to wherever the deck counter is, because that is where a
-    // discarded card visibly goes on this table. each one leaves a beat
+    // shredded card visibly goes on this table. each one leaves a beat
     // after the last, and the whole thing is capped so a five card
-    // discard never feels like a cutscene.
+    // shred never feels like a cutscene.
     function flyOut(els, targetEl, opts) {
         const o = opts || {};
         if (!els.length || !on()) return Promise.resolve();
@@ -80,8 +80,8 @@
         return Promise.all(anims.map(a => a.finished));
     }
 
-    // ---------- the blind taking a hit ----------
-    // a blind is the thing you are fighting, so scoring against it reads
+    // ---------- the deadline taking a hit ----------
+    // a deadline is the thing you are fighting, so scoring against it reads
     // as damage: the bar shudders, the fill runs, and the number you hit
     // it for floats off the top.
     function damage(barEl, fillEl, opts) {
@@ -105,14 +105,14 @@
     }
 
     // a number that lifts off an element and fades — damage, money, a
-    // joker firing
+    // plug-in firing
     function floatOff(anchor, text, opts) {
         const o = opts || {};
         if (!anchor || !on() || !anchor.parentElement) return;
-        const host = anchor.closest('.bj-body') || anchor.parentElement;
+        const host = anchor.closest('.jk-body') || anchor.parentElement;
         const a = rect(anchor), h = rect(host);
         const el = document.createElement('div');
-        el.className = 'bj-float';
+        el.className = 'jk-float';
         el.textContent = text;
         el.style.color = o.color || '#0df259';
         el.style.left = (a.left - h.left + a.width / 2) + 'px';
@@ -159,7 +159,7 @@
             { transform: 'scale(1)' }, { transform: 'scale(.93)' }, { transform: 'scale(1)' }
         ], { duration: 150, easing: 'ease-out' });
     }
-    // a joker doing its thing
+    // a plug-in doing its thing
     function trigger(el) {
         if (!el || !on()) return;
         FX.animate(el, [
@@ -178,8 +178,8 @@
         ], { duration: 300, easing: FX.spring({ stiffness: 520, damping: 19 }) });
     }
     // ---------- winning ----------
-    // a yellow head drops out of nowhere, lands on the beaten blind, and
-    // then slides off and falls out of the window. the blind takes the
+    // a yellow head drops out of nowhere, lands on whoever set the deadline,
+    // and then falls out of the window. they take the
     // hit at the moment of contact — squashed, then wobbling — which is
     // the whole joke, so the two animations are timed against each
     // other rather than just played at once.
@@ -191,7 +191,7 @@
     function bonk(targetEl, src, onDrop) {
         if (!targetEl || !on() || !targetEl.parentElement) return Promise.resolve();
         const head = document.createElement('img');
-        head.className = 'bj-bonk';
+        head.className = 'jk-bonk';
         head.alt = '';
         head.src = src;
         const ready = typeof head.decode === 'function' ? head.decode().catch(() => { }) : Promise.resolve();
@@ -199,7 +199,7 @@
             .then(() => (targetEl.isConnected && on() ? drop(targetEl, head, onDrop) : undefined));
     }
     function drop(targetEl, head, onDrop) {
-        const host = targetEl.closest('.bj-body') || targetEl.parentElement;
+        const host = targetEl.closest('.jk-body') || targetEl.parentElement;
         if (!host) return;
         const t = rect(targetEl), h = rect(host);
         // it has to come to rest *on their head*, not over their face —
@@ -249,16 +249,16 @@
                 { transform: 'scale(1.04,.97) translateY(1px)' },
                 { transform: 'scale(1,1) translateY(0)' }
             ], { duration: 520, easing: 'ease-out' });
-            const host2 = targetEl.closest('.bj-body');
-            if (host2) host2.classList.add('bj-shook');
-            setTimeout(() => host2 && host2.classList.remove('bj-shook'), 220);
+            const host2 = targetEl.closest('.jk-body');
+            if (host2) host2.classList.add('jk-shook');
+            setTimeout(() => host2 && host2.classList.remove('jk-shook'), 220);
             floatOff(targetEl, 'BONK', { color: '#ffd400', up: 40, duration: 900 });
         }, DROP);
 
         return fall.finished.then(() => head.remove());
     }
 
-    // a screen arriving — shop, blind select, cash out
+    // a screen arriving — catalogue, the week, payday
     function screenIn(root) {
         if (!root || !on()) return;
         FX.animate(root.children, [
@@ -267,7 +267,7 @@
         ], { duration: 200, easing: 'ease-out', delay: FX.stagger(0.035) });
     }
 
-    window.BJFX = {
+    window.JKFX = {
         on, selectCard, refuse, flyOut, dealIn, damage, floatOff,
         countTo, pop, press, trigger, scorePulse, screenIn, bonk
     };

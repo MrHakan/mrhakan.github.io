@@ -183,47 +183,126 @@ section('the faces you play against');
 // a broken-image icon staring at them.
 // ===================================================================
 {
-    let BALD = null;
+    let JD = null, w2 = null;
     try {
-        const w2 = makeWindow();
-        // balatro-data.js declares `const BAL` rather than hanging it off
-        // window — which is right for the browser and useless here, so
+        w2 = makeWindow();
+        // jokerz-data.js declares `const JKZ` rather than hanging it off
+        // window, which is right for the browser and useless here, so
         // the harness asks for it on the way out
         new Function('window', 'localStorage', 'performance',
-            read('games/jokerz/balatro-data.js') + '\n;window.BAL = BAL;')(w2, w2.localStorage, w2.performance);
-        BALD = w2.BAL;
-        expect(!!BALD, 'balatro-data.js loads');
-    } catch (e) { bad('balatro-data.js loads', e.message); }
+            read('games/jokerz/jokerz-data.js') + '\n;window.JKZ = JKZ;')(w2, w2.localStorage, w2.performance);
+        JD = w2.JKZ;
+        expect(!!JD, 'jokerz-data.js loads');
+    } catch (e) { bad('jokerz-data.js loads', e.message); }
 
-    if (BALD) {
-        const faces = (BALD.ANTE_FACES || []).concat(BALD.BOSS_FACES || []);
-        expect(BALD.ANTE_FACES.length === 8, 'there is a face for each of the eight antes',
-            String(BALD.ANTE_FACES.length));
-        expect(BALD.BOSS_FACES.length >= 4, 'and a separate set for the bosses', String(BALD.BOSS_FACES.length));
-        const gone = faces.map(f => f.src).concat([BALD.WIN_HEAD]).filter(src => !exists(src));
+    if (JD) {
+        const faces = (JD.WEEK_FACES || []).concat(JD.REVIEW_FACES || []);
+        expect(JD.WEEK_FACES.length === 8, 'there is a face for each of the eight weeks',
+            String(JD.WEEK_FACES.length));
+        expect(JD.REVIEW_FACES.length >= 4, 'and a separate set for the reviews', String(JD.REVIEW_FACES.length));
+        const gone = faces.map(f => f.src).concat([JD.WIN_HEAD]).filter(src => !exists(src));
         expect(!gone.length, 'every portrait is a file that exists', gone.join(', '));
         expect(faces.every(f => f.name && f.name.length > 2), 'and each one is named, so it has a tooltip');
 
-        // the same ante must always produce the same opponent, or the
-        // face changes every time the screen redraws
-        const twice = [BALD.faceFor(3, 0).src, BALD.faceFor(3, 0).src];
-        expect(twice[0] === twice[1], 'the same blind always shows the same face');
-        const perAnte = [1, 2, 3, 4, 5, 6, 7, 8].map(a => BALD.faceFor(a, 0).src);
-        expect(new Set(perAnte).size === 8, 'the eight antes are eight different opponents',
-            String(new Set(perAnte).size));
-        // small and big blind of one ante: same face, different colour
-        const small = BALD.faceFor(2, 0), big = BALD.faceFor(2, 1);
-        expect(small.src === big.src && small.hue !== big.hue,
-            'small and big blind are the same face at a different hue', JSON.stringify([small, big]));
-        expect(BALD.faceFor(2, 2, 'wall').boss === true && BALD.faceFor(2, 2, 'wall').src !== small.src,
-            'and the boss is somebody else entirely');
-        expect(BALD.faceFor(2, 2, 'wall').src === BALD.faceFor(5, 2, 'wall').src,
-            'a boss keeps its own face wherever it turns up');
-        expect(BALD.faceFor(2, 2, 'wall').src !== BALD.faceFor(2, 2, 'needle').src,
-            'and two different bosses do not share one');
-        // an endless run past ante 8 must keep working
-        const far = BALD.faceFor(19, 0);
-        expect(far && far.src && far.hue > 0, 'an endless run past ante 8 wraps with a new tint', JSON.stringify(far));
+        // the same week must always produce the same face, or the face
+        // changes every time the screen redraws
+        const twice = [JD.faceFor(3, 0).src, JD.faceFor(3, 0).src];
+        expect(twice[0] === twice[1], 'the same deadline always shows the same face');
+        const perWeek = [1, 2, 3, 4, 5, 6, 7, 8].map(a => JD.faceFor(a, 0).src);
+        expect(new Set(perWeek).size === 8, 'the eight weeks are eight different people',
+            String(new Set(perWeek).size));
+        // memo and report of one week: same face, different colour
+        const memo = JD.faceFor(2, 0), report = JD.faceFor(2, 1);
+        expect(memo.src === report.src && memo.hue !== report.hue,
+            'memo and report are the same face at a different hue', JSON.stringify([memo, report]));
+        expect(JD.faceFor(2, 2, 'legal').review === true && JD.faceFor(2, 2, 'legal').src !== memo.src,
+            'and the review is somebody else entirely');
+        expect(JD.faceFor(2, 2, 'legal').src === JD.faceFor(5, 2, 'legal').src,
+            'a review keeps its own face wherever it turns up');
+        const looks = JD.REVIEWS.map(r => { const f = JD.faceFor(2, 2, r.id); return f.src + '@' + f.hue; });
+        expect(new Set(looks).size === looks.length, 'and no two reviews share a face in the same colour',
+            looks.length + ' reviews, ' + new Set(looks).size + ' looks');
+        // overtime past week 8 must keep working
+        const far = JD.faceFor(19, 0);
+        expect(far && far.src && far.hue > 0, 'overtime past week 8 wraps with a new tint', JSON.stringify(far));
+
+        // the content hangs together: ids are unique, every reference resolves
+        const ids = list => list.map(x => x.id);
+        const dupes = list => ids(list).filter((id, i, a) => a.indexOf(id) !== i);
+        const lists = { plugins: JD.PLUGINS, macros: JD.MACROS, hardware: JD.HARDWARE, perks: JD.PERKS, desks: JD.DESKS, reviews: JD.REVIEWS, bundles: JD.BUNDLES };
+        const dup = Object.entries(lists).filter(([, l]) => dupes(l).length).map(([k, l]) => k + ': ' + dupes(l).join(','));
+        expect(!dup.length, 'every plug-in, macro, upgrade, perk, desk, review and bundle has its own id', dup.join('; '));
+        const noText = Object.values(lists).flat().filter(x => x.text !== undefined && !(x.text && x.text.length > 3)).map(x => x.id);
+        expect(!noText.length, 'and says what it does', noText.join(', '));
+        const noIcon = JD.PLUGINS.filter(p => !JD.ICONS[p.icon] || !JD.RARITY_NAME[p.rarity]).map(p => p.id);
+        expect(!noIcon.length, 'every plug-in has a drawn icon and a rarity', noIcon.join(', '));
+        const rows = Object.values(JD.ICONS).concat(Object.values(JD.COURT));
+        expect(rows.every(r => r.length === 8 && r.every(l => l.length === r[0].length)), 'every pixel icon is a full grid');
+        const badReq = JD.HARDWARE.filter(h => h.req && !JD.HARDWARE.some(x => x.id === h.req)).map(h => h.id);
+        expect(!badReq.length, 'every upgrade that needs another names one that exists', badReq.join(', '));
+        const badSticker = JD.MACROS.filter(m => m.sticker && !JD.STICKERS[m.sticker]).map(m => m.id);
+        expect(!badSticker.length, 'every sticker macro puts on a sticker that exists', badSticker.join(', '));
+        expect(JD.PATCHES.length === JD.HAND_ORDER.length && JD.PATCHES.every(p => JD.HANDS[p.hand]),
+            'there is a patch for every poker hand');
+        expect(JD.REVIEWS.some(r => r.final) && JD.REVIEWS.filter(r => !r.final).length >= 8,
+            'there are final reviews for week 8 and enough ordinary ones to vary a run');
+        const t = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(w => JD.target(w, 1));
+        expect(t.every((v, i) => i === 0 || v > t[i - 1]), 'targets only ever go up, into overtime too', t.join(' '));
+        expect(JD.target(4, 6) > JD.target(4, 3) && JD.target(4, 3) > JD.target(4, 1),
+            'and a higher grade asks for more');
+    }
+
+    // the engine runs without a page, so its rules can be checked here
+    let api = null;
+    if (JD) {
+        try {
+            w2.escapeHtml = s => String(s);
+            api = new Function('window', 'localStorage', 'performance', 'escapeHtml',
+                read('games/jokerz/jokerz-data.js') + '\n;' + read('games/jokerz/jokerz.js')
+                + '\n;return { jkNewRun, jkStartDeadline, jkEvaluate, jkScoreHand, jkSubmit, jkShred, jkSave, jkLoad, get G() { return JG; } };')(
+                w2, w2.localStorage, w2.performance, w2.escapeHtml);
+            ok('jokerz.js runs headless');
+        } catch (e) { bad('jokerz.js runs headless', e.message); }
+    }
+    if (api) {
+        const card = (rank, suit) => ({ uid: 'x' + rank + suit, rank, suit, mod: null, bonus: 0 });
+        const g0 = api.jkNewRun('temp', 1, 'CHECK');
+        const hand = (...cs) => api.jkEvaluate(g0, cs.map(([r, s]) => card(r, s))).key;
+        const checks = [
+            [hand([14, 0], [13, 0], [12, 0], [11, 0], [10, 0]), 'straight_flush'],
+            [hand([14, 1], [2, 0], [3, 2], [4, 3], [5, 0]), 'straight'],
+            [hand([9, 1], [9, 0], [9, 2], [4, 3], [4, 0]), 'full_house'],
+            [hand([9, 1], [9, 0], [4, 2], [4, 3], [2, 0]), 'two_pair'],
+            [hand([2, 1], [6, 1], [8, 1], [11, 1], [13, 1]), 'flush'],
+            [hand([12, 1], [13, 0], [14, 2], [2, 3], [3, 0]), 'high_card'],
+            [hand([7, 1]), 'high_card']
+        ];
+        const wrongHands = checks.filter(([got, want]) => got !== want).map(([got, want]) => want + ' read as ' + got);
+        expect(!wrongHands.length, 'poker hands are read the standard way (an ace plays low in a wheel, a straight does not wrap)', wrongHands.join(', '));
+
+        // the same seed deals the same game
+        const deal = seed => { api.jkNewRun('temp', 1, seed); api.jkStartDeadline(); return api.G.hand.map(c => c.rank + '/' + c.suit).join(' '); };
+        expect(deal('SAMESEED') === deal('SAMESEED') && deal('SAMESEED') !== deal('OTHERSEED'),
+            'a seed always deals the same hand, and another seed another one');
+
+        // a submit scores pts x x, as the hand's own log says
+        api.jkNewRun('temp', 1, 'SCORE');
+        api.jkStartDeadline();
+        const g = api.G;
+        g.selected = g.hand.slice(0, 1);
+        const top = g.selected[0];
+        const ctx = api.jkSubmit();
+        const own = top.rank === 14 ? 11 : top.rank >= 11 ? 10 : top.rank;
+        expect(ctx && ctx.key === 'high_card' && ctx.total === (5 + own) * 1 && g.score === ctx.total && g.submits === 3,
+            'one card scores its value plus the high card base, and costs a submit', JSON.stringify(ctx && { key: ctx.key, total: ctx.total, score: g.score }));
+
+        // a run in the middle of a deadline survives a reload exactly
+        const before = JSON.stringify({ hand: g.hand.map(c => c.uid), score: g.score, submits: g.submits, money: g.money });
+        api.jkSave();
+        api.jkNewRun('temp', 1, 'SOMETHINGELSE');
+        expect(api.jkLoad() && api.G.screen === 'play', 'a saved deadline loads back into the deadline');
+        const after = JSON.stringify({ hand: api.G.hand.map(c => c.uid), score: api.G.score, submits: api.G.submits, money: api.G.money });
+        expect(before === after, 'with the same hand, score, submits and money', before + ' vs ' + after);
     }
 }
 
@@ -493,7 +572,7 @@ section('my documents');
             expect(ids.indexOf(want) >= 0, want + ' has a document');
         }
         // the keys have to be the ones the games really write
-        const realKeys = [read('games/echoes/echoes-core.js'), read('games/jokerz/balatro.js'), read('games/become-user/become-user.js'),
+        const realKeys = [read('games/echoes/echoes-core.js'), read('games/jokerz/jokerz.js'), read('games/become-user/become-user.js'),
             read('games/troll-problem/troll-problem.js'), read('games/wizardz/wizardz.js'), read('games/dungeonz/dungeonz.js'),
             read('games/rift-rumble/rift.js'), read('games/waveshaper/waveshaper.js')].join('\n');
         const wrong = ['ECHOES_OF_THE_TIDE_SAVE', 'jokerz98-run', 'becomeuser-run-v1',

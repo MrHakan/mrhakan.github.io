@@ -228,7 +228,7 @@ const SITE_MAP = [
     },
     {
         group: 'games & toys', items: [
-            ['jokerz 98 (poker roguelike)', 'openBalatro()'],
+            ['jokerz 98 (poker roguelike)', 'openJokerz()'],
             ['sir, we have a troll problem', 'openTrollProblem()'], ['become user', 'openBecomeUser()'],
             ['wizardz 98 (draw your spells)', 'openWizardz()'], ['wizardz: 1 v bot', "openWizardz('bot')"],
             ['age of troll', 'openAgeOfTroll()'],
