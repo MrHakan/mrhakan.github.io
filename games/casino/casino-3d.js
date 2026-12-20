@@ -1500,11 +1500,12 @@ export function createStage(canvasEl, opts) {
         const center = new THREE.Vector3(0, TABLE_Y, game === 'poker' ? 0 : tableInfo.cz + 0.35);
         const back = new THREE.Vector3(s.x - center.x, 0, s.z - center.z).normalize();
         // high enough that the two neighbours sit below the frame's edges, not in front of it
-        const dist = game === 'poker' ? (portrait ? 2.5 : 2.3) : (portrait ? 3.0 : 2.85);
-        const height = game === 'poker' ? (portrait ? 2.55 : 1.95) : (portrait ? 2.75 : 2.35);
+        const dist = game === 'poker' ? (portrait ? 2.5 : 2.3) : (portrait ? 2.6 : 2.85);
+        const height = game === 'poker' ? (portrait ? 2.55 : 1.95) : (portrait ? 2.6 : 2.35);
         const pos = new THREE.Vector3(center.x + back.x * dist, height, center.z + back.z * dist);
         const look = center.clone().add(back.clone().multiplyScalar(portrait ? -0.25 : -0.2));
-        look.y = portrait ? TABLE_Y + 0.1 : TABLE_Y + 0.22;
+        // a phone is tall: aim lower so the table fills the middle, not the ceiling
+        look.y = portrait ? TABLE_Y - 0.15 : TABLE_Y + 0.22;
         return { pos, look };
     }
     function setFov() {
