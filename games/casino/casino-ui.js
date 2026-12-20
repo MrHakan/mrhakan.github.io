@@ -102,7 +102,9 @@
         // joe riffles a card through his fingers
         flick: () => { for (let k = 0; k < 9; k++) noise(0.012, { freq: 3000 + k * 180, q: 1.5, gain: 0.03, delay: k * 0.022 }); noise(0.03, { freq: 1600, gain: 0.04, delay: 0.24 }); },
         // DOT's blue screen
-        crash: () => { tone(160, 0.5, { type: 'square', gain: 0.03 }); tone(120, 0.6, { type: 'square', gain: 0.02, delay: 0.1 }); }
+        crash: () => { tone(160, 0.5, { type: 'square', gain: 0.03 }); tone(120, 0.6, { type: 'square', gain: 0.02, delay: 0.1 }); },
+        // clip clears his throat: a small wire boing
+        tip: () => { tone(520, 0.09, { type: 'sine', gain: 0.02, to: 880 }); tone(880, 0.07, { type: 'sine', gain: 0.012, delay: 0.09, to: 700 }); }
     };
     // crazy joe's win: a slide-whistle up, a wobble, and a honk
     function croon() {
@@ -182,6 +184,12 @@
 .cz-bubble:before { content: ''; position: absolute; left: calc(50% - 6px + var(--tail, 0px)); bottom: -7px; border: 7px solid transparent; border-top-color: #ffffe1; border-bottom: 0; z-index: 1; }
 .cz-bubble.cz-dot { font-family: "Courier New", monospace; font-weight: bold; }
 .cz-bubble.cz-sing { font-style: italic; }
+.cz-bubble em { font-style: normal; font-weight: bold; color: #006000; }
+.cz-bubble.cz-tip { z-index: 2; }
+.cz-clip { position: absolute; display: none; transform-origin: 50% 100%; animation: cz-clip 2.6s ease-in-out infinite; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.35)); }
+.cz-clip.cz-hop { animation: cz-clip-hop .7s ease-out; }
+@keyframes cz-clip { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg) translateY(-2px); } }
+@keyframes cz-clip-hop { 0% { transform: none; } 30% { transform: translateY(-14%) scaleY(1.08); } 60% { transform: scaleY(.92); } 100% { transform: none; } }
 .cz-feed { position: absolute; left: 50%; top: 8px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; z-index: 3; }
 .cz-feed div { padding: 2px 8px; background: rgba(0, 0, 0, .65); color: #fff; border: 1px solid rgba(255,255,255,.35); font: 12px Tahoma, sans-serif; white-space: nowrap; }
 .cz-panel { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; align-items: flex-end; gap: 8px; padding: 6px; background: linear-gradient(rgba(192,192,192,0), rgba(192,192,192,.0) 2px); pointer-events: none; }
@@ -205,8 +213,6 @@
 .cz-raise { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
 .cz-raise input[type=range] { width: 130px; }
 .cz-raise .cz-amt { min-width: 52px; font-weight: bold; text-align: right; }
-.cz-coach { font: 11px Tahoma, sans-serif; color: #000; background: #ffffe1; border: 1px solid #808080; padding: 2px 5px; }
-.cz-coach b { color: #006000; }
 .cz-over { position: absolute; left: 0; right: 0; top: 27px; bottom: 0; z-index: 8; display: none; align-items: center; justify-content: center; background: rgba(0, 0, 0, .35); }
 .cz-over.cz-open { display: flex; }
 .cz-dlg { width: min(460px, calc(100% - 20px)); max-height: calc(100% - 20px); display: flex; flex-direction: column; background: #c0c0c0; border: 2px solid; border-color: #fff #404040 #404040 #fff; box-shadow: 1px 1px 0 #000; }
@@ -378,6 +384,7 @@
             const slots = row ? Object.keys(T.plates).length : 0;
             let slot = 0;
             if (o.game === 'twentyone') phoneHouse(row);
+            placeClip(W, H);
             for (const k in T.plates) {
                 const el = T.plates[k];
                 if (row) {
@@ -395,12 +402,22 @@
             // two neighbours can talk at once. give each a half of the
             // window on a phone, above the faces and below the house cards
             const now = performance.now();
-            const replies = row && Object.values(T.bubbles).filter(b => b.until >= now).length > 1;
+            const replies = row && Object.values(T.bubbles).filter(b => b.until >= now && b.seat !== 'clip').length > 1;
             const bottoms = replies ? [H * 0.31, H * 0.31] : null;
             let reply = 0;
             for (const k in T.bubbles) {
                 const b = T.bubbles[k];
                 if (now > b.until) { b.el.classList.remove('cz-show'); if (now > b.until + 300) { b.el.remove(); delete T.bubbles[k]; } continue; }
+                if (b.seat === 'clip') {
+                    // over clip's head, wherever he stands
+                    const p = clipHead || { x: W - 60, y: H * 0.6 };
+                    const bw = b.el.offsetWidth, bh = b.el.offsetHeight;
+                    const x = clampN(p.x - bw * 0.3, bw / 2 + 4, W - bw / 2 - 4);
+                    b.el.style.left = x + 'px';
+                    b.el.style.top = clampN(p.y - 2, bh + 30, H - 10) + 'px';
+                    b.el.style.setProperty('--tail', clampN(p.x - x, -bw / 2 + 14, bw / 2 - 14) + 'px');
+                    continue;
+                }
                 let p = b.seat >= 0 && b.seat !== T.me ? T.view.where('seat' + b.seat + '.head') : null;
                 if (!p) p = { x: W / 2, y: H * (T.narrow ? 0.5 : 0.62) };
                 const width = replies ? W / 2 : W;
@@ -416,8 +433,70 @@
                 b.el.style.top = y + 'px';
                 b.el.style.setProperty('--tail', clampN(p.x - x, -bw / 2 + 14, bw / 2 - 14) + 'px');
             }
+            // clip's balloon wins its corner: a neighbour's that lands on it goes up over it
+            const cb = T.bubbles.clip;
+            if (cb && now <= cb.until) {
+                const r = cb.el.getBoundingClientRect();
+                for (const k in T.bubbles) {
+                    const o2 = T.bubbles[k];
+                    if (k === 'clip' || now > o2.until) continue;
+                    const q = o2.el.getBoundingClientRect();
+                    if (q.right < r.left || q.left > r.right || q.bottom < r.top || q.top > r.bottom) continue;
+                    o2.el.style.top = max(q.height + 30, parseFloat(o2.el.style.top) - (q.bottom - r.top) - 6) + 'px';
+                }
+            }
         }
         const clampN = (x, a, b) => (x < a ? a : x > b ? b : x);
+        // ---- clip, the coach: standing on the panel's top edge at the right.
+        // the 3d picture draws him; the flat one (or a failed model) gets his picture
+        let clipImg = null, clipHead = null;
+        T.clipOn = false; T.tipHtml = '';
+        function placeClip(W, H) {
+            clipHead = null;
+            const on = T.clipOn;
+            const top = T.panel.offsetTop || H;
+            const tall = clampN(H * (T.narrow ? 0.2 : 0.26), 70, 170);
+            const x = W - tall * 0.32 - 8, y = top - 2;
+            if (T.mode === '3d' && T.view.helper && T.view.helper({ on, x: x / W, y: y / H, h: tall / H })) {
+                if (clipImg) clipImg.style.display = 'none';
+                if (on) clipHead = T.view.where('clip.head') || { x, y: y - tall };
+                return;
+            }
+            if (!on) { if (clipImg) clipImg.style.display = 'none'; return; }
+            if (!clipImg) {
+                clipImg = document.createElement('img');
+                clipImg.className = 'cz-clip'; clipImg.alt = 'clip';
+                clipImg.src = 'games/casino/models/clip.webp';
+                T.hud.appendChild(clipImg);
+            }
+            clipImg.style.display = 'block';
+            clipImg.style.height = tall + 'px';
+            clipImg.style.left = (x - tall * 0.3) + 'px';
+            clipImg.style.top = (y - tall) + 'px';
+            clipHead = { x, y: y - tall };
+        }
+        T.helper = function (on) {
+            on = !!on;
+            if (on === T.clipOn) return;
+            T.clipOn = on;
+            if (on) T.say('clip', 'clip', 'clip here. on your move i point at the button i would press, and tell you why.', { force: true, aside: true, name: 'clip', dur: 4500 });
+            else T.tip('');
+        };
+        // a tip in clip's balloon until the move is made; '' takes it down
+        T.tip = function (html) {
+            if (!html || !T.clipOn) {
+                const b = T.bubbles.clip;
+                if (b && T.tipHtml) b.until = min(b.until, performance.now());
+                T.tipHtml = '';
+                return;
+            }
+            if (html === T.tipHtml && T.bubbles.clip) return;
+            T.tipHtml = html;
+            T.say('clip', 'clip', html, { force: true, aside: true, html: true, name: 'clip', dur: 864e5 });
+            T.v('helper', { hop: true });
+            if (clipImg) { clipImg.classList.remove('cz-hop'); void clipImg.offsetWidth; clipImg.classList.add('cz-hop'); }
+            sfx.tip();
+        };
         // ---- plates: who sits where, their chips, what they just did
         T.setPlates = function (list) {
             // list: [{seat, html, turn, dim}]
@@ -445,13 +524,15 @@
             if (old) old.el.remove();
             const el = document.createElement('div');
             const crew = C && C.CREW[key];
-            el.className = 'cz-bubble' + (key === 'dot98' ? ' cz-dot' : '') + (/\u266a/.test(text) ? ' cz-sing' : '');
-            el.innerHTML = `<b>${esc(o2.name || (crew ? crew.name : 'you'))}</b>${esc(text)}`;
+            el.className = 'cz-bubble' + (key === 'dot98' ? ' cz-dot' : '') + (key === 'clip' ? ' cz-tip' : '') + (/\u266a/.test(text) ? ' cz-sing' : '');
+            el.innerHTML = `<b>${esc(o2.name || (crew ? crew.name : 'you'))}</b>${o2.html ? text : esc(text)}`;
             T.hud.appendChild(el);
             const dur = o2.dur || min(6500, 1700 + text.length * 55);
             T.bubbles[id] = { el, seat, until: now + dur };
             requestAnimationFrame(() => el.classList.add('cz-show'));
             if (T.view) placeAll();
+            // clip's asides don't count as the table's talk
+            if (o2.aside) return true;
             T.lastSay = now;
             T.quietSince = now + dur;
             T.said = (T.said || 0) + 1;

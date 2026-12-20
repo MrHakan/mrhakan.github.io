@@ -501,11 +501,13 @@
         }
         if (g.pending) status += ' \u00b7 sending...';
         if (g.netDown) status += ' \u00b7 the line is down, waiting...';
-        const coachHtml = coach ? `<div class="cz-coach"><b>coach:</b> ${esc(coach.t === 'bet' ? 'bet' : coach.t === 'insure' ? (coach.yes ? 'take it' : 'no thanks') : coach.t)}. ${esc(coach.why)}</div>` : '';
+        // the coach is clip, in the corner of the picture
+        T.helper(!!prefs().coach);
+        T.tip(coach ? `<em>${esc(coach.t === 'bet' ? 'bet' : coach.t === 'insure' ? (coach.yes ? 'take it' : 'no thanks') : coach.t)}.</em> ${esc(coach.why)}` : '');
         const chat = g.online ? `<span class="cz-chat"><input data-chat maxlength="120" placeholder="say something"><button class="cz-tool" data-a="chat">say</button></span>` : '';
         const mine = me.hands.length ? me.hands.map((h, k) => `<span style="display:inline-flex;gap:2px${me.hands.length > 1 && L && !L.bet && !L.insure && L.hand === k ? ';outline:2px solid #000080;outline-offset:2px' : ''}">${h.cards.map(c => K.cardHtml(c, { sm: me.hands.length > 1 || h.cards.length > 3 })).join('')}</span>`).join('') : '';
         const html = `<div class="cz-box cz-mine" data-mine>${mine || `<span class="cz-status">${me.bet ? 'bet ' + me.bet : 'no cards'}</span>`}</div>
-            <div class="cz-box cz-ctl"><div class="cz-status" data-status>${status}</div><div class="cz-btns">${btns}${chat}</div>${coachHtml}</div>`;
+            <div class="cz-box cz-ctl"><div class="cz-status" data-status>${status}</div><div class="cz-btns">${btns}${chat}</div></div>`;
         const input = T.panel.querySelector('[data-chat]');
         const draft = input ? input.value : '', typing = input && document.activeElement === input;
         if (T.panel._html === html) return;

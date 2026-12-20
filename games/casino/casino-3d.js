@@ -16,6 +16,7 @@
 // ===================================================================
 import * as THREE from 'three';
 import { cabinLight, fitSaloon } from './saloon.js';
+import { makeHelper } from './helper.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const { PI, sin, cos, min, max, abs, atan2, sqrt, floor, round } = Math;
@@ -1305,6 +1306,8 @@ export function createStage(canvasEl, opts) {
         m.envMap = Q.low ? null : reflections;
         m.envMapIntensity = 0.56;
     }
+    // clip, the coach, in the corner of the picture when the page asks for him
+    const clip = makeHelper(renderer, camera, reflections);
     // the backs of the cast's faces and their fine bump maps cost a lot
     // for what fits on a phone. keep the painted colour and the lamp
     const costumes = new WeakMap();
@@ -1875,6 +1878,7 @@ export function createStage(canvasEl, opts) {
         return { x: (v3.x + 1) / 2 * W, y: (1 - v3.y) / 2 * H, on: v3.z < 1 && abs(v3.x) < 1.15 && abs(v3.y) < 1.15 };
     }
     function where(name) {
+        if (name === 'clip.head') return clip.head(project);
         if (/^seat\d+\.head$/.test(name)) {
             const i = +name.slice(4, name.indexOf('.'));
             const ch = people[i];
@@ -1976,7 +1980,9 @@ export function createStage(canvasEl, opts) {
             automaton.gear.rotation.z = clock * (busy ? 4 : 0.6);
         }
         updateCamera(dt);
+        clip.frame(clock);
         renderer.render(scene, camera);
+        clip.draw();
         // frame time, and the automatic low mode for slow machines
         perf.acc += dt; perf.frames++;
         if (perf.acc >= 1) {
@@ -2027,6 +2033,8 @@ export function createStage(canvasEl, opts) {
         tell(who) { api.play(who, 'beads', 1.6); },
         look(seat, target) { if (target === null || target === undefined) delete lookAt[seat]; else lookAt[seat] = target; },
         focus(seat) { cam.focus = seat; },
+        // the coach: {on, x, y, h} in parts of the picture (his feet, his height), {hop}
+        helper(o) { return opts.models !== false && clip.set(o); },
         dealerBusy(sec) { if (automaton) automaton.busyUntil = clock + (sec || 0.8); },
         highlight,
         where,
@@ -2038,7 +2046,7 @@ export function createStage(canvasEl, opts) {
         onSound(fn) { onCard = fn; },
         stats() {
             const s = perf.samples.slice(-10);
-            return { mode: '3d', fps: Math.round(perf.fps * 10) / 10, ms: Math.round(perf.ms * 10) / 10, avgMs: s.length ? Math.round(s.reduce((a, b) => a + b, 0) / s.length * 10) / 10 : 0, quality: perf.mode, setting: quality, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, frames: frameNo, pixelRatio: renderer.getPixelRatio(), models: Object.keys(assets.gltf), modelErrors: assets.errors.slice() };
+            return { mode: '3d', fps: Math.round(perf.fps * 10) / 10, ms: Math.round(perf.ms * 10) / 10, avgMs: s.length ? Math.round(s.reduce((a, b) => a + b, 0) / s.length * 10) / 10 : 0, quality: perf.mode, setting: quality, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, frames: frameNo, pixelRatio: renderer.getPixelRatio(), models: Object.keys(assets.gltf), modelErrors: assets.errors.slice(), helper: clip.stats() };
         },
         clips() {
             const o = {};

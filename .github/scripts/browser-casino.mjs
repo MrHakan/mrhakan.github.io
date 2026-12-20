@@ -191,7 +191,14 @@ try {
         // every bubble said since the table opened, not just the ones still up
         const talk = await p.evaluate(e => window[e].table().said || 0, E);
         expect(talk > 0, 'the table talks back', talk);
-        await p.screenshot({ path: SHOTS + '/cz-poker-table.png' });
+        // the coach button brings clip to the corner: his tip in a balloon on my move, then he goes
+        await press(p, W + ' [data-a="coach"]');
+        const tipped = await p.waitForFunction(([e, w]) => window[e].legal() && document.querySelector(w + ' .cz-bubble.cz-tip em'), [E, W], { timeout: 30000 }).then(() => true, () => false);
+        const clip = await p.evaluate(([e, w]) => { const v = window[e].stage(); return { mode: v.mode, helper: v.stats().helper, img: !!document.querySelector(w + ' .cz-clip[style*="block"]'), tip: (document.querySelector(w + ' .cz-bubble.cz-tip') || {}).textContent }; }, [E, W]);
+        expect(tipped && (clip.mode === '3d' ? clip.helper && clip.helper.on && !clip.helper.failed : clip.img), 'coach on: clip stands in the corner with a tip for my move', JSON.stringify(clip).slice(0, 200));
+        await p.screenshot({ path: SHOTS + '/cz-poker-clip.png' });
+        await press(p, W + ' [data-a="coach"]');
+        await p.waitForFunction(w => !document.querySelector(w + ' .cz-bubble.cz-tip.cz-show'), W, { timeout: 5000 }).catch(() => { });
         // a reload, and the same table
         await p.waitForFunction(e => { const s = window[e].state(); return s && s.hand && s.hand.stage === 'bet'; }, E, { timeout: 20000 });
         const before = await p.evaluate(e => { const s = window[e].state(); return JSON.stringify([s.handNo, s.seats.map(x => x.stack)]); }, E);

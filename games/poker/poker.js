@@ -614,11 +614,13 @@
             if (!g.online && st.mode === 'cash' && !g.lesson && h && (h.stage === 'done' || h.stage === 'paid') && me.stack > 0) btns += `<button class="cz-tool" data-a="cashout">cash out</button>`;
             if (g.online && (me.sitout || me.stack === 0) && st.mode === 'cash') btns += `<button class="cz-btn" data-a="rebuy">buy back in</button>`;
         }
-        const coachHtml = coach ? `<div class="cz-coach"><b>coach:</b> ${esc(coach.t === 'raise' ? 'raise to ' + coach.to : coach.t)}. ${esc(coach.why)}</div>` : '';
+        // the coach is clip, in the corner of the picture
+        T.helper(!!prefs().coach);
+        T.tip(coach ? `<em>${esc(coach.t === 'raise' ? 'raise to ' + coach.to : coach.t)}.</em> ${esc(coach.why)}` : '');
         const chat = g.online ? `<span class="cz-chat"><input data-chat maxlength="120" placeholder="say something"><button class="cz-tool" data-a="chat">say</button></span>` : '';
         const cardsHtml = mine ? mine.map(c => K.cardHtml(c, { lit: step && step.hl && step.hl.includes('seat0.hole') })).join('') : (h && h.dealt[g.me] && h.stage !== 'done' ? '' : '');
         const html = `<div class="cz-box cz-mine" data-mine>${cardsHtml || '<span class="cz-status">no cards</span>'}</div>
-            <div class="cz-box cz-ctl"><div class="cz-status" data-status>${status}</div><div class="cz-btns">${btns}${chat}</div>${coachHtml}</div>`;
+            <div class="cz-box cz-ctl"><div class="cz-status" data-status>${status}</div><div class="cz-btns">${btns}${chat}</div></div>`;
         // a chat line half typed survives the redraw
         const input = T.panel.querySelector('[data-chat]');
         const draft = input ? input.value : '', typing = input && document.activeElement === input;
