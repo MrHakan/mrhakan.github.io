@@ -341,7 +341,9 @@
                 const bb = st.bb;
                 const pot = h ? S.totalPot(h) : 0;
                 g.tags[e.s] = e.a === 'fold' ? 'folds' : e.a === 'check' ? 'checks' : e.a === 'call' ? 'calls ' + e.amt : e.a === 'allin' ? 'all in ' + e.to : (e.a === 'bet' ? 'bets ' : 'raises to ') + e.to;
-                {
+                // the beat, where it can be seen: on a test clock so fast that it would be
+                // over within a tick (50 ms) the table just plays on, as it always did
+                if (PACE.hold / ff >= 50) {
                     const mine = e.s === g.me;
                     const hold = (mine ? PACE.mine : PACE.hold) / ff;
                     g.hold = { s: e.s, until: performance.now() + hold };

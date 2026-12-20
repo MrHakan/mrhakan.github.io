@@ -676,8 +676,10 @@
             el.innerHTML = `<small>${esc(name)}</small>${esc(text)}`;
             T.hud.appendChild(el);
             T.calls[id] = { el, seat, until: performance.now() + (ms || 1500) };
+            // where the plate is now; the next frame's placeAll settles it (no layout read here)
+            const plate = T.plates[id];
+            if (plate && plate.style.left) { el.style.left = plate.style.left; el.style.top = plate.style.top; }
             requestAnimationFrame(() => el.classList.add('cz-show'));
-            if (T.view) placeAll();
         };
         // ---- talk
         // say(seat, key, text): a bubble over the seat's head and a voice
