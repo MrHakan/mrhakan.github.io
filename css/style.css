@@ -1841,18 +1841,21 @@ body.concert-mode { overflow: hidden !important; height: calc(100dvh / var(--z, 
     display: block;
 }
 
-/* long menus spill into columns to the right, the way Windows 98 does it */
+/* every menu spills into columns to the right instead of scrolling, the way Windows 98 does it.
+   fitFlyoutColumns sets the rows (down to the taskbar) and lifts one that would run past it */
 @media (min-width: 768px) {
-    .start-flyout.start-flyout-columns {
+    .start-flyout {
         width: auto;
         max-height: none;
         overflow: visible;
         grid-auto-flow: column;
         grid-template-rows: repeat(var(--flyout-rows, 14), auto);
-        grid-auto-columns: 190px;
+        /* a column is as wide as its longest name, so no name takes two lines */
+        grid-auto-columns: minmax(190px, max-content);
     }
-    .start-sub:hover>.start-flyout.start-flyout-columns,
-    .start-sub.open>.start-flyout.start-flyout-columns {
+    .start-flyout > .start-item { white-space: nowrap; }
+    .start-sub:hover>.start-flyout,
+    .start-sub.open>.start-flyout {
         display: grid;
     }
 }
@@ -1882,6 +1885,25 @@ body.concert-mode { overflow: hidden !important; height: calc(100dvh / var(--z, 
 .gf-star[aria-pressed="true"] { color: #000080; }
 .start-item:hover .gf-star { color: #fff; }
 .start-flyout .gf-hide { display: none; }
+
+/* start > games: the big games each wear a frame of their own. The frame is an outline drawn
+   inside the row, so a framed row is exactly as tall as the rest and the columns stay even */
+.start-item.game-frame { background: var(--fg); color: var(--ft, #fff); text-shadow: 1px 1px 0 rgba(0, 0, 0, .7); outline: var(--fw, 2px) var(--fs, solid) var(--fb); outline-offset: calc(-1 * var(--fw, 2px)); box-shadow: inset 0 0 0 calc(var(--fw, 2px) + 1px) rgba(0, 0, 0, .55), var(--fx, 0 0 #0000); }
+.start-item.game-frame .material-symbols-outlined { color: var(--fi, var(--fb)) !important; }
+.start-item.game-frame .gf-star { color: inherit; opacity: .75; }
+.start-item.game-frame .gf-star[aria-pressed="true"] { opacity: 1; color: #ffe066; }
+.start-item.game-frame:hover, .start-item.game-frame:focus-visible { background: var(--fg); color: var(--ft, #fff); filter: brightness(1.3) saturate(1.15); text-decoration: underline; }
+.game-frame[data-frame="joker"] { --fb: #f5c542; --fg: repeating-linear-gradient(45deg, rgba(245, 197, 66, .14) 0 5px, transparent 5px 10px), linear-gradient(#4a0d6b, #2a0640); }
+.game-frame[data-frame="swamp"] { --fb: #9acd32; --fs: ridge; --fw: 3px; --fg: repeating-linear-gradient(90deg, rgba(0, 0, 0, .25) 0 1px, transparent 1px 22px), linear-gradient(#3f6b2a, #24401a); }
+.game-frame[data-frame="film"] { --fb: #000; --fi: #ffd54f; --fg: radial-gradient(circle, #e8e8e8 1.2px, transparent 1.7px) 0 2px / 7px 5px repeat-x, radial-gradient(circle, #e8e8e8 1.2px, transparent 1.7px) 0 calc(100% - 2px) / 7px 5px repeat-x, #151515; }
+.game-frame[data-frame="tide"] { --fb: #d9b77a; --fs: dashed; --fg: radial-gradient(ellipse at 50% 140%, rgba(255, 255, 255, .25) 0 30%, transparent 31%) 0 0 / 14px 100%, linear-gradient(#0e6e7e, #0a3550); }
+.game-frame[data-frame="arcane"] { --fb: #e879f9; --fx: inset 0 0 8px rgba(232, 121, 249, .8); --fg: radial-gradient(#fff .6px, transparent 1px) 3px 2px / 11px 9px, linear-gradient(90deg, #1e1b4b, #4c1d95); }
+.game-frame[data-frame="war"] { --fb: #cd7f32; --fs: double; --fw: 4px; --fg: linear-gradient(#7f1d1d, #450a0a); }
+.game-frame[data-frame="dungeon"] { --fb: #78716c; --fi: #fb923c; --fx: inset 0 0 10px rgba(251, 146, 60, .8); --fg: repeating-linear-gradient(0deg, rgba(0, 0, 0, .35) 0 1px, transparent 1px 8px), repeating-linear-gradient(90deg, rgba(0, 0, 0, .35) 0 1px, transparent 1px 16px), #2b2724; }
+.game-frame[data-frame="arcade"] { --fb: #22d3ee; --fx: inset 0 0 8px #ec4899; --fg: linear-gradient(90deg, rgba(236, 72, 153, .35), transparent 40%, transparent 60%, rgba(34, 211, 238, .35)), #0a0a14; }
+.game-frame[data-frame="harbor"] { --fb: #e0bb7a; --fs: dotted; --fg: repeating-linear-gradient(0deg, rgba(0, 0, 0, .2) 0 1px, transparent 1px 6px), linear-gradient(#8b5a2b, #5c3a1a); }
+.game-frame[data-frame="radar"] { --fb: #4ade80; --ft: #d1fae5; --fg: linear-gradient(rgba(74, 222, 128, .18) 1px, transparent 1px) 0 0 / 100% 6px, linear-gradient(90deg, rgba(74, 222, 128, .18) 1px, transparent 1px) 0 0 / 10px 100%, #0b1f33; }
+.game-frame[data-frame="felt"] { --fb: #e6c15a; --fg: radial-gradient(ellipse at 30% 50%, #1f8a4c, #0d4d2a); }
 
 .app-window.maximized {
     height: calc(100vh / var(--z, 1) - 82px);
@@ -8054,3 +8076,46 @@ p.tagline { display: grid; line-height: 1.15; }
 .px-48 { width: 48px; height: 48px; vertical-align: middle; }
 
 .pg-icon { line-height: 0; }
+
+/* ===== cool links: buttons with backgrounds of their own on a night sky ===== */
+.cl-sky { padding: 14px; border: 2px solid; border-color: #808080 #fff #fff #808080; background: radial-gradient(#fff 1px, transparent 1.5px) 0 0 / 46px 46px, radial-gradient(#ffe066 1px, transparent 1.5px) 23px 19px / 61px 53px, linear-gradient(#0b0b3b, #2a0a4a); }
+.cl-hello { margin: 0 0 12px; text-align: center; color: #0df259; font-size: 13px; text-shadow: 0 0 6px rgba(13, 242, 89, .6); }
+.cl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.cl-btn { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 10px; color: #fff; border: 2px solid; border-color: rgba(255, 255, 255, .7) rgba(0, 0, 0, .7) rgba(0, 0, 0, .7) rgba(255, 255, 255, .7); box-shadow: 3px 3px 0 #000; background: var(--cl-bg); text-decoration: none; transition: transform .08s, box-shadow .08s, filter .08s; }
+.cl-btn:hover, .cl-btn:focus-visible { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 #000; filter: brightness(1.12); }
+.cl-btn:focus-visible, .cl-site:focus-visible { outline: 2px dotted #fff; outline-offset: 2px; }
+.cl-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #000; border-color: rgba(0, 0, 0, .7) rgba(255, 255, 255, .7) rgba(255, 255, 255, .7) rgba(0, 0, 0, .7); }
+.cl-logo { flex: none; display: grid; place-items: center; width: 44px; height: 44px; background: rgba(0, 0, 0, .28); border: 2px solid; border-color: rgba(0, 0, 0, .5) rgba(255, 255, 255, .5) rgba(255, 255, 255, .5) rgba(0, 0, 0, .5); }
+.cl-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.cl-title { font-size: 17px; font-weight: bold; line-height: 1.15; text-shadow: 2px 2px 0 rgba(0, 0, 0, .55); }
+.cl-sub { font-size: 12px; opacity: .92; }
+.cl-go { flex: none; padding: 2px 7px; font-size: 12px; font-weight: bold; color: #000; background: #c0c0c0; border: 2px solid; border-color: #fff #000 #000 #fff; }
+.cl-steam { --cl-bg: repeating-linear-gradient(135deg, rgba(255, 255, 255, .05) 0 8px, transparent 8px 16px), linear-gradient(135deg, #0e1a2b, #1b2838 55%, #2a475e); }
+.cl-discord { --cl-bg: radial-gradient(rgba(255, 255, 255, .18) 1.5px, transparent 2px) 0 0 / 12px 12px, linear-gradient(135deg, #5865f2, #3c45a5); }
+.cl-youtube { --cl-bg: repeating-linear-gradient(0deg, rgba(0, 0, 0, .12) 0 2px, transparent 2px 4px), linear-gradient(135deg, #ff2a2a, #a80000); }
+.cl-github { --cl-bg: linear-gradient(90deg, #161b22 2px, transparent 2px) 0 0 / 9px 9px, linear-gradient(#161b22 2px, transparent 2px) 0 0 / 9px 9px, linear-gradient(90deg, #161b22 45%, #0e4429 68%, #26a641 88%, #39d353); }
+.cl-coffee { grid-column: 1 / -1; --cl-bg: repeating-radial-gradient(circle at 100% 0, rgba(0, 0, 0, .08) 0 6px, transparent 6px 14px), #ffdd00; color: #000; }
+.cl-coffee .cl-title { text-shadow: 1px 1px 0 rgba(255, 255, 255, .6); }
+.cl-coffee .cl-logo { background: rgba(255, 255, 255, .45); }
+.cl-h { margin: 18px 0 8px; color: #ffe066; font-size: 15px; text-shadow: 2px 2px 0 #000; }
+.cl-sites { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.cl-site { display: flex; align-items: center; gap: 8px; padding: 6px 8px; color: #000; background: #c0c0c0; border: 2px solid; border-color: #fff #808080 #808080 #fff; text-decoration: none; }
+.cl-site:hover { background: #000080; color: #fff; }
+.cl-site > span { display: flex; flex-direction: column; min-width: 0; }
+.cl-site .cl-title { font-size: 13px; text-shadow: none; }
+.cl-site .cl-sub { font-size: 11px; }
+/* the logo already says where a button goes: no link mark (js/web.js) on top of it */
+.cl-btn .link-mark, .cl-site .link-mark, .pj-card .link-mark { display: none; }
+
+/* ===== my work: the special projects, a picture each ===== */
+.pj-card { display: flex; flex-direction: column; background: #fff; border: 2px solid #000; box-shadow: 3px 3px 0 rgba(0, 0, 0, .5); }
+.pj-main { display: flex; flex-direction: column; flex: 1; padding: 6px 6px 4px; color: #000; text-decoration: none; }
+.pj-main:hover { background: #f0f0f0; }
+.pj-shot { display: block; aspect-ratio: 16 / 9; margin-bottom: 6px; overflow: hidden; border: 1px solid #000; background: #000; }
+.pj-shot img { width: 100%; height: 100%; object-fit: cover; }
+.pj-name { font-size: 15px; font-weight: bold; color: #1e40af; text-decoration: underline; }
+.pj-desc { margin-top: 2px; font-size: 11px; line-height: 1.35; }
+.pj-foot { display: flex; align-items: center; gap: 8px; padding: 4px 6px 6px; font-size: 10px; color: #4b5563; }
+.pj-play { margin-left: auto; padding: 1px 8px; color: #000; background: #c0c0c0; border: 2px solid; border-color: #fff #000 #000 #fff; text-decoration: none; font-weight: bold; }
+.pj-play:hover { background: #000080; color: #fff; }
+.pj-play:active { border-color: #000 #fff #fff #000; }

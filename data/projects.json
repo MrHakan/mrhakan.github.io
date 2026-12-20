@@ -1,24 +1,53 @@
 [
     {
+        "name": "bridge3d",
+        "description": "A ship's bridge in the browser: ECDIS, radar and a 3D bridge view over the Bosphorus, with multiplayer.",
+        "url": "https://github.com/MrHakan/bridge3d",
+        "demo": "https://mrhakan.github.io/bridge3d/",
+        "type": "Simulator",
+        "language": "JavaScript",
+        "image": "src/projects/bridge3d.webp"
+    },
+    {
+        "name": "WorldForge",
+        "description": "A procedural world, civilization and story simulation studio that keeps living for centuries in a tab.",
+        "url": "https://github.com/MrHakan/WorldForge",
+        "demo": "https://mrhakan.github.io/WorldForge/",
+        "type": "Simulation",
+        "language": "JavaScript",
+        "image": "src/projects/worldforge.webp"
+    },
+    {
+        "name": "Agalar Hack",
+        "description": "An anarchy utility mod for Minecraft 26.2 on Fabric, grown out of the old 1.12.2 Forge client.",
+        "url": "https://github.com/MrHakan/Minecraft-Client",
+        "type": "Minecraft Mod",
+        "language": "Java",
+        "image": "src/projects/agalar-hack.webp"
+    },
+    {
+        "name": "Deadlock Modkit",
+        "description": "Make Deadlock your own: a character kit, the dlmod mod manager, a counter-item HUD and Victorian chat.",
+        "url": "https://github.com/MrHakan/deadlock-modkit",
+        "type": "Modding Tools",
+        "language": "Go",
+        "image": "src/projects/deadlock-modkit.webp"
+    },
+    {
+        "name": "Where Are You?",
+        "description": "An orienteering quiz: a first-person view of procedural terrain, a contour map, and you pick where you stand.",
+        "url": "https://github.com/MrHakan/orienteering",
+        "demo": "https://mrhakan.github.io/orienteering/",
+        "type": "Web Game",
+        "language": "JavaScript",
+        "image": "src/projects/orienteering.webp"
+    },
+    {
         "name": "Alagar Pack",
         "description": "A modpack for the Alagar server.",
         "url": "https://modrinth.com/modpack/alagar-pack",
         "type": "Modpack",
         "language": "Java",
         "image": "src/alagar-720.webp"
-    },
-    {
-        "name": "MC Mapping Tree",
-        "description": "A viewer for Minecraft mappings.",
-        "url": "https://mrhakan.github.io/mc-mapping-tree/",
-        "type": "Web App",
-        "language": "HTML/JS"
-    },
-    {
-        "name": "Blueprint Cmdblock Builder",
-        "description": "Visual node-based command graph editor inspired by Unreal Engine Blueprints.",
-        "url": "https://mrhakan.github.io/blueprint-cmdblock-builder/",
-        "type": "Web App",
-        "language": "HTML/JS"
     }
 ]
