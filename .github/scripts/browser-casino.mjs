@@ -92,8 +92,13 @@ const GAMES = {
     poker: { E: 'POKER_ENGINE', W: '.pk-window', start: 'startPoker', title: /poker 98/ },
     twentyone: { E: 'TWENTYONE_ENGINE', W: '.tw-window', start: 'startTwentyOne', title: /21 98/ }
 };
+// how long a wait that includes loading a lounge (three.js, the room, the rigged regulars) may take.
+// These waits ask whether it happens at all, not how fast: on most CI runners a lounge is up in a few
+// seconds, but some runners run this whole script at half speed, where two lounges loading at once
+// (the online sections) took 30-50 s and a 20-30 s bound failed. They return as soon as it is there.
+const LOAD_MS = 90000;
 // the picture is up: 3d or flat, with its first frames drawn
-const pictureUp = (p, E) => p.waitForFunction(e => { const v = window[e] && window[e].stage(); return v && v.stats().frames > 3; }, E, { timeout: 30000 }).then(() => true, () => false);
+const pictureUp = (p, E) => p.waitForFunction(e => { const v = window[e] && window[e].stage(); return v && v.stats().frames > 3; }, E, { timeout: LOAD_MS }).then(() => true, () => false);
 const evN = (p, E) => p.evaluate(e => (window[e].state() ? window[e].state().evN : -1), E);
 const waitEv = (p, E, n, ms) => p.waitForFunction(([e, x]) => window[e].state() && window[e].state().evN > x, [E, n], { timeout: ms || 10000 }).then(() => true, () => false);
 // press a button in the window: wait for it, measure it again, then press
@@ -165,7 +170,7 @@ try {
         if (await p.evaluate(e => window[e].stage().stats().mode, E) === '3d') {
             const listed = Object.keys(JSON.parse(fs.readFileSync(path.join(ROOT, 'games/casino/models/manifest.json'), 'utf8')));
             const cast = ['reed', 'dot98', 'patron', 'crazyjoe'], drawn = cast.filter(k => !listed.includes(k));
-            const wore = await p.waitForFunction(ks => { const c = window[ks.e].stage().clips(); return ks.listed.every(k => c[k] && c[k].model); }, { e: E, listed }, { timeout: 30000 }).then(() => true, () => false);
+            const wore = await p.waitForFunction(ks => { const c = window[ks.e].stage().clips(); return ks.listed.every(k => c[k] && c[k].model); }, { e: E, listed }, { timeout: LOAD_MS }).then(() => true, () => false);
             const worn = await p.evaluate(e => ({ c: window[e].stage().clips(), s: window[e].stage().stats() }), E);
             expect(wore && listed.every(k => worn.c[k].anims === 8) && !worn.s.modelErrors.length && drawn.every(k => worn.c[k] && !worn.c[k].model),
                 'the ones in the manifest wear their rigged models, eight clips each; the rest are drawn',
@@ -445,10 +450,7 @@ try {
             await guest.click('#np-ready');
             await host.waitForTimeout(300);
             await host.click('#np-start');
-            // two lounges load at once here. Poker's took 44 s and 21's over 30 s on a runner
-            // that ran the whole script at half speed, so the bound is generous: it only has to
-            // catch a game that never starts
-            await Promise.all([host, guest].map(p => p.waitForFunction(e => window[e] && window[e].state(), E, { timeout: 90000 })));
+            await Promise.all([host, guest].map(p => p.waitForFunction(e => window[e] && window[e].state(), E, { timeout: LOAD_MS })));
             const seats = p => p.evaluate(e => { const s = window[e].state(), g = window[e].game(); return s.seats.map(x => (x.bot ? 'bot:' : '') + x.name).join(',') + ' me=' + g.me + ' host=' + !!g.host; }, E);
             const [hs, gs] = [await seats(host), await seats(guest)];
             expect(hs.split(' me=')[0] === gs.split(' me=')[0] && /ana/.test(hs) && /bob/.test(hs) && /bot:/.test(hs) && /host=true/.test(hs) && /host=false/.test(gs), 'one table on both: two people and the regulars', hs + ' | ' + gs);
@@ -504,9 +506,11 @@ try {
             await guest.selectOption('#np-mode', 'local');
             await guest.fill('#np-code', code);
             await guest.click('#np-join');
-            const back = await host.waitForFunction(([e, i]) => !window[e].state().seats[i].bot, [E, gseat], { timeout: 20000 }).then(() => true, () => false);
-            const reseated = await guest.waitForFunction(([e, i]) => window[e] && window[e].game() && window[e].state() && window[e].game().me === i, [E, gseat], { timeout: 20000 }).then(() => true, () => false);
-            expect(back && reseated, 'and gets the same seat back on coming back');
+            // coming back loads the lounge on the guest again
+            const back = await host.waitForFunction(([e, i]) => !window[e].state().seats[i].bot, [E, gseat], { timeout: LOAD_MS }).then(() => true, () => false);
+            const reseated = await guest.waitForFunction(([e, i]) => window[e] && window[e].game() && window[e].state() && window[e].game().me === i, [E, gseat], { timeout: LOAD_MS }).then(() => true, () => false);
+            expect(back && reseated, 'and gets the same seat back on coming back', 'host sees the seat back: ' + back + ', guest reseated: ' + reseated);
+            if (!(back && reseated)) { await ctx.close(); continue; }
             await host.waitForTimeout(600);
             const same = await Promise.all([host, guest].map(p => p.evaluate(e => { const s = window[e].state(); return JSON.stringify([s.seats.map(x => x.stack), s.handNo || s.round]); }, E)));
             expect(same[0] === same[1], 'both screens show the same stacks', same.join(' | '));
