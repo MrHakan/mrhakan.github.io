@@ -1897,7 +1897,7 @@ export function createStage(canvasEl, opts) {
     // the loop
     // ===============================================================
     let clock = 0, last = performance.now(), raf = 0, paused = false, frameNo = 0;
-    // behind another window: a few frames a second, so the one on top gets the machine
+    // behind another window: a frame a second, so the one on top gets the machine
     let slow = false, drewAt = 0;
     const tmpQ = new THREE.Quaternion();
     // a slow display or a throttled tab can miss every other tick even on
@@ -1921,10 +1921,10 @@ export function createStage(canvasEl, opts) {
     function frame(now) {
         raf = requestAnimationFrame(frame);
         if (paused) { last = now; return; }
-        if (slow && now - drewAt < 200) return;
+        if (slow && now - drewAt < 1000) return;
         drewAt = now;
         const start = performance.now();
-        const dt = Math.min(slow ? 0.25 : 0.05, Math.max(0, (now - last) / 1000));
+        const dt = Math.min(slow ? 1 : 0.05, Math.max(0, (now - last) / 1000));
         last = now;
         clock += dt;
         frameNo++;

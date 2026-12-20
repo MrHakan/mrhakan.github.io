@@ -435,19 +435,26 @@
         // ---- the hud follows the camera: plates and bubbles every frame
         let raf = 0, hudAt = 0, backAt = -1e9;
         T.back = false;
-        // under another open window the table runs at a few frames a second
+        // a quarter or more of the table under another window: it draws once a
+        // second (with software gl one frame of the lounge is a big part of a second)
         function behind(now) {
             if (now - backAt < 400) return T.back;
             backAt = now;
-            const z = +app.win.style.zIndex || 0;
-            const back = [...document.querySelectorAll('.app-window[id]')].some(w => w !== app.win && w.style.display !== 'none' && (+w.style.zIndex || 0) > z);
+            const z = +app.win.style.zIndex || 0, r = app.win.getBoundingClientRect();
+            let under = 0;
+            for (const w of document.querySelectorAll('.app-window[id]')) {
+                if (w === app.win || w.style.display === 'none' || (+w.style.zIndex || 0) <= z) continue;
+                const q = w.getBoundingClientRect();
+                under += max(0, min(r.right, q.right) - max(r.left, q.left)) * max(0, min(r.bottom, q.bottom) - max(r.top, q.top));
+            }
+            const back = under > 0.25 * r.width * r.height;
             if (back !== T.back) { T.back = back; T.v('slow', back); }
             return back;
         }
         const loop = now => {
             raf = requestAnimationFrame(loop);
             if (!T.view || T.hidden) return;
-            if (behind(now) && now - hudAt < 200) return;
+            if (behind(now) && now - hudAt < 1000) return;
             hudAt = now;
             placeAll();
         };

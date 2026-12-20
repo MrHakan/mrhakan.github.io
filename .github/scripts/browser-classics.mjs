@@ -71,8 +71,11 @@ try {
         const sawLoading = await p.evaluate(() => window.__sawLoading);
         if (!loaded) ok(sawLoading, key + ' showed its loading window first (so the handoff was exercised)');
         else ok(!sawLoading, key + ' opened straight away, its loader already here');
-        const handed = await p.waitForFunction(() => ![...document.querySelectorAll('.app-window')].some(w => w.id && w.querySelector('.bj-loading')), null, { timeout: 2000 }).then(() => true, () => false);
-        const cleared = handed && await p.waitForFunction(() => !document.querySelector('.bj-loading') && ![...document.querySelectorAll('.app-window')].some(w => !w.id), null, { timeout: 12000 }).then(() => true, () => false);
+        // polled on a timer, not on frames: these are about the windows, and with the
+        // lounges and the 3d games open on software gl a frame can take seconds to come
+        // (chainz, with no loading window at all, once failed the 2 s here unpolled)
+        const handed = await p.waitForFunction(() => ![...document.querySelectorAll('.app-window')].some(w => w.id && w.querySelector('.bj-loading')), null, { timeout: 2000, polling: 50 }).then(() => true, () => false);
+        const cleared = handed && await p.waitForFunction(() => !document.querySelector('.bj-loading') && ![...document.querySelectorAll('.app-window')].some(w => !w.id), null, { timeout: 12000, polling: 100 }).then(() => true, () => false);
         const left = await p.evaluate(() => [...document.querySelectorAll('.app-window')].map(w => (w.id || '(no id)') + ':' + (w.querySelector('.bj-loading')?.textContent || '')).join(', '));
         ok(cleared, key + ' leaves no loading window behind  [' + left + ']');
     }
