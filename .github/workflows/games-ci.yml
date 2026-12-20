@@ -254,6 +254,12 @@ jobs:
             - name: Checkout
               uses: actions/checkout@v5
 
+            # the same script has run 13 min on one runner and 25 on another: log the machine,
+            # so a slow run can be told apart from a slow change
+            - name: Runner cpu
+              run: |
+                  echo "$(nproc) cpus, $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2), $(grep -o -w -m1 -E 'avx512f|avx2' /proc/cpuinfo | sort -u | tr '\n' ' ')"
+
             - name: Setup Node
               uses: actions/setup-node@v5
               with:
