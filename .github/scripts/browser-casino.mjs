@@ -149,7 +149,7 @@ try {
         // the lesson, by hand
         await press(p, W + ' .cz-dlg [data-a="lesson"]');
         await p.waitForSelector(W + ' .cz-lesson', { timeout: 15000 });
-        await p.evaluate(e => window[e].ff(4), E);
+        await p.evaluate(e => window[e].ff(10), E);
         await p.screenshot({ path: SHOTS + '/cz-poker-lesson.png' });
         const les = await lessonThrough(p, G);
         expect(les.step === -1 && les.clicks >= 6 && les.moves >= 3, 'the lesson clicked through to the end: words and real moves', JSON.stringify(les));
@@ -157,7 +157,7 @@ try {
         await p.waitForSelector(W + ' .cz-dlg [data-a="cash"]', { timeout: 10000 });
 
         // a seeded cash table: buttons and keys
-        await p.evaluate(e => { window[e].startSolo({ mode: 'cash', opps: 4, seed: 4242 }); window[e].ff(6); }, E);
+        await p.evaluate(e => { window[e].startSolo({ mode: 'cash', opps: 4, seed: 4242 }); window[e].ff(10); }, E);
         const seated = await p.evaluate(e => window[e].state().seats.map(s => s.char || s.id).join(), E);
         expect(seated === 'me,reed,dot98,patron,crazyjoe', 'you and the four regulars sit down', seated);
         // every regular listed in games/casino/models/manifest.json wears that rigged model and answers to its
@@ -171,6 +171,15 @@ try {
                 'the ones in the manifest wear their rigged models, eight clips each; the rest are drawn',
                 JSON.stringify({ listed, drawn, c: worn.c, errors: worn.s.modelErrors }).slice(0, 260));
         }
+        // every move called out over the mover's plate, and the next turn held back while it is up
+        await p.evaluate(w => {
+            const P = window.__pace = { calls: [], lit: [] };
+            const hud = document.querySelector(w + ' .cz-hud');
+            new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.classList && n.classList.contains('cz-call')) P.calls.push({ t: performance.now(), text: n.textContent, lit: !!hud.querySelector('.cz-plate.cz-turn') }); }).observe(hud, { childList: true });
+            let was = false;
+            const look = () => { const on = !!hud.querySelector('.cz-plate.cz-turn'); if (on && !was) P.lit.push(performance.now()); was = on; if (hud.isConnected) requestAnimationFrame(look); };
+            look();
+        }, W);
         const did = { fold: 0, check: 0, call: 0, raise: 0, keys: 0 };
         for (let k = 0; k < 120 && (did.check + did.call < 3 || did.raise < 1 || did.keys < 1); k++) {
             const mine = await p.waitForFunction(e => { const g = window[e].game(); return g && !g.pending && window[e].legal(); }, E, { timeout: 30000 }).then(() => true, () => false);
@@ -188,6 +197,15 @@ try {
             if (await waitEv(p, E, b)) did[t]++;
         }
         expect(did.check + did.call >= 3 && did.raise >= 1 && did.keys >= 1, 'moves made with the buttons and with the keys', JSON.stringify(did));
+        {
+            // a bot's move is held 1500 ms (at ff 10: 150) before anyone's turn lights up
+            const P = await p.evaluate(() => window.__pace);
+            const bots = P.calls.filter(c => !/^you/.test(c.text));
+            const gaps = bots.map(c => { const n = P.lit.find(t => t > c.t); return n ? Math.round(n - c.t) : null; }).filter(g => g !== null);
+            expect(bots.length >= 3 && P.calls.some(c => /^you/.test(c.text)) && P.calls.every(c => !c.lit) && gaps.length >= 2 && gaps.every(g => g >= 140),
+                'each move is called out over the mover, and the next turn waits until it has been seen',
+                JSON.stringify({ calls: P.calls.length, bots: bots.slice(0, 3).map(c => c.text), litDuring: P.calls.filter(c => c.lit).length, gaps: gaps.slice(0, 8) }));
+        }
         // every bubble said since the table opened, not just the ones still up
         const talk = await p.evaluate(e => window[e].table().said || 0, E);
         expect(talk > 0, 'the table talks back', talk);
@@ -229,7 +247,7 @@ try {
         // the four as the sheet says, live: reed's beads and DOT's face.
         // six hands from wherever the reload left it, not hand 12: from hand 2 that was
         // ten hands, 84 s of the 90 on a software-gl runner (and over it once)
-        const from = await p.evaluate(e => { window[e].auto(true); window[e].ff(40); return window[e].state().handNo; }, E);
+        const from = await p.evaluate(e => { window[e].auto(true); window[e].ff(60); return window[e].state().handNo; }, E);
         const live = await p.waitForFunction(([e, n]) => {
             const s = window[e].state(); if (!s) return false;
             return s.handNo >= n + 6;
@@ -362,7 +380,7 @@ try {
             await p.evaluate(g => startMenuAction(g), id);
             await p.waitForSelector(W + ' .cz-dlg', { timeout: 20000 });
             await pictureUp(p, E);
-            await p.evaluate(e => { window[e].startSolo({ seed: 31, opps: 4 }); window[e].ff(6); }, E);
+            await p.evaluate(e => { window[e].startSolo({ seed: 31, opps: 4 }); window[e].ff(e === 'POKER_ENGINE' ? 10 : 6); }, E);
             const mine = await p.waitForFunction(e => { const g = window[e].game(); return g && !g.pending && window[e].legal(); }, E, { timeout: 30000 }).then(() => true, () => false);
             const fit = await p.evaluate(w => {
                 const win = document.querySelector(w).getBoundingClientRect();
@@ -429,7 +447,7 @@ try {
             const seats = p => p.evaluate(e => { const s = window[e].state(), g = window[e].game(); return s.seats.map(x => (x.bot ? 'bot:' : '') + x.name).join(',') + ' me=' + g.me + ' host=' + !!g.host; }, E);
             const [hs, gs] = [await seats(host), await seats(guest)];
             expect(hs.split(' me=')[0] === gs.split(' me=')[0] && /ana/.test(hs) && /bob/.test(hs) && /bot:/.test(hs) && /host=true/.test(hs) && /host=false/.test(gs), 'one table on both: two people and the regulars', hs + ' | ' + gs);
-            await Promise.all([host, guest].map(p => p.evaluate(e => window[e].ff(4), E)));
+            await Promise.all([host, guest].map(p => p.evaluate(e => window[e].ff(e === 'POKER_ENGINE' ? 8 : 4), E)));
             // real moves on both
             const did = { host: 0, guest: 0 };
             for (let k = 0; k < 400 && (did.host < 2 || did.guest < 2); k++) {
