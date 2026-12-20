@@ -13,15 +13,19 @@
 // hands the widget's callback a fresh fake token, or calls its error
 // callback when the challenge is set to block.
 //
-//   const board = await mockBoard(contextOrPage, { entries, online, turnstile });
+//   const board = await mockBoard(contextOrPage, { entries, gist, online, turnstile });
 //   board.mode = 'down';            // the Worker stops answering (aborted)
 //   board.next(403, { error: 'turnstile' });   // the next POST gets this
+//   board.gist                      // the shoutbox gist's comments, as cached
 //   board.requests / board.posts / board.presence / board.scripts
 // ===================================================================
 import '../../js/guestbook.js';
+import { readFileSync } from 'node:fs';
 
 export const BOARD_API = 'https://site-board.mrhakan.workers.dev';
 export const TURNSTILE_URL = 'https://challenges.cloudflare.com/turnstile/**';
+// the one gist GET /shouts/gist/<id> serves (wrangler.jsonc's SHOUTS_GIST)
+export const SHOUT_GIST = JSON.parse(readFileSync(new URL('../../data/site.json', import.meta.url), 'utf8')).boards.shouts;
 // what server/board/src/index.js accepts as an Origin
 const LOCAL = /^http:\/\/(?:localhost|127\.0\.0\.1)(?::\d{1,5})?$/;
 const SITE = 'https://mrhakan.github.io';
@@ -39,6 +43,11 @@ export const SAMPLE_ENTRIES = {
         { id: 1, name: 'first mate', message: 'ilk imza benden', timestamp: '2026-07-10T08:00:00.000Z' }
     ]
 };
+// the shoutbox gist's comments as the Worker's cache holds them (GitHub's shape, trimmed)
+export const SAMPLE_GIST = [{
+    id: 10, created_at: '2026-11-05T16:06:15Z', html_url: 'https://gist.github.com/MrHakan/' + SHOUT_GIST + '#gistcomment-10',
+    user: { login: 'lokumisadog', avatar_url: 'https://avatars.githubusercontent.com/u/1?v=4' }, body: 'name: lokumisadog\n\nAlagar is the goat'
+}];
 
 // the browser half of Turnstile: render / reset / remove / getResponse
 function turnstileStub(mode) {
@@ -82,6 +91,7 @@ function turnstileStub(mode) {
 
 /**
  * opts.entries   { shouts, guestbook } the Worker starts with (copied)
+ * opts.gist      the shoutbox gist's comments GET /shouts/gist/<id> serves (SAMPLE_GIST)
  * opts.online    how many other tabs the Worker already counts (default 6)
  * opts.mode      'up' | 'down' (requests aborted) | 'broken' (503s)
  * opts.turnstile 'pass' | 'block' (the widget never gives a token) | 'unreachable'
@@ -92,6 +102,7 @@ export async function mockBoard(target, opts = {}) {
         mode: opts.mode || 'up',
         online: opts.online ?? 6,
         entries: { shouts: (source.shouts || []).map(e => ({ ...e })), guestbook: (source.guestbook || []).map(e => ({ ...e })) },
+        gist: (opts.gist || SAMPLE_GIST).map(c => ({ ...c })),
         requests: [], posts: [], presence: [], scripts: [],
         canned: [], receipts: [], tabs: new Map(), spent: new Set(),
         next(status, body) { this.canned.push({ status, body }); }
@@ -123,6 +134,13 @@ export async function mockBoard(target, opts = {}) {
                 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Max-Age': '86400' } });
         }
         if (board.mode === 'broken') return reply({ error: 'unavailable' }, 503);
+        // the shoutbox gist through the Worker's cache: GET only, its own gist only
+        const gist = /^\/shouts\/gist\/([0-9a-f]{5,64})$/.exec(url.pathname);
+        if (gist) {
+            if (req.method() !== 'GET') return reply({ error: 'method' }, 405, { Allow: 'GET' });
+            if (gist[1] !== SHOUT_GIST) return reply({ error: 'gist' }, 404);
+            return reply(board.gist, 200, { 'X-Cache': 'hit' });
+        }
         const m = /^\/(shouts|guestbook|presence)$/.exec(url.pathname);
         if (!m) return reply({ error: 'not_found' }, 404);
         const kind = m[1];

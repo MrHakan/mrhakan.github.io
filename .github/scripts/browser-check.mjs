@@ -271,25 +271,39 @@ try {
                 label + ', and keeps what was typed', JSON.stringify({ said, posts: board.posts.length - before }));
         }
 
-        // the shoutbox is the gist's comment thread again: it reads the gist,
-        // and "shout it!" copies the comment and opens the gist. A shout needs
-        // a GitHub account, so neither the Worker nor Turnstile is involved.
-        const desk = watch(await wctx.newPage(), 'shoutbox');
+        // the shoutbox is the gist's comment thread: the wall reads it through
+        // the Worker's cache (GET /shouts/gist/<id>), GitHub itself when that
+        // fails, and "shout it!" copies the comment and opens the gist. A shout
+        // needs a GitHub account, so the Worker never takes one and Turnstile is
+        // not involved. Once somebody shouts, their wall reads GitHub, not the cache.
         const shoutGist = JSON.parse(fs.readFileSync('data/site.json', 'utf8')).boards.shouts;
-        await desk.route('**://api.github.com/gists/' + shoutGist + '/comments**', route => route.fulfill({ json: [{
-            id: 10, created_at: '2026-11-05T16:06:15Z', html_url: 'https://gist.github.com/MrHakan/' + shoutGist + '#gistcomment-10',
-            user: { login: 'lokumisadog', avatar_url: 'https://avatars.githubusercontent.com/u/1?v=4' },
-            body: 'name: lokumisadog\n\nAlagar is the goat'
-        }] }));
+        const gistPath = '/shouts/gist/' + shoutGist;
+        const shoutComment = (id, login, text) => ({
+            id, created_at: '2026-12-0' + (id % 9 + 1) + 'T16:06:15Z', html_url: 'https://gist.github.com/MrHakan/' + shoutGist + '#gistcomment-' + id,
+            user: { login, avatar_url: 'https://avatars.githubusercontent.com/u/' + id + '?v=4' }, body: 'name: ' + login + '\n\n' + text
+        });
+        // GitHub has one comment the Worker's cache has not caught up with yet
+        const github = { asked: 0, thread: [...board.gist, shoutComment(11, 'fresh-one', 'straight from github')] };
+        await wctx.route('**://api.github.com/gists/' + shoutGist + '/comments**', route => { github.asked++; return route.fulfill({ json: github.thread }); });
+        const viaWorker = () => board.requests.filter(r => r.path === gistPath && r.method === 'GET').length;
+        const openDesk = async p => {
+            await p.goto(BASE, { waitUntil: 'domcontentloaded' });
+            await p.keyboard.press('Enter');
+            await p.evaluate(() => document.getElementById('boot-screen')?.remove());
+        };
+        const wallOf = async (p, text, timeout = 15000) => {
+            await p.locator('#shoutbox-messages').filter({ hasText: text }).waitFor({ timeout }).catch(() => { });
+            return (await p.locator('#shoutbox-messages').textContent()) || '';
+        };
+        const desk = watch(await wctx.newPage(), 'shoutbox');
         await desk.addInitScript(() => { window.__opened = []; window.open = u => { window.__opened.push(String(u)); return null; }; });
-        const shoutStart = { posts: board.posts.length, scripts: board.scripts.length, asked: board.requests.length };
-        await desk.goto(BASE, { waitUntil: 'domcontentloaded' });
-        await desk.keyboard.press('Enter');
-        await desk.evaluate(() => document.getElementById('boot-screen')?.remove());
-        await desk.locator('#shoutbox-messages').filter({ hasText: 'Alagar is the goat' }).waitFor({ timeout: 15000 }).catch(() => { });
-        const shouts = await desk.locator('#shoutbox-messages').textContent();
+        const shoutStart = { posts: board.posts.length, scripts: board.scripts.length, worker: viaWorker() };
+        await openDesk(desk);
+        let shouts = await wallOf(desk, 'Alagar is the goat');
         expect(/Alagar is the goat/.test(shouts) && /@lokumisadog/.test(shouts), 'the shoutbox reads its gist, with the github account each shout came from', shouts.slice(0, 200));
-        expect(!board.requests.slice(shoutStart.asked).some(r => r.path.startsWith('/shouts')), 'and does not ask the Worker');
+        const read = board.requests.filter(r => r.path === gistPath).at(-1) || {};
+        expect(viaWorker() === shoutStart.worker + 1 && read.origin === new URL(BASE).origin && github.asked === 0 && !/straight from github/.test(shouts),
+            'through the Worker\'s cached copy, without asking GitHub', JSON.stringify({ worker: viaWorker() - shoutStart.worker, github: github.asked, read }));
         await desk.locator('#shout-name').fill('test visitor');
         await desk.locator('#shout-message').fill('ahoy from the browser test');
         await desk.locator('[data-board="shouts"] button').click();
@@ -302,7 +316,37 @@ try {
         expect(opened.length === 1 && opened[0] === 'https://gist.github.com/MrHakan/' + shoutGist + '#comments', 'and opens the shoutbox gist', JSON.stringify(opened));
         expect(board.posts.length === shoutStart.posts && board.scripts.length === shoutStart.scripts && await desk.locator('#shout-form').count() === 0,
             'a shout never reaches the Worker or loads Turnstile', JSON.stringify(shoutStart));
+        // the comment goes up on the gist; the Worker's cache does not have it yet
+        github.thread.push(shoutComment(12, 'test-visitor', 'ahoy from the browser test'));
+        const afterShout = { worker: viaWorker(), github: github.asked };
+        await desk.evaluate(() => window.dispatchEvent(new Event('focus')));
+        shouts = await wallOf(desk, 'ahoy from the browser test');
+        expect(/ahoy from the browser test/.test(shouts) && /@test-visitor/.test(shouts) && github.asked > afterShout.github && viaWorker() === afterShout.worker,
+            'back from the gist, the new shout is on the wall at once: read from GitHub, not the cache', JSON.stringify({ github: github.asked - afterShout.github, worker: viaWorker() - afterShout.worker, wall: shouts.slice(0, 160) }));
+        await openDesk(desk);
+        shouts = await wallOf(desk, 'ahoy from the browser test');
+        expect(/ahoy from the browser test/.test(shouts) && viaWorker() === afterShout.worker, 'and still after a reload, for the next few minutes', shouts.slice(0, 160));
         await desk.close();
+
+        // the Worker failing: a 500, no answer at all, an answer too slow to wait for
+        for (const [how, answer] of [
+            ['answers 500', route => route.fulfill({ status: 500, json: { error: 'unavailable' } })],
+            ['is unreachable', route => route.abort('failed')],
+            ['hangs', async route => { await new Promise(r => setTimeout(r, 12000)); await route.fulfill({ json: board.gist }).catch(() => { }); }]
+        ]) {
+            const p = watch(await wctx.newPage(), 'shoutbox fallback');
+            await p.addInitScript(() => localStorage.removeItem('shouted-at'));
+            await p.route('**/shouts/gist/**', answer);
+            const before = { github: github.asked, at: Date.now() };
+            let tried = 0;
+            p.on('request', r => { if (r.url().includes(gistPath)) tried++; });
+            await openDesk(p);
+            shouts = await wallOf(p, 'straight from github', 20000);
+            expect(/straight from github/.test(shouts) && /Alagar is the goat/.test(shouts) && tried === 1 && github.asked > before.github,
+                'when the Worker ' + how + ', the wall asks it once and falls back to GitHub', JSON.stringify({ tried, github: github.asked - before.github, ms: Date.now() - before.at, wall: shouts.slice(0, 160) }));
+            await p.unrouteAll({ behavior: 'ignoreErrors' });
+            await p.close();
+        }
 
         // the Worker is down: the gist thread is read instead, and posting stops
         board.mode = 'down';

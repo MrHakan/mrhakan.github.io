@@ -4,7 +4,8 @@
 //
 // Signing the guestbook goes to the board Worker (mock-board.mjs stands in for
 // it and for Turnstile); a shout is a comment on the shoutbox gist, which the
-// desktop copies and opens. Giscus is only reachable through an explicit
+// desktop copies and opens, and the wall reads that gist through the Worker's
+// cache. Giscus is only reachable through an explicit
 // composer link (guestbook.html?composer=giscus), and nothing on the desktop
 // offers it.
 import assert from 'node:assert/strict';
@@ -167,7 +168,9 @@ try {
         await embedded.locator('#guestbook-entries').filter({ hasText: 'pekeren' }).waitFor({ timeout: 10000 }).catch(() => { });
         check(/Alagar is the goat/.test(await page.locator('#shoutbox-messages').textContent())
             && /pekeren/.test(await embedded.locator('#guestbook-entries').textContent()), name + ': the shoutbox reads its gist, the guestbook the board Worker');
-        check(!board.requests.some(r => r.path.startsWith('/shouts')), name + ': the shoutbox does not ask the Worker');
+        check(board.requests.some(r => r.path === '/shouts/gist/' + SHOUT_GIST)
+            && board.requests.filter(r => r.path.startsWith('/shouts')).every(r => r.path === '/shouts/gist/' + SHOUT_GIST && r.method === 'GET'),
+            name + ': the shoutbox reads its gist through the Worker\'s cache, and only reads');
         check(requests.length === 0, name + ': both original boards load without contacting Giscus, even with it configured');
         await page.evaluate(() => window.dispatchEvent(new MessageEvent('message', {
             origin: location.origin, source: window, data: { guestbookSign: { name: 'forged', message: 'not a visitor submission' } }
