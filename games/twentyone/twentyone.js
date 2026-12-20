@@ -65,7 +65,7 @@
             return T;
         }
         const d = decks || prefs().decks || 6;
-        T = K.createTable({ title: '21 98', icon: 'style', game: 'twentyone', cls: 'bj-window', loading: 'counting the shoe...', quality: prefs().quality, rules: rulesFor(d) });
+        T = K.createTable({ title: '21 98', icon: 'style', game: 'twentyone', cls: 'tw-window', loading: 'counting the shoe...', quality: prefs().quality, rules: rulesFor(d) });
         T.decks = d;
         T.tools.innerHTML = `<button class="cz-tool" data-a="menu">menu</button><button class="cz-tool" data-a="rules">rules</button><button class="cz-tool" data-a="chart">chart</button><button class="cz-tool" data-a="coach">coach</button><button class="cz-tool" data-a="quality" title="picture quality">picture</button>`;
         T.root.addEventListener('click', onClick);

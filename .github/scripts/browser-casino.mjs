@@ -52,7 +52,7 @@ await new Promise(r => server.listen(+process.env.CZ_PORT || 0, '127.0.0.1', r))
 const BASE = 'http://127.0.0.1:' + server.address().port;
 
 // a gpu when there is one (a mac), swiftshader or the flat picture when not (ci)
-const GPU = process.platform === 'darwin' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : [];
+const GPU = process.platform === 'darwin' && process.env.CZ_GPU !== '0' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : [];
 const browser = await chromium.launch({ args: ['--mute-audio', ...GPU], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) });
 const errors = [];
 function watch(p, label) {
@@ -90,7 +90,7 @@ async function open(ctx, label) {
 }
 const GAMES = {
     poker: { E: 'POKER_ENGINE', W: '.pk-window', start: 'startPoker', title: /poker 98/ },
-    twentyone: { E: 'TWENTYONE_ENGINE', W: '.bj-window', start: 'startTwentyOne', title: /21 98/ }
+    twentyone: { E: 'TWENTYONE_ENGINE', W: '.tw-window', start: 'startTwentyOne', title: /21 98/ }
 };
 // the picture is up: 3d or flat, with its first frames drawn
 const pictureUp = (p, E) => p.waitForFunction(e => { const v = window[e] && window[e].stage(); return v && v.stats().frames > 3; }, E, { timeout: 30000 }).then(() => true, () => false);
