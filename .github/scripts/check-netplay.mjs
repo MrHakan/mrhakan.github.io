@@ -594,12 +594,13 @@ await test('a direct link that dies mid-duel moves to the relays, and nobody is 
     host.close(); guest.close();
 });
 await test('but a host saying goodbye does not send the guest looking for it', async () => {
-    const { host, guest, net } = await pair();
+    const { host, guest, lg, net } = await pair();
     await host.open();
     await guest.open();
     await until(() => host.kind === 'peer');
     host.send('*', { t: 'np:bye', f: host.id });
-    await sleep(100);
+    // the line drops once the goodbye is in, not after a fixed pause the goodbye can miss
+    await until(() => lg.data.some(d => d.msg && d.msg.t === 'np:bye'));
     net.conns[0].close();
     await sleep(600);
     assert.equal(guest.kind, 'peer');
@@ -950,6 +951,9 @@ await test('only the host runs the room: a guest cannot start it, reseat it or s
     a.transport.send(a.transport.hostId, { v: NP.VERSION, t: 'np:chat', d: { text: 'x' } });
     await sleep(3000);
     assert.deepEqual(started, []);
+    // the host's roster without a has to cross the relay to b, which takes longer than the
+    // pause above on a loaded machine; wait for it, then check it is the host's
+    await until(() => b.players.length === 2).catch(() => { });
     assert.deepEqual(b.players.map(p => p.id).sort(), [host.id, b.id].sort(), 'b sees the host\'s roster, not the forged one');
     assert.ok(b.players.find(p => p.id === host.id).host);
     assert.equal(b.gameId, host.gameId);
