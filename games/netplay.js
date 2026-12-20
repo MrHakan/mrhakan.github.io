@@ -1781,6 +1781,28 @@
             scripts: ['games/arrowz/arrowz-sim.js', 'games/arrowz/arrowz.js']
         },
         {
+            id: 'poker',
+            name: 'poker 98',
+            icon: 'style',
+            min: 1, max: 6,
+            blurb: 'no-limit hold\'em in the night lounge of an old bosphorus ferry. a captain, a 1998 desktop, a grandmother and a lounge singer take the empty seats',
+            options: [
+                { key: 'table', label: 'table', values: [['cash', 'cash table, blinds 5/10'], ['high', 'high stakes, blinds 25/50'], ['tourney', 'tournament, rising blinds']] }
+            ],
+            scripts: ['games/casino/casino-crew.js', 'games/casino/casino-ui.js', 'games/poker/poker-sim.js', 'games/poker/poker.js']
+        },
+        {
+            id: 'twentyone',
+            name: '21 98',
+            icon: 'style',
+            min: 1, max: 5,
+            blurb: 'twenty-one against a brass automaton in the same ferry lounge. everyone plays the house; the regulars play the spots nobody takes',
+            options: [
+                { key: 'decks', label: 'the shoe', values: [['6', '6 decks'], ['2', '2 decks'], ['8', '8 decks']] }
+            ],
+            scripts: ['games/casino/casino-crew.js', 'games/casino/casino-ui.js', 'games/twentyone/twentyone-sim.js', 'games/twentyone/twentyone.js']
+        },
+        {
             id: 'bridge3d',
             name: 'bridge3d',
             icon: 'explore',

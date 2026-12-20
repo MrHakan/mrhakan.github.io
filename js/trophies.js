@@ -166,8 +166,8 @@
         },
         {
             id: 'classics', name: '2000s classics', icon: 'tile',
-            has: /^(okey|kartz|tavla|popz|lavatide|goldclaw|pizzashift|learntoglide|blockroll|deepdrill|battleship|freecell|spider|hearts|slopez|splitz|bombz|lobz|arrowz|scribblez|chainz)(_|$)/,
-            windows: /^(okey|kartz|tavla|popz|lava & tide|gold claw|pizza shift|learn to glide|block roll|deep drill|battleship|freecell|spider solitaire|hearts|slopez|splitz|bombz|lobz|arrowz|scribblez|chainz) 98$/,
+            has: /^(okey|kartz|tavla|popz|lavatide|goldclaw|pizzashift|learntoglide|blockroll|deepdrill|battleship|freecell|spider|hearts|poker|twentyone|slopez|splitz|bombz|lobz|arrowz|scribblez|chainz)(_|$)/,
+            windows: /^(okey|kartz|tavla|popz|lava & tide|gold claw|pizza shift|learn to glide|block roll|deep drill|battleship|freecell|spider solitaire|hearts|poker|21|slopez|splitz|bombz|lobz|arrowz|scribblez|chainz) 98$/,
             records() {
                 const o = k => obj(json(k)) || {};
                 const kartz = o('mrhakan98-kartz-stats');
@@ -179,7 +179,8 @@
                     ['popz furthest level', count(o('mrhakan98-popz-best').level)], ['lava & tide levels', lava],
                     ['gold claw best level', count(parseFloat(raw('mrhakan98-goldclaw-best-level')))],
                     ['longest glide', count(o('mrhakan98-learntoglide-records').bestDistance) ? count(o('mrhakan98-learntoglide-records').bestDistance) + ' m' : ''],
-                    ['block roll levels', roll], ['cores cracked', count(o('mrhakan98-deepdrill-best').wins)]];
+                    ['block roll levels', roll], ['cores cracked', count(o('mrhakan98-deepdrill-best').wins)],
+                    ['poker hands won', count(o('mrhakan98-poker-stats').won)], ['21 blackjacks', count(o('mrhakan98-twentyone-stats').blackjacks)]];
             }
         },
         {

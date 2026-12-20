@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>the gece kuşu lounge</title>
+<!-- The table's picture for poker 98 and 21 98: the game runs in the desktop
+     window and puts this page in it, so three.js and its import map only ever
+     load once a card game is open. Without webgl the same table is drawn flat
+     (casino-2d.js). -->
+<style>
+html, body { margin: 0; height: 100%; overflow: hidden; background: #120a06; }
+#cv { display: block; width: 100%; height: 100%; touch-action: none; outline: none; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three/three.module.min.js", "three/addons/": "./vendor/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="cv" tabindex="-1" aria-label="the card table"></canvas>
+<script src="casino-2d.js"></script>
+<script>
+// the page asks for its stage with LOUNGE.start(opts); it gets one in 3d when
+// webgl is there (and nobody said ?gl=0), the flat one otherwise
+window.LOUNGE = (function () {
+    var q = new URLSearchParams(location.search);
+    function hasGL() {
+        if (q.get('gl') === '0') return false;
+        try {
+            var c = document.createElement('canvas');
+            return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+        } catch (e) { return false; }
+    }
+    var cv = document.getElementById('cv');
+    // a canvas that has been asked for webgl will not draw in 2d: a fresh one
+    function flat(opts) {
+        var fresh = document.createElement('canvas');
+        fresh.id = 'cv'; fresh.tabIndex = -1; fresh.setAttribute('aria-label', cv.getAttribute('aria-label'));
+        cv.replaceWith(fresh); cv = fresh;
+        window.STAGE = CASINO_2D.createStage(cv, opts);
+        return window.STAGE;
+    }
+    return {
+        start: function (opts) {
+            opts = opts || {};
+            if (!hasGL() || opts.flat) return Promise.resolve(flat(opts));
+            return import('./casino-3d.js').then(function (m) {
+                try { window.STAGE = m.createStage(cv, opts); return window.STAGE; }
+                catch (e) { console.warn('[lounge] 3d failed, drawing it flat', e); return flat(opts); }
+            }, function (e) { console.warn('[lounge] 3d did not load, drawing it flat', e); return flat(opts); });
+        }
+    };
+})();
+addEventListener('resize', function () { if (window.STAGE) STAGE.resize(); });
+try { parent.postMessage({ type: 'lounge-ready' }, location.origin); } catch (e) { }
+</script>
+</body>
+</html>

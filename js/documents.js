@@ -63,6 +63,8 @@
         ['freecell', 'freecell 98', 'cards', ['mrhakan98-freecell-stats', 'mrhakan98-freecell-save', 'mrhakan98-freecell-prefs']],
         ['spider', 'spider solitaire 98', 'cards', ['mrhakan98-spider-stats', 'mrhakan98-spider-save', 'mrhakan98-spider-prefs']],
         ['hearts', 'hearts 98', 'heart', ['mrhakan98-hearts-stats', 'mrhakan98-hearts-save', 'mrhakan98-hearts-prefs']],
+        ['poker', 'poker 98', 'cards', ['mrhakan98-poker-stats', 'mrhakan98-poker-save', 'mrhakan98-poker-prefs']],
+        ['twentyone', '21 98', 'cards', ['mrhakan98-twentyone-stats', 'mrhakan98-twentyone-prefs']],
         ['slopez', 'slopez 98', 'ice', ['mrhakan98-slopez-stats', 'mrhakan98-slopez-save', 'mrhakan98-slopez-prefs']],
         ['splitz', 'splitz 98', 'sparkles', ['mrhakan98-splitz-stats', 'mrhakan98-splitz-save', 'mrhakan98-splitz-prefs']],
         ['bombz', 'bombz 98', 'bomb', ['mrhakan98-bombz-stats', 'mrhakan98-bombz-save', 'mrhakan98-bombz-prefs']],

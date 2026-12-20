@@ -252,6 +252,8 @@ const SITE_MAP = [
             ['freecell 98 (four free cells)', "openClassic('freecell')"],
             ['spider solitaire 98 (one to four suits)', "openClassic('spider')"],
             ['hearts 98 (shoot the moon)', "openClassic('hearts')"],
+            ['poker 98 (hold\'em on a night ferry)', "openClassic('poker')"],
+            ['21 98 (beat the brass dealer)', "openClassic('twentyone')"],
             ['slopez 98 (outrun the avalanche)', "openClassic('slopez')"],
             ['splitz 98 (fence in the sparks)', "openClassic('splitz')"],
             ['bombz 98 (last one standing)', "openClassic('bombz')"],
