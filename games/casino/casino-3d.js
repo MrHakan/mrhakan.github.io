@@ -1686,7 +1686,7 @@ export function createStage(canvasEl, opts) {
         // keep about the same width of table in view in any shape of window
         const hfov = blackjack ? (aspect < 0.8 ? 57 : 72) : 80;
         const v = 2 * Math.atan(Math.tan(hfov * PI / 360) / aspect) * 180 / PI;
-        camera.fov = blackjack ? max(44, v) : aspect < 0.8 ? 80 : clamp(v, 40, 80);
+        camera.fov = cam.fov = blackjack ? max(44, v) : aspect < 0.8 ? 80 : clamp(v, 40, 80);
         camera.aspect = aspect;
         camera.updateProjectionMatrix();
     }
@@ -1694,11 +1694,20 @@ export function createStage(canvasEl, opts) {
     function updateCamera(dt) {
         const b = cameraBase();
         let look = b.look.clone();
-        if (cam.focus !== null && seatPos[cam.focus] && cam.focus !== me) {
+        // at poker the one whose turn it is gets the camera: it turns to them and
+        // closes in a little (the fov), eased, so a move is watched, not glimpsed
+        const on = cam.focus !== null && seatPos[cam.focus] && cam.focus !== me;
+        if (on) {
             const s = seatPos[cam.focus];
             const head = new THREE.Vector3(s.x, 1.0, s.z);
-            look.lerp(head, blackjack ? 0.08 : aspect < 0.8 ? 0.12 : 0.22);
+            look.lerp(head, blackjack ? 0.08 : aspect < 0.8 ? 0.2 : 0.36);
         } else if (cam.focusPoint) look.lerp(cam.focusPoint, 0.3);
+        if (!blackjack && cam.fov) {
+            const z0 = cam.zoom || 0;
+            cam.zoom = z0 + ((on ? 1 : 0) - z0) * min(1, dt * 1.6);
+            const fov = cam.fov * (1 - 0.13 * cam.zoom);
+            if (abs(fov - camera.fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+        }
         // the drag: yaw and pitch round the camera
         const dir = look.clone().sub(b.pos);
         dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), cam.dragYaw);
