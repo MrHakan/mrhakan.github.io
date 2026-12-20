@@ -97,36 +97,6 @@ body {
     box-shadow: inset 1px 1px 0 #000;
 }
 
-@keyframes equalizer {
-    0% {
-        height: 10%;
-    }
-
-    50% {
-        height: 100%;
-    }
-
-    100% {
-        height: 10%;
-    }
-}
-
-.eq-bar {
-    animation: equalizer 0.5s infinite ease-in-out alternate;
-}
-
-.eq-bar:nth-child(odd) {
-    animation-duration: 0.4s;
-}
-
-.eq-bar:nth-child(2n) {
-    animation-duration: 0.6s;
-}
-
-.eq-bar:nth-child(3n) {
-    animation-duration: 0.3s;
-}
-
 @keyframes marquee {
     0% {
         transform: translateX(100%);
@@ -453,20 +423,102 @@ body {
     opacity: 0.72;
 }
 
+/* ===== winamp 2 =====
+   the base skin, drawn in css: a gunmetal body, gold stripes on the title bar,
+   a black lcd with the green clock and the spectrum, grey transport buttons and
+   the playlist editor's green-on-black list. --wa-lcd is the lcd green; concert
+   mode swaps in the song's own colour. Markup: index.html, #winamp-window. */
 #winamp-window {
-    background: linear-gradient(150deg, #242836, #10141f 70%);
-    border-color: #576071 #080b14 #080b14 #576071;
-    box-shadow: 1px 1px 0 #000, 0 0 26px #0008;
+    --wa-lcd: #00e000;
+    --wa-in: #0b0b12 #6b6b84 #6b6b84 #0b0b12;
+    padding: 3px;
+    background: linear-gradient(#4a4a62, #2c2c3c 18%, #23232f);
+    border: 1px solid;
+    border-color: #8484a0 #0b0b12 #0b0b12 #8484a0;
+    border-radius: 0;
+    box-shadow: inset 1px 1px #5d5d78, inset -1px -1px #16161f, 2px 2px #000a;
+    color: var(--wa-lcd);
+    font: 9px Tahoma, Arial, sans-serif;
 }
-
-#winamp-header {
-    background: linear-gradient(100deg, #101827, #293346);
-    border-bottom-color: var(--stage-primary);
+#winamp-header { display: flex; align-items: center; gap: 5px; height: 14px; padding: 0 2px 0 5px; background: #20202b; cursor: move; }
+#winamp-header::before, #winamp-header::after, .wa-pl-title::before, .wa-pl-title::after {
+    content: ''; flex: 1; height: 7px;
+    background: repeating-linear-gradient(#c9b46a 0 1px, transparent 1px 2px);
 }
-
-#winamp-text, #winamp-time, #winamp-playlist {
-    color: var(--stage-accent);
+#winamp-header::after { order: 2; }
+.wa-title { order: 1; color: #ececf4; font: bold 9px/1 Tahoma, sans-serif; letter-spacing: 2px; text-transform: uppercase; }
+.wa-caps { order: 3; display: flex; gap: 2px; }
+.wa-caps i { width: 8px; height: 8px; background: #a8a8b8; border: 1px solid; border-color: #eee #3a3a48 #3a3a48 #eee; }
+#winamp-display { display: grid; grid-template-columns: 104px 1fr; gap: 4px; margin: 4px 1px 3px; }
+.wa-lcd, .wa-ticker, #winamp-seek::before, #winamp-playlist, #winamp-window .pl-search, .wa-rates b {
+    background: #000; border: 1px solid; border-color: var(--wa-in);
 }
+.wa-lcd { display: flex; flex-direction: column; height: 54px; padding: 3px 4px 2px; }
+.wa-clock { display: flex; align-items: center; gap: 6px; }
+#winamp-time { color: var(--wa-lcd); font: bold 23px/1 'Courier New', monospace; letter-spacing: -1px; text-shadow: 0 0 5px color-mix(in srgb, var(--wa-lcd) 45%, transparent); }
+/* play, pause, stop: js/index.js sets data-state from the audio element */
+.wa-state { flex: none; width: 7px; height: 7px; background: var(--wa-lcd); }
+#winamp-window[data-state="play"] .wa-state { width: 0; height: 0; background: none; border: 4px solid transparent; border-left: 7px solid var(--wa-lcd); border-right: 0; }
+#winamp-window[data-state="pause"] .wa-state { height: 8px; background: linear-gradient(90deg, var(--wa-lcd) 0 2px, transparent 2px 5px, var(--wa-lcd) 5px); }
+#winamp-window[data-state="pause"] #winamp-time { animation: wa-blink 1s steps(1) infinite; }
+@keyframes wa-blink { 50% { opacity: 0; } }
+.no-motion #winamp-window #winamp-time { animation: none; }
+.wa-spectrum { display: flex; align-items: flex-end; gap: 1px; height: 20px; margin-top: auto; }
+/* the bars show the analyser's samples (js/index.js sets height and the stage
+   colour); on the desktop the classic green-to-red ramp is painted over it */
+#winamp-window .eq-bar {
+    flex: 1; height: 10%;
+    background: var(--stage-accent) linear-gradient(0deg, #18a010, #29ce10 30%, #a5d610 52%, #e0c020 70%, #e06a10 86%, #ef3110) bottom / 100% 20px;
+    transition: height 80ms linear;
+}
+.no-motion #winamp-window .eq-bar { transition: none; }
+.wa-info { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.wa-ticker { position: relative; height: 16px; overflow: hidden; }
+#winamp-text { color: var(--wa-lcd); font: 10px/14px 'Courier New', monospace; padding-left: 3px; }
+.wa-rates { display: flex; align-items: center; gap: 2px; color: #c8c8d8; font-size: 8px; text-transform: uppercase; }
+.wa-rates b { margin-left: 3px; padding: 0 3px; color: var(--wa-lcd); font: bold 9px/11px 'Courier New', monospace; }
+.wa-rates b:first-child { margin-left: 0; }
+.wa-rates span { margin-left: auto; color: var(--wa-lcd); }
+/* volume: the green-to-red ramp with a grey thumb. Pseudo-elements stay in
+   separate rules, a browser drops a whole list that has one it does not know */
+.winamp-volume { -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 12px; margin: auto 0 0; background: transparent; cursor: pointer; }
+.winamp-volume::-webkit-slider-runnable-track { box-sizing: border-box; height: 8px; background: linear-gradient(90deg, #1f8f10, #c8c018 62%, #e03a10); border: 1px solid; border-color: var(--wa-in); }
+.winamp-volume::-moz-range-track { box-sizing: border-box; height: 8px; background: linear-gradient(90deg, #1f8f10, #c8c018 62%, #e03a10); border: 1px solid; border-color: var(--wa-in); }
+.winamp-volume::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 14px; height: 11px; margin-top: -2.5px; box-sizing: border-box; border: 1px solid; border-color: #fff #2a2a36 #2a2a36 #fff; border-radius: 0; background: linear-gradient(#e8e8f0, #9c9cae); }
+.winamp-volume::-moz-range-thumb { width: 14px; height: 11px; box-sizing: border-box; border: 1px solid; border-color: #fff #2a2a36 #2a2a36 #fff; border-radius: 0; background: linear-gradient(#e8e8f0, #9c9cae); }
+.wa-deck { padding: 0 1px 1px; }
+/* the position bar: the groove is ::before, the gold thumb rides the end of the fill */
+#winamp-seek { position: relative; height: 12px; margin: 3px 14px 5px; cursor: pointer; }
+#winamp-seek::before { content: ''; position: absolute; inset: 50% 0 auto; height: 8px; transform: translateY(-50%); }
+#winamp-progress { position: absolute; left: 0; top: 50%; width: 0; height: 4px; transform: translateY(-50%); background: linear-gradient(90deg, #5c4a14, #c9a93c); pointer-events: none; transition: width .3s; }
+#winamp-progress::after {
+    content: ''; position: absolute; right: -14px; top: 50%; width: 28px; height: 10px; transform: translateY(-50%);
+    box-sizing: border-box; border: 1px solid; border-color: #fff6cc #5a4610 #5a4610 #fff6cc; background: linear-gradient(#f4e6a8, #b8963c);
+}
+#winamp-window[data-state="stop"] #winamp-progress::after { display: none; }
+.wa-controls { display: flex; align-items: center; margin-bottom: 4px; }
+.wa-controls > button {
+    display: grid; place-items: center; width: 26px; height: 20px; padding: 0;
+    color: #1a1a24; font-size: 16px;
+    background: linear-gradient(#e0e0ea, #a4a4b6);
+    border: 1px solid; border-color: #f6f6fc #34343f #34343f #f6f6fc;
+    box-shadow: 1px 1px #0b0b12;
+}
+.wa-controls > button:hover { background: linear-gradient(#f0f0f6, #b4b4c4); }
+.wa-controls > button:active { border-color: #34343f #f6f6fc #f6f6fc #34343f; background: linear-gradient(#a4a4b6, #c8c8d6); }
+/* shuffle and repeat: a little led that lights when they are on */
+#winamp-shuffle { margin-left: auto; }
+.wa-controls .wa-toggle { position: relative; width: 34px; margin-left: 3px; padding-left: 7px; }
+.wa-toggle::before { content: ''; position: absolute; left: 4px; top: 50%; width: 4px; height: 4px; margin-top: -2px; background: #143014; box-shadow: inset 0 0 0 1px #0b0b12; }
+#winamp-window .winamp-toggle-on::before { background: #00e000; box-shadow: 0 0 4px #00e000; }
+.wa-pl-title { display: flex; align-items: center; gap: 5px; margin: 0 0 3px; color: #ececf4; font: bold 8px/12px Tahoma, sans-serif; letter-spacing: 2px; text-transform: uppercase; }
+#winamp-window .pl-search { width: 100%; margin: 0 0 2px; color: var(--wa-lcd); }
+#winamp-playlist { height: 128px; overflow-y: auto; padding: 2px; color: #00ff00; font: 10px/15px Arial, sans-serif; }
+#winamp-playlist > button { padding: 0 3px; }
+#winamp-playlist > button:hover, #winamp-playlist > [aria-current] { background: #0000c6; color: #fff; }
+.concert-mode #winamp-window { --wa-lcd: var(--stage-accent); }
+.concert-mode #winamp-window .eq-bar { background-image: none; }
+.concert-mode #winamp-progress { background: linear-gradient(90deg, var(--stage-primary), var(--stage-accent)); }
 
 #tray-sound { position: relative; }
 #tray-sound[aria-pressed="false"]::after { content: ''; position: absolute; left: 45%; top: 8%; bottom: 8%; width: 2px; background: #000; transform: rotate(-45deg); }
@@ -474,33 +526,18 @@ body {
 /* the rows are buttons so a keyboard can pick a song; they still read as a list */
 #winamp-playlist > button { display: block; width: 100%; text-align: left; }
 
-#winamp-progress {
-    background: linear-gradient(90deg, var(--stage-primary), var(--stage-accent));
-}
-
-/* The player's bars now show actual samples, rather than the old CSS loop. */
-#winamp-window .eq-bar {
-    animation: none;
-    height: 10%;
-    background: var(--stage-accent);
-    transition: height 80ms linear;
-}
-.no-motion #winamp-window .eq-bar { transition: none; }
-
-#winamp-volume { accent-color: var(--stage-accent); }
-#winamp-volume::-webkit-slider-thumb { background: var(--stage-accent); }
-#winamp-volume::-moz-range-thumb { background: var(--stage-accent); }
-#winamp-window .winamp-toggle-on { color: var(--stage-accent); }
-
 .music-concert-button {
     width: 100%;
-    min-height: 32px;
-    padding: 7px 12px;
-    border: 1px solid var(--stage-primary);
-    background: #111722;
-    color: var(--stage-highlight);
-    font: 11px 'Courier New', monospace;
-    letter-spacing: 0.05em;
+    min-height: 22px;
+    margin-top: 4px;
+    padding: 3px 8px;
+    border: 1px solid;
+    border-color: #f6f6fc #34343f #34343f #f6f6fc;
+    background: linear-gradient(#e0e0ea, #a4a4b6);
+    color: #1a1a24;
+    font: bold 9px Tahoma, Arial, sans-serif;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
     cursor: pointer;
 }
 
@@ -528,7 +565,7 @@ body {
 .concert-mode #winamp-concert { display: none; }
 .concert-mode:not(.concert-setlist) #winamp-playlist,
 .concert-mode:not(.concert-setlist) .pl-search { display: none; }
-.concert-mode #winamp-display .h-16 { height: 38px; }
+.concert-mode .wa-lcd { height: 46px; }
 .concert-mode #winamp-display { margin-bottom: 6px; }
 
 .music-stage-hud {
@@ -618,7 +655,10 @@ body {
     position: absolute;
     top: 45%;
     left: calc(7vw / var(--z, 1));
-    width: min(61vw / var(--z, 1), 880px);
+    /* the scenes draw their centrepiece from about half way across (a 1440 wide
+       stage, art from x~750), so the title stops before it instead of being
+       printed over it; js/music-stage.js fitTitle shrinks a long word to fit */
+    width: min(44vw / var(--z, 1), 720px);
     transform: translateY(-50%);
 }
 
@@ -884,38 +924,6 @@ body.concert-mode { overflow: hidden !important; height: calc(100dvh / var(--z, 
     color: #fff !important;
 }
 
-/* ===== winamp volume slider ===== */
-.winamp-volume {
-    -webkit-appearance: none;
-    appearance: none;
-    height: 4px;
-    background: #111;
-    border: 1px solid #555;
-    border-radius: 2px;
-    outline: none;
-}
-
-.winamp-volume::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 10px;
-    height: 14px;
-    background: #c0c0c0;
-    border-top: 1px solid #fff;
-    border-left: 1px solid #fff;
-    border-right: 1px solid #404040;
-    border-bottom: 1px solid #404040;
-    cursor: pointer;
-}
-
-.winamp-volume::-moz-range-thumb {
-    width: 10px;
-    height: 14px;
-    background: #c0c0c0;
-    border: 1px solid #404040;
-    border-radius: 0;
-    cursor: pointer;
-}
 
 /* ===== retro toast (win98 balloon) ===== */
 .retro-toast {
@@ -1606,11 +1614,6 @@ body.concert-mode { overflow: hidden !important; height: calc(100dvh / var(--z, 
     padding: 3px 10px;
 }
 
-/* ===== winamp toggle buttons ===== */
-.winamp-toggle-on {
-    color: #0df259 !important;
-    text-shadow: 0 0 6px #0df259;
-}
 
 /* ===== troll assistant ===== */
 #troll-assistant {
@@ -6813,6 +6816,9 @@ mark.find-hit.on {
         width: 22px;
         height: 22px;
     }
+
+    /* the volume thumb grows with it, so it sits back on the middle of the track */
+    #winamp-volume::-webkit-slider-thumb { margin-top: -8px; }
 
     /* winamp's transport buttons were 18x28 */
     #winamp-window button,
