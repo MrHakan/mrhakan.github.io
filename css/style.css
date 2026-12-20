@@ -1903,7 +1903,15 @@ body.concert-mode { overflow: hidden !important; height: calc(100dvh / var(--z, 
 .game-frame[data-frame="arcade"] { --fb: #22d3ee; --fx: inset 0 0 8px #ec4899; --fg: linear-gradient(90deg, rgba(236, 72, 153, .35), transparent 40%, transparent 60%, rgba(34, 211, 238, .35)), #0a0a14; }
 .game-frame[data-frame="harbor"] { --fb: #e0bb7a; --fs: dotted; --fg: repeating-linear-gradient(0deg, rgba(0, 0, 0, .2) 0 1px, transparent 1px 6px), linear-gradient(#8b5a2b, #5c3a1a); }
 .game-frame[data-frame="radar"] { --fb: #4ade80; --ft: #d1fae5; --fg: linear-gradient(rgba(74, 222, 128, .18) 1px, transparent 1px) 0 0 / 100% 6px, linear-gradient(90deg, rgba(74, 222, 128, .18) 1px, transparent 1px) 0 0 / 10px 100%, #0b1f33; }
-.game-frame[data-frame="felt"] { --fb: #e6c15a; --fg: radial-gradient(ellipse at 30% 50%, #1f8a4c, #0d4d2a); }
+/* the card tables: woven felt with faint suits, a padded rail with a gold pinstripe, and two
+   cards dealt at the right end, clear of the favourite star. poker holds pocket aces, 21 a blackjack */
+.game-frame:is([data-frame="poker"], [data-frame="blackjack"]) { --fb: #2a170b; --fw: 3px; --fi: #ffd54f; --fx: inset 0 0 0 5px #d4af37, inset 0 0 14px rgba(0, 0, 0, .8); --fg: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='22'><g font-family='serif' font-size='9'><text x='2' y='9' fill='%23000' fill-opacity='.2'>%E2%99%A0</text><text x='19' y='20' fill='%23fff' fill-opacity='.12'>%E2%99%A5</text><text x='20' y='9' fill='%23000' fill-opacity='.2'>%E2%99%A3</text><text x='3' y='20' fill='%23fff' fill-opacity='.12'>%E2%99%A6</text></g></svg>") 0 0 / 34px 22px, repeating-linear-gradient(45deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 3px), repeating-linear-gradient(-45deg, rgba(0, 0, 0, .15) 0 1px, transparent 1px 3px), radial-gradient(ellipse at 35% 50%, #26a457, #0a4423 90%); }
+.game-frame[data-frame="poker"] { --c1: "A\A\2660"; --c2: "A\A\2665"; }
+.game-frame[data-frame="blackjack"] { --c1: "A\A\2660"; --c2: "K\A\2665"; }
+.game-frame:is([data-frame="poker"], [data-frame="blackjack"])::before,
+.game-frame:is([data-frame="poker"], [data-frame="blackjack"])::after { content: var(--c1); position: absolute; top: 50%; right: var(--cards-at, 26px); width: 15px; height: 21px; margin-top: -11px; padding: 2px 0 0 2px; white-space: pre; font: bold 8px/1 Arial, sans-serif; color: #111; text-shadow: none; background: #fff; border: 1px solid #222; border-radius: 2px; box-shadow: 1px 1px 2px rgba(0, 0, 0, .7); transform: rotate(-14deg); pointer-events: none; }
+.game-frame:is([data-frame="poker"], [data-frame="blackjack"])::after { content: var(--c2); right: calc(var(--cards-at, 26px) - 10px); color: #c40000; transform: rotate(9deg); }
+@media (max-width: 767px) { .game-frame:is([data-frame="poker"], [data-frame="blackjack"]) { --cards-at: 54px; } }
 
 .app-window.maximized {
     height: calc(100vh / var(--z, 1) - 82px);
