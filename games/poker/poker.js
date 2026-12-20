@@ -16,7 +16,7 @@
     const PREFS = 'mrhakan98-poker-prefs', STATS = 'mrhakan98-poker-stats', SAVE = 'mrhakan98-poker-save';
     const BANKROLL = 5000;
     // how long the table waits, in ms, before the next thing happens
-    const PACE = { think: { riza: 1300, dot98: 650, rosa: 1050, lou: 900, plain: 900 }, street: 950, show: 1500, paid: 2900, done: 450, first: 900 };
+    const PACE = { think: { reed: 1300, dot98: 650, patron: 1050, crazyjoe: 900, plain: 900 }, street: 950, show: 1500, paid: 2900, done: 450, first: 900 };
 
     const prefs = () => Object.assign({ coach: false, tutorialDone: false, opps: 4, quality: 'auto' }, K.readJson(PREFS) || {});
     const savePrefs = p => K.writeJson(PREFS, Object.assign(prefs(), p));
@@ -45,16 +45,16 @@
             { s: 1, t: 'raise', to: 120 }, { s: 2, t: 'fold' }, { s: 1, t: 'call' }
         ],
         steps: [
-            { who: 'riza', seat: 1, text: 'hadi bakalım. this is texas hold\'em. everyone gets two cards of their own, five more come in the middle for everybody, and you make the best five out of those seven. the best hand, or the last one still in, takes the chips.', html: 'hadi bakalım. this is <b>texas hold\'em</b>. everyone gets two cards of their own, five more come in the middle for everybody, and you make the <b>best five out of those seven</b>. the best hand, or the last one still in, takes the chips. <button class="cz-tool" data-a="rules">see the hand ranks</button>' },
+            { who: 'reed', seat: 1, text: 'hadi bakalım. this is texas hold\'em. everyone gets two cards of their own, five more come in the middle for everybody, and you make the best five out of those seven. the best hand, or the last one still in, takes the chips.', html: 'hadi bakalım. this is <b>texas hold\'em</b>. everyone gets two cards of their own, five more come in the middle for everybody, and you make the <b>best five out of those seven</b>. the best hand, or the last one still in, takes the chips. <button class="cz-tool" data-a="rules">see the hand ranks</button>' },
             { who: 'dot98', seat: 2, text: 'BLINDS. TWO SEATS LEFT OF THE BUTTON PAY BEFORE THEY SEE A CARD. SMALL BLIND 10, BIG BLIND 20. THE BUTTON MOVES ONE SEAT EVERY HAND. 100.00% FAIR.', html: 'BLINDS. the two seats left of the <b>button</b> (the white disc, that is you) pay before they see a card: the captain the <b>small blind</b>, 10, me the <b>big blind</b>, 20. the button moves one seat every hand, so everyone pays in turn. the later you act, the more you know. 100.00% FAIR.', hl: ['seat0.button', 'seat1.bet', 'seat2.bet'] },
-            { who: 'riza', seat: 1, text: 'those two cards in front of you are yours alone. ace and king, both hearts. a fine start.', html: 'the two cards at the bottom are <b>yours alone</b>. nobody else sees them. ace and king, both hearts: a fine start.', hl: ['seat0.hole'] },
+            { who: 'reed', seat: 1, text: 'those two cards in front of you are yours alone. ace and king, both hearts. a fine start.', html: 'the two cards at the bottom are <b>yours alone</b>. nobody else sees them. ace and king, both hearts: a fine start.', hl: ['seat0.hole'] },
             {
-                who: 'riza', seat: 1, gate: g => myTurnOn(g, 0), wait: ['raise'], waitText: 'press raise', raise: 60,
+                who: 'reed', seat: 1, gate: g => myTurnOn(g, 0), wait: ['raise'], waitText: 'press raise', raise: 60,
                 text: 'four rounds of betting. on each you may fold, check, call or raise. with ace king, we raise.',
                 html: 'there are <b>four betting rounds</b>: now, after the flop, the turn and the river. on your turn:<br><b>fold</b> gives up the hand. <b>check</b> passes, if nobody bet. <b>call</b> matches the bet. <b>raise</b> puts in more, and the others must match it.<br>with ace king, we raise. press <b>raise</b>.'
             },
             {
-                who: 'riza', seat: 1, gate: g => myTurnOn(g, 1),
+                who: 'reed', seat: 1, gate: g => myTurnOn(g, 1),
                 text: 'the flop. three cards for everybody. you have four hearts: one more heart and you have a flush.',
                 html: 'the <b>flop</b>: three cards in the middle, for everybody. read the board: queen, seven, two. you have nothing paired, but <b>four hearts</b>: one more and you have a flush. that is a draw.', hl: ['board']
             },
@@ -64,12 +64,12 @@
                 html: 'I BET 60. <b>pot odds</b> in one sentence: you pay 60 to win the 240 in the middle, so you need to win more than one time in five (20%). nine hearts are left with two cards to come: about 35%. 34.97%, IN FACT. so: <b>call</b>.', hl: ['pot', 'seat2.bet']
             },
             {
-                who: 'riza', seat: 1, gate: g => myTurnOn(g, 2), wait: ['check'], waitText: 'press check',
+                who: 'reed', seat: 1, gate: g => myTurnOn(g, 2), wait: ['check'], waitText: 'press check',
                 text: 'the turn. no heart. nobody bet, so you can check: see the last card for free.',
                 html: 'the <b>turn</b>, a nine. no heart. nobody bet, so <b>check</b>: you see the last card for free.', hl: ['board']
             },
             {
-                who: 'riza', seat: 1, gate: g => myTurnOn(g, 3), wait: ['raise'], waitText: 'press raise', raise: 360,
+                who: 'reed', seat: 1, gate: g => myTurnOn(g, 3), wait: ['raise'], waitText: 'press raise', raise: 360,
                 text: 'the river. a heart. you have the best flush there is. i bet, so raise and make me pay.',
                 html: 'the <b>river</b>: the three of hearts. you have an ace-high flush, the best hand this board allows (the <b>nuts</b>). i bet 120. so <b>raise</b> and make me pay. aman.', hl: ['board']
             },
@@ -79,7 +79,7 @@
                 html: 'SHOWDOWN. when the last bet is called, the cards come up: <b>the last one who bet or raised shows first</b>, then the others show or throw them away (<b>muck</b>). flush beats one pair. you win the pot. I FOLDED. 0.00% REGRET.'
             },
             {
-                who: 'riza', seat: 1, last: true,
+                who: 'reed', seat: 1, last: true,
                 text: 'that is the whole game. the rest is patience, and watching the others. hadi, a real table.',
                 html: 'that is the whole game. the rest is patience, and <b>watching the others</b>: everyone at this table has habits. the <b>coach</b> button gives you a hint on every move, and the <b>rules</b> are always one click away. hadi, a real table?'
             }
@@ -297,7 +297,7 @@
         if (!waiting && keys.length >= 2 && T.rnd() < 0.55 && T.banter(seatOf)) return;
         const k = keys[floor(T.rnd() * keys.length)];
         T.line(seatOf[k], k, waiting ? 'idle' : (T.rnd() < 0.5 ? 'idle' : 'think'), { name: meName(), odds: C.fakeOdds(T.rnd) });
-        if (k === 'rosa') K.sfx.knit();
+        if (k === 'patron') K.sfx.watch(); else if (k === 'crazyjoe') K.sfx.flick();
     }
 
     // ===============================================================
@@ -322,8 +322,8 @@
                 if (h) h.startStack && h.startStack.forEach((v, i) => { g.startStacks[i] = v; });
                 if (!quick) K.sfx.shuffle();
                 if (T.rnd() < 0.22) { const bots = botSeats(st); if (bots.length) say(bots[floor(T.rnd() * bots.length)], 'deal'); }
-                // lou on tilt: you can see it on him
-                st.seats.forEach((p, i) => { if (p.char === 'lou' && p.tilt > 0) { g.tags[i] = 'on tilt'; if (T.rnd() < 0.5) say(i, 'tilt', null, { gap: 400 }); } });
+                // joe on tilt: you can see it on him
+                st.seats.forEach((p, i) => { if (p.char === 'crazyjoe' && p.tilt > 0) { g.tags[i] = 'on tilt'; if (T.rnd() < 0.5) say(i, 'tilt', null, { gap: 400 }); } });
                 break;
             }
             case 'blind': g.tags[e.s] = (e.kind === 'sb' ? 'small blind ' : 'big blind ') + e.amt; break;
@@ -993,7 +993,7 @@
             if (bots.length && !g.lesson) T.line(bots[0], charOf(g.st, bots[0]), 'leave', null, { force: true });
         }
         G = null;
-        if (T) { T.v('sync', { seats: [null, 'riza', 'dot98', 'rosa', 'lou'], me: 0, cards: {}, chips: {}, turn: -1 }); T.setPlates([]); T.panel.innerHTML = ''; T.panel._html = ''; }
+        if (T) { T.v('sync', { seats: [null, 'reed', 'dot98', 'patron', 'crazyjoe'], me: 0, cards: {}, chips: {}, turn: -1 }); T.setPlates([]); T.panel.innerHTML = ''; T.panel._html = ''; }
     }
 
     // ===============================================================
@@ -1003,7 +1003,7 @@
         ensureTable();
         if (G && G.st) { T.closeDialog(); render(); }
         else {
-            T.v('sync', { seats: [null, 'riza', 'dot98', 'rosa', 'lou'], me: 0, cards: {}, chips: {}, turn: -1 });
+            T.v('sync', { seats: [null, 'reed', 'dot98', 'patron', 'crazyjoe'], me: 0, cards: {}, chips: {}, turn: -1 });
             openMenu(true);
         }
         return T.win;

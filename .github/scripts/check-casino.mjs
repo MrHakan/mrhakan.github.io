@@ -10,12 +10,13 @@
 //              bot and comes back
 //   the four   each one plays like their sheet says, measured over 4000 hands:
 //              the captain tight and aggressive with a tell, DOT loose and
-//              bluffing, rosa check-raising, lou calling and tilting
+//              bluffing, the patron check-raising, joe loose, bluffing,
+//              hard to push off a pot and tilting
 //   21         totals, soft hands, blackjack; the chart is the chart; seeded
 //              shoes played out by bots: every action legal, chips conserved,
 //              3:2, insurance 2:1, pushes; the count is hi-lo and right; the
 //              view hides the shoe and the hole card; the captain plays the
-//              chart, rosa never insures, lou hits hard 17
+//              chart, the patron never insures, joe plays hunches
 //   the talk   40+ lines each, every event covered, no line twice in a row,
 //              Turkish written with its letters, no Math.random anywhere
 //   the pages  every script loads and both games register with the lobby
@@ -41,7 +42,7 @@ const expect = (cond, msg, detail) => {
     else { failures++; console.log('  FAIL  ' + msg + (detail !== undefined ? '\n        ' + detail : '')); }
 };
 const section = n => console.log('\n== ' + n + ' ==');
-const CHARS = ['riza', 'dot98', 'rosa', 'lou'];
+const CHARS = ['reed', 'dot98', 'patron', 'crazyjoe'];
 // cards by name: 'As', 'Td', '7h'
 const R = { 2: 0, 3: 1, 4: 2, 5: 3, 6: 4, 7: 5, 8: 6, 9: 7, T: 8, J: 9, Q: 10, K: 11, A: 12 };
 const SU = { c: 0, d: 1, h: 2, s: 3 };
@@ -76,7 +77,7 @@ function pokerRun(nHands, seed, seatsOf, o) {
     const st = P.newTable(Object.assign({ seed, seats: seatsOf }, o || {}));
     const total0 = st.seats.reduce((a, p) => a + p.stack, 0);
     const out = { st, illegal: 0, conserve: true, hands: 0, buttons: new Set(), sidePots: 0, splits: 0, refused: 0, stat: {} };
-    for (const c of CHARS.concat('plain')) out.stat[c] = { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, cr: 0, tells: 0, tellStrong: 0, tilt: 0, bluffs: 0, catTell: 0, nTell: 0, catPlain: 0, nPlain: 0 };
+    for (const c of CHARS.concat('plain')) out.stat[c] = { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, cr: 0, tells: 0, tellStrong: 0, tilt: 0, bluffs: 0, catTell: 0, nTell: 0, catPlain: 0, nPlain: 0, faced: 0, gaveUp: 0 };
     const checked = {};
     let steps = 0;
     while (out.hands < nHands && steps++ < 2e6 && !st.over) {
@@ -90,6 +91,8 @@ function pokerRun(nHands, seed, seatsOf, o) {
             const street = h.street, before = st.evN;
             if (p.tilt) out.stat[key].tilt++;
             if (a && a.bluff) out.stat[key].bluffs++;
+            // after the flop, facing a bet: how often this one lets the pot go
+            if (street > 0 && a && P.legal(st, i).call > 0) { out.stat[key].faced++; if (a.t === 'fold') out.stat[key].gaveUp++; }
             if (!P.act(st, i, a)) { out.illegal++; break; }
             const e = st.log.find(x => x.n === before + 1);
             if (e && e.tell) out.stat[key].tells++;
@@ -125,7 +128,7 @@ function pokerRun(nHands, seed, seatsOf, o) {
 {
     const seats = CHARS.map(c => ({ id: c, name: c, bot: true, char: c })).concat([{ id: 'x', name: 'x', bot: true }]);
     const all = { illegal: 0, refused: 0, hands: 0, sidePots: 0, splits: 0, stat: {} };
-    for (const c of CHARS.concat('plain')) all.stat[c] = { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, cr: 0, tells: 0, tellStrong: 0, tilt: 0, bluffs: 0, catTell: 0, nTell: 0, catPlain: 0, nPlain: 0 };
+    for (const c of CHARS.concat('plain')) all.stat[c] = { hands: 0, vpip: 0, pfr: 0, bets: 0, calls: 0, cr: 0, tells: 0, tellStrong: 0, tilt: 0, bluffs: 0, catTell: 0, nTell: 0, catPlain: 0, nPlain: 0, faced: 0, gaveUp: 0 };
     let conserveCash = true, buttonsMove = true;
     for (let g = 0; g < 40; g++) {
         const r = pokerRun(100, 1000 + g, seats.map(s => Object.assign({}, s)));
@@ -148,17 +151,22 @@ function pokerRun(nHands, seed, seatsOf, o) {
     expect(conserveCash, 'cash tables: no chips vanished');
     const S = all.stat;
     const pct = (a, b) => (b ? a / b * 100 : 0);
-    const line = k => `vpip ${pct(S[k].vpip, S[k].hands).toFixed(1)} pfr ${pct(S[k].pfr, S[k].hands).toFixed(1)} AF ${(S[k].bets / Math.max(1, S[k].calls)).toFixed(2)} check-raises ${S[k].cr} bluffs ${S[k].bluffs} tells ${S[k].tells} tilted decisions ${S[k].tilt}`;
-    for (const k of CHARS.concat('plain')) console.log('        ' + k.padEnd(6) + line(k));
+    const line = k => `vpip ${pct(S[k].vpip, S[k].hands).toFixed(1)} pfr ${pct(S[k].pfr, S[k].hands).toFixed(1)} AF ${(S[k].bets / Math.max(1, S[k].calls)).toFixed(2)} check-raises ${S[k].cr} folds to a bet ${pct(S[k].gaveUp, S[k].faced).toFixed(1)}% bluffs ${S[k].bluffs} tells ${S[k].tells} tilted decisions ${S[k].tilt}`;
+    for (const k of CHARS.concat('plain')) console.log('        ' + k.padEnd(9) + line(k));
     const v = k => pct(S[k].vpip, S[k].hands), pf = k => pct(S[k].pfr, S[k].hands), af = k => S[k].bets / Math.max(1, S[k].calls);
-    expect(v('riza') < 25 && pf('riza') / v('riza') > 0.6 && af('riza') > 1.5, 'the captain is tight and aggressive', line('riza'));
-    expect(v('dot98') > 40 && pf('dot98') > 25 && af('dot98') > af('riza') && S.dot98.bluffs > S.riza.bluffs * 4, 'DOT-98 is loose, aggressive and bluffs', line('dot98'));
-    expect(S.rosa.cr > S.riza.cr && S.rosa.cr > S.dot98.cr && S.rosa.cr > S.lou.cr && v('rosa') < v('dot98'), 'nana rosa check-raises more than anyone', line('rosa'));
-    expect(v('lou') > 40 && pf('lou') < 10 && af('lou') < 0.6, 'lucky lou calls and calls', line('lou'));
-    expect(S.lou.tilt > 0 && S.riza.tilt + S.dot98.tilt + S.rosa.tilt === 0, 'only lou tilts', S.lou.tilt);
-    const withTell = S.riza.catTell / Math.max(1, S.riza.nTell), without = S.riza.catPlain / Math.max(1, S.riza.nPlain);
-    expect(S.riza.tells > 100 && withTell > without + 0.8 && S.dot98.tells + S.rosa.tells + S.lou.tells === 0, 'the captain clicks his beads when he is strong, and nobody else has that tell',
-        S.riza.tells + ' clicks; hand category after the flop ' + withTell.toFixed(2) + ' with the beads, ' + without.toFixed(2) + ' without');
+    const fold = k => pct(S[k].gaveUp, S[k].faced);
+    expect(v('reed') < 25 && pf('reed') / v('reed') > 0.6 && af('reed') > 1.5, 'old cap reed is tight and aggressive', line('reed'));
+    expect(v('dot98') > 40 && pf('dot98') > 25 && af('dot98') > af('reed') && S.dot98.bluffs > S.reed.bluffs * 4, 'DOT-98 is loose, aggressive and bluffs', line('dot98'));
+    expect(S.patron.cr > S.reed.cr && S.patron.cr > S.dot98.cr && S.patron.cr > S.crazyjoe.cr && v('patron') < v('dot98') && v('patron') < 32, 'the patron plays few hands and check-raises more than anyone', line('patron'));
+    // joe's sheet: vpip 36-52, pfr 14-26, AF 1.3-3.2, bluffs at least 4x the captain's, and he lets a pot go less often than anyone
+    expect(v('crazyjoe') >= 36 && v('crazyjoe') <= 52 && pf('crazyjoe') >= 14 && pf('crazyjoe') <= 26 && af('crazyjoe') >= 1.3 && af('crazyjoe') <= 3.2,
+        'crazy joe is loose and aggressive (vpip 36-52, pfr 14-26, AF 1.3-3.2)', line('crazyjoe'));
+    expect(S.crazyjoe.bluffs > S.reed.bluffs * 4 && S.crazyjoe.bluffs > S.patron.bluffs, 'crazy joe bluffs far too often', S.crazyjoe.bluffs + ' bluffs, reed ' + S.reed.bluffs + ', patron ' + S.patron.bluffs);
+    expect(['reed', 'dot98', 'patron', 'plain'].every(k => fold('crazyjoe') < fold(k)), 'and is harder to push off a pot than anyone', CHARS.concat('plain').map(k => k + ' ' + fold(k).toFixed(1) + '%').join(', '));
+    expect(S.crazyjoe.tilt > 0 && S.reed.tilt + S.dot98.tilt + S.patron.tilt === 0, 'only crazy joe tilts', S.crazyjoe.tilt);
+    const withTell = S.reed.catTell / Math.max(1, S.reed.nTell), without = S.reed.catPlain / Math.max(1, S.reed.nPlain);
+    expect(S.reed.tells > 100 && withTell > without + 0.8 && S.dot98.tells + S.patron.tells + S.crazyjoe.tells === 0, 'old cap reed clicks his beads when he is strong, and nobody else has that tell',
+        S.reed.tells + ' clicks; hand category after the flop ' + withTell.toFixed(2) + ' with the beads, ' + without.toFixed(2) + ' without');
 }
 {
     // a tournament ends with one player and every chip
@@ -177,7 +185,7 @@ function pokerRun(nHands, seed, seatsOf, o) {
 }
 {
     // the wire
-    const st = P.newTable({ seed: 5, secret: 123456, seats: [{ id: 'a', name: 'a', bot: false }, { id: 'b', name: 'b', bot: false }, { id: 'riza', name: 'riza', bot: true, char: 'riza' }] });
+    const st = P.newTable({ seed: 5, secret: 123456, seats: [{ id: 'a', name: 'a', bot: false }, { id: 'b', name: 'b', bot: false }, { id: 'reed', name: 'reed', bot: true, char: 'reed' }] });
     P.advance(st);
     const v = P.view(st, 1);
     const txt = JSON.stringify(v);
@@ -189,7 +197,7 @@ function pokerRun(nHands, seed, seatsOf, o) {
     expect(!P.act(st, other, { t: 'call' }), 'an action out of turn is refused');
     expect(!P.act(st, t, { t: 'raise', to: 999999 }) || st.seats[t].stack >= 0, 'a raise beyond the stack is not believed');
     const s2 = P.newTable({ seed: 6, seats: [{ id: 'a', name: 'a', bot: false }, { id: 'b', name: 'b', bot: false }] });
-    expect(P.seatBot(s2, 1, 'lou') && s2.seats[1].bot && s2.seats[1].char === 'lou', 'a guest who walks out becomes a bot');
+    expect(P.seatBot(s2, 1, 'crazyjoe') && s2.seats[1].bot && s2.seats[1].char === 'crazyjoe', 'a guest who walks out becomes a bot');
     expect(P.seatBack(s2, 1) && !s2.seats[1].bot, 'and gets the seat back');
     // the same seed and secret deal the same cards; a different secret does not
     const deal = (seed, secret) => { const x = P.newTable({ seed, secret, seats: [{ id: 'a', name: 'a', bot: true }, { id: 'b', name: 'b', bot: true }] }); P.advance(x); return JSON.stringify(x.hand.hole); };
@@ -222,7 +230,7 @@ section('21: the cards and the chart');
 section('21: seeded shoes, played by bots');
 // ===================================================================
 {
-    let rounds = 0, illegal = 0, conserve = true, bj = 0, bjPaid = true, ins = 0, rosaIns = 0, louHit17 = 0, rizaOff = 0, rizaMoves = 0, countOk = true, pushes = 0, shuffles = 0, peekStops = 0;
+    let rounds = 0, illegal = 0, conserve = true, bj = 0, bjPaid = true, ins = 0, patronIns = 0, joeHunch = 0, joeDoubles = 0, patronDoubles = 0, reedDoubles = 0, reedOff = 0, reedMoves = 0, countOk = true, pushes = 0, shuffles = 0, peekStops = 0;
     for (let g = 0; g < 20; g++) {
         const seats = CHARS.map(c => ({ id: c, name: c, bot: true, char: c })).concat([{ id: 'x', name: 'x', bot: true }]);
         const st = B.newTable({ seed: 400 + g, decks: [2, 6, 8][g % 3], seats });
@@ -234,9 +242,14 @@ section('21: seeded shoes, played by bots');
                 const p = st.seats[t];
                 const L = B.legal(st, t);
                 const a = B.bot(st, t);
-                if (L.hit && p.char === 'riza') { rizaMoves++; const h = p.hands[L.hand]; const want = B.basic(h.cards, st.dealer.cards[0], { double: L.double, split: L.split }); const map = { H: 'hit', S: 'stand', D: 'double', P: 'split' }; if (map[want] !== a.t) rizaOff++; }
-                if (L.hit && p.char === 'lou') { const h = p.hands[L.hand]; const tt = B.total(h.cards); if (!tt.soft && tt.t === 17 && a.t === 'hit') louHit17++; }
-                if (L.insure && a.yes) { ins++; if (p.char === 'rosa') rosaIns++; }
+                if (L.hit) {
+                    const h = p.hands[L.hand]; const want = B.basic(h.cards, st.dealer.cards[0], { double: L.double, split: L.split }); const map = { H: 'hit', S: 'stand', D: 'double', P: 'split' };
+                    if (p.char === 'reed') { reedMoves++; if (map[want] !== a.t) reedOff++; if (a.t === 'double') reedDoubles++; }
+                    if (p.char === 'crazyjoe' && map[want] !== a.t && (a.t === 'hit' || a.t === 'double')) joeHunch++;
+                    if (p.char === 'crazyjoe' && a.t === 'double') joeDoubles++;
+                    if (p.char === 'patron' && a.t === 'double') patronDoubles++;
+                }
+                if (L.insure && a.yes) { ins++; if (p.char === 'patron') patronIns++; }
                 if (!B.act(st, t, a)) { illegal++; break; }
             } else {
                 const before = st.evN;
@@ -274,9 +287,10 @@ section('21: seeded shoes, played by bots');
     expect(pushes > 50, 'pushes returned', pushes);
     expect(shuffles >= 20, 'the cut card brings a fresh shoe', shuffles);
     expect(countOk, 'the running count is hi-lo over every card shown');
-    expect(rizaMoves > 500 && rizaOff === 0, 'the captain plays the chart, every time', rizaMoves + ' moves, ' + rizaOff + ' off');
-    expect(rosaIns === 0 && ins > 0, 'nana rosa never insures (the others sometimes do)', ins + ' insured, rosa ' + rosaIns);
-    expect(louHit17 > 0, 'lucky lou hits hard 17 for luck', louHit17);
+    expect(reedMoves > 500 && reedOff === 0, 'old cap reed plays the chart, every time', reedMoves + ' moves, ' + reedOff + ' off');
+    expect(patronIns === 0 && ins > 0, 'the patron never insures (the others sometimes do)', ins + ' insured, patron ' + patronIns);
+    expect(patronDoubles > reedDoubles, 'the patron doubles more than the chart does', 'patron ' + patronDoubles + ', reed ' + reedDoubles);
+    expect(joeHunch > 100 && joeDoubles > reedDoubles, 'crazy joe hits and doubles on hunches, where the chart would not', joeHunch + ' hunches, ' + joeDoubles + ' doubles');
 }
 {
     // chips conserved, round by round, on a single table: the change in all stacks
@@ -305,7 +319,7 @@ section('21: seeded shoes, played by bots');
     expect(ok && n === 300, 'over 300 rounds the stacks move by exactly what the results say', n);
 }
 {
-    const st = B.newTable({ seed: 3, secret: 4242, seats: [{ id: 'a', name: 'a', bot: false }, { id: 'riza', name: 'riza', bot: true, char: 'riza' }] });
+    const st = B.newTable({ seed: 3, secret: 4242, seats: [{ id: 'a', name: 'a', bot: false }, { id: 'reed', name: 'reed', bot: true, char: 'reed' }] });
     B.advance(st);
     B.act(st, 0, { t: 'bet', amt: 10 });
     let steps = 0;
@@ -318,7 +332,7 @@ section('21: seeded shoes, played by bots');
     expect(!B.act(st, 0, { t: 'bet', amt: 10 }), 'a second bet in the middle of a round is refused');
     // a preset shoe: the lesson's round goes the way the lesson says
     const shoe = [47, 6, 24, 36, 7, 19, 45, 5, 14, 35, 43, 29];
-    const ls = B.newTable({ seed: 21, secret: 21, decks: 6, shoe, seats: [{ id: 'riza', name: 'riza', bot: true, char: 'riza' }, { id: 'me', name: 'me', bot: false, stack: 1000 }, { id: 'dot98', name: 'dot98', bot: true, char: 'dot98' }] });
+    const ls = B.newTable({ seed: 21, secret: 21, decks: 6, shoe, seats: [{ id: 'reed', name: 'reed', bot: true, char: 'reed' }, { id: 'me', name: 'me', bot: false, stack: 1000 }, { id: 'dot98', name: 'dot98', bot: true, char: 'dot98' }] });
     let k = 0;
     while (k++ < 200) {
         const t = B.waitingOn(ls);
@@ -354,13 +368,15 @@ section('the four: who they are and what they say');
     }
     expect(C.BANTER.length >= 12, 'idle banter between them', C.BANTER.length);
     const pairs = new Set(C.BANTER.map(b => b.map(x => x[0]).sort().join('+')));
-    expect([...pairs].some(p => p.includes('dot98') && p.includes('lou')), 'lou and DOT argue luck against maths');
-    expect([...pairs].some(p => p.includes('riza') && p.includes('rosa')), 'rosa mothers the captain');
-    const riza = Object.values(C.LINES.riza).flat().join(' ');
-    expect(/hadi bakalım/.test(riza) && /rüzgar döndü/.test(riza) && /aman/.test(riza), 'the captain speaks his Turkish with its letters');
+    for (const [a, b] of [['reed', 'dot98'], ['reed', 'patron'], ['reed', 'crazyjoe'], ['dot98', 'patron'], ['dot98', 'crazyjoe'], ['patron', 'crazyjoe']])
+        expect([...pairs].some(p => p.includes(a) && p.includes(b)), a + ' and ' + b + ' have words');
+    const reed = Object.values(C.LINES.reed).flat().join(' ');
+    expect(/hadi bakalım/.test(reed) && /rüzgar döndü/.test(reed) && /aman/.test(reed), 'old cap reed still speaks his istanbul turkish, with its letters');
     expect(!/hadi bakalim|ruzgar dondu/.test(JSON.stringify(C.LINES)), 'and never without them');
     expect(/\{rc\}/.test(JSON.stringify(C.LINES.dot98)), 'DOT says the running count out loud');
-    expect(/dear/.test(Object.values(C.LINES.rosa).flat().join(' ')), 'rosa calls everyone dear');
+    expect(/my friend/.test(Object.values(C.LINES.patron).flat().join(' ')), 'the patron calls everyone my friend');
+    expect((C.LINES.patron.trap || []).length >= 3 && (C.LINES.crazyjoe.tilt || []).length >= 3 && (C.LINES.crazyjoe.hunch || []).length >= 3, 'the patron has trap lines, joe has tilt and hunch lines');
+    expect(Object.values(C.CREW).every(c => c.voice && c.voice.base > 0) && new Set(Object.values(C.CREW).map(c => c.voice.base + c.voice.wave)).size === 4, 'four different voices');
     // the same seeded talk never says the same line twice in a row
     const talk = C.makeTalk(C.coin(5));
     let repeat = 0;

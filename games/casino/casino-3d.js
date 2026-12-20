@@ -749,16 +749,33 @@ function standIn(key, M, Q) {
     const root = new THREE.Group();
     const seg = Q.low ? 8 : 14;
     const mat = (c, o) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.75 }, o || {}));
-    const skin = mat(key === 'rosa' ? 0xe8b9a0 : key === 'lou' ? 0xe2b08a : 0xc98d68, { roughness: 0.6 });
+    // the patron's egg and joe's ball are glossy; people are skin
+    const skin = key === 'patron' ? mat(0xf7f5ef, { roughness: 0.22 }) : key === 'crazyjoe' ? mat(0xffc81a, { roughness: 0.18 }) : mat(0xc98d68, { roughness: 0.6 });
+    const gold = mat(0xd4af37, { roughness: 0.3, metalness: 0.75 });
+    const glove = mat(0xf6f6f2, { roughness: 0.55 });
     const cast = o => { o.traverse(m => { if (m.isMesh) { m.castShadow = !Q.low; } }); return o; };
     const C = {
-        riza: { coat: 0x1f2a4a, trouser: 0x4a4a4c, shirt: 0xece4d0, w: 1.18 },
+        reed: { coat: 0x1f2a4a, trouser: 0x4a4a4c, shirt: 0xece4d0, w: 1.18 },
         dot98: { coat: 0xe0d8bf, trouser: 0xb9b19a, shirt: 0xd6cfb4, w: 1.0 },
-        rosa: { coat: 0xa98bc4, trouser: 0x6b1f3a, shirt: 0x6b1f3a, w: 0.92 },
-        lou: { coat: 0xc9a227, trouser: 0x151515, shirt: 0xf4f4f0, w: 1.0 },
+        patron: { coat: 0xffffff, trouser: 0x17171c, shirt: 0xf4f2ea, w: 1.32 },
+        crazyjoe: { coat: 0xffffff, trouser: 0x5a3a20, shirt: 0xf1e8d2, w: 0.74 },
         guest: { coat: 0x5a6f88, trouser: 0x30343c, shirt: 0xd0d0d0, w: 1.0 }
     }[key] || { coat: 0x777777, trouser: 0x333333, shirt: 0xdddddd, w: 1 };
-    const coatM = key === 'lou' ? new THREE.MeshStandardMaterial({ color: C.coat, roughness: 0.32, metalness: 0.55, emissive: 0x2a1c00 }) : mat(C.coat);
+    let coatM = mat(C.coat);
+    if (key === 'patron') {
+        // black pinstripe
+        const c = canvas(64, 64), g = c.getContext('2d');
+        g.fillStyle = '#17171c'; g.fillRect(0, 0, 64, 64);
+        g.fillStyle = 'rgba(205,205,215,.38)'; for (let x = 2; x < 64; x += 8) g.fillRect(x, 0, 1, 64);
+        coatM = new THREE.MeshStandardMaterial({ map: tex(c, { repeat: [3, 2] }), roughness: 0.6 });
+    } else if (key === 'crazyjoe') {
+        // mustard and brown checks
+        const c = canvas(64, 64), g = c.getContext('2d');
+        g.fillStyle = '#c9962e'; g.fillRect(0, 0, 64, 64);
+        g.fillStyle = '#6b4a1e'; for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) if ((x + y) % 2) g.fillRect(x * 16, y * 16, 16, 16);
+        g.fillStyle = 'rgba(255,230,150,.25)'; for (let k = 0; k < 4; k++) { g.fillRect(k * 16 + 7, 0, 2, 64); g.fillRect(0, k * 16 + 7, 64, 2); }
+        coatM = new THREE.MeshStandardMaterial({ map: tex(c, { repeat: [3, 3] }), roughness: 0.8 });
+    }
     const trouserM = mat(C.trouser);
     const W = C.w;
     // the hips sit on the chair, the torso leans a little toward the table
@@ -768,11 +785,19 @@ function standIn(key, M, Q) {
     for (const sx of [-1, 1]) {
         const thigh = new THREE.Mesh(new THREE.CapsuleGeometry(0.07 * W, 0.32, 4, seg), trouserM);
         thigh.rotation.x = PI / 2; thigh.position.set(sx * 0.09 * W, 0.0, 0.2); hips.add(thigh);
-        const shin = new THREE.Mesh(new THREE.CapsuleGeometry(0.055, 0.34, 4, seg), key === 'dot98' ? mat(0xd6cfb4) : trouserM);
-        shin.position.set(sx * 0.09 * W, -0.25, 0.38); hips.add(shin);
-        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.2), key === 'dot98' ? mat(0x8a8a8a) : mat(0x111111, { roughness: 0.35 }));
-        shoe.position.set(sx * 0.09 * W, -0.46, 0.43); hips.add(shoe);
-        if (key === 'lou') { const spat = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.03, 0.1), mat(0xf4f4f0)); spat.position.set(sx * 0.09, -0.43, 0.43); hips.add(spat); }
+        const lx = sx * (key === 'crazyjoe' ? 0.075 : 0.09 * W);
+        const shin = new THREE.Mesh(new THREE.CapsuleGeometry(key === 'crazyjoe' ? 0.042 : 0.055, 0.34, 4, seg), key === 'dot98' ? mat(0xd6cfb4) : trouserM);
+        shin.position.set(lx, -0.25, 0.38); hips.add(shin);
+        if (key === 'crazyjoe') {
+            // cropped trousers over striped socks
+            const sock = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.13, 10), mat(0xf4efe2)); sock.position.set(lx, -0.37, 0.38); sock.userData.keep = true; hips.add(sock);
+            for (const y of [-0.33, -0.355]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.037, 0.037, 0.012, 10), mat(0xb0202a)); r.position.set(lx, y, 0.38); hips.add(r); }
+        }
+        const shoe = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.07, 0.2), key === 'dot98' ? mat(0x8a8a8a) : key === 'crazyjoe' ? mat(0x5a3418, { roughness: 0.7 }) : mat(0x111111, { roughness: 0.35 }));
+        shoe.position.set(lx, -0.46, 0.43); hips.add(shoe);
+        // toe caps: gold for the patron, cream wingtips for joe
+        if (key === 'patron') { const cap = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.05, 0.05), gold); cap.position.set(lx, -0.465, 0.515); hips.add(cap); }
+        if (key === 'crazyjoe') { const cap = new THREE.Mesh(new THREE.BoxGeometry(0.104, 0.074, 0.08), mat(0xeee4c8)); cap.position.set(lx, -0.46, 0.475); hips.add(cap); }
     }
     const spine = new THREE.Group(); spine.position.y = 0.06; hips.add(spine);
     let torso;
@@ -791,33 +816,38 @@ function standIn(key, M, Q) {
         torso = new THREE.Mesh(geo, coatM);
         torso.scale.set(1, 1, 0.72); torso.position.y = 0.24; spine.add(torso);
         // the shirt or the turtleneck showing at the collar
-        const v = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.12, seg), mat(C.shirt)); v.position.set(0, 0.47, 0.0); spine.add(v);
-        if (key === 'riza') {
+        // joe has a thin yellow neck, no collar to speak of
+        const v = key === 'crazyjoe' ? new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.05, 0.05, seg), mat(C.shirt)) : new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.095, 0.12, seg), mat(C.shirt)); v.position.set(0, key === 'crazyjoe' ? 0.45 : 0.47, 0.0); spine.add(v);
+        if (key === 'reed') {
             // brass buttons, two rows
             for (let k = 0; k < 3; k++) for (const sx of [-1, 1]) {
                 const b = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 4), M.brass); b.position.set(sx * 0.06, 0.34 - k * 0.09, 0.12); spine.add(b);
             }
-        } else if (key === 'rosa') {
-            const dress = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.3, 0.02), mat(0x6b1f3a)); dress.position.set(0, 0.22, 0.112); spine.add(dress);
-            for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.01, 6, 4), mat(0xf6f2ea, { roughness: 0.3 })); b.position.set(0.07, 0.36 - k * 0.08, 0.115); spine.add(b); }
-            // the spade brooch, on the left
-            const sp = new THREE.Group();
-            const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.016, 8, 6), mat(0x111111, { roughness: 0.2, metalness: 0.5 })); bulb.scale.set(1, 0.9, 0.5); sp.add(bulb);
-            const tip = new THREE.Mesh(new THREE.ConeGeometry(0.014, 0.02, 6), bulb.material); tip.position.y = 0.017; sp.add(tip);
-            sp.position.set(-0.08, 0.38, 0.113); spine.add(sp);
-            // pearls
-            for (let k = 0; k < 9; k++) { const a = PI * (0.15 + k * 0.0875); const pe = new THREE.Mesh(new THREE.SphereGeometry(0.009, 6, 4), mat(0xfdfbf4, { roughness: 0.25 })); pe.position.set(cos(a) * 0.08, 0.5 - sin(a) * 0.05, 0.06 + sin(a) * 0.03); spine.add(pe); }
-        } else if (key === 'lou') {
-            const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.34, 0.02), mat(0xf4f4f0)); shirt.position.set(0, 0.28, 0.11); spine.add(shirt);
-            for (const sx of [-1, 1]) { const lap = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.28, 0.02), mat(0x0c0c0c, { roughness: 0.3 })); lap.position.set(sx * 0.075, 0.3, 0.112); lap.rotation.z = sx * 0.25; spine.add(lap); }
-            const bow = new THREE.Group();
-            for (const sx of [-1, 1]) { const w = new THREE.Mesh(new THREE.ConeGeometry(0.025, 0.05, 4), mat(0xc0182a)); w.rotation.z = sx * PI / 2; w.position.x = sx * 0.025; bow.add(w); }
-            bow.position.set(0, 0.47, 0.1); spine.add(bow);
-            // the four-leaf clover pin
-            const clov = new THREE.Group();
-            for (let k = 0; k < 4; k++) { const l = new THREE.Mesh(new THREE.SphereGeometry(0.01, 6, 4), mat(0x2e9e4f)); l.position.set(cos(k * PI / 2 + PI / 4) * 0.01, sin(k * PI / 2 + PI / 4) * 0.01, 0); clov.add(l); }
-            clov.position.set(-0.1, 0.38, 0.118); spine.add(clov);
-            const sq = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.02, 0.01), mat(0xc0182a)); sq.position.set(0.1, 0.36, 0.115); spine.add(sq);
+        } else if (key === 'patron') {
+            // double-breasted: a white shirt in the v, the black tie and its gold clip, six gold buttons,
+            // gold-edged lapels, the pocket square, the watch chain across the waistcoat
+            const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, 0.02), mat(0xf4f2ea)); shirt.position.set(0, 0.41, 0.105); spine.add(shirt);
+            const tie = new THREE.Mesh(new THREE.BoxGeometry(0.032, 0.15, 0.01), mat(0x070707, { roughness: 0.3 })); tie.position.set(0, 0.4, 0.118); spine.add(tie);
+            const clip = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.008, 0.012), gold); clip.position.set(0, 0.39, 0.124); spine.add(clip);
+            for (const sx of [-1, 1]) {
+                const lap = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.2, 0.012), gold); lap.position.set(sx * 0.06, 0.4, 0.12); lap.rotation.z = sx * 0.32; spine.add(lap);
+            }
+            for (let k = 0; k < 3; k++) for (const sx of [-1, 1]) {
+                const btn = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), gold); btn.position.set(sx * 0.055, 0.3 - k * 0.07, 0.125); spine.add(btn);
+            }
+            const sq = new THREE.Mesh(new THREE.ConeGeometry(0.026, 0.04, 3), gold); sq.position.set(0.12, 0.4, 0.1); sq.rotation.z = PI; spine.add(sq);
+            const chain = new THREE.Mesh(new THREE.TorusGeometry(0.08, 0.0035, 4, 16, PI), gold); chain.position.set(0, 0.2, 0.128); chain.rotation.z = PI; spine.add(chain);
+        } else if (key === 'crazyjoe') {
+            // cream striped shirt, red braces, the red bow tie, an ace in the breast pocket
+            const shirt = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.34, 0.02), mat(0xf1e8d2)); shirt.position.set(0, 0.28, 0.095); spine.add(shirt);
+            const stripeM = mat(0xc8b48a);
+            for (const x of [-0.03, 0, 0.03]) { const st = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.33, 0.004), stripeM); st.position.set(x, 0.28, 0.106); spine.add(st); }
+            const red = mat(0xb0182a, { roughness: 0.5 });
+            for (const sx of [-1, 1]) { const br = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.32, 0.01), red); br.position.set(sx * 0.035, 0.27, 0.11); spine.add(br); }
+            for (const sx of [-1, 1]) { const w = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.05, 4), red); w.rotation.z = sx * PI / 2; w.position.set(sx * 0.024, 0.47, 0.1); spine.add(w); }
+            const knot = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 5), red); knot.position.set(0, 0.47, 0.11); spine.add(knot);
+            const ace = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.04, 0.003), mat(0xfbfaf4)); ace.position.set(0.075, 0.4, 0.1); ace.rotation.z = -0.15; spine.add(ace);
+            const pip = new THREE.Mesh(new THREE.SphereGeometry(0.005, 6, 4), mat(0xb0182a)); pip.position.set(0.075, 0.405, 0.103); spine.add(pip);
         } else if (key === 'guest') {
             const stripe = new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.012, 6, seg), mat(0xe0c060)); stripe.rotation.x = PI / 2; stripe.position.y = 0.3; spine.add(stripe);
         }
@@ -839,6 +869,60 @@ function standIn(key, M, Q) {
         scr.position.set(0, 0.165, 0.132); head.add(scr);
         const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.08, 0.06, 10), coatM); stand.position.y = -0.01; head.add(stand);
         face.dot = { c: fc, t: ft, mood: 'idle', until: 0, drawnAt: -1 };
+    } else if (key === 'patron') {
+        // a big white egg, under a black fedora. our own face: two small dark ovals (his right one
+        // behind the monocle, a little raised), a waxed moustache with the tips turned up, a small closed smile
+        const egg = new THREE.Mesh(new THREE.SphereGeometry(0.15, seg + 4, seg + 2), skin);
+        egg.scale.set(0.92, 1.25, 0.92); egg.position.y = 0.17; head.add(egg);
+        const eyeM = mat(0x141414, { roughness: 0.3 });
+        for (const sx of [-1, 1]) {
+            const raised = sx < 0 ? 0.012 : 0;
+            const e = new THREE.Mesh(new THREE.SphereGeometry(0.011, 8, 6), eyeM); e.scale.set(0.8, 1.35, 0.5); e.userData.sy = 1.35;
+            e.position.set(sx * 0.045, 0.2 + raised, 0.132); e.userData.keep = true; head.add(e);
+            (face.eyes = face.eyes || []).push(e);
+        }
+        const mono = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.004, 6, 18), gold); mono.position.set(-0.045, 0.212, 0.136); head.add(mono);
+        const lens = new THREE.Mesh(new THREE.CircleGeometry(0.024, 14), new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0.05 }));
+        lens.position.set(-0.045, 0.212, 0.138); lens.userData.keep = true; head.add(lens);
+        const chainM = gold;
+        const ch = new THREE.Mesh(new THREE.TorusGeometry(0.07, 0.0022, 4, 14, PI * 0.55), chainM); ch.position.set(-0.075, 0.15, 0.115); ch.rotation.set(0, 0.5, PI * 0.95); head.add(ch);
+        const musM = mat(0x2a1a10, { roughness: 0.4 });
+        for (const sx of [-1, 1]) {
+            const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.009, 0.045, 4, 8), musM); m.rotation.z = sx * 1.85; m.position.set(sx * 0.024, 0.13, 0.14); head.add(m);
+            const tip = new THREE.Mesh(new THREE.CapsuleGeometry(0.005, 0.02, 4, 6), musM); tip.rotation.z = sx * 0.35; tip.position.set(sx * 0.052, 0.143, 0.135); head.add(tip);
+        }
+        const jaw = new THREE.Group(); jaw.position.set(0, 0.105, 0.138); head.add(jaw);
+        const smile = new THREE.Mesh(new THREE.TorusGeometry(0.014, 0.0026, 4, 10, PI * 0.7), mat(0x5a3a2a)); smile.rotation.z = PI + PI * 0.15 + 0.12; smile.position.x = 0.003; jaw.add(smile);
+        face.jaw = jaw; face.jawY = 0.105;
+        const hatM = mat(0x0c0c0e, { roughness: 0.55 });
+        const hat = new THREE.Group();
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.012, seg + 4), hatM); hat.add(brim);
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.125, 0.13, seg + 2), hatM); crown.position.y = 0.068; crown.scale.z = 0.88; hat.add(crown);
+        const dent = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.02, 0.16), mat(0x050506)); dent.position.y = 0.13; hat.add(dent);
+        const band = new THREE.Mesh(new THREE.CylinderGeometry(0.127, 0.127, 0.028, seg + 2), mat(0x1c1c1c, { roughness: 0.3 })); band.position.y = 0.022; band.scale.z = 0.88; hat.add(band);
+        hat.position.set(0, 0.33, -0.005); hat.rotation.set(-0.06, 0, 0.08); head.add(hat);
+    } else if (key === 'crazyjoe') {
+        // a glossy yellow ball on a thin yellow neck, a green see-through visor,
+        // googly eyes rolled up and off to one side under heavy lids, the crooked grin, the tongue out
+        const neckM = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.026, 0.1, 10), skin); neckM.position.y = 0.0; head.add(neckM);
+        const ball = new THREE.Mesh(new THREE.SphereGeometry(0.16, seg + 6, seg + 4), skin); ball.position.y = 0.2; head.add(ball);
+        const white = mat(0xffffff, { roughness: 0.15 }), pupil = mat(0x101010, { roughness: 0.2 });
+        const lidM = mat(0xe8a800, { roughness: 0.3 });
+        for (const sx of [-1, 1]) {
+            const e = new THREE.Mesh(new THREE.SphereGeometry(0.04, 12, 10), white); e.scale.set(1, 1.1, 0.7); e.userData.sy = 1.1;
+            e.position.set(sx * 0.052, 0.24, 0.13); e.userData.keep = true; head.add(e);
+            (face.eyes = face.eyes || []).push(e);
+            const pu = new THREE.Mesh(new THREE.SphereGeometry(0.013, 8, 6), pupil); pu.position.set(sx * 0.052 + 0.017, 0.262, 0.157); head.add(pu);
+            const lid = new THREE.Mesh(new THREE.SphereGeometry(0.043, 12, 6, 0, TAU, 0, PI * 0.42), lidM); lid.scale.set(1, 1.05, 0.75); lid.position.set(sx * 0.052, 0.242, 0.13); lid.rotation.x = 0.35; lid.rotation.z = sx * -0.15; head.add(lid);
+        }
+        const jaw = new THREE.Group(); jaw.position.set(0.01, 0.14, 0.142); jaw.rotation.z = -0.18; head.add(jaw);
+        const grin = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.006, 5, 16, PI * 0.8), mat(0x6a2410)); grin.rotation.z = PI + PI * 0.1; grin.scale.y = 0.6; jaw.add(grin);
+        const tongue = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 8), mat(0xe0405a, { roughness: 0.3 })); tongue.scale.set(1, 0.7, 0.6); tongue.position.set(0.04, -0.03, 0.008); jaw.add(tongue);
+        face.jaw = jaw; face.jawY = 0.14;
+        const visorM = new THREE.MeshStandardMaterial({ color: 0x1fa64a, transparent: true, opacity: 0.55, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false });
+        const vband = new THREE.Mesh(new THREE.CylinderGeometry(0.163, 0.163, 0.035, seg + 6, 1, true), mat(0x178a3a, { roughness: 0.3 })); vband.position.y = 0.31; head.add(vband);
+        const peak = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.006, seg + 6, 1, false, -PI / 2, PI), visorM);
+        peak.position.set(0, 0.3, 0.05); peak.rotation.x = 0.28; peak.userData.keep = true; head.add(peak);
     } else {
         const skull = new THREE.Mesh(new THREE.SphereGeometry(0.105, seg + 2, seg), skin);
         skull.scale.set(0.95, 1.08, 1); skull.position.y = 0.11; head.add(skull);
@@ -852,7 +936,7 @@ function standIn(key, M, Q) {
         const jaw = new THREE.Group(); jaw.position.set(0, 0.06, 0.08); head.add(jaw);
         const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.008, 0.01), mat(0x5a1a14)); jaw.add(mouth);
         face.jaw = jaw;
-        if (key === 'riza') {
+        if (key === 'reed') {
             // white walrus moustache, white hair at the sides, the captain's cap
             const mus = new THREE.Group();
             for (const sx of [-1, 1]) { const m = new THREE.Mesh(new THREE.CapsuleGeometry(0.018, 0.05, 4, 8), mat(0xf4f2ec, { roughness: 0.9 })); m.rotation.z = sx * 1.2; m.position.set(sx * 0.03, -0.004, 0); mus.add(m); }
@@ -866,26 +950,6 @@ function standIn(key, M, Q) {
             visor.position.set(0, -0.015, 0.07); visor.rotation.x = 0.2; cap.add(visor);
             const badge = new THREE.Mesh(new THREE.CircleGeometry(0.018, 10), M.brass); badge.position.set(0, 0.01, 0.107); cap.add(badge);
             cap.position.set(0, 0.2, 0.0); cap.rotation.x = -0.08; head.add(cap);
-        } else if (key === 'rosa') {
-            const hair = new THREE.Mesh(new THREE.SphereGeometry(0.11, seg, seg), mat(0xcfcfd4, { roughness: 0.9 })); hair.scale.set(1, 0.9, 1); hair.position.set(0, 0.15, -0.015); head.add(hair);
-            const bun = new THREE.Mesh(new THREE.SphereGeometry(0.06, seg, seg), hair.material); bun.position.set(0, 0.25, -0.06); head.add(bun);
-            const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.16, 4), mat(0xc2272d)); stick.position.set(0.02, 0.27, -0.06); stick.rotation.z = 0.9; head.add(stick);
-            // red cat-eye glasses
-            const gl = mat(0xc2272d, { roughness: 0.3 });
-            for (const sx of [-1, 1]) {
-                const rim = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0055, 5, 12), gl); rim.scale.set(1.2, 0.85, 1); rim.position.set(sx * 0.04, 0.132, 0.1); head.add(rim);
-                const wing = new THREE.Mesh(new THREE.ConeGeometry(0.009, 0.03, 4), gl); wing.rotation.z = sx * -2.0; wing.position.set(sx * 0.072, 0.148, 0.095); head.add(wing);
-            }
-            const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.005, 0.005), gl); bridge.position.set(0, 0.135, 0.104); head.add(bridge);
-        } else if (key === 'lou') {
-            // the black pompadour, a thin moustache, the gold tooth
-            const hm = mat(0x0a0a0c, { roughness: 0.25, metalness: 0.2 });
-            const hair = new THREE.Mesh(new THREE.SphereGeometry(0.108, seg, seg), hm); hair.scale.set(1, 0.7, 1.02); hair.position.set(0, 0.17, -0.012); head.add(hair);
-            const pomp = new THREE.Mesh(new THREE.CapsuleGeometry(0.05, 0.1, 4, seg), hm); pomp.rotation.x = PI / 2.4; pomp.rotation.z = PI / 2; pomp.scale.set(1, 1.4, 1); pomp.position.set(0, 0.235, 0.045); head.add(pomp);
-            const mus = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.006, 0.006), hm); mus.position.set(0, 0.078, 0.1); head.add(mus);
-            const tooth = new THREE.Mesh(new THREE.BoxGeometry(0.008, 0.008, 0.004), new THREE.MeshStandardMaterial({ color: 0xffd040, metalness: 0.9, roughness: 0.15, emissive: 0x402800 }));
-            tooth.position.set(0.01, 0.004, 0.006); tooth.visible = false; tooth.userData.keep = true; jaw.add(tooth);
-            face.tooth = tooth;
         } else {
             const hair = new THREE.Mesh(new THREE.SphereGeometry(0.108, seg, seg), mat(0x3a2a1c)); hair.scale.set(1, 0.75, 1); hair.position.set(0, 0.16, -0.02); head.add(hair);
         }
@@ -895,23 +959,29 @@ function standIn(key, M, Q) {
     const arms = {};
     for (const side of ['l', 'r']) {
         const sx = side === 'l' ? 1 : -1;       // the character's left is +x when facing +z
-        const sh = new THREE.Group(); sh.position.set(sx * (key === 'dot98' ? 0.2 : 0.18 * W), 0.44, 0); spine.add(sh);
+        const sh = new THREE.Group(); sh.position.set(sx * (key === 'dot98' ? 0.2 : key === 'crazyjoe' ? 0.15 : 0.18 * W), 0.44, 0); spine.add(sh);
         const armM = key === 'dot98' ? mat(0x8a8a8a, { roughness: 0.5 }) : coatM;
         const up = new THREE.Mesh(key === 'dot98' ? new THREE.CylinderGeometry(0.035, 0.035, 0.26, 10) : new THREE.CapsuleGeometry(0.052 * W, 0.18, 4, seg), armM);
         up.position.y = -0.13; sh.add(up);
         if (key === 'dot98') for (let k = 0; k < 5; k++) { const r = new THREE.Mesh(new THREE.TorusGeometry(0.037, 0.006, 4, 10), mat(0x6e6e6e)); r.rotation.x = PI / 2; r.position.y = -0.04 - k * 0.045; sh.add(r); }
         const el = new THREE.Group(); el.position.y = -0.27; sh.add(el);
-        const fo = new THREE.Mesh(key === 'dot98' ? new THREE.CylinderGeometry(0.032, 0.032, 0.22, 10) : new THREE.CapsuleGeometry(0.045 * W, 0.17, 4, seg), armM);
+        // joe's sleeves are pushed up: a thin yellow forearm under a rolled cuff
+        const fo = new THREE.Mesh(key === 'dot98' ? new THREE.CylinderGeometry(0.032, 0.032, 0.22, 10) : key === 'crazyjoe' ? new THREE.CapsuleGeometry(0.022, 0.18, 4, seg) : new THREE.CapsuleGeometry(0.045 * W, 0.17, 4, seg), key === 'crazyjoe' ? skin : armM);
         fo.position.y = -0.12; el.add(fo);
-        if (key === 'lou' || key === 'riza') { const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.03, 10), mat(key === 'lou' ? 0xf4f4f0 : 0xece4d0)); cuff.position.y = -0.22; el.add(cuff); }
-        const hand = new THREE.Mesh(new THREE.SphereGeometry(key === 'dot98' ? 0.05 : 0.042, 10, 8), key === 'dot98' ? mat(0xf4f4f4, { roughness: 0.5 }) : skin);
+        if (key === 'crazyjoe') {
+            const roll = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.016, 6, 12), coatM); roll.rotation.x = PI / 2; roll.position.y = -0.01; el.add(roll);
+            if (side === 'l') { const ace = new THREE.Mesh(new THREE.BoxGeometry(0.004, 0.045, 0.032), mat(0xfbfaf4)); ace.position.set(0.026, -0.08, 0.0); ace.rotation.z = 0.1; el.add(ace); }
+        }
+        if (key === 'reed' || key === 'patron') { const cuff = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.03, 10), mat(0xece4d0)); cuff.position.y = -0.22; el.add(cuff); }
+        const gloved = key === 'patron' || key === 'crazyjoe';
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(key === 'dot98' ? 0.05 : key === 'crazyjoe' ? 0.05 : 0.042, 10, 8), key === 'dot98' ? mat(0xf4f4f4, { roughness: 0.5 }) : gloved ? glove : skin);
         hand.scale.set(0.9, 1.1, 0.7); hand.position.y = -0.26; el.add(hand);
         arms[side] = { sh, el, hand };
         cast(sh);
     }
-    // the props: the captain's beads, the grandmother's knitting
+    // the props: the captain's beads
     const props = {};
-    if (key === 'riza') {
+    if (key === 'reed') {
         const beads = new THREE.Group();
         const bm = new THREE.MeshStandardMaterial({ color: 0xd8862a, roughness: 0.25, emissive: 0x3a1800, transparent: true, opacity: 0.92 });
         for (let k = 0; k < 13; k++) { const a = k / 13 * TAU; const b = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 5), bm); b.position.set(sin(a) * 0.035, -0.04 - cos(a) * 0.05, 0); beads.add(b); }
@@ -920,18 +990,6 @@ function standIn(key, M, Q) {
         arms.r.hand.add(beads);
         props.beads = beads;
     }
-    if (key === 'rosa') {
-        const yarn = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 10), mat(0xd06a9a, { roughness: 1 }));
-        props.yarn = yarn;
-        const needleM = mat(0xc8c8c8, { roughness: 0.2, metalness: 0.8 });
-        for (const side of ['l', 'r']) {
-            const n = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.24, 4), needleM);
-            n.position.set(0, -0.02, 0.06); n.rotation.x = PI / 2.4; arms[side].hand.add(n);
-        }
-        const scarf = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.01), mat(0xd06a9a, { roughness: 1 }));
-        scarf.position.set(0, -0.06, 0.04); arms.l.hand.add(scarf);
-    }
-    if (props.yarn) props.yarn.userData.keep = true;
     flattenJoints(root);
     return { root, hips, spine, neck, head, arms, face, props, key };
 }
@@ -949,17 +1007,18 @@ function poseOf(clip, t, key, ph) {
         case 'idle': {
             p.neck[1] = sin(t * 0.37 + ph) * 0.12;
             p.neck[0] = sin(t * 0.23 + ph * 2) * 0.04;
-            if (key === 'rosa') {
-                // knitting: the hands together over the lap, the needles going
-                p.ls = [-0.85, 0.35, 0.18]; p.rs = [-0.85, -0.35, -0.18];
-                p.le = [-1.25 + sin(t * 7) * 0.12]; p.re = [-1.25 - sin(t * 7) * 0.12];
-                p.neck[0] = 0.3;
-            } else if (key === 'riza') {
+            if (key === 'patron') {
+                // fingers steepled over the waistcoat, chin up, watching you
+                p.ls = [-0.75, 0.45, 0.2]; p.rs = [-0.75, -0.45, -0.2];
+                p.le = [-1.35 + sin(t * 0.6) * 0.03]; p.re = [-1.35 - sin(t * 0.6) * 0.03];
+                p.neck[0] = -0.08; p.spine[0] -= 0.05;
+            } else if (key === 'reed') {
                 // the beads go round his fingers, slowly
                 p.rs = [-0.75, 0, -0.18]; p.re = [-1.2]; p.beads = sin(t * 1.1) * 0.4;
-            } else if (key === 'lou') {
-                // snapping along to a song in his head
-                p.rs[0] += sin(t * 4.2) * 0.04; p.spine[2] = sin(t * 2.1) * 0.04; p.neck[2] = sin(t * 2.1) * 0.06;
+            } else if (key === 'crazyjoe') {
+                // never still: the head wobbles, a hand flicks a card that is not there
+                p.neck[2] = sin(t * 1.7 + ph) * 0.14; p.neck[0] += sin(t * 2.3) * 0.05;
+                p.rs[0] += sin(t * 5.1) * 0.08; p.re[0] += abs(sin(t * 2.6)) * -0.2; p.spine[2] = sin(t * 1.1) * 0.05;
             } else if (key === 'dot98') {
                 p.neck[1] = (floor(t * 0.5 + ph) % 3 - 1) * 0.12;
             }
@@ -997,7 +1056,7 @@ function poseOf(clip, t, key, ph) {
         }
         case 'think': {
             p.rs = [-1.25, 0.35, -0.1]; p.re = [-2.15]; p.neck = [0.08, 0.15, 0.12];
-            if (key === 'riza') p.beads = sin(t * 3) * 0.5;
+            if (key === 'reed') p.beads = sin(t * 3) * 0.5;
             break;
         }
         case 'cheer': {
@@ -1115,10 +1174,9 @@ class Character {
             B.neck.rotation.set(p.neck[0] + this.lookPitch, p.neck[1] + this.lookYaw, p.neck[2]);
             B.arms.l.sh.rotation.set(p.ls[0], p.ls[1], p.ls[2]); B.arms.l.el.rotation.x = p.le[0];
             B.arms.r.sh.rotation.set(p.rs[0], p.rs[1], p.rs[2]); B.arms.r.el.rotation.x = p.re[0];
-            if (B.face.jaw) B.face.jaw.position.y = 0.06 - p.jaw * 0.012, B.face.jaw.scale.y = 1 + p.jaw * 3;
-            if (B.face.tooth) B.face.tooth.visible = p.jaw > 0.3;
+            if (B.face.jaw) B.face.jaw.position.y = (B.face.jawY || 0.06) - p.jaw * 0.012, B.face.jaw.scale.y = 1 + p.jaw * 3;
             if (B.props.beads) B.props.beads.rotation.z = p.beads;
-            if (B.face.eyes) { const bl = (this.t + this.ph) % 3.7 < 0.1 ? 0.15 : 1; B.face.eyes.forEach(e => { e.scale.y = bl; }); }
+            if (B.face.eyes) { const bl = (this.t + this.ph) % 3.7 < 0.1 ? 0.15 : 1; B.face.eyes.forEach(e => { e.scale.y = bl * (e.userData.sy || 1); }); }
         }
         const d = this.body.face.dot;
         if (d) {
@@ -1452,10 +1510,6 @@ export function createStage(canvasEl, opts) {
         people[i] = ch;
         ch.seat = i;
         if (teas[i]) teas[i].visible = true;
-        if (key === 'rosa' && ch.body.props.yarn) {
-            const a = anchorPos('seat' + i + '.stack');
-            if (a) { const y = ch.body.props.yarn; y.position.copy(a.p).add(a.side.clone().multiplyScalar(0.25)).add(a.dir.clone().multiplyScalar(-0.15)); y.position.y = TABLE_Y + 0.05; scene.add(y); ch.yarn = y; }
-        }
         if (assets.gltf[key]) applyModel(ch, key);
     }
     function applyModel(ch, key) {
@@ -1499,13 +1553,14 @@ export function createStage(canvasEl, opts) {
         const portrait = aspect < 0.8;
         const center = new THREE.Vector3(0, TABLE_Y, game === 'poker' ? 0 : tableInfo.cz + 0.35);
         const back = new THREE.Vector3(s.x - center.x, 0, s.z - center.z).normalize();
-        // high enough that the two neighbours sit below the frame's edges, not in front of it
-        const dist = game === 'poker' ? (portrait ? 2.5 : 2.3) : (portrait ? 2.6 : 2.85);
+        // high enough that the two neighbours sit below the frame's edges, not in front of it;
+        // a phone at 21 stands back so the far chairs at both ends of the arc stay in view
+        const dist = game === 'poker' ? (portrait ? 2.5 : 2.3) : (portrait ? 3.05 : 2.85);
         const height = game === 'poker' ? (portrait ? 2.55 : 1.95) : (portrait ? 2.6 : 2.35);
         const pos = new THREE.Vector3(center.x + back.x * dist, height, center.z + back.z * dist);
         const look = center.clone().add(back.clone().multiplyScalar(portrait ? -0.25 : -0.2));
         // a phone is tall: aim lower so the table fills the middle, not the ceiling
-        look.y = portrait ? TABLE_Y - 0.15 : TABLE_Y + 0.22;
+        look.y = portrait ? TABLE_Y - (game === 'poker' ? 0.15 : 0.4) : TABLE_Y + 0.22;
         return { pos, look };
     }
     function setFov() {
@@ -1591,7 +1646,7 @@ export function createStage(canvasEl, opts) {
             if (model.seats.length !== seatCount || (model.me !== undefined && model.me !== me)) {
                 layoutSeats(model.seats.length, model.me || 0);
                 placeFurniture();
-                Object.keys(people).forEach(i => { scene.remove(people[i].group); if (people[i].yarn) scene.remove(people[i].yarn); delete people[i]; });
+                Object.keys(people).forEach(i => { scene.remove(people[i].group); delete people[i]; });
                 cam.ready = false;
             } else if (!chairs.length) placeFurniture();
             model.seats.forEach((key, i) => seatPerson(i, key));

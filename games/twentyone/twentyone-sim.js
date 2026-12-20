@@ -469,10 +469,10 @@
     // the bots
     // ---------------------------------------------------------------
     const STYLE = {
-        riza: { name: 'basic strategy, every time' },
+        reed: { name: 'basic strategy, every time' },
         dot98: { name: 'counts the cards out loud' },
-        rosa: { name: 'never insures, doubles anything' },
-        lou: { name: 'hunches, and hits 17 for luck' },
+        patron: { name: 'never insures, doubles anything' },
+        crazyjoe: { name: 'plays hunches: hits and doubles where the chart would not' },
         plain: { name: 'basic strategy' }
     };
     const round10 = x => Math.max(10, Math.round(x / 10) * 10);
@@ -491,8 +491,8 @@
                 const unit = round10(p.stack / 80);
                 const ramp = tc < 2 ? 1 : tc < 3 ? 2 : tc < 4 ? 4 : 6;
                 amt = unit * ramp;
-            } else if (who === 'rosa') amt = round10(p.stack * 0.03);
-            else if (who === 'lou') {
+            } else if (who === 'patron') amt = round10(p.stack * 0.03);
+            else if (who === 'crazyjoe') {
                 const base = round10(p.stack * 0.02);
                 // let it ride: after a win the last bet doubles, up to four times the base
                 amt = p.streak > 0 && p.last ? Math.min(base * 4, p.last * 2) : base;
@@ -505,7 +505,7 @@
         if (L.insure) {
             let yes = false;
             if (who === 'dot98') yes = tc >= 3;
-            else if (who === 'lou') yes = L.even || c(3) < 0.3;
+            else if (who === 'crazyjoe') yes = L.even || c(3) < 0.3;
             return { t: 'insure', yes: yes && L.can };
         }
         const h = p.hands[L.hand];
@@ -523,15 +523,17 @@
             if (!soft && t === 11 && u === 11 && tc >= 1 && L.double) m = 'D';
             if (!soft && t === 10 && u === 10 && tc >= 4 && L.double) m = 'D';
             if (!soft && t === 9 && u === 2 && tc >= 1 && L.double) m = 'D';
-        } else if (who === 'rosa') {
+        } else if (who === 'patron') {
             // doubles without blinking
             if (L.double && !soft && t >= 9 && t <= 11 && !(t === 9 && u >= 10)) m = 'D';
             if (L.double && !soft && t === 8 && (u === 5 || u === 6)) m = 'D';
             if (L.double && soft && t >= 13 && t <= 18 && u >= 2 && u <= 6) m = 'D';
-        } else if (who === 'lou') {
-            // for luck
-            if (!soft && t === 17 && c(5) < 0.75) m = 'H';
-            else if (!soft && t >= 12 && t <= 16 && c(6) < 0.12) m = m === 'H' ? 'S' : 'H';
+        } else if (who === 'crazyjoe') {
+            // hunches: any eight to eleven is a double, a stiff hand sometimes too; a hard 17 is one card short
+            if (L.double && !soft && t >= 8 && t <= 11) m = 'D';
+            else if (L.double && t >= 12 && t <= 15 && c(4) < 0.18) m = 'D';
+            else if (!soft && t === 17 && c(5) < 0.4) m = 'H';
+            else if (!soft && t >= 12 && t <= 16 && c(6) < 0.15) m = m === 'H' ? 'S' : 'H';
         }
         return { t: m === 'H' ? 'hit' : m === 'S' ? 'stand' : m === 'D' ? 'double' : 'split' };
     }

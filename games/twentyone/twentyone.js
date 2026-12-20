@@ -15,7 +15,7 @@
     const esc = K.esc;
     const PREFS = 'mrhakan98-twentyone-prefs', STATS = 'mrhakan98-twentyone-stats', SAVE = 'mrhakan98-twentyone-save';
     const BANKROLL = S.START_STACK;
-    const PACE = { think: { riza: 900, dot98: 600, rosa: 800, lou: 1000, plain: 800 }, bet: 380, deal: 1300, peek: 900, dealer: 850, settle: 700, done: 2600, insure: 700 };
+    const PACE = { think: { reed: 900, dot98: 600, patron: 800, crazyjoe: 1000, plain: 800 }, bet: 380, deal: 1300, peek: 900, dealer: 850, settle: 700, done: 2600, insure: 700 };
 
     const prefs = () => Object.assign({ coach: false, tutorialDone: false, decks: 6, quality: 'auto', lastBet: 10 }, K.readJson(PREFS) || {});
     const savePrefs = p => K.writeJson(PREFS, Object.assign(prefs(), p));
@@ -35,16 +35,16 @@
         // then 3♦ J♥ (your first eight, doubled), 6♠ 5♥ (your second)
         shoe: [47, 6, 24, 36, 7, 19, 45, 5, 14, 35, 43, 29],
         steps: [
-            { who: 'riza', seat: 0, text: 'hadi bakalım. twenty-one. get closer to 21 than the dealer, without going over. numbers count as they are, jack queen and king count ten, an ace one or eleven.', html: 'hadi bakalım. <b>twenty-one</b>: get closer to 21 than the dealer without going over. over 21 is a <b>bust</b> and you lose, whatever the dealer does.<br>cards count their number. jack, queen and king count <b>ten</b>. an <b>ace</b> counts one or eleven, whichever helps. <button class="cz-tool" data-a="rules">rules</button>' },
+            { who: 'reed', seat: 0, text: 'hadi bakalım. twenty-one. get closer to 21 than the dealer, without going over. numbers count as they are, jack queen and king count ten, an ace one or eleven.', html: 'hadi bakalım. <b>twenty-one</b>: get closer to 21 than the dealer without going over. over 21 is a <b>bust</b> and you lose, whatever the dealer does.<br>cards count their number. jack, queen and king count <b>ten</b>. an <b>ace</b> counts one or eleven, whichever helps. <button class="cz-tool" data-a="rules">rules</button>' },
             { who: 'dot98', seat: 2, gate: g => g.st.stage === 'bet' && g.st.turn === g.me, wait: ['bet'], waitText: 'press bet 10', text: 'FIRST THE BET. BEFORE THE CARDS. TEN IS THE MINIMUM. PRESS BET. 100.00% MANDATORY.', html: 'FIRST THE <b>BET</b>, BEFORE ANY CARD. the table takes 10 to 500. everyone plays against the house, not against each other. PRESS <b>bet 10</b>.' },
-            { who: 'riza', seat: 0, gate: g => myPlay(g, 0, 2), text: 'two cards each, the dealer one up, one down. with a ten up the dealer peeked for blackjack: there is none. you have two eights: sixteen, the worst total there is.', html: 'two cards each. the dealer has one <b>up</b> and one <b>down</b>; with a ten or an ace up, the dealer peeks first for blackjack. none. you have two eights: <b>16</b>, the worst total there is.', hl: ['seat1.hand0', 'dealer'] },
-            { who: 'riza', seat: 0, gate: g => myPlay(g, 0, 2), wait: ['split'], waitText: 'press split', text: 'a pair can be split into two hands, each with its own bet. eights against a ten: always split. sixteen loses, two eights have a chance.', html: 'a <b>pair</b> can be <b>split</b>: two hands, each with its own bet, each gets a second card. eights against anything: split. 16 is a loser; two hands starting at 8 are not. press <b>split</b>.' },
-            { who: 'riza', seat: 0, gate: g => myPlay(g, 0, 2) && g.st.seats[g.me].hands.length === 2, wait: ['double'], waitText: 'press double', text: 'eight and three, eleven. double: the bet doubles and you get exactly one more card. with eleven, that is what you want.', html: 'eight and three: <b>11</b>. <b>double</b>: the bet doubles and you get exactly one more card. with 11 any ten makes 21. press <b>double</b>.' },
+            { who: 'reed', seat: 0, gate: g => myPlay(g, 0, 2), text: 'two cards each, the dealer one up, one down. with a ten up the dealer peeked for blackjack: there is none. you have two eights: sixteen, the worst total there is.', html: 'two cards each. the dealer has one <b>up</b> and one <b>down</b>; with a ten or an ace up, the dealer peeks first for blackjack. none. you have two eights: <b>16</b>, the worst total there is.', hl: ['seat1.hand0', 'dealer'] },
+            { who: 'reed', seat: 0, gate: g => myPlay(g, 0, 2), wait: ['split'], waitText: 'press split', text: 'a pair can be split into two hands, each with its own bet. eights against a ten: always split. sixteen loses, two eights have a chance.', html: 'a <b>pair</b> can be <b>split</b>: two hands, each with its own bet, each gets a second card. eights against anything: split. 16 is a loser; two hands starting at 8 are not. press <b>split</b>.' },
+            { who: 'reed', seat: 0, gate: g => myPlay(g, 0, 2) && g.st.seats[g.me].hands.length === 2, wait: ['double'], waitText: 'press double', text: 'eight and three, eleven. double: the bet doubles and you get exactly one more card. with eleven, that is what you want.', html: 'eight and three: <b>11</b>. <b>double</b>: the bet doubles and you get exactly one more card. with 11 any ten makes 21. press <b>double</b>.' },
             { who: 'dot98', seat: 2, gate: g => myPlay(g, 1, 2), wait: ['hit'], waitText: 'press hit', text: 'HAND TWO. EIGHT AND SIX. HARD 14. DEALER SHOWS TEN, EXPECTS 17 OR MORE. HIT. BUST RISK 46.15%. STANDING IS WORSE.', html: 'HAND TWO: 8 AND 6, <b>HARD 14</b>. hard means no ace counted as 11; a <b>soft</b> hand has one, and cannot bust on the next card. DEALER SHOWS TEN: EXPECT 17 OR MORE. <b>hit</b> takes a card. BUST RISK 46.15%. STANDING IS WORSE.' },
-            { who: 'riza', seat: 0, gate: g => myPlay(g, 1, 3), wait: ['stand'], waitText: 'press stand', text: 'nineteen. stand, and keep what you have.', html: '<b>19</b>. <b>stand</b>: keep what you have, the turn moves on.' },
+            { who: 'reed', seat: 0, gate: g => myPlay(g, 1, 3), wait: ['stand'], waitText: 'press stand', text: 'nineteen. stand, and keep what you have.', html: '<b>19</b>. <b>stand</b>: keep what you have, the turn moves on.' },
             { who: 'dot98', seat: 2, gate: g => ['settle', 'done'].includes(g.st.stage) || (g.st.stage === 'dealer' && !g.st.dealer.hide), text: 'THE DEALER HAS NO CHOICES. 16 OR LESS: HIT. ANY 17: STAND. A MACHINE. I RESPECT IT.', html: 'THE DEALER HAS NO CHOICES: <b>16 or less, hit. any 17, stand</b>, soft ones too. A MACHINE. I RESPECT IT.', hl: ['dealer'] },
-            { who: 'riza', seat: 0, gate: g => g.st.stage === 'done', text: 'a win pays even money, a tie is a push and you keep your bet. blackjack, an ace and a ten-card first, pays three to two. insurance is a side bet, and a poor one.', html: 'a win pays <b>1 to 1</b>; a tie is a <b>push</b>, you keep the bet. <b>blackjack</b> (an ace and a ten-card as your first two) pays <b>3 to 2</b>. when the dealer shows an ace you are offered <b>insurance</b>: half your bet that the hole card is a ten, paid 2 to 1. it loses in the long run; rosa never takes it, and she is right.' },
-            { who: 'riza', seat: 0, last: true, text: 'for every hand against every dealer card there is one best move: basic strategy. i play the chart. the coach shows it to you.', html: 'for every hand against every dealer card there is one best move, worked out over millions of hands: <b>basic strategy</b>. i play the chart, every time. the <b>coach</b> shows you the chart\'s move, and the whole chart is under <b>rules</b>. hadi, a real shoe?' }
+            { who: 'reed', seat: 0, gate: g => g.st.stage === 'done', text: 'a win pays even money, a tie is a push and you keep your bet. blackjack, an ace and a ten-card first, pays three to two. insurance is a side bet, and a poor one.', html: 'a win pays <b>1 to 1</b>; a tie is a <b>push</b>, you keep the bet. <b>blackjack</b> (an ace and a ten-card as your first two) pays <b>3 to 2</b>. when the dealer shows an ace you are offered <b>insurance</b>: half your bet that the hole card is a ten, paid 2 to 1. it loses in the long run; the patron never takes it, and he is right.' },
+            { who: 'reed', seat: 0, last: true, text: 'for every hand against every dealer card there is one best move: basic strategy. i play the chart. the coach shows it to you.', html: 'for every hand against every dealer card there is one best move, worked out over millions of hands: <b>basic strategy</b>. i play the chart, every time. the <b>coach</b> shows you the chart\'s move, and the whole chart is under <b>rules</b>. hadi, a real shoe?' }
         ]
     };
     function myPlay(g, k, n) {
@@ -98,8 +98,9 @@
             bank = stats().bankroll;
             if (bank < S.MIN_BET) { record(s => { s.bankroll = BANKROLL; s.loans++; }); bank = BANKROLL; T.news('the captain spots you ' + BANKROLL + '. "pay me back in stories."', 4000); }
         }
-        const crew = o.crew || C.ORDER;
-        // you sit in the middle of the arc; the regulars on both sides
+        // you sit in the middle of the arc; the regulars on both sides. skinny joe takes the near
+        // chair on the left so the patron's hat does not hide him
+        const crew = o.crew || ['reed', 'dot98', 'crazyjoe', 'patron'];
         const seats = crew.map(k => ({ id: k, name: C.CREW[k].name, bot: true, char: k }));
         const at = o.seat !== undefined ? o.seat : floor(seats.length / 2);
         seats.splice(at, 0, { id: 'me', name, bot: false, stack: bank });
@@ -115,7 +116,7 @@
         return G;
     }
     function startLesson() {
-        const g = startSolo({ seed: 21, secret: 21, decks: 6, crew: ['riza', 'dot98'], seat: 1, stack: 1000, shoe: LESSON.shoe.slice(), quiet: true });
+        const g = startSolo({ seed: 21, secret: 21, decks: 6, crew: ['reed', 'dot98'], seat: 1, stack: 1000, shoe: LESSON.shoe.slice(), quiet: true });
         g.lesson = { i: 0, shown: -1 };
         g.waitUntil = performance.now() + 400;
         betAmt = 10;
@@ -233,7 +234,7 @@
         if (!waiting && keys.length >= 2 && T.rnd() < 0.55 && T.banter(seatOf)) return;
         const k = keys[floor(T.rnd() * keys.length)];
         T.line(seatOf[k], k, k === 'dot98' && T.rnd() < 0.5 ? 'count' : 'idle', Object.assign({ name: meName() }, counts(st)));
-        if (k === 'rosa') K.sfx.knit();
+        if (k === 'patron') K.sfx.watch(); else if (k === 'crazyjoe') K.sfx.flick();
     }
 
     // ===============================================================
@@ -245,6 +246,12 @@
         if (!fresh.length) return;
         g.lastEv = st.log[st.log.length - 1].n;
         for (const e of fresh) onEvent(g, e);
+    }
+    // crazy joe's move where the chart would make another one
+    function hunch(st, i, cards, t) {
+        if (charOf(st, i) !== 'crazyjoe' || !cards || cards.length < 2) return false;
+        const want = S.basic(cards, st.dealer.cards[0], { double: cards.length === 2, split: false });
+        return { H: 'hit', S: 'stand', D: 'double', P: 'split' }[want] !== t;
     }
     function onEvent(g, e) {
         const st = g.st;
@@ -268,18 +275,18 @@
                 else { T.v('play', e.s, 'cheer', 2); say(e.s, 'blackjack', null, { force: true }); }
                 break;
             case 'insure': tag(e.s, 0, e.even ? 'takes even money' : 'insures ' + e.amt); if (e.s !== g.me) say(e.s, 'insurance', null, { chance: 0.7 }); break;
-            case 'noinsure': if (e.s !== g.me) { if (charOf(st, e.s) === 'rosa' || T.rnd() < 0.3) say(e.s, 'insurance', null, { chance: 0.8 }); T.v('play', e.s, 'no', 1.2); } break;
+            case 'noinsure': if (e.s !== g.me) { if (charOf(st, e.s) === 'patron' || T.rnd() < 0.3) say(e.s, 'insurance', null, { chance: 0.8 }); T.v('play', e.s, 'no', 1.2); } break;
             case 'peek': T.news('the dealer peeks: no blackjack.'); T.v('dealerBusy', 0.9); break;
             case 'hit': {
                 const h = st.seats[e.s].hands[e.h];
                 const before = h ? S.total(h.cards.slice(0, -1)) : null;
                 tag(e.s, e.h, 'hits');
-                // lou on a hard 17, for luck
-                if (charOf(st, e.s) === 'lou' && before && !before.soft && before.t === 17) { say(e.s, 'hit17', null, { force: true }); T.v('play', e.s, 'cheer', 1); }
+                // joe off the chart: a hunch
+                if (h && hunch(st, e.s, h.cards.slice(0, -1), 'hit')) { say(e.s, 'hunch', null, { force: true }); T.v('play', e.s, 'cheer', 1); }
                 break;
             }
-            case 'stand': if (!e.auto) tag(e.s, e.h, 'stands on ' + e.t); if (!e.auto && charOf(st, e.s) === 'riza' && T.rnd() < 0.2) say(e.s, 'basic'); break;
-            case 'double': tag(e.s, e.h, 'doubles'); if (e.s !== g.me) { say(e.s, 'double', null, { chance: charOf(st, e.s) === 'rosa' ? 0.9 : 0.5 }); T.v('play', e.s, 'thumbs', 1.2); } if (!quick) K.sfx.chips(); break;
+            case 'stand': if (!e.auto) tag(e.s, e.h, 'stands on ' + e.t); if (!e.auto && charOf(st, e.s) === 'reed' && T.rnd() < 0.2) say(e.s, 'basic'); break;
+            case 'double': tag(e.s, e.h, 'doubles'); if (e.s !== g.me) { const hd = st.seats[e.s].hands[e.h]; if (!(hd && hunch(st, e.s, hd.cards.slice(0, -1), 'double') && say(e.s, 'hunch', null, { force: true }))) say(e.s, 'double', null, { chance: charOf(st, e.s) === 'patron' ? 0.9 : 0.5 }); T.v('play', e.s, 'thumbs', 1.2); } if (!quick) K.sfx.chips(); break;
             case 'split': tag(e.s, e.h, 'splits'); if (e.s !== g.me) say(e.s, 'split', null, { chance: 0.7 }); if (!quick) K.sfx.chips(); break;
             case 'bust':
                 tag(e.s, e.h, 'bust ' + e.t);
@@ -818,7 +825,7 @@
         G = null;
         if (T) { T.v('sync', idleModel()); T.setPlates([]); T.panel.innerHTML = ''; T.panel._html = ''; }
     }
-    const idleModel = () => ({ seats: ['riza', 'dot98', null, 'rosa', 'lou'], me: 2, cards: {}, chips: {}, handsOf: [1, 1, 1, 1, 1], turn: -1 });
+    const idleModel = () => ({ seats: ['reed', 'dot98', null, 'crazyjoe', 'patron'], me: 2, cards: {}, chips: {}, handsOf: [1, 1, 1, 1, 1], turn: -1 });
 
     window.startTwentyOne = function () {
         ensureTable();

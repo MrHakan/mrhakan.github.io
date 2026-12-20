@@ -163,8 +163,31 @@
             if (p.clip === 'no') tilt = sin(t * 12) * 0.2;
             if (p.clip === 'think') tilt = -0.12;
             g.save(); g.translate(s.x, s.y - bob); g.scale(sc, sc); g.rotate(tilt);
-            const body = { riza: '#1f2a4a', dot98: '#e0d8bf', rosa: '#a98bc4', lou: '#c9a227' }[p.key] || '#5a6f88';
-            g.fillStyle = body; g.beginPath(); g.ellipse(0, 22, 26, 18, 0, PI, 0); g.fill();
+            const body = { reed: '#1f2a4a', dot98: '#e0d8bf', patron: '#17171c', crazyjoe: '#b8892a' }[p.key] || '#5a6f88';
+            // the patron is broad, joe is a beanpole
+            const bw = p.key === 'patron' ? 30 : p.key === 'crazyjoe' ? 18 : 26;
+            g.fillStyle = body; g.beginPath(); g.ellipse(0, 22, bw, 18, 0, PI, 0); g.fill();
+            if (p.key === 'crazyjoe') {
+                // the checks on the blazer, the cream shirt, the red bow tie and braces
+                g.save(); g.beginPath(); g.ellipse(0, 22, bw, 18, 0, PI, 0); g.clip();
+                g.fillStyle = '#6b4a1e';
+                for (let y = 4; y < 22; y += 5) for (let x = -18; x < 18; x += 5) if (((x + 18) / 5 + (y - 4) / 5) % 2 < 1) g.fillRect(x, y, 5, 5);
+                g.restore();
+                g.fillStyle = '#f1e8d2'; g.fillRect(-5, 4, 10, 18);
+                g.fillStyle = '#c0182a'; g.fillRect(-4, 6, 2, 16); g.fillRect(2, 6, 2, 16);
+                g.beginPath(); g.moveTo(0, 6); g.lineTo(-6, 3); g.lineTo(-6, 9); g.closePath(); g.moveTo(0, 6); g.lineTo(6, 3); g.lineTo(6, 9); g.closePath(); g.fill();
+                g.fillStyle = '#fff'; g.fillRect(9, 8, 4, 5); g.fillStyle = '#c0182a'; g.fillRect(10, 9, 2, 2);
+            } else if (p.key === 'patron') {
+                // pinstripes, the white shirt and black tie, gold buttons and the pocket square
+                g.save(); g.beginPath(); g.ellipse(0, 22, bw, 18, 0, PI, 0); g.clip();
+                g.fillStyle = 'rgba(200,200,210,.35)'; for (let x = -28; x < 30; x += 4) g.fillRect(x, 4, 0.8, 18);
+                g.restore();
+                g.fillStyle = '#f4f2ea'; g.beginPath(); g.moveTo(-6, 4); g.lineTo(6, 4); g.lineTo(0, 16); g.closePath(); g.fill();
+                g.fillStyle = '#0a0a0a'; g.fillRect(-1.5, 5, 3, 10);
+                g.fillStyle = '#d4af37'; g.fillRect(-3, 9, 6, 1.4);
+                for (let k = 0; k < 3; k++) for (const sx of [-1, 1]) { g.beginPath(); g.arc(sx * 6, 13 + k * 3.4, 1.3, 0, TAU); g.fill(); }
+                g.beginPath(); g.moveTo(-20, 9); g.lineTo(-14, 9); g.lineTo(-17, 5); g.closePath(); g.fill();
+            }
             if (armsUp) { g.strokeStyle = body; g.lineWidth = 7; g.beginPath(); g.moveTo(-20, 12); g.lineTo(-30, -14); g.moveTo(20, 12); g.lineTo(30, -14); g.stroke(); }
             if (p.key === 'dot98') {
                 g.fillStyle = '#e0d8bf'; g.fillRect(-20, -26, 40, 32);
@@ -178,24 +201,49 @@
                     else if (mood === 'sad') { g.fillRect(-7, -6, 14, 3); g.fillRect(-9, -3, 3, 3); g.fillRect(6, -3, 3, 3); }
                     else g.fillRect(-7, -7, 14, 3);
                 } else { g.fillRect(-12, -18, 18, 2); g.fillRect(-12, -14, 22, 2); g.fillRect(-12, -10, 14, 2); }
+            } else if (p.key === 'patron') {
+                // the egg: white, smooth, taller than wide, under a black fedora
+                const talk = p.clip === 'talk' && floor(clock * 9) % 2;
+                g.fillStyle = '#f7f5ef'; g.beginPath(); g.ellipse(0, -14, 15, 19, 0, 0, TAU); g.fill();
+                g.fillStyle = 'rgba(0,0,0,.08)'; g.beginPath(); g.ellipse(4, -10, 10, 15, 0, 0, TAU); g.fill();
+                g.fillStyle = '#1a1a1a';
+                g.beginPath(); g.ellipse(-5.5, -15, 1.8, 2.6, 0, 0, TAU); g.ellipse(5.5, -16.5, 1.8, 2.6, 0, 0, TAU); g.fill();
+                // the monocle on his right eye (our left), on a gold chain
+                g.strokeStyle = '#d4af37'; g.lineWidth = 1.6; g.beginPath(); g.arc(5.5, -16.5, 4.6, 0, TAU); g.stroke();
+                g.lineWidth = 0.8; g.beginPath(); g.moveTo(9.6, -14.5); g.quadraticCurveTo(14, -2, 9, 4); g.stroke();
+                // the waxed moustache, tips up, and the small closed smile
+                g.strokeStyle = '#2a1a10'; g.lineWidth = 2.2; g.lineCap = 'round';
+                g.beginPath(); g.moveTo(0, -7); g.quadraticCurveTo(-5, -4.5, -8.5, -8.5); g.moveTo(0, -7); g.quadraticCurveTo(5, -4.5, 8.5, -8.5); g.stroke();
+                g.lineWidth = 1; g.strokeStyle = '#5a3a2a';
+                g.beginPath(); if (talk) g.ellipse(0, -3, 2.2, 1.6, 0, 0, TAU); else { g.moveTo(-2.5, -3.5); g.quadraticCurveTo(0.5, -1.8, 3, -3.8); } g.stroke();
+                g.lineCap = 'butt';
+                g.fillStyle = '#111'; g.beginPath(); g.ellipse(0, -30, 22, 4.5, 0, 0, TAU); g.fill();
+                g.fillRect(-12, -44, 24, 14); g.beginPath(); g.ellipse(0, -44, 12, 3, 0, 0, TAU); g.fill();
+                g.fillStyle = '#d4af37'; g.fillRect(-12, -35, 24, 3);
+            } else if (p.key === 'crazyjoe') {
+                // a yellow ball on a stick of a neck, a green see-through visor, eyes rolled off somewhere
+                g.fillStyle = '#e8b400'; g.fillRect(-2, 0, 4, 6);
+                g.fillStyle = '#ffcc1a'; g.beginPath(); g.arc(0, -14, 17, 0, TAU); g.fill();
+                g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(-7, -22, 5, 3, -0.6, 0, TAU); g.fill();
+                const roll = sin(clock * 0.9) * 1.5;
+                for (const sx of [-1, 1]) {
+                    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(sx * 6, -16, 5, 5.5, 0, 0, TAU); g.fill();
+                    g.fillStyle = '#111'; g.beginPath(); g.arc(sx * 6 + 2 + roll, -18.5, 2, 0, TAU); g.fill();
+                    g.fillStyle = '#e0a000'; g.beginPath(); g.ellipse(sx * 6, -19.5, 5.6, 3, 0, PI, 0); g.fill();
+                }
+                g.strokeStyle = '#7a2a10'; g.lineWidth = 1.8; g.lineCap = 'round';
+                g.beginPath(); g.moveTo(-9, -6); g.quadraticCurveTo(0, p.clip === 'talk' && floor(clock * 9) % 2 ? 0 : -3, 10, -9); g.stroke(); g.lineCap = 'butt';
+                g.fillStyle = '#e0405a'; g.beginPath(); g.ellipse(7, -5, 3, 2.2, 0.5, 0, TAU); g.fill();
+                g.fillStyle = 'rgba(30,170,70,.62)'; g.beginPath(); g.ellipse(2, -27, 20, 5, -0.08, PI, TAU * 0.98); g.fill();
+                g.fillRect(-17, -30, 34, 3.5);
             } else {
-                const skin = p.key === 'rosa' ? '#e8b9a0' : p.key === 'lou' ? '#e2b08a' : '#c98d68';
-                if (p.key === 'rosa') { g.fillStyle = '#cfcfd4'; g.beginPath(); g.arc(0, -30, 9, 0, TAU); g.fill(); }
+                const skin = '#c98d68';
                 g.fillStyle = skin; g.beginPath(); g.arc(0, -10, 15, 0, TAU); g.fill();
                 g.fillStyle = '#161616'; g.fillRect(-6, -13, 3, 3); g.fillRect(3, -13, 3, 3);
-                if (p.key === 'riza') {
+                if (p.key === 'reed') {
                     g.fillStyle = '#f4f2ec'; g.beginPath(); g.ellipse(0, -3, 10, 4, 0, 0, TAU); g.fill();
                     g.fillStyle = '#f6f4ee'; g.fillRect(-15, -30, 30, 9); g.fillStyle = '#111'; g.fillRect(-15, -22, 30, 4);
                     g.fillStyle = '#d8a23a'; g.beginPath(); g.arc(0, -26, 2.5, 0, TAU); g.fill();
-                } else if (p.key === 'rosa') {
-                    g.fillStyle = '#cfcfd4'; g.beginPath(); g.arc(0, -16, 14, PI, 0); g.fill();
-                    g.strokeStyle = '#c2272d'; g.lineWidth = 2;
-                    g.beginPath(); g.ellipse(-5, -12, 5, 3.5, -0.2, 0, TAU); g.ellipse(5, -12, 5, 3.5, 0.2, 0, TAU); g.stroke();
-                } else if (p.key === 'lou') {
-                    g.fillStyle = '#0a0a0c'; g.beginPath(); g.ellipse(2, -24, 16, 8, -0.15, 0, TAU); g.fill();
-                    g.fillRect(-5, -4, 10, 1.5);
-                    g.fillStyle = '#c0182a'; g.fillRect(-5, 6, 10, 4);
-                    if (p.clip === 'talk' || p.clip === 'cheer') { g.fillStyle = '#ffd040'; g.fillRect(1, -1, 2, 2); }
                 } else { g.fillStyle = '#3a2a1c'; g.beginPath(); g.arc(0, -16, 14, PI, 0); g.fill(); }
                 if (p.clip === 'talk' && floor(clock * 9) % 2) { g.fillStyle = '#5a1a14'; g.fillRect(-3, 0, 6, 3); }
             }

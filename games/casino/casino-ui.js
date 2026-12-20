@@ -97,14 +97,18 @@
         },
         // the floppy drive thinking
         floppy: () => { for (let k = 0; k < 6; k++) { tone(90 + (k % 2) * 30, 0.05, { type: 'square', gain: 0.018, delay: k * 0.07 }); noise(0.03, { freq: 900, gain: 0.02, delay: k * 0.07 }); } },
-        knit: () => { for (let k = 0; k < 4; k++) tone(4600, 0.015, { type: 'sine', gain: 0.02, delay: k * 0.16 }); },
+        // the patron's pocket watch: the lid snaps open, it ticks, it snaps shut
+        watch: () => { noise(0.02, { freq: 3800, q: 2, gain: 0.04 }); for (let k = 1; k <= 4; k++) tone(5200, 0.012, { type: 'sine', gain: 0.018, delay: 0.12 + k * 0.25 }); noise(0.02, { freq: 3400, q: 2, gain: 0.04, delay: 1.4 }); },
+        // joe riffles a card through his fingers
+        flick: () => { for (let k = 0; k < 9; k++) noise(0.012, { freq: 3000 + k * 180, q: 1.5, gain: 0.03, delay: k * 0.022 }); noise(0.03, { freq: 1600, gain: 0.04, delay: 0.24 }); },
         // DOT's blue screen
         crash: () => { tone(160, 0.5, { type: 'square', gain: 0.03 }); tone(120, 0.6, { type: 'square', gain: 0.02, delay: 0.1 }); }
     };
-    // Lou's little tune when he wins
+    // crazy joe's win: a slide-whistle up, a wobble, and a honk
     function croon() {
-        const notes = [392, 440, 494, 587, 523, 494, 440];
-        notes.forEach((f, k) => tone(f, 0.2, { type: 'sawtooth', gain: 0.016, delay: k * 0.17 }));
+        tone(420, 0.32, { type: 'sine', gain: 0.03, to: 1260 });
+        [880, 990, 880, 1175].forEach((f, k) => tone(f, 0.09, { type: 'square', gain: 0.012, delay: 0.36 + k * 0.1 }));
+        tone(196, 0.22, { type: 'sawtooth', gain: 0.022, delay: 0.8, to: 147 });
     }
     // a voice: a babble of syllables, as many as the line is long
     function speak(key, text) {

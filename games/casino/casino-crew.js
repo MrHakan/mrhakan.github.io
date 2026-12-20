@@ -9,7 +9,7 @@
 // LINES[key][event] is a list. An event is one of:
 //   any game: greet leave win lose streak idle think teach
 //   poker:    deal fold call check bigbet allin badbeat bluff tilt trap
-//   21:       blackjack bust double split hit17 insurance count basic
+//   21:       blackjack bust double split hunch insurance count basic
 // {rc} {tc} {odds} {amt} {name} are filled in when the line is said.
 // BANTER is a list of short exchanges between two (or three) of them.
 // ===================================================================
@@ -17,8 +17,8 @@
     'use strict';
 
     const CREW = {
-        riza: {
-            key: 'riza', name: 'kaptan rıza', short: 'rıza',
+        reed: {
+            key: 'reed', name: 'old cap reed', short: 'reed',
             blurb: 'retired ferry captain. calm, patient, unreadable. tight and aggressive; plays the chart at 21.',
             color: '#1f2d52', accent: '#d8a23a',
             voice: { base: 104, wave: 'triangle', rate: 5.5, cutoff: 900, vib: 0, vibDepth: 0, steps: 0, grit: 0.18, gap: 0.05 }
@@ -29,23 +29,23 @@
             color: '#d9d2b8', accent: '#39ff5a',
             voice: { base: 330, wave: 'square', rate: 12, cutoff: 2600, vib: 0, vibDepth: 0, steps: 5, grit: 0, gap: 0.02 }
         },
-        rosa: {
-            key: 'rosa', name: 'nana rosa', short: 'rosa',
-            blurb: 'sweet words, ruthless play. slow-plays her monsters and check-raises; never insures, doubles anything.',
-            color: '#a88cc8', accent: '#c2272d',
-            voice: { base: 250, wave: 'sine', rate: 8.5, cutoff: 2200, vib: 6.5, vibDepth: 14, steps: 0, grit: 0, gap: 0.04 }
+        patron: {
+            key: 'patron', name: 'patron', short: 'patron',
+            blurb: 'owns the lounge, and maybe the boat. polite to a fault; slow-plays his monsters and check-raises; never insures, doubles anything.',
+            color: '#15151a', accent: '#d4af37',
+            voice: { base: 86, wave: 'sine', rate: 4.6, cutoff: 1200, vib: 3.5, vibDepth: 3, steps: 0, grit: 0.06, gap: 0.07 }
         },
-        lou: {
-            key: 'lou', name: 'lucky lou', short: 'lou',
-            blurb: 'lounge singer, superstitious, charming. calls too much, chases every draw, tilts after a bad beat.',
-            color: '#c9a227', accent: '#2e9e4f',
-            voice: { base: 165, wave: 'sawtooth', rate: 7.5, cutoff: 1500, vib: 5, vibDepth: 6, steps: 0, grit: 0, gap: 0.04 }
+        crazyjoe: {
+            key: 'crazyjoe', name: 'crazy joe', short: 'joe',
+            blurb: 'looks lost, is not. plays far too many hands, bluffs far too often, will not let go of a pot and tilts after a bad beat; at 21 he plays hunches.',
+            color: '#b8892a', accent: '#c0182a',
+            voice: { base: 215, wave: 'sawtooth', rate: 10.5, cutoff: 1900, vib: 9, vibDepth: 24, steps: 0, grit: 0.05, gap: 0.03 }
         }
     };
-    const ORDER = ['riza', 'dot98', 'rosa', 'lou'];
+    const ORDER = ['reed', 'dot98', 'patron', 'crazyjoe'];
 
     const LINES = {
-        riza: {
+        reed: {
             greet: ['hadi bakalım. sit down, the tea is still hot.', 'welcome aboard. mind the step, she rolls a little tonight.', 'evening. the strait is calm. the table is not.', 'sit. the lamp sways, the cards do not.'],
             leave: ['my watch is over. eyvallah.', 'i am going up on deck. the city looks better from there.', 'aman, that is enough for one crossing.'],
             deal: ['cards are like weather. you take what comes.', 'yavaş yavaş. slowly.', 'one card at a time, like the ferries at karaköy.', 'good. now we wait and see.'],
@@ -64,7 +64,7 @@
             bust: ['too much. like the summer of 1983. never mind.', 'over. the chart said hit, and the chart is right more than it is wrong.'],
             double: ['the chart says double. so, double.', 'eleven against a six. even i get excited.'],
             split: ['two hands. two ferries, one pier.', 'split. the book says so.'],
-            hit17: [],
+            hunch: [],
             insurance: ['no insurance. the book says no. the book has crossed more times than me.'],
             count: [],
             basic: ['the chart says stand. i stand. the chart has never been seasick.', 'i do what the book says. it is a good book.', 'hit. the book does not argue and neither do i.'],
@@ -75,14 +75,14 @@
         },
         dot98: {
             greet: ['DOT-98 ONLINE. 640 KB OF CONFIDENCE LOADED.', 'HELLO HUMAN. I CALCULATE A 97.23% CHANCE I WIN TONIGHT.', 'CONNECTED AT 56K. LET US BEGIN.', 'BOOT COMPLETE. SMUGNESS DRIVER INSTALLED.'],
-            leave: ['SHUTTING DOWN. IT IS NOW SAFE TO TURN OFF YOUR OPPONENT.', 'LOGGING OFF. ROSA, DO NOT UNPLUG ME.', 'GOING TO STANDBY. DO NOT TOUCH MY CHIPS.'],
+            leave: ['SHUTTING DOWN. IT IS NOW SAFE TO TURN OFF YOUR OPPONENT.', 'LOGGING OFF. JOE, DO NOT UNPLUG ME AGAIN.', 'GOING TO STANDBY. DO NOT TOUCH MY CHIPS.'],
             deal: ['SHUFFLE ENTROPY: ACCEPTABLE.', 'CHANCE OF A GOOD HAND: {odds}%. CHANCE I SAY THAT EVERY TIME: 100.00%.', 'SCANNING CARDS... SCANNING... NO VIRUSES FOUND.', 'NEW HAND. NEW ME. SAME ME.'],
             fold: ['STRATEGIC RETREAT. NOT A FOLD. A RETREAT.', 'THIS HAND HAS BEEN MOVED TO THE RECYCLE BIN.', 'FOLDING. DO NOT SCREENSHOT THIS.'],
             call: ['CALLING. MY ODDS: {odds}%.', 'I WILL SEE THAT. I SEE EVERYTHING.'],
             check: ['CHECK. IT IS A TRAP. OR NOT. 50.00%.', 'CHECKING. BUFFERING.'],
             bigbet: ['RAISING. MY ODDS ARE {odds}%. SOURCE: ME.', 'THE MATHS SAYS RAISE. THE MATHS IS LOUD TODAY.', 'BET SIZE OPTIMISED BY A 233 MHZ PROCESSOR.', 'PRESSURE APPLIED. FAN SPEED RISING.'],
             allin: ['ALL IN. EXPECTED VALUE: YES.', 'COMMITTING ALL RESOURCES. FAN SPEED: MAXIMUM.', 'ALL IN. I HAVE RUN 10,000 SIMULATIONS. ALSO ZERO.'],
-            win: ['AS PREDICTED. MOSTLY.', 'VICTORY.EXE COMPLETED SUCCESSFULLY.', 'LUCK IS JUST MATHS YOU HAVE NOT DONE, LOU.', 'CHIPS ACQUIRED. SAVING TO DRIVE A:.'],
+            win: ['AS PREDICTED. MOSTLY.', 'VICTORY.EXE COMPLETED SUCCESSFULLY.', 'LUCK IS JUST MATHS YOU HAVE NOT DONE, JOE.', 'CHIPS ACQUIRED. SAVING TO DRIVE A:.'],
             lose: ['ERROR 404: WIN NOT FOUND.', 'THAT WAS A {odds}% SHOT. FILING A BUG REPORT.', 'A FATAL EXCEPTION HAS OCCURRED AT MY CHIP STACK.'],
             badbeat: ['... REBOOTING. NOTHING HAPPENED. NOTHING HAPPENED.', 'THE RIVER IS A STATISTICAL ANOMALY AND I WILL NOT DISCUSS IT.'],
             bluff: ['YES, IT WAS A BLUFF. I CALCULATED YOU WOULD FOLD. 100.00% CORRECT.', 'SEVEN-TWO. YOU ARE WELCOME.', 'I SHOW MY BLUFFS. IT IS CALLED MARKETING.'],
@@ -92,99 +92,101 @@
             bust: ['BUST. THE COUNT WAS RIGHT, THE CARD WAS RUDE.', '22. OFF BY ONE. A CLASSIC.'],
             double: ['DOUBLING. TRUE COUNT SAYS GO.', 'DOUBLE. THIS IS WHAT PEAK PERFORMANCE LOOKS LIKE.'],
             split: ['SPLITTING. TWO THREADS. MULTITASKING.', 'SPLIT. I CONTAIN MULTITUDES.'],
-            hit17: [],
+            hunch: [],
             insurance: ['INSURANCE ACCEPTED. TRUE COUNT {tc}. THIS IS SCIENCE.', 'NO INSURANCE. TRUE COUNT {tc}. NOT ENOUGH TENS.'],
-            count: ['RUNNING COUNT {rc}. TRUE COUNT {tc}.', 'COUNT IS {rc}. I AM NOT HIDING IT. HIDING IS INEFFICIENT.', 'RUNNING COUNT: {rc}. YOU ARE WELCOME, EVERYONE.', 'THE SHOE SAYS {rc}. THE SHOE DOES NOT LIE. LOU DOES.', 'COUNT {rc}. TRUE {tc}. RAISING MY BET ACCORDINGLY.'],
+            count: ['RUNNING COUNT {rc}. TRUE COUNT {tc}.', 'COUNT IS {rc}. I AM NOT HIDING IT. HIDING IS INEFFICIENT.', 'RUNNING COUNT: {rc}. YOU ARE WELCOME, EVERYONE.', 'THE SHOE SAYS {rc}. THE SHOE DOES NOT LIE. JOE DOES.', 'COUNT {rc}. TRUE {tc}. RAISING MY BET ACCORDINGLY.'],
             basic: [],
             streak: ['YOUR WIN RATE IS ABNORMAL. I AM WATCHING YOU.', 'SUSPICIOUS. ARE YOU ALSO A 1998 DESKTOP?', 'RECALCULATING YOU.'],
             idle: ['FUN FACT: ONE FLOPPY HOLDS 1.44 MB. I HOLD GRUDGES.', 'Y2K WILL BE FINE. PROBABLY. {odds}%.', 'I DREAMED OF ELECTRIC SHEEP. THEY ALL FOLDED.', 'MY SCREENSAVER IS PIPES. ASK ME ABOUT THE PIPES.', 'DEFRAGMENTING MY FEELINGS. 12% COMPLETE.'],
             think: ['CALCULATING...', 'PLEASE WAIT...', 'HOURGLASS MODE.'],
             teach: []
         },
-        rosa: {
-            greet: ['come sit, dear. i saved you the chair with the good cushion.', 'hello, dear. don\u2019t mind the knitting, it helps me count.', 'oh, a new face. how lovely. how profitable.'],
-            leave: ['i\u2019ll be off, dear. this scarf won\u2019t finish itself.', 'goodnight, dears. try not to sink the boat.', 'that\u2019s me done. somebody walk me to the stairs.'],
-            deal: ['lovely cards, i\u2019m sure.', 'knit one, purl one, deal two.', 'let\u2019s see what grandma got.'],
-            fold: ['oh, not for me, dear.', 'i\u2019ll sit this one out and pick up a stitch.', 'no, no. you children play.'],
-            call: ['i\u2019ll come along, dear.', 'just a little call. to keep you company.'],
-            check: ['check, dear.', 'i\u2019ll just check. i\u2019m old.'],
-            bigbet: ['i\u2019ll just put a little something in, dear.', 'a little raise. for the grandchildren.', 'there. that should keep you warm.'],
-            allin: ['all of it, dear. grandma\u2019s feeling brave.', 'everything. don\u2019t look at me like that.'],
-            win: ['oh! would you look at that. thank you, dear.', 'i\u2019ll knit you all something with this.', 'beginner\u2019s luck, dear. sixty years of it.', 'into the handbag it goes.'],
-            lose: ['well done, dear. i\u2019ll remember it.', 'oh, that\u2019s quite all right. i\u2019ll remember your face.', 'good for you. enjoy it while it lasts.'],
-            badbeat: ['well. that was rude of the river.', 'my, my. somebody\u2019s getting socks for christmas. not you.'],
-            bluff: ['of course i had nothing, dear. i\u2019m eighty-one.', 'grandmas don\u2019t bluff, dear. except just then.'],
+        patron: {
+            greet: ['good evening, my friend. do sit. the chair is mine, but tonight it is yours.', 'welcome to my lounge. the drinks are on the house. the house is me.', 'ah, a new face. how delightful. bring your whole stack, please.', 'come in, come in. we were just talking about money.'],
+            leave: ['i must see to the accounts. do keep my seat warm.', 'goodnight, my friends. the captain will see you ashore. he usually does.', 'i shall retire to the upper deck. it is also mine.'],
+            deal: ['deal, please. slowly. i like to savour it.', 'new cards. old money.', 'let us see what the evening owes me.', 'the deck is fresh. the felt is pressed. everything as it should be.'],
+            fold: ['i shall pass, with my compliments.', 'not this one. one must know when to let the staff win.', 'i decline, politely.'],
+            call: ['i will see it, my friend. how generous of you.', 'a call. merely to keep the conversation going.', 'very well. i come along.'],
+            check: ['i check. after you, naturally.', 'check. do go on.', 'nothing from me. for now.'],
+            bigbet: ['a modest sum. for the upkeep of the boat.', 'let us make it worth the evening.', 'i raise. do not take it personally. i never do.', 'a little more. i insist.'],
+            allin: ['all of it, my friend. i can afford to be wrong. can you?', 'everything in. consider it an investment in your education.'],
+            win: ['thank you. i shall put it toward a new chandelier.', 'how kind. everything comes back to the house eventually.', 'splendid. do keep playing.', 'into the safe it goes.'],
+            lose: ['well played, my friend. i will remember it. fondly. for a long time.', 'congratulations. enjoy it on my boat.', 'take it. i have a great deal of it.'],
+            badbeat: ['how very unlikely. i shall have a word with the river.', 'remarkable. i will be making some enquiries.'],
+            bluff: ['nothing at all, my friend. it was the hat that was betting.', 'i had air. very expensive air.'],
             tilt: [],
-            trap: ['oh, did you bet? then i raise, dear.', 'i was only checking, dear. now i\u2019m not.', 'i\u2019ve had these since the flop, dear. i was being polite.'],
-            blackjack: ['twenty-one! like my grandson. he never calls either.', 'blackjack, dear. pay the lady.'],
-            bust: ['oh, fiddlesticks.', 'too many, dear. like my cats.'],
-            double: ['double, dear. fortune favours the old.', 'i\u2019ll double. i\u2019ve been doubling since 1962.', 'double it. what am i saving it for?'],
-            split: ['split them, dear. two of everything.', 'one for me, and one for me.'],
-            hit17: [],
-            insurance: ['insurance? dear, i\u2019ve outlived two husbands. i don\u2019t need insurance.', 'no insurance. i like a little danger.'],
+            trap: ['oh, you bet? how kind. then i raise.', 'i was merely checking, my friend. now i am not.', 'i have had it since the flop. it seemed rude to mention it.', 'thank you for building the pot. i will take it from here.'],
+            blackjack: ['twenty-one. the house wins, as it should.', 'blackjack. pay the gentleman, please. the gentleman is me.'],
+            bust: ['too many. a rare lapse.', 'over. put it on my tab.'],
+            double: ['double, naturally. one does not tiptoe on one\u2019s own boat.', 'double it. money is only paper with a better hat.', 'i double. i always double.'],
+            split: ['split them. two investments are better than one.', 'one for me, and one for me as well.'],
+            hunch: [],
+            insurance: ['insurance? my friend, i own the insurance company.', 'no insurance. i prefer to be the one insuring.'],
             count: [],
             basic: [],
-            streak: ['someone\u2019s on a roll, dear. how nice. it won\u2019t last.', 'you\u2019re doing so well, dear. i\u2019m so proud. i\u2019m going to stop you.', 'look at you go. have a biscuit. a small one.'],
-            idle: ['i\u2019m knitting a cosy for the television, dear.', 'in my day the cards had more pictures. and less DOT.', 'who wants a biscuit? i have biscuits.', 'riza, dear, have you eaten? you look thin.', 'this wool is from a sheep in tekirdağ. a mean sheep. i liked her.'],
-            think: ['let me see...', 'mm. one moment, dear.'],
+            streak: ['you are doing very well, my friend. it is noticed.', 'what a run. i do hope it lasts. i am sure it will not.', 'splendid streak. i will be sending a man to watch you.'],
+            idle: ['did i ever tell you how i won this boat? a pair of nines and a great deal of patience.', 'the chandelier is from vienna. the man who sold it to me is still sad.', 'captain, the brass wants polishing. not you, the rail.', 'i do so enjoy a quiet evening of taking money.', 'my grandfather said: never bluff a man in a better hat. i have the best hat.', 'joe, your elbow is on my felt.'],
+            think: ['let me consider it...', 'one moment, my friend.', 'hmm. how interesting.'],
             teach: []
         },
-        lou: {
-            greet: ['evening, folks! lucky lou is in the building.', 'well hello. i kissed the clover, so we\u2019re good.', 'what a room. what a night. what a jacket. mine, i mean.'],
-            leave: ['that\u2019s my set, folks. you\u2019ve been a lovely crowd.', 'goodnight, everybody! tip your dealer!', 'lou has left the lounge. the jacket stays in your heart.'],
-            deal: ['come on, sweet cards, lou needs a new tuxedo.', 'i can feel it. this is the one. i say that every time. one day i\u2019ll be right.', 'deal me something with a melody.'],
-            fold: ['the clover said no. i don\u2019t argue with the clover.', 'fold. bad vibes. somebody sneezed.', 'not tonight, sweetheart.'],
-            call: ['i gotta see it. it\u2019s a sickness.', 'call. a hunch is a hunch.', 'i\u2019m in. it\u2019d be rude not to.', 'call! one more card, that\u2019s all i need.'],
-            check: ['check, check, one two.', 'check. keep it smooth.'],
-            bigbet: ['let\u2019s make it interesting!', 'feeling lucky. too lucky. let\u2019s go.'],
-            allin: ['all in, baby! one for the band!', 'everything! if i lose, i\u2019m singing the blues.'],
-            win: ['\u266a gold on my jacket and chips in my hand \u266a', '\u266a the river was kind to me tonight, ba-doo-bop \u266a', '\u266a little four-leaf clover, never let me go \u266a', '\u266a i won, i won, i won, and the band played on \u266a'],
-            lose: ['ouch. that one\u2019s going in the sad song.', 'that\u2019s showbiz.', 'easy come, easy go. mostly go.'],
-            badbeat: ['no, no, no. the river owes me money.', 'that\u2019s it. the gloves are off. the clover is off. everything\u2019s off.'],
-            bluff: ['a bluff? me? well. yeah.', 'nothing! i had nothing! wasn\u2019t it beautiful?'],
-            tilt: ['i\u2019m not tilting! i\u2019m leaning! there\u2019s a difference!', 'deal me in, i\u2019m hot, i\u2019m hot, i\u2019m on fire.', 'who moved my clover? somebody moved my clover.', 'call. call. call everything. i feel great.'],
+        crazyjoe: {
+            greet: ['huh? oh! hi! is this the card table or the lifeboats?', 'hey hey! joe\u2019s here! which chair is mine? this one? great.', 'nobody told me there\u2019d be cards! i love cards! i have some!', 'evenin\u2019! don\u2019t mind me, i\u2019m just here for the free peanuts.'],
+            leave: ['okay, bye, i\u2019m gonna go look at the water. it\u2019s wet.', 'joe\u2019s off! nobody check my sleeves.', 'gotta go, i left my other visor somewhere. maybe on the moon.'],
+            deal: ['ooh, cards! which ones are mine again?', 'gimme gimme. these are the good ones, i can feel \u2019em.', 'shuffle shuffle. i love that noise.', 'wait, are we playing go fish? no? okay, okay.'],
+            fold: ['nah. these cards look sad.', 'fold! i think. is that the one where i give up? yeah.', 'okay okay, you win this one. this one.'],
+            call: ['i\u2019m in! what are we betting on?', 'call! i wanna see what happens!', 'sure, why not. money\u2019s just round paper.', 'i\u2019m not going anywhere, pal.'],
+            check: ['check! that\u2019s the free one, right?', 'check check check.', 'i\u2019ll check. i\u2019m very sneaky.'],
+            bigbet: ['raise! big! bigger! is that big enough?', 'let\u2019s push some chips around, whee!', 'raise. i have a feeling. it\u2019s in my elbow.', 'ooh, i\u2019ll make it more. more is fun.'],
+            allin: ['all of \u2019em! all the chips! go go go!', 'all in! wait. yes. all in!'],
+            win: ['\u266a whee-hoo, look what joe found \u266a', 'i won? i won! how\u2019d that happen? don\u2019t answer that.', '\u266a doo-dee-doo, chips for me \u266a', 'hehe. beginner\u2019s luck. i\u2019ve been a beginner for thirty years.'],
+            lose: ['aw, shucks. the cards are being mean.', 'oh well! easy come, easy fly away.', 'that\u2019s fine. i have more. somewhere. in a sock.'],
+            badbeat: ['what?! that card came outta nowhere! i\u2019m the one who does that!', 'no no no no. somebody shuffled wrong. not me. somebody.'],
+            bluff: ['nothin\u2019! i had nothin\u2019! hehehe.', 'seven, two. my lucky numbers. also my bad numbers.', 'you folded to THAT? aw, you\u2019re sweet.'],
+            tilt: ['that\u2019s it! i\u2019m mad now! mad joe! raise everything!', 'i\u2019m fine. i\u2019m great. i\u2019m calling everything forever.', 'who took my good cards? was it the boat?', 'gimme those chips back, river!'],
             trap: [],
-            blackjack: ['\u266a twenty-one, twenty-one, sweetest number under the sun \u266a', 'blackjack! kiss the clover!'],
-            bust: ['busted. the story of my life, verse two.', 'i hit seventeen for luck. luck was out to lunch.'],
-            double: ['double! the clover is warm!', 'twice the bet, twice the song.'],
-            split: ['split \u2019em! two is a duet!', 'split. like my second marriage.'],
-            hit17: ['seventeen? that\u2019s a hitting number, folks. for luck.', 'i\u2019m hitting. the clover is warm.', 'seventeen never did nothing for me. hit me.'],
-            insurance: ['insurance? sure. a bird in the hand.', 'no insurance. i\u2019m insured by the clover.'],
+            blackjack: ['twenty-one! that\u2019s the number, right? yeah!', 'blackjack! hey, how\u2019d an ace get there? hehe.'],
+            bust: ['twenty-five! is that good? it\u2019s not, is it.', 'bust. my hunch was hungry.'],
+            double: ['double! because two is more than one!', 'double down, joe goes up!', 'twice the chips, twice the fun.'],
+            split: ['split \u2019em! more hands, more fun!', 'two hands! i only have two hands! perfect!'],
+            hunch: ['hit me. my left eyebrow says so.', 'the chart? never met her. hit!', 'seventeen\u2019s a boring number. one more!', 'i got a hunch. hunches are free.'],
+            insurance: ['insurance? sure! wait, what\u2019s it for?', 'no insurance. i\u2019m a dangerous man.'],
             count: [],
             basic: [],
-            streak: ['you\u2019re hot, kid! rub the clover for me.', 'somebody\u2019s got the glow tonight.', 'look at that streak! you got a song in you?'],
-            idle: ['a four-leaf clover is one in ten thousand. that\u2019s me. one in ten thousand.', 'i once sang for a ferry captain. he cried. riza, was that you?', 'never sit with your back to the door, never count your chips at the table, never trust a computer.', 'this jacket has three thousand sequins and one dream.', 'never whistle on a ship, never fold on a birthday. today\u2019s somebody\u2019s birthday.'],
-            think: ['hmm, hmm, hmm...', 'gimme a sec, i\u2019m feeling it out.'],
+            streak: ['whoa, you\u2019re on fire! can i borrow your chair?', 'hey, teach me that! no, don\u2019t, i\u2019ll forget.', 'you\u2019re hot! careful, the boat\u2019s made of wood.'],
+            idle: ['i once won a goat in a card game. the goat won it back.', 'is this boat moving or is it me? it\u2019s me, isn\u2019t it.', 'this visor\u2019s green so the cards can\u2019t see me.', 'i have an ace up my sleeve. hehe. no i don\u2019t. hehe.', 'patron, can i have your hat when you\u2019re done with it?', 'my socks are striped so i don\u2019t lose \u2019em.'],
+            think: ['uhhhh...', 'hold on, i\u2019m counting my fingers.', 'hmm hmm hmm.'],
             teach: []
         }
     };
 
     // short exchanges between them: [speaker, line] in order
     const BANTER = [
-        [['lou', 'luck is a feeling, dot. you wouldn\u2019t understand.'], ['dot98', 'LUCK IS AN UNDOCUMENTED FEATURE.']],
-        [['dot98', 'LOU, YOUR CLOVER HAS A 0.00% EFFECT ON OUTCOMES.'], ['lou', 'and yet here i am. still wearing it. still handsome.']],
-        [['rosa', 'riza, dear, you didn\u2019t eat your simit.'], ['riza', 'i ate it, rosa. the gulls ate the other half.']],
-        [['riza', 'in 1974 we had a storm near beşiktaş, and the captain said...'], ['rosa', 'riza, dear, you never finish that one.'], ['riza', 'one day i will.']],
-        [['dot98', 'ROSA, YOUR KNITTING HAS 3 DROPPED STITCHES.'], ['rosa', 'and you have three dropped brain cells, dear.']],
-        [['rosa', 'dot, dear, you\u2019re running warm. would you like a cardigan?'], ['dot98', 'I AM A COMPUTER. ... ALSO YES.']],
-        [['lou', 'cap, ever seen a mermaid out there?'], ['riza', 'once. she was a plastic bag. aman.']],
-        [['riza', 'dot, what is the chance of rain tonight?'], ['dot98', '47.38%.'], ['riza', 'it is already raining.']],
-        [['dot98', 'CAPTAIN, THIS SHIP IS 0.30 KNOTS SLOWER THAN IN 1968.'], ['riza', 'so are we all, dot.']],
-        [['lou', 'rosa, you knit like a jazz drummer.'], ['rosa', 'and you sing like a ferry horn, dear. lovely.']],
-        [['rosa', 'lou, dear, that jacket is very... shiny.'], ['lou', 'thank you, rosa. it reflects my inner light.']],
-        [['dot98', 'FUN FACT: THIS TABLE IS 87.12% MORE FUN WITH ME.'], ['lou', 'and a hundred percent louder.']],
-        [['lou', 'dot, can you play any songs?'], ['dot98', 'I CAN PLAY THE STARTUP SOUND.'], ['lou', 'that\u2019s a classic, i\u2019ll give you that.']],
-        [['rosa', 'riza, button your coat. there\u2019s a draught from the porthole.'], ['riza', 'rosa, i was a captain for forty years.'], ['rosa', 'and you never once buttoned your coat.']],
-        [['riza', 'look. the bridge. we are halfway.'], ['dot98', 'HALFWAY: 50.00%. I AGREE WITH THE CAPTAIN.']],
-        [['lou', 'riza, what\u2019s the luckiest thing on a ship?'], ['riza', 'a good engineer.'], ['lou', 'i was hoping for a cat.']],
-        [['dot98', 'ROSA, I HAVE COMPUTED YOUR TELL.'], ['rosa', 'have you, dear? how clever. what is it?'], ['dot98', '... I HAVE LOST IT.']],
-        [['rosa', 'lou, dear, is that a gold tooth?'], ['lou', 'twenty-four carat, rosa. won it in a card game.'], ['rosa', 'i\u2019ll win it back for you.']]
+        [['crazyjoe', 'hey dot, what\u2019s the chance i win this one?'], ['dot98', '11.04%.'], ['crazyjoe', 'that\u2019s like a hundred percent, but small!']],
+        [['dot98', 'JOE, YOUR PLAY HAS NO PATTERN.'], ['crazyjoe', 'thank you!'], ['dot98', 'IT WAS NOT A COMPLIMENT. ... OR WAS IT.']],
+        [['dot98', 'JOE, WHY IS THERE AN ACE IN YOUR CUFF?'], ['crazyjoe', 'what ace? oh, that ace. it lives there.']],
+        [['patron', 'captain, how long have you sailed this boat?'], ['reed', 'forty years.'], ['patron', 'and i have owned it for six. we make a fine pair.']],
+        [['reed', 'in 1974 we had a storm near beşiktaş, and the captain said...'], ['patron', 'do go on, captain.'], ['reed', '... i forgot. one day it will come back.']],
+        [['dot98', 'PATRON, YOUR MONOCLE REFLECTS YOUR CARDS.'], ['patron', 'does it? how careless of me.'], ['dot98', '... THEY WERE FAKE CARDS. HOW.']],
+        [['patron', 'dot, my friend, you are running rather warm.'], ['dot98', 'I AM A COMPUTER. I RUN AT THE TEMPERATURE I CHOOSE.'], ['patron', 'then do choose a cooler one. the felt is new.']],
+        [['crazyjoe', 'cap, you ever seen a sea monster?'], ['reed', 'once. it was a plastic bag. aman.']],
+        [['reed', 'dot, what is the chance of rain tonight?'], ['dot98', '47.38%.'], ['reed', 'it is already raining.']],
+        [['dot98', 'CAPTAIN, THIS SHIP IS 0.30 KNOTS SLOWER THAN IN 1968.'], ['reed', 'so are we all, dot.']],
+        [['crazyjoe', 'patron, nice hat. how much?'], ['patron', 'more than this table, my friend.'], ['crazyjoe', 'how about this table plus a peanut?']],
+        [['patron', 'joe, your elbow is on my felt.'], ['crazyjoe', 'sorry! it does that. it\u2019s a free elbow.']],
+        [['dot98', 'FUN FACT: THIS TABLE IS 87.12% MORE FUN WITH ME.'], ['crazyjoe', 'and a hundred percent more beepy.']],
+        [['crazyjoe', 'dot, can you play any songs?'], ['dot98', 'I CAN PLAY THE STARTUP SOUND.'], ['crazyjoe', 'play it again! no, again!']],
+        [['patron', 'captain, the brass rail wants polishing.'], ['reed', 'patron, i was a captain for forty years.'], ['patron', 'and you were so good at polishing.']],
+        [['reed', 'look. the bridge. we are halfway.'], ['dot98', 'HALFWAY: 50.00%. I AGREE WITH THE CAPTAIN.']],
+        [['crazyjoe', 'cap, what\u2019s the luckiest thing on a ship?'], ['reed', 'a good engineer.'], ['crazyjoe', 'i was hoping for a pickle.']],
+        [['dot98', 'PATRON, I HAVE COMPUTED YOUR TELL.'], ['patron', 'have you, my friend? how clever. what is it?'], ['dot98', '... I HAVE LOST IT.']],
+        [['reed', 'joe, the cards in your sleeve. they are falling out.'], ['crazyjoe', 'what sleeve?'], ['reed', 'aman. never mind.']],
+        [['patron', 'joe, where did you learn to play?'], ['crazyjoe', 'on a train. or a goat. one of those.'], ['patron', 'it shows. somehow it works.']]
     ];
 
     // what the lesson says, step by step, lives with each game; the crew
     // only lends the voices. the teacher's asides are here so both use them
     const ASIDES = {
-        riza: ['slowly. there is no hurry on this boat.', 'good. you are learning faster than my first deckhand.', 'look at the table. the table tells you everything.'],
+        reed: ['slowly. there is no hurry on this boat.', 'good. you are learning faster than my first deckhand.', 'look at the table. the table tells you everything.'],
         dot98: ['INTERRUPTING WITH NUMBERS.', 'STATISTICALLY YOU ARE DOING FINE. 71.20%.', 'I WOULD LIKE TO ADD A CHART. I AM NOT ALLOWED.']
     };
 

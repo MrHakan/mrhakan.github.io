@@ -1,6 +1,6 @@
 {
-  "riza": {
-    "file": "riza.glb",
+  "reed": {
+    "file": "reed.glb",
     "bytes": 940272,
     "faces": 15578,
     "height": 1.78,
@@ -20,38 +20,6 @@
     "bytes": 976760,
     "faces": 15443,
     "height": 1.6,
-    "clips": {
-      "idle": "Chair_Sit_Idle_M",
-      "talk": "Sitting_Answering_Questions",
-      "clap": "Sitting_Clap",
-      "lose": "Sit_Hands_on_Head_Lean_Back",
-      "thumbs": "Sit_Thumbs_Up_Right",
-      "no": "Sit_Finger_Wag_No",
-      "think": "Sit_on_Chair_Arms_Crossed",
-      "cheer": "Seated_Fist_Pump"
-    }
-  },
-  "rosa": {
-    "file": "rosa.glb",
-    "bytes": 984496,
-    "faces": 15714,
-    "height": 1.55,
-    "clips": {
-      "idle": "Chair_Sit_Idle_M",
-      "talk": "Sitting_Answering_Questions",
-      "clap": "Sitting_Clap",
-      "lose": "Sit_Hands_on_Head_Lean_Back",
-      "thumbs": "Sit_Thumbs_Up_Right",
-      "no": "Sit_Finger_Wag_No",
-      "think": "Sit_on_Chair_Arms_Crossed",
-      "cheer": "Seated_Fist_Pump"
-    }
-  },
-  "lou": {
-    "file": "lou.glb",
-    "bytes": 990676,
-    "faces": 15418,
-    "height": 1.85,
     "clips": {
       "idle": "Chair_Sit_Idle_M",
       "talk": "Sitting_Answering_Questions",

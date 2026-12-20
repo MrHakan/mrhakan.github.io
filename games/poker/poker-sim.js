@@ -549,7 +549,7 @@
         alive.forEach(j => {
             const cat = categoryOf(h.best[j]);
             if (won[j] === 0 && (cat >= 3 || cat === 2 && h.contrib[j] >= h.startStack[j] * 0.3)) {
-                if (st.seats[j].char === 'lou') st.seats[j].tilt = 4;
+                if (st.seats[j].char === 'crazyjoe') st.seats[j].tilt = 4;
                 ev(st, { e: 'badbeat', s: j, hand: handName(h.best[j]) });
             }
         });
@@ -663,10 +663,11 @@
     }
     // how each one plays. vpip/pfr are the share of hands to enter and to raise
     const STYLE = {
-        riza: { vpip: 0.19, pfr: 0.16, bluff: 0.025, bluffBig: true, value: 0.6, slow: 0.04, cr: 0.08, loose: 0.0, chase: 0.1, size: 0.7, aggr: 0.85, tight: 1.35, limp: 0, tellStrong: 0.85, tellFalse: 0.04 },
+        reed: { vpip: 0.19, pfr: 0.16, bluff: 0.025, bluffBig: true, value: 0.6, slow: 0.04, cr: 0.08, loose: 0.0, chase: 0.1, size: 0.7, aggr: 0.95, tight: 1.35, limp: 0, tellStrong: 0.85, tellFalse: 0.04 },
         dot98: { vpip: 0.52, pfr: 0.38, bluff: 0.36, value: 0.5, slow: 0.0, cr: 0.12, loose: 0.08, chase: 0.35, size: 0.85, aggr: 0.95, tight: 0.95, limp: 1 },
-        rosa: { vpip: 0.28, pfr: 0.13, bluff: 0.1, value: 0.56, slow: 0.65, cr: 0.55, loose: 0.04, chase: 0.25, size: 0.6, aggr: 0.5, tight: 1.05, limp: 1 },
-        lou: { vpip: 0.56, pfr: 0.06, bluff: 0.03, value: 0.7, slow: 0.15, cr: 0.02, loose: 0.45, chase: 0.95, size: 0.45, aggr: 0.12, tight: 0.7, limp: 1 },
+        patron: { vpip: 0.28, pfr: 0.13, bluff: 0.1, value: 0.56, slow: 0.65, cr: 0.55, loose: 0.04, chase: 0.25, size: 0.6, aggr: 0.5, tight: 1.05, limp: 1 },
+        // joe: in too many pots, bluffs far too often, hard to push off one
+        crazyjoe: { vpip: 0.44, pfr: 0.24, bluff: 0.28, value: 0.55, slow: 0.05, cr: 0.06, loose: 0.25, chase: 0.7, size: 0.75, aggr: 0.9, tight: 0.8, limp: 1 },
         plain: { vpip: 0.26, pfr: 0.14, bluff: 0.08, value: 0.6, slow: 0.1, cr: 0.1, loose: 0.08, chase: 0.3, size: 0.6, aggr: 0.5, tight: 1, limp: 1 }
     };
     function styleOf(st, i) {
@@ -737,7 +738,7 @@
         let a;
         if (!facing) {
             if (strong) {
-                // Rosa checks the monsters and waits for somebody to bet into her
+                // the patron checks the monsters and waits for somebody to bet into her
                 if ((monster && c(5) < S.slow) || (c(6) < S.cr && opps > 0 && lateness(st, i) < 0.6)) a = { t: 'check', trap: 1 };
                 else if (L.raise && c(4) < 0.55 + S.aggr * 0.45) a = raiseTo(pot * (S.size + c(7) * 0.3));
                 else a = { t: 'check' };
