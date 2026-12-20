@@ -151,7 +151,7 @@
   <div
     class="container mx-auto h-[calc(100vh/var(--z,1)-80px)] flex flex-col md:flex-row gap-4 p-4 overflow-y-auto md:overflow-hidden relative z-30">
 
-    <div id="desk-sidebar" class="w-full md:w-64 flex-shrink-0 flex flex-col gap-6">
+    <div id="desk-sidebar" role="complementary" aria-label="sidebar" class="w-full md:w-64 flex-shrink-0 flex flex-col gap-6">
       <div class="bg-retro-gray p-1 bevel-out">
         <div class="bg-retro-blue px-2 py-1 flex items-center justify-between mb-2">
           <span class="text-white font-bold text-sm font-header">main_menu.exe</span>
@@ -170,37 +170,37 @@
           <nav class="flex flex-col gap-3 w-full" aria-label="main">
             <button onclick="showSection('home')"
               class="bevel-out active:border-t-[#404040] active:border-l-[#404040] active:border-r-white active:border-b-white active:translate-y-[2px] bg-retro-gray p-2 flex items-center gap-2 group hover:bg-[#d4d4d4] transition-colors">
-              <span class="material-symbols-outlined text-yellow-600 group-hover:text-yellow-700">cottage</span>
+              <span aria-hidden="true" class="material-symbols-outlined text-yellow-600 group-hover:text-yellow-700">cottage</span>
               <span class="text-black font-bold font-header">home</span>
             </button>
             <button onclick="showSection('github')"
               class="bevel-out active:border-t-[#404040] active:border-l-[#404040] active:border-r-white active:border-b-white active:translate-y-[2px] bg-retro-gray p-2 flex items-center gap-2 group hover:bg-[#d4d4d4] transition-colors">
-              <span class="material-symbols-outlined text-purple-600 group-hover:text-purple-700">folder_open</span>
+              <span aria-hidden="true" class="material-symbols-outlined text-purple-600 group-hover:text-purple-700">folder_open</span>
               <span class="text-black font-bold font-header">my work</span>
             </button>
             <button onclick="showSection('playground')"
               class="bevel-out active:border-t-[#404040] active:border-l-[#404040] active:border-r-white active:border-b-white active:translate-y-[2px] bg-retro-gray p-2 flex items-center gap-2 group hover:bg-[#d4d4d4] transition-colors">
-              <span class="material-symbols-outlined text-green-700 group-hover:text-green-800">sports_esports</span>
+              <span aria-hidden="true" class="material-symbols-outlined text-green-700 group-hover:text-green-800">sports_esports</span>
               <span class="text-black font-bold font-header">playground</span>
             </button>
             <button onclick="showSection('links')"
               class="bevel-out active:border-t-[#404040] active:border-l-[#404040] active:border-r-white active:border-b-white active:translate-y-[2px] bg-retro-gray p-2 flex items-center gap-2 group hover:bg-[#d4d4d4] transition-colors">
-              <span class="material-symbols-outlined text-blue-600 group-hover:text-blue-700">link</span>
+              <span aria-hidden="true" class="material-symbols-outlined text-blue-600 group-hover:text-blue-700">link</span>
               <span class="text-black font-bold font-header">cool links</span>
             </button>
             <button onclick="startMenuAction('trophies')"
               class="bevel-out active:border-t-[#404040] active:border-l-[#404040] active:border-r-white active:border-b-white active:translate-y-[2px] bg-retro-gray p-2 flex items-center gap-2 group hover:bg-[#d4d4d4] transition-colors">
-              <span class="material-symbols-outlined text-yellow-600 group-hover:text-yellow-700">emoji_events</span>
+              <span aria-hidden="true" class="material-symbols-outlined text-yellow-600 group-hover:text-yellow-700">emoji_events</span>
               <span class="text-black font-bold font-header">trophy room</span>
             </button>
             <button onclick="copyDiscord()"
               class="bevel-out active:border-t-[#404040] active:border-l-[#404040] active:border-r-white active:border-b-white active:translate-y-[2px] bg-retro-gray p-2 flex items-center gap-2 group hover:bg-[#d4d4d4] transition-colors">
-              <span class="material-symbols-outlined text-blue-500 group-hover:text-blue-600">chat</span>
+              <span aria-hidden="true" class="material-symbols-outlined text-blue-500 group-hover:text-blue-600">chat</span>
               <span class="text-black font-bold font-header">discord me</span>
             </button>
             <button onclick="showSection('guestbook')"
               class="bevel-out active:border-t-[#404040] active:border-l-[#404040] active:border-r-white active:border-b-white active:translate-y-[2px] bg-retro-gray p-2 flex items-center gap-2 group hover:bg-[#d4d4d4] transition-colors">
-              <span class="material-symbols-outlined text-pink-600 group-hover:text-pink-700">edit_note</span>
+              <span aria-hidden="true" class="material-symbols-outlined text-pink-600 group-hover:text-pink-700">edit_note</span>
               <span class="text-black font-bold font-header">guestbook</span>
             </button>
           </nav>
@@ -260,15 +260,15 @@
         <div id="draggable-header"
           class="draggable-header bg-gradient-to-r from-[#000080] to-[#1084d0] px-2 py-1 flex items-center justify-between mb-1 select-none">
           <div class="flex items-center gap-2">
-            <img alt="ie icon" width="16" height="16" class="w-4 h-4" src="src/emoj/joe-cool-114.webp" />
+            <img alt="ie icon" width="16" height="16" class="w-4 h-4 object-contain" src="src/emoj/joe-cool-114.webp" />
             <span class="text-white font-bold text-sm font-header tracking-wide" id="window-title">about me.html -
               microsoft
               internet explorer</span>
           </div>
           <div class="flex gap-[2px]">
-            <button onclick="triggerBSOD()" title="maximize (do not press)"
+            <button type="button" onclick="triggerBSOD()" title="maximize (do not press)" aria-label="maximize"
               class="w-[18px] h-[18px] bg-retro-gray bevel-out flex items-center justify-center text-[10px] text-black font-bold leading-none pb-[2px]">□</button>
-            <button onclick="hideSection('all')"
+            <button type="button" onclick="hideSection('all')" aria-label="close"
               class="w-[18px] h-[18px] bg-retro-gray bevel-out flex items-center justify-center text-[10px] text-black font-bold leading-none">✕</button>
           </div>
         </div>
@@ -335,11 +335,11 @@
             <div class="flex flex-col md:flex-row gap-6 items-start">
               <div class="flex flex-col gap-2 shrink-0">
                 <div class="p-1 border-2 border-dashed border-black bg-[#f0f0f0] rotate-[-2deg] shadow-lg relative">
-                  <img src="src/emoj/Cursed Pack 1-emojigg-pack/5065-hello.gif" alt="" width="32" height="32"
-                    class="absolute -top-4 -right-4 w-8 h-8 z-10">
+                  <img src="src/emoj/hello-64.gif" alt="" width="32" height="32"
+                    class="absolute -top-4 -right-4 w-8 h-8 z-10 object-contain">
                   <div class="w-40 h-40 bg-gray-200 overflow-hidden flex items-center justify-center"
                     data-alt="pixelated avatar of a person with spiky hair">
-                    <img alt="pixel avatar" width="288" height="311" decoding="async" class="w-36 h-36 object-contain u-photo" src="src/emoj/dusung-288.webp" />
+                    <img alt="pixel avatar" width="288" height="311" fetchpriority="high" decoding="async" class="w-36 h-36 object-contain u-photo" src="src/emoj/dusung-288.webp" />
                   </div>
                   <img src="src/emoj/trollcinaye.gif" alt="" width="32" height="32" class="absolute -bottom-3 -left-3 w-8 h-8 z-10">
                 </div>
@@ -348,7 +348,7 @@
               <div class="flex-1 space-y-4">
                 <p class="text-black font-body text-lg leading-relaxed">
                   <span class="bg-[#0df259] px-1 text-black font-bold">hello bradar welcome!</span>
-                  <img src="src/emoj/thehehe.png" alt="" width="20" height="20" class="inline w-5 h-5 mx-1">
+                  <img src="src/emoj/thehehe.png" alt="" width="20" height="20" class="inline w-5 h-5 mx-1 object-contain">
                   I'm just a simple man trying to make my way in the universe.
                 </p>
                 <p class="text-black font-body text-lg leading-relaxed">
@@ -504,7 +504,7 @@
     </div>
 
 
-    <div id="desk-extras" class="w-full md:w-72 flex-shrink-0 flex flex-col gap-6">
+    <div id="desk-extras" role="complementary" aria-label="music and shouts" class="w-full md:w-72 flex-shrink-0 flex flex-col gap-6">
 
       <div id="winamp-window"
         class="w-72 bg-[#29293d] p-1 rounded-t-lg border-t-2 border-l-2 border-[#505060] border-r-2 border-b-2 border-[#101018] shadow-lg relative overflow-hidden">
@@ -561,24 +561,24 @@
             </div>
           </div>
           <div class="flex items-center gap-2">
-            <span class="material-symbols-outlined text-[#0df259] text-sm leading-none">volume_up</span>
+            <span aria-hidden="true" class="material-symbols-outlined text-[#0df259] text-sm leading-none">volume_up</span>
             <input id="winamp-volume" type="range" min="0" max="100" value="80" title="volume" aria-label="volume"
               class="winamp-volume flex-1" />
           </div>
           <div class="flex justify-between items-center pt-1">
-            <button onclick="prevTrack()"
+            <button type="button" onclick="prevTrack()" aria-label="previous track"
               class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">skip_previous</button>
-            <button onclick="playTrack()"
+            <button type="button" onclick="playTrack()" aria-label="play"
               class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">play_arrow</button>
-            <button onclick="pauseTrack()"
+            <button type="button" onclick="pauseTrack()" aria-label="pause"
               class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">pause</button>
-            <button onclick="stopTrack()"
+            <button type="button" onclick="stopTrack()" aria-label="stop"
               class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">stop</button>
-            <button onclick="nextTrack()"
+            <button type="button" onclick="nextTrack()" aria-label="next track"
               class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">skip_next</button>
-            <button id="winamp-shuffle" onclick="toggleShuffle()" title="shuffle"
+            <button type="button" id="winamp-shuffle" onclick="toggleShuffle()" title="shuffle" aria-label="shuffle" aria-pressed="false"
               class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">shuffle</button>
-            <button id="winamp-repeat" onclick="toggleRepeat()" title="repeat one"
+            <button type="button" id="winamp-repeat" onclick="toggleRepeat()" title="repeat one" aria-label="repeat one" aria-pressed="false"
               class="text-[#c0c0c0] hover:text-white material-symbols-outlined text-lg">repeat</button>
 
             <audio id="audio-player"></audio>
@@ -620,7 +620,7 @@
 
       <div class="flex flex-wrap justify-center gap-1">
         <img src="src/88x31/notepad.gif" alt="made with notepad" width="88" height="31" loading="lazy" decoding="async" class="h-[31px] w-[88px]">
-        <img src="src/88x31/ie4.gif" alt="best viewed in ie" width="88" height="31" loading="lazy" decoding="async" class="h-[31px] w-[88px]">
+        <img src="src/88x31/ie4.gif" alt="best viewed in ie" width="88" height="31" loading="lazy" decoding="async" class="h-[31px] w-[88px] object-contain">
         <img src="src/88x31/winxp2.gif" alt="windows xp" width="88" height="31" loading="lazy" decoding="async" class="h-[31px] w-[88px]">
         <img src="src/88x31/best800x600.gif" alt="best at 800x600" width="88" height="31" loading="lazy" decoding="async" class="h-[31px] w-[88px]">
         <img src="src/88x31/anybrowser3.gif" alt="any browser" width="88" height="31" loading="lazy" decoding="async" class="h-[31px] w-[88px]">
@@ -638,7 +638,7 @@
     </div>
   </div>
 
-  <div id="start-menu" role="menu" aria-label="start menu" class="hidden fixed bottom-10 left-1 w-60 bg-retro-gray bevel-out z-[60] shadow-[4px_4px_0px_rgba(0,0,0,0.5)]">
+  <div id="start-menu" role="group" aria-label="start menu" class="hidden fixed bottom-10 left-1 w-60 bg-retro-gray bevel-out z-[60] shadow-[4px_4px_0px_rgba(0,0,0,0.5)]">
     <div class="flex">
       <div class="w-8 bg-gradient-to-b from-[#000080] to-[#1084d0] flex items-end justify-center py-2">
         <span class="text-white font-bold font-header text-sm whitespace-nowrap"
@@ -646,341 +646,341 @@
       </div>
       <div class="flex-1 py-1 flex flex-col">
         <div class="start-sub">
-          <button class="start-item has-sub"><span class="material-symbols-outlined text-blue-700">folder</span>programs<span
+          <button class="start-item has-sub"><span aria-hidden="true" class="material-symbols-outlined text-blue-700">folder</span>programs<span
               class="sub-arrow">▸</span></button>
           <div class="start-flyout bevel-out">
-            <button onclick="startMenuAction('notepad')" class="start-item"><span
+            <button onclick="startMenuAction('notepad')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-gray-700">description</span>notepad</button>
-            <button onclick="startMenuAction('calc')" class="start-item"><span
+            <button onclick="startMenuAction('calc')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-gray-700">calculate</span>calculator</button>
-            <button onclick="startMenuAction('terminal')" class="start-item"><span
+            <button onclick="startMenuAction('terminal')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-gray-800">terminal</span>ms-dos prompt</button>
-            <button onclick="startMenuAction('paint')" class="start-item"><span
+            <button onclick="startMenuAction('paint')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-orange-600">brush</span>paint</button>
-            <button onclick="startMenuAction('charmap')" class="start-item"><span
+            <button onclick="startMenuAction('charmap')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-purple-700">language</span>character map</button>
-            <button onclick="startMenuAction('clock')" class="start-item"><span
+            <button onclick="startMenuAction('clock')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-700">schedule</span>clock</button>
-            <button onclick="startMenuAction('mycomputer')" class="start-item"><span
+            <button onclick="startMenuAction('mycomputer')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-800">computer</span>my computer</button>
-            <button onclick="startMenuAction('recycle')" class="start-item"><span
+            <button onclick="startMenuAction('recycle')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-gray-600">delete</span>recycle bin</button>
-            <button onclick="startMenuAction('dialup')" class="start-item"><span
+            <button onclick="startMenuAction('dialup')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-700">public</span>dial-up networking</button>
-            <button onclick="startMenuAction('defrag')" class="start-item"><span
+            <button onclick="startMenuAction('defrag')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-600">storage</span>disk defragmenter</button>
-            <button onclick="startMenuAction('documents')" class="start-item"><span
+            <button onclick="startMenuAction('documents')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-yellow-600">folder</span>my documents</button>
-            <button onclick="startMenuAction('downloads')" class="start-item"><span
+            <button onclick="startMenuAction('downloads')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-700">rocket_launch</span>downloads 98</button>
-            <button onclick="startMenuAction('scandisk')" class="start-item"><span
+            <button onclick="startMenuAction('scandisk')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-700">storage</span>scandisk</button>
-            <button onclick="startMenuAction('setup')" class="start-item"><span
+            <button onclick="startMenuAction('setup')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-gray-700">storage</span>mrhakan 98 setup</button>
-            <button onclick="startMenuAction('virus')" class="start-item"><span
+            <button onclick="startMenuAction('virus')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-700">bug_report</span>antivirus 98</button>
-            <button onclick="startMenuAction('moreram')" class="start-item"><span
+            <button onclick="startMenuAction('moreram')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-purple-700">monitoring</span>download more ram</button>
-            <button onclick="startMenuAction('netpassword')" class="start-item"><span
+            <button onclick="startMenuAction('netpassword')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-orange-600">key</span>enter network password</button>
           </div>
         </div>
         <div class="start-sub">
-          <button class="start-item has-sub"><span
+          <button class="start-item has-sub"><span aria-hidden="true"
               class="material-symbols-outlined text-red-600">sports_esports</span>games<span
               class="sub-arrow">▸</span></button>
           <div class="start-flyout start-flyout-columns bevel-out">
-            <button onclick="startMenuAction('jokerz')" class="start-item"><span
+            <button onclick="startMenuAction('jokerz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-pink-700">casino</span>jokerz 98</button>
-            <button onclick="startMenuAction('trollproblem')" class="start-item"><span
+            <button onclick="startMenuAction('trollproblem')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-700">castle</span>troll problem</button>
-            <button onclick="startMenuAction('becomeuser')" class="start-item"><span
+            <button onclick="startMenuAction('becomeuser')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-purple-600">movie</span>become user</button>
-            <button onclick="startMenuAction('echoes')" class="start-item"><span
+            <button onclick="startMenuAction('echoes')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-amber-600">explore</span>echoes of the tide</button>
-            <button onclick="startMenuAction('wizardz')" class="start-item"><span
+            <button onclick="startMenuAction('wizardz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-fuchsia-600">auto_fix_high</span>wizardz 98</button>
-            <button onclick="startMenuAction('wizardzbot')" class="start-item"><span
+            <button onclick="startMenuAction('wizardzbot')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-fuchsia-500">smart_toy</span>wizardz: 1 v bot</button>
-            <button onclick="startMenuAction('ageoftroll')" class="start-item"><span
+            <button onclick="startMenuAction('ageoftroll')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-700">castle</span>age of troll</button>
-            <button onclick="startMenuAction('ageoftrollbot')" class="start-item"><span
+            <button onclick="startMenuAction('ageoftrollbot')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-600">smart_toy</span>age of troll: 1 v bot</button>
-            <button onclick="startMenuAction('dungeonz')" class="start-item"><span
+            <button onclick="startMenuAction('dungeonz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-orange-600">bug_report</span>dungeonz 98</button>
-            <button onclick="startMenuAction('brawlz')" class="start-item"><span class="material-symbols-outlined">sports_esports</span>Brawlz 98</button>
-            <button onclick="startMenuAction('trailz')" class="start-item"><span
+            <button onclick="startMenuAction('brawlz')" class="start-item"><span aria-hidden="true" class="material-symbols-outlined">sports_esports</span>Brawlz 98</button>
+            <button onclick="startMenuAction('trailz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-cyan-600">bolt</span>trailz 98</button>
-            <button onclick="startMenuAction('tankz')" class="start-item"><span
+            <button onclick="startMenuAction('tankz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-700">rocket_launch</span>tankz 98</button>
-            <button onclick="startMenuAction('blastz')" class="start-item"><span
+            <button onclick="startMenuAction('blastz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-orange-600">celebration</span>blastz 98</button>
-            <button onclick="startMenuAction('harbormaster')" class="start-item"><span
+            <button onclick="startMenuAction('harbormaster')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-700">explore</span>harbor master 98</button>
-            <button onclick="startMenuAction('bridge3d')" class="start-item"><span
+            <button onclick="startMenuAction('bridge3d')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-700">explore</span>bridge3d</button>
-            <button onclick="startMenuAction('waveshaper')" class="start-item"><span
+            <button onclick="startMenuAction('waveshaper')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-600">monitoring</span>waveshaper 98</button>
-            <button onclick="startMenuAction('battleship')" class="start-item"><span
+            <button onclick="startMenuAction('battleship')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-700">explore</span>battleship 98</button>
-            <button onclick="startMenuAction('okey')" class="start-item"><span
+            <button onclick="startMenuAction('okey')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-700">calculate</span>okey 98</button>
-            <button onclick="startMenuAction('kartz')" class="start-item"><span
+            <button onclick="startMenuAction('kartz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-700">style</span>kartz 98</button>
-            <button onclick="startMenuAction('tavla')" class="start-item"><span
+            <button onclick="startMenuAction('tavla')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-amber-600">casino</span>tavla 98</button>
-            <button onclick="startMenuAction('lavatide')" class="start-item"><span
+            <button onclick="startMenuAction('lavatide')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-orange-600">castle</span>lava & tide 98</button>
-            <button onclick="startMenuAction('popz')" class="start-item"><span
+            <button onclick="startMenuAction('popz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-pink-600">celebration</span>popz 98</button>
-            <button onclick="startMenuAction('goldclaw')" class="start-item"><span
+            <button onclick="startMenuAction('goldclaw')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-yellow-600">star</span>gold claw 98</button>
-            <button onclick="startMenuAction('pizzashift')" class="start-item"><span
+            <button onclick="startMenuAction('pizzashift')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-600">schedule</span>pizza shift 98</button>
-            <button onclick="startMenuAction('learntoglide')" class="start-item"><span
+            <button onclick="startMenuAction('learntoglide')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-600">rocket_launch</span>learn to glide 98</button>
-            <button onclick="startMenuAction('blockroll')" class="start-item"><span
+            <button onclick="startMenuAction('blockroll')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-purple-700">flag</span>block roll 98</button>
-            <button onclick="startMenuAction('deepdrill')" class="start-item"><span
+            <button onclick="startMenuAction('deepdrill')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-gray-700">storage</span>deep drill 98</button>
-            <button onclick="startMenuAction('freecell')" class="start-item"><span
+            <button onclick="startMenuAction('freecell')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-700">style</span>freecell 98</button>
-            <button onclick="startMenuAction('spider')" class="start-item"><span
+            <button onclick="startMenuAction('spider')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-gray-700">bug_report</span>spider solitaire 98</button>
-            <button onclick="startMenuAction('hearts')" class="start-item"><span
+            <button onclick="startMenuAction('hearts')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-600">favorite</span>hearts 98</button>
-            <button onclick="startMenuAction('slopez')" class="start-item"><span
+            <button onclick="startMenuAction('slopez')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-600">ac_unit</span>slopez 98</button>
-            <button onclick="startMenuAction('splitz')" class="start-item"><span
+            <button onclick="startMenuAction('splitz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-purple-700">bolt</span>splitz 98</button>
-            <button onclick="startMenuAction('bombz')" class="start-item"><span
+            <button onclick="startMenuAction('bombz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-700">bug_report</span>bombz 98</button>
-            <button onclick="startMenuAction('lobz')" class="start-item"><span
+            <button onclick="startMenuAction('lobz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-700">public</span>lobz 98</button>
-            <button onclick="startMenuAction('arrowz')" class="start-item"><span
+            <button onclick="startMenuAction('arrowz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-amber-600">emoji_events</span>arrowz 98</button>
-            <button onclick="startMenuAction('scribblez')" class="start-item"><span
+            <button onclick="startMenuAction('scribblez')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-700">brush</span>scribblez 98</button>
-            <button onclick="startMenuAction('chainz')" class="start-item"><span
+            <button onclick="startMenuAction('chainz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-orange-600">palette</span>chainz 98</button>
-            <button onclick="startMenuAction('messenger')" class="start-item"><span class="material-symbols-outlined">group</span>Messenger98</button>
-            <button onclick="startMenuAction('netplay')" class="start-item"><span
+            <button onclick="startMenuAction('messenger')" class="start-item"><span aria-hidden="true" class="material-symbols-outlined">group</span>Messenger98</button>
+            <button onclick="startMenuAction('netplay')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-600">group</span>multiplayer lobby</button>
-            <button onclick="startMenuAction('solitaire')" class="start-item"><span
+            <button onclick="startMenuAction('solitaire')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-700">style</span>solitaire</button>
-            <button onclick="startMenuAction('minesweeper')" class="start-item"><span
+            <button onclick="startMenuAction('minesweeper')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-600">flag</span>minesweeper</button>
-            <button onclick="startMenuAction('snake')" class="start-item"><span
+            <button onclick="startMenuAction('snake')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-600">sports_esports</span>snake</button>
-            <button onclick="startMenuAction('pong')" class="start-item"><span
+            <button onclick="startMenuAction('pong')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-600">sports_esports</span>pong</button>
-            <button onclick="startMenuAction('quiz')" class="start-item"><span
+            <button onclick="startMenuAction('quiz')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-purple-700">psychology</span>which track are you?</button>
-            <button onclick="startMenuAction('trophies')" class="start-item"><span
+            <button onclick="startMenuAction('trophies')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-yellow-600">emoji_events</span>trophy room</button>
           </div>
         </div>
         <div class="start-sub">
-          <button class="start-item has-sub"><span
+          <button class="start-item has-sub"><span aria-hidden="true"
               class="material-symbols-outlined text-orange-600">casino</span>arcade<span
               class="sub-arrow">▸</span></button>
           <div class="start-flyout bevel-out">
-            <button onclick="startMenuAction('tetris')" class="start-item"><span
+            <button onclick="startMenuAction('tetris')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-cyan-600">sports_esports</span>tetris</button>
-            <button onclick="startMenuAction('breakout')" class="start-item"><span
+            <button onclick="startMenuAction('breakout')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-600">sports_esports</span>breakout</button>
-            <button onclick="startMenuAction('g2048')" class="start-item"><span
+            <button onclick="startMenuAction('g2048')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-amber-600">casino</span>2048</button>
-            <button onclick="startMenuAction('simon')" class="start-item"><span
+            <button onclick="startMenuAction('simon')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-600">graphic_eq</span>simon</button>
-            <button onclick="startMenuAction('tictactoe')" class="start-item"><span
+            <button onclick="startMenuAction('tictactoe')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-700">casino</span>tic tac toe</button>
-            <button onclick="startMenuAction('rps')" class="start-item"><span
+            <button onclick="startMenuAction('rps')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-purple-600">casino</span>rock paper scissors</button>
-            <button onclick="startMenuAction('hangman')" class="start-item"><span
+            <button onclick="startMenuAction('hangman')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-gray-700">psychology</span>hangman</button>
-            <button onclick="startMenuAction('whack')" class="start-item"><span
+            <button onclick="startMenuAction('whack')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-700">castle</span>whack a troll</button>
           </div>
         </div>
         <div class="start-sub">
-          <button class="start-item has-sub"><span
+          <button class="start-item has-sub"><span aria-hidden="true"
               class="material-symbols-outlined text-green-700">description</span>about this site<span
               class="sub-arrow">▸</span></button>
           <div class="start-flyout bevel-out">
-            <button onclick="startMenuAction('devlog')" class="start-item"><span
+            <button onclick="startMenuAction('devlog')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-orange-700">draft</span>devlog.txt</button>
-            <button onclick="startMenuAction('now')" class="start-item"><span
+            <button onclick="startMenuAction('now')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-700">schedule</span>now.txt</button>
-            <button onclick="startMenuAction('usespage')" class="start-item"><span
+            <button onclick="startMenuAction('usespage')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-gray-700">computer</span>uses.txt</button>
-            <button onclick="startMenuAction('colophon')" class="start-item"><span
+            <button onclick="startMenuAction('colophon')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-gray-800">description</span>colophon.txt</button>
-            <button onclick="startMenuAction('changelog')" class="start-item"><span
+            <button onclick="startMenuAction('changelog')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-orange-600">history</span>changelog.txt</button>
-            <button onclick="startMenuAction('buttons')" class="start-item"><span
+            <button onclick="startMenuAction('buttons')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-purple-600">photo_camera</span>88x31 buttons</button>
-            <button onclick="startMenuAction('blinkie')" class="start-item"><span
+            <button onclick="startMenuAction('blinkie')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-pink-600">photo_camera</span>blinkie maker</button>
-            <button onclick="startMenuAction('stamps')" class="start-item"><span
+            <button onclick="startMenuAction('stamps')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-700">photo_camera</span>the stamp shelf</button>
-            <button onclick="startMenuAction('directory')" class="start-item"><span
+            <button onclick="startMenuAction('directory')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-yellow-700">folder_open</span>the directory</button>
-            <button onclick="startMenuAction('awards')" class="start-item"><span
+            <button onclick="startMenuAction('awards')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-yellow-600">emoji_events</span>awards</button>
-            <button onclick="startMenuAction('blogroll')" class="start-item"><span
+            <button onclick="startMenuAction('blogroll')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-600">link</span>blogroll</button>
-            <button onclick="startMenuAction('shrine')" class="start-item"><span
+            <button onclick="startMenuAction('shrine')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-pink-600">favorite</span>the shrine</button>
-            <button onclick="startMenuAction('nethistory')" class="start-item"><span
+            <button onclick="startMenuAction('nethistory')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-yellow-700">history</span>my internet life</button>
-            <button onclick="startMenuAction('sitemap')" class="start-item"><span
+            <button onclick="startMenuAction('sitemap')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-600">public</span>site map</button>
-            <button onclick="startMenuAction('rss')" class="start-item"><span
+            <button onclick="startMenuAction('rss')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-orange-600">public</span>rss feed</button>
-            <button onclick="startMenuAction('jsonfeed')" class="start-item"><span
+            <button onclick="startMenuAction('jsonfeed')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-amber-600">terminal</span>json feed</button>
           </div>
         </div>
         <div class="start-sub">
-          <button class="start-item has-sub"><span class="material-symbols-outlined text-pink-600">casino</span>fun
+          <button class="start-item has-sub"><span aria-hidden="true" class="material-symbols-outlined text-pink-600">casino</span>fun
             stuff<span class="sub-arrow">▸</span></button>
           <div class="start-flyout bevel-out">
-            <button onclick="startMenuAction('8ball')" class="start-item"><span
+            <button onclick="startMenuAction('8ball')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-purple-700">psychology</span>magic 8-ball</button>
-            <button onclick="startMenuAction('fortune')" class="start-item"><span
+            <button onclick="startMenuAction('fortune')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-orange-600">casino</span>fortune cookie</button>
-            <button onclick="startMenuAction('roast')" class="start-item"><span
+            <button onclick="startMenuAction('roast')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-600">bolt</span>roast me</button>
-            <button onclick="startMenuAction('l33t')" class="start-item"><span
+            <button onclick="startMenuAction('l33t')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-700">key</span>l33t name generator</button>
-            <button onclick="startMenuAction('mood')" class="start-item"><span
+            <button onclick="startMenuAction('mood')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-pink-600">favorite</span>mood ring</button>
-            <button onclick="startMenuAction('horoscope')" class="start-item"><span
+            <button onclick="startMenuAction('horoscope')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-600">star</span>horoscope</button>
-            <button onclick="startMenuAction('poll')" class="start-item"><span
+            <button onclick="startMenuAction('poll')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-700">poll</span>visitor poll</button>
-            <button onclick="startMenuAction('webring')" class="start-item"><span
+            <button onclick="startMenuAction('webring')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-600">public</span>web ring</button>
-            <button onclick="startMenuAction('snow')" class="start-item"><span
+            <button onclick="startMenuAction('snow')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-400">ac_unit</span>let it snow</button>
-            <button onclick="startMenuAction('confetti')" class="start-item"><span
+            <button onclick="startMenuAction('confetti')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-yellow-600">celebration</span>confetti</button>
-            <button onclick="startMenuAction('pet')" class="start-item"><span
+            <button onclick="startMenuAction('pet')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-pink-600">favorite</span>adopt.exe</button>
-            <button onclick="startMenuAction('neko')" class="start-item"><span
+            <button onclick="startMenuAction('neko')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-orange-600">explore</span>oneko (cursor cat)</button>
-            <button onclick="startMenuAction('trail')" class="start-item"><span
+            <button onclick="startMenuAction('trail')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-purple-600">star</span>cursor trail</button>
-            <button onclick="startMenuAction('scroller')" class="start-item"><span
+            <button onclick="startMenuAction('scroller')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-600">public</span>status bar scroller</button>
-            <button onclick="startMenuAction('dice')" class="start-item"><span
+            <button onclick="startMenuAction('dice')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-600">casino</span>dice &amp; coin</button>
-            <button onclick="startMenuAction('love')" class="start-item"><span
+            <button onclick="startMenuAction('love')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-pink-700">favorite</span>love calculator</button>
-            <button onclick="startMenuAction('biorhythm')" class="start-item"><span
+            <button onclick="startMenuAction('biorhythm')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-600">monitoring</span>biorhythm</button>
-            <button onclick="startMenuAction('moon')" class="start-item"><span
+            <button onclick="startMenuAction('moon')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-yellow-700">star</span>moon.exe</button>
-            <button onclick="startMenuAction('worldclock')" class="start-item"><span
+            <button onclick="startMenuAction('worldclock')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-700">schedule</span>world clock</button>
-            <button onclick="startMenuAction('cowsay')" class="start-item"><span
+            <button onclick="startMenuAction('cowsay')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-gray-800">terminal</span>cowsay</button>
-            <button onclick="startMenuAction('soundboard')" class="start-item"><span
+            <button onclick="startMenuAction('soundboard')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-purple-700">graphic_eq</span>sound board</button>
-            <button onclick="startMenuAction('surprise')" class="start-item"><span
+            <button onclick="startMenuAction('surprise')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-orange-700">casino</span>surprise me</button>
-            <button onclick="startMenuAction('rating')" class="start-item"><span
+            <button onclick="startMenuAction('rating')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-yellow-600">star</span>rate this site</button>
           </div>
         </div>
         <div class="start-sub">
-          <button class="start-item has-sub"><span
+          <button class="start-item has-sub"><span aria-hidden="true"
               class="material-symbols-outlined text-gray-700">settings</span>settings<span
               class="sub-arrow">▸</span></button>
           <div class="start-flyout bevel-out">
-            <button onclick="startMenuAction('control')" class="start-item"><span
+            <button onclick="startMenuAction('control')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-700">wallpaper</span>display properties</button>
-            <button onclick="startMenuAction('thememaker')" class="start-item"><span
+            <button onclick="startMenuAction('thememaker')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-pink-600">palette</span>theme maker</button>
-            <button onclick="startMenuAction('sysprops')" class="start-item"><span
+            <button onclick="startMenuAction('sysprops')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-700">monitoring</span>system properties</button>
-            <button onclick="startMenuAction('equalizer')" class="start-item"><span
+            <button onclick="startMenuAction('equalizer')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-purple-600">graphic_eq</span>equalizer</button>
-            <button onclick="startMenuAction('scope')" class="start-item"><span
+            <button onclick="startMenuAction('scope')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-green-600">graphic_eq</span>oscilloscope</button>
-            <button onclick="startMenuAction('stats')" class="start-item"><span
+            <button onclick="startMenuAction('stats')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-blue-600">monitoring</span>site statistics</button>
-            <button onclick="startMenuAction('shortcuts')" class="start-item"><span
+            <button onclick="startMenuAction('shortcuts')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-gray-800">key</span>keyboard shortcuts</button>
-            <button onclick="startMenuAction('reset')" class="start-item"><span
+            <button onclick="startMenuAction('reset')" class="start-item"><span aria-hidden="true"
                 class="material-symbols-outlined text-red-600">refresh</span>reset all effects</button>
           </div>
         </div>
         <div class="border-t border-[#808080] border-b border-b-white my-1"></div>
         <button onclick="startMenuAction('home')" class="start-item">
-          <span class="material-symbols-outlined text-yellow-600">cottage</span>about me
+          <span aria-hidden="true" class="material-symbols-outlined text-yellow-600">cottage</span>about me
         </button>
         <button onclick="startMenuAction('github')" class="start-item">
-          <span class="material-symbols-outlined text-purple-600">folder_open</span>my work
+          <span aria-hidden="true" class="material-symbols-outlined text-purple-600">folder_open</span>my work
         </button>
         <button onclick="startMenuAction('playground')" class="start-item">
-          <span class="material-symbols-outlined text-green-700">sports_esports</span>playground
+          <span aria-hidden="true" class="material-symbols-outlined text-green-700">sports_esports</span>playground
         </button>
         <button onclick="startMenuAction('links')" class="start-item">
-          <span class="material-symbols-outlined text-blue-600">link</span>cool links
+          <span aria-hidden="true" class="material-symbols-outlined text-blue-600">link</span>cool links
         </button>
         <button onclick="startMenuAction('guestbook')" class="start-item">
-          <span class="material-symbols-outlined text-pink-600">edit_note</span>guestbook
+          <span aria-hidden="true" class="material-symbols-outlined text-pink-600">edit_note</span>guestbook
         </button>
         <button onclick="startMenuAction('discord')" class="start-item">
-          <span class="material-symbols-outlined text-blue-500">chat</span>discord me
+          <span aria-hidden="true" class="material-symbols-outlined text-blue-500">chat</span>discord me
         </button>
         <div class="border-t border-[#808080] border-b border-b-white my-1"></div>
         <button onclick="installSite()" class="start-item install-entry hidden">
-          <span class="material-symbols-outlined text-blue-800">computer</span>install mrhakan 98
+          <span aria-hidden="true" class="material-symbols-outlined text-blue-800">computer</span>install mrhakan 98
         </button>
         <button onclick="startMenuAction('find')" class="start-item">
-          <span class="material-symbols-outlined text-yellow-700">search</span>find...
+          <span aria-hidden="true" class="material-symbols-outlined text-yellow-700">search</span>find...
         </button>
         <button onclick="startMenuAction('taskmgr')" class="start-item">
-          <span class="material-symbols-outlined text-green-700">monitoring</span>task manager
+          <span aria-hidden="true" class="material-symbols-outlined text-green-700">monitoring</span>task manager
         </button>
         <button onclick="startMenuAction('run')" class="start-item">
-          <span class="material-symbols-outlined text-gray-700">terminal</span>run...
+          <span aria-hidden="true" class="material-symbols-outlined text-gray-700">terminal</span>run...
         </button>
         <button onclick="startMenuAction('shutdown')" class="start-item">
-          <span class="material-symbols-outlined text-red-600">power_settings_new</span>shut down...
+          <span aria-hidden="true" class="material-symbols-outlined text-red-600">power_settings_new</span>shut down...
         </button>
       </div>
     </div>
   </div>
 
-  <div id="taskbar" role="toolbar" aria-label="taskbar"
+  <div id="taskbar" role="region" aria-label="taskbar"
     class="fixed bottom-0 left-0 w-full h-10 bg-retro-gray bevel-out flex items-center px-1 gap-1 z-[55] select-none">
-    <button id="start-button" onclick="toggleStartMenu(event)"
+    <button id="start-button" type="button" onclick="toggleStartMenu(event)" aria-expanded="false" aria-controls="start-menu"
       class="bevel-out bg-retro-gray h-8 px-2 flex items-center gap-1 font-header font-bold text-black text-sm active:translate-y-[1px]">
-      <img src="src/emoj/joe-cool-114.webp" width="20" height="20" class="w-5 h-5" alt="">start
+      <img src="src/emoj/joe-cool-114.webp" width="20" height="20" class="w-5 h-5 object-contain" alt="">start
     </button>
     <div class="w-0 h-7 border-l border-[#808080] border-r border-r-white mx-1"></div>
     <button title="home" onclick="showSection('home')" class="taskbar-btn">
-      <span class="material-symbols-outlined text-yellow-600 text-lg leading-none">cottage</span>
+      <span aria-hidden="true" class="material-symbols-outlined text-yellow-600 text-lg leading-none">cottage</span>
     </button>
     <button title="my work" onclick="showSection('github')" class="taskbar-btn">
-      <span class="material-symbols-outlined text-purple-600 text-lg leading-none">folder_open</span>
+      <span aria-hidden="true" class="material-symbols-outlined text-purple-600 text-lg leading-none">folder_open</span>
     </button>
     <button title="cool links" onclick="showSection('links')" class="taskbar-btn">
-      <span class="material-symbols-outlined text-blue-600 text-lg leading-none">link</span>
+      <span aria-hidden="true" class="material-symbols-outlined text-blue-600 text-lg leading-none">link</span>
     </button>
     <button title="guestbook" onclick="showSection('guestbook')" class="taskbar-btn">
-      <span class="material-symbols-outlined text-pink-600 text-lg leading-none">edit_note</span>
+      <span aria-hidden="true" class="material-symbols-outlined text-pink-600 text-lg leading-none">edit_note</span>
     </button>
     <div class="w-0 h-7 border-l border-[#808080] border-r border-r-white mx-1"></div>
     <div id="taskbar-windows" class="flex-1 flex items-center gap-1 overflow-hidden min-w-0"></div>
     <div class="ml-auto bevel-in bg-retro-gray h-8 px-2 flex items-center gap-2 flex-shrink-0">
-      <button onclick="installSite()" title="install mrhakan 98" aria-label="install mrhakan 98"
+      <button type="button" onclick="installSite()" title="install mrhakan 98" aria-label="install mrhakan 98"
         class="install-entry hidden material-symbols-outlined text-black text-base leading-none cursor-pointer">computer</button>
-      <button onclick="toggleSound()" id="tray-sound" title="toggle sound"
+      <button type="button" onclick="toggleSound()" id="tray-sound" title="toggle sound" aria-label="sound" aria-pressed="true"
         class="material-symbols-outlined text-black text-base leading-none cursor-pointer">volume_up</button>
       <span id="taskbar-clock" class="font-header text-black text-xs tabular-nums">--:--</span>
     </div>

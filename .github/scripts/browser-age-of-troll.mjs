@@ -449,7 +449,7 @@ try {
             const a = document.getElementById('audio-player');
             return { song: decodeURIComponent(a.src).split('/').pop(), paused: a.paused, loop: a.loop,
                 lit: document.getElementById('winamp-repeat').classList.contains('winamp-toggle-on'),
-                held: !!heldTrack, listed: [...document.querySelectorAll('#winamp-playlist > div')].map(d => d.textContent) };
+                held: !!heldTrack, listed: [...document.querySelectorAll('#winamp-playlist > button')].map(d => d.textContent) };
         });
         const closeGame = () => p.evaluate(() => closeAppWindow(document.querySelector('.aot-body').closest('.app-window').id));
         const playing = () => p.waitForFunction(() => {

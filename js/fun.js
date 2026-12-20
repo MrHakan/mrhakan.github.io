@@ -175,6 +175,7 @@ function unlockAchievement(id) {
 function showAchievementToast(a) {
     const el = document.createElement('div');
     el.className = 'achv-toast bevel-out';
+    el.setAttribute('role', 'status');
     el.innerHTML = `<div class="achv-icon">${icon(a.icon, { size: 32, fallback: 'trophy' })}</div>
         <div><div class="achv-head">achievement unlocked!</div>
         <div class="achv-name">${escapeHtml(a.name)}</div>
@@ -550,7 +551,7 @@ function initContextMenu() {
     menu.id = 'ctx-menu';
     menu.className = 'bevel-out';
     menu.innerHTML = contextItems.map((it, i) =>
-        `<button class="ctx-item" data-i="${i}"><span class="material-symbols-outlined">${it.icon}</span>${escapeHtml(it.label)}</button>`
+        `<button class="ctx-item" data-i="${i}"><span aria-hidden="true" class="material-symbols-outlined">${it.icon}</span>${escapeHtml(it.label)}</button>`
     ).join('');
     document.body.appendChild(menu);
     menu.querySelectorAll('.ctx-item').forEach(b => b.onclick = () => {
@@ -809,6 +810,7 @@ function initPlaylistSearch() {
     inp.id = 'pl-search';
     inp.className = 'pl-search bevel-in';
     inp.placeholder = 'search tracks...';
+    inp.setAttribute('aria-label', 'search tracks');
     list.parentElement.insertBefore(inp, list);
     inp.addEventListener('keydown', e => e.stopPropagation());
     inp.addEventListener('input', () => {
