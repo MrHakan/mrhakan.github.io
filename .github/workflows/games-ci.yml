@@ -580,6 +580,9 @@ jobs:
             - name: Play chainz
               if: matrix.group == 'worlds'
               run: node .github/scripts/browser-chainz.mjs
+            - name: Play jokerz 98 on a desktop and a phone, and load a save from before the overhaul
+              if: matrix.group == 'worlds'
+              run: node .github/scripts/browser-jokerz.mjs
 
             # the phone suite again, as an iPhone in Safari's engine: most
             # phones that visit are iPhones, and webkit is not chromium.

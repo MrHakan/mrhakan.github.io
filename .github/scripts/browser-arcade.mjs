@@ -60,7 +60,7 @@ section('surprise keeps the link while a cold app loads');
 // covers a synchronous call. The games are still cold, which is what this tests.
 await p.evaluate(() => LAZY.load('js/toys.js'));
 for (const [slug, ready, entry] of [
-    ['jokerz', '.bj-body', 'startBalatro'],
+    ['jokerz', '.jk-body', 'startJokerz'],
     ['trollproblem', '.tg-body', 'startTrollProblem'],
     ['becomeuser', '.bu-body', 'startBecomeUser'],
     ['echoes', '#et-seed', 'startEchoes'],

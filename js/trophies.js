@@ -133,7 +133,7 @@
             records() {
                 const r = obj(json('jokerz98-run'));
                 if (!r) return [];
-                return [['run in progress', count(r.ante) ? 'ante ' + count(r.ante) : 'yes'], ['money', typeof r.money === 'number' ? '$' + r.money : '']];
+                return [['run in progress', count(r.week) ? 'week ' + count(r.week) : 'yes'], ['money', typeof r.money === 'number' ? '$' + r.money : '']];
             }
         },
         {

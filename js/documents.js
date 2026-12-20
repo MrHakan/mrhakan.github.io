@@ -101,16 +101,17 @@
             id: 'jokerz',
             name: 'jokerz 98',
             icon: 'cards',
-            keys: ['jokerz98-run'],
+            keys: ['jokerz98-run', 'jokerz98-best'],
             open: 'jokerz',
             summary() {
                 const d = json('jokerz98-run');
                 if (!d) return null;
                 const bits = [];
-                if (d.ante) bits.push('ante ' + d.ante);
+                // saves from before the overhaul only share round and money
+                if (d.week) bits.push('week ' + d.week);
                 if (d.round) bits.push('round ' + d.round);
                 if (typeof d.money === 'number') bits.push('$' + d.money);
-                if (Array.isArray(d.jokers)) bits.push(plural(d.jokers.length, 'joker'));
+                if (Array.isArray(d.plugins)) bits.push(plural(d.plugins.length, 'plug-in'));
                 return { line: bits.length ? bits.join(' · ') : 'a run in progress', when: '' };
             }
         },

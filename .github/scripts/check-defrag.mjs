@@ -90,7 +90,7 @@ const FILES = [
     { name: '/index.html', bytes: 96000 }, { name: '/css/style.css', bytes: 150000 },
     { name: '/js/index.js', bytes: 92000 }, { name: '/js/apps.js', bytes: 38000 },
     { name: '/js/extras.js', bytes: 44000 }, { name: '/games/wizardz/wizardz.js', bytes: 120000 },
-    { name: '/games/jokerz/balatro.js', bytes: 96000 }, { name: '/sw.js', bytes: 4000 },
+    { name: '/games/jokerz/jokerz.js', bytes: 96000 }, { name: '/sw.js', bytes: 4000 },
     { name: '/src/emoj/troll.png', bytes: 220000 }
 ];
 {

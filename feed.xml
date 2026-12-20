@@ -417,11 +417,11 @@
       <guid isPermaLink="false">mrhakan-v5.0</guid>
       <pubDate>Sun, 09 Aug 2026 12:00:00 +0000</pubDate>
       <description><![CDATA[
-        A full Balatro-like poker roguelike, built into the Windows 98 desktop.
-        Score is chips times mult; poker hands have levels; jokers hook into every
-        stage of the scoring pipeline. 165 jokers, 22 tarots, 12 planets, 21 spectrals,
-        35 vouchers, 31 boss blinds, 17 decks, 8 stakes, 15 booster packs and 20 skip
-        tags. Fifteen of the jokers are original and exist nowhere else. Runs are
+        A full poker roguelike, built into the Windows 98 desktop. A hand scores
+        points times a multiplier; poker hands have levels; rule-bending cards hook
+        into every stage of the scoring pipeline. Packs, permanent upgrades, boss
+        rounds with real twists, several starting decks and difficulty levels.
+        Fifteen of the rule-benders are original to this site. Runs are
         seeded and saved, and the whole thing is vanilla JavaScript that only loads
         when you open it.
       ]]></description>

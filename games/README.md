@@ -1005,6 +1005,76 @@ quick match lobby waits alone, and a listed host listens only for questions.
 does it in separate browsers against the stand-in relay, and `npm run relays -- --lobbies`
 asks the real relays whether they pass listings, questions and goodbyes on.
 
+## jokerz 98
+
+A poker-hand roguelike set in an office in 1998. A run is eight weeks;
+each week ends in three deadlines, a **memo**, a **report** and a
+**review**. You meet a deadline by submitting poker hands (up to five
+cards) until their points reach its target; a hand scores **pts × x**,
+where pts is the poker hand's base plus the scoring cards' own values
+and x is the hand's multiplier. You get a few **submits** and a few
+**shreds** (swap cards for new ones) per deadline. Memos and reports can
+be skipped by calling in sick, for a **perk**; the review cannot, and
+brings a twist (legal redacts a suit, payroll charges for every submit,
+the it guy unplugs your leftmost plug-in, ...). Week 8 ends in a final
+review; after that the job can go on as overtime.
+
+Between deadlines the **software catalogue** sells:
+
+| kind | what it does |
+| --- | --- |
+| plug-ins | rules that bend the scoring, up to five on the rack: freeware, shareware, pro, enterprise |
+| macros | one-shot edits: stickers on cards, change rank or suit, copy, shred, petty cash |
+| patches | one level for one poker hand (`pair.dll`, `flush.dll`, ...) |
+| hardware | permanent upgrades, one on offer per week, each with a follow-up |
+| bundles | open a few of one kind, keep one or two |
+
+Stickers on cards: highlighted (+25 pts), bold (+4 x), carbon copy
+(scores twice), approved (+$2), paper-clipped (+3 x while held), sticky
+note (every suit). A run starts from a **desk** (eight, each a different
+deck or economy) and a **grade** (intern, clerk, associate, analyst,
+manager, director; each adds one handicap to the ones below it).
+
+Files: `jokerz-data.js` is pure content (`JKZ`), `jokerz-fx.js` the
+animations (`JKFX`), `jokerz.js` the engine, the screens and its own
+stylesheet, injected when the window opens. Nothing in the engine
+touches the dom until then, so the same files run headless: the browser
+test and any balance sim load them in a page and drive
+`jkNewRun(desk, grade, seed)`, `jkStartDeadline()`, `jkSubmit()`,
+`jkShred()`, `jkPayday()`, `jkBuy()` and `jkLeaveShop()` directly.
+
+Keys: `1`–`9` pick cards, `enter` submit, `d` shred, `r`/`s` sort,
+`m` sound effects, `h` help, `esc` clear the selection.
+
+### saves
+
+`jokerz98-run` holds the run (`v: 2`), including the middle of a
+deadline; `jokerz98-best` the best week per grade; `jokerz98-music` and
+`jokerz98-sfx` the two sound switches. Runs from before the overhaul
+(`v: 1`) are migrated on load by `jkMigrate`: old content ids are looked
+up in `JK_LEGACY` by an fnv-1a hash of `kind:id` (so the old names are
+not in the source), and anything without a counterpart is refunded as
+money. `browser-jokerz.mjs` loads a v1 save and checks the result.
+
+### balance
+
+Win rates of a simple bot (best-looking hand by base value, buys
+plug-ins by rarity, patches, hardware when it can spare it, uses no
+macros), 300 seeded runs per grade from the temp desk:
+
+| grade | won | half the runs end by |
+| --- | --- | --- |
+| intern | 20% | week 6 |
+| clerk | 12% | week 6 |
+| associate | 11% | week 5 |
+| analyst | 8% | week 5 |
+| manager | 4% | week 5 |
+| director | 2% | week 4 |
+
+A person who uses macros and builds around a few plug-ins does
+noticeably better; the bot is there to keep the curve monotonic, not to
+say what a good run looks like.
+
 ## making a game feel responsive
 
 `jokerz 98` is the worked example, and its lesson is not about easing
@@ -1014,12 +1084,12 @@ raised position** — the CSS transition it had all along never got a
 frame to play in. No amount of animation code fixes that; the element
 has to survive the click.
 
-So `balatro-fx.js` comes with the surgical updates that make it
+So `jokerz-fx.js` comes with the surgical updates that make it
 possible:
 
 | instead of | do |
 | --- | --- |
-| `balRender()` on every state change | touch only what changed (`balUpdateReadout`) |
+| `jkRender()` on every state change | touch only what changed (`jkUpdateReadout`) |
 | removing a card then redrawing | animate it out, *then* change the state |
 | drawing new cards into a redraw | record them and deal them in after |
 
@@ -1028,8 +1098,8 @@ reduced-motion setting turns every one of them off for free — including
 the CSS transitions, via the `no-motion` class it puts on `<html>`. A
 game that only works when it is animating is a game that breaks for
 somebody who gets motion sick, so every animated path has a plain one:
-`BJFX.flyOut` resolves immediately, `balDiscardUI` falls through to
-`balDiscard`, and the hand ends up in the same place.
+`JKFX.flyOut` resolves immediately, `jkShredUI` falls through to
+`jkShred`, and the hand ends up in the same place.
 
 ## how a drawing is read
 

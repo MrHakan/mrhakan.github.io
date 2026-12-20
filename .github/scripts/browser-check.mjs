@@ -483,25 +483,25 @@ try {
     // else follows from that.
     // ---------------------------------------------------------------
     const jok = await boot('jokerz');
-    await jok.evaluate(() => openBalatro());
-    await jok.waitForFunction(() => !!window.startBalatro && !!window.BJFX, null, { timeout: 30000 });
-    await jok.evaluate(() => { balAction('start'); balAction('select'); });
-    await jok.waitForSelector('.bj-hand .bj-card', { timeout: 10000 });
+    await jok.evaluate(() => openJokerz());
+    await jok.waitForFunction(() => !!window.startJokerz && !!window.JKFX, null, { timeout: 30000 });
+    await jok.evaluate(() => { jkAction('start'); jkAction('select'); });
+    await jok.waitForSelector('.jk-hand .jk-card', { timeout: 10000 });
     await jok.waitForTimeout(500);
     ok('the game loads with its animation layer');
 
     const picked = await jok.evaluate(async () => {
-        const card = document.querySelector('.bj-hand .bj-card');
+        const card = document.querySelector('.jk-hand .jk-card');
         card.dataset.probe = 'yes';
         card.click();
         await new Promise(r => setTimeout(r, 60));
-        const same = document.querySelector('.bj-hand .bj-card');
+        const same = document.querySelector('.jk-hand .jk-card');
         return {
             survived: same.dataset.probe === 'yes',
             selected: same.classList.contains('sel'),
             animating: same.getAnimations().length > 0,
-            readout: document.querySelector('.bj-hand-name').textContent.trim(),
-            state: BG.selected.length
+            readout: document.querySelector('.jk-hand-name').textContent.trim(),
+            state: JG.selected.length
         };
     });
     expect(picked.survived, 'picking a card no longer rebuilds the table', JSON.stringify(picked));
@@ -509,70 +509,70 @@ try {
     expect(picked.animating, 'and it animates up rather than teleporting');
     expect(/high card|pair|flush|straight/i.test(picked.readout), 'the readout follows without a redraw', picked.readout);
 
-    const discarded = await jok.evaluate(async () => {
-        const cards = [...document.querySelectorAll('.bj-hand .bj-card')];
+    const shredded = await jok.evaluate(async () => {
+        const cards = [...document.querySelectorAll('.jk-hand .jk-card')];
         cards[1].click(); cards[2].click();
         await new Promise(r => setTimeout(r, 120));
-        const uids = BG.selected.map(c => c.uid);
-        const discardsBefore = BG.discards;
-        document.querySelector('[data-act="discard"]').click();
+        const uids = JG.selected.map(c => c.uid);
+        const shredsBefore = JG.shreds;
+        document.querySelector('[data-act="shred"]').click();
         await new Promise(r => setTimeout(r, 120));
         const flying = uids.filter(u => {
-            const el = document.querySelector(`.bj-hand .bj-card[data-uid="${u}"]`);
+            const el = document.querySelector(`.jk-hand .jk-card[data-uid="${u}"]`);
             return el && el.getAnimations().length > 0;
         }).length;
-        const stillThere = uids.filter(u => document.querySelector(`.bj-hand .bj-card[data-uid="${u}"]`)).length;
+        const stillThere = uids.filter(u => document.querySelector(`.jk-hand .jk-card[data-uid="${u}"]`)).length;
         await new Promise(r => setTimeout(r, 900));
         return {
-            flying, stillThere, discardsBefore, discardsAfter: BG.discards,
-            gone: uids.every(u => !BG.hand.some(c => c.uid === u)),
-            hand: BG.hand.length, selected: BG.selected.length
+            flying, stillThere, shredsBefore, shredsAfter: JG.shreds,
+            gone: uids.every(u => !JG.hand.some(c => c.uid === u)),
+            hand: JG.hand.length, selected: JG.selected.length
         };
     });
-    expect(discarded.flying === 3 && discarded.stillThere === 3,
-        'discarded cards fly out before they leave the hand', JSON.stringify(discarded));
-    expect(discarded.gone && discarded.discardsAfter === discarded.discardsBefore - 1,
-        'and the discard really happens once they land', JSON.stringify(discarded));
-    expect(discarded.hand > 0 && discarded.selected === 0, 'the hand refills and the selection clears',
-        JSON.stringify(discarded));
+    expect(shredded.flying === 3 && shredded.stillThere === 3,
+        'shredded cards fly out before they leave the hand', JSON.stringify(shredded));
+    expect(shredded.gone && shredded.shredsAfter === shredded.shredsBefore - 1,
+        'and the shred really happens once they land', JSON.stringify(shredded));
+    expect(shredded.hand > 0 && shredded.selected === 0, 'the hand refills and the selection clears',
+        JSON.stringify(shredded));
 
     const hit = await jok.evaluate(async () => {
-        document.querySelector('.bj-hand .bj-card').click();
+        document.querySelector('.jk-hand .jk-card').click();
         await new Promise(r => setTimeout(r, 80));
-        const before = BG.score;
+        const before = JG.score;
         document.querySelector('[data-act="play"]').click();
         // the score moves the instant the hand is played; the damage
-        // lands on the blind at the *end* of the tally, so watch for the
+        // lands on the deadline at the *end* of the tally, so watch for the
         // float rather than for the number
         let floats = 0;
         for (let i = 0; i < 60 && !floats; i++) {
             await new Promise(r => setTimeout(r, 60));
-            floats = document.querySelectorAll('.bj-float').length;
+            floats = document.querySelectorAll('.jk-float').length;
         }
         await new Promise(r => setTimeout(r, 2500));
-        return { before, after: BG.score, floats, leftover: document.querySelectorAll('.bj-float').length };
+        return { before, after: JG.score, floats, leftover: document.querySelectorAll('.jk-float').length };
     });
-    expect(hit.after > hit.before, 'playing a hand scores against the blind', JSON.stringify(hit));
+    expect(hit.after > hit.before, 'submitting a hand scores against the deadline', JSON.stringify(hit));
     expect(hit.floats > 0, 'and the damage floats off it', JSON.stringify(hit));
     expect(hit.leftover === 0, 'the floating numbers clean themselves up', String(hit.leftover));
     await jok.screenshot({ path: SHOTS + '/9-jokerz.png' });
 
     // with nothing selected the readout has to read zero. it used to
-    // show the previous hand's chips and mult, which looks exactly like
+    // show the previous hand's numbers, which looks exactly like
     // the game failing to recalculate.
     const readout = await jok.evaluate(() => ({
-        chips: (document.querySelector('.bj-chips') || {}).textContent,
-        mult: (document.querySelector('.bj-mult') || {}).textContent,
-        last: !!document.querySelector('.bj-last'),
-        selected: BG.selected.length
+        pts: (document.querySelector('.jk-pts') || {}).textContent,
+        x: (document.querySelector('.jk-x') || {}).textContent,
+        last: !!document.querySelector('.jk-last'),
+        selected: JG.selected.length
     }));
-    expect(readout.selected === 0 && readout.chips === '0' && readout.mult === '0',
+    expect(readout.selected === 0 && readout.pts === '0' && readout.x === '0',
         'after a hand is played the readout resets instead of showing the last one', JSON.stringify(readout));
     expect(readout.last, 'the previous hand is still reported, on its own line', JSON.stringify(readout));
 
     // the faces, and the head that lands on them
     const faces = await jok.evaluate(() => {
-        const bar = document.querySelector('.bj-blindbar .bj-face');
+        const bar = document.querySelector('.jk-dlbar .jk-face');
         return {
             inBar: !!bar,
             loaded: bar ? (bar.complete && bar.naturalWidth > 0) : false,
@@ -580,42 +580,42 @@ try {
             title: bar ? bar.title : ''
         };
     });
-    expect(faces.inBar && faces.loaded, 'the blind you are playing has a face, and it loaded', JSON.stringify(faces));
+    expect(faces.inBar && faces.loaded, 'the deadline you are working on has a face, and it loaded', JSON.stringify(faces));
     expect(/hue-rotate/.test(faces.hue) && faces.title.length > 2, 'tinted and named', JSON.stringify(faces));
 
 
     // and with motion off the same moves still work, just instantly
     const quiet = await jok.evaluate(async () => {
         FX.setEnabled(false);
-        const cards = [...document.querySelectorAll('.bj-hand .bj-card')];
+        const cards = [...document.querySelectorAll('.jk-hand .jk-card')];
         cards[0].click();
         await new Promise(r => setTimeout(r, 40));
         const anims = cards[0].getAnimations().filter(a => a.playState === 'running').length;
-        const selected = BG.selected.length;
-        const discardsBefore = BG.discards;
-        document.querySelector('[data-act="discard"]').click();
+        const selected = JG.selected.length;
+        const shredsBefore = JG.shreds;
+        document.querySelector('[data-act="shred"]').click();
         await new Promise(r => setTimeout(r, 150));
-        const out = { anims, selected, discarded: BG.discards === discardsBefore - 1, hand: BG.hand.length };
+        const out = { anims, selected, shredded: JG.shreds === shredsBefore - 1, hand: JG.hand.length };
         FX.setEnabled(true);
         return out;
     });
     expect(quiet.selected === 1 && quiet.anims === 0, 'with motion off a card still selects, without moving',
         JSON.stringify(quiet));
-    expect(quiet.discarded && quiet.hand > 0, 'and discarding still discards', JSON.stringify(quiet));
+    expect(quiet.shredded && quiet.hand > 0, 'and shredding still shreds', JSON.stringify(quiet));
 
     // last, because winning takes the table away: after this the
-    // cashout screen is up and there is no hand to click on
+    // payday screen is up and there is no hand to click on
     const won = await jok.evaluate(async () => {
-        BG.required = 1;                       // beat it with whatever is in hand
-        document.querySelector('.bj-hand .bj-card').click();
+        JG.required = 1;                       // beat it with whatever is in hand
+        document.querySelector('.jk-hand .jk-card').click();
         await new Promise(r => setTimeout(r, 60));
         document.querySelector('[data-act="play"]').click();
         // the screen flag flips when the hand scores; the dom catches up
         // when the scoring animation ends
-        for (let i = 0; i < 100 && !document.querySelector('.bj-victim'); i++) await new Promise(r => setTimeout(r, 100));
+        for (let i = 0; i < 100 && !document.querySelector('.jk-victim'); i++) await new Promise(r => setTimeout(r, 100));
         let head = null;
-        for (let i = 0; i < 30 && !head; i++) { await new Promise(r => setTimeout(r, 50)); head = document.querySelector('.bj-bonk'); }
-        const victim = document.querySelector('.bj-victim .bj-face');
+        for (let i = 0; i < 30 && !head; i++) { await new Promise(r => setTimeout(r, 50)); head = document.querySelector('.jk-bonk'); }
+        const victim = document.querySelector('.jk-victim .jk-face');
         const out = {
             victim: !!victim, head: !!head,
             headSrc: head ? head.src.split('/').pop() : '',
@@ -624,12 +624,12 @@ try {
         // it lands on them, then leaves. the drop is a shade over a second,
         // but a busy machine stretches wall-clock animations — wait for it to
         // actually go rather than for a number of milliseconds to pass
-        for (let i = 0; i < 60 && document.querySelector('.bj-bonk'); i++) await new Promise(r => setTimeout(r, 100));
-        out.headGone = !document.querySelector('.bj-bonk');
-        out.stillThere = !!document.querySelector('.bj-victim .bj-face');
+        for (let i = 0; i < 60 && document.querySelector('.jk-bonk'); i++) await new Promise(r => setTimeout(r, 100));
+        out.headGone = !document.querySelector('.jk-bonk');
+        out.stillThere = !!document.querySelector('.jk-victim .jk-face');
         return out;
     });
-    expect(won.victim, 'beating a blind shows you who you beat', JSON.stringify(won));
+    expect(won.victim, 'meeting a deadline shows you who set it', JSON.stringify(won));
     expect(won.head && won.headLoaded, 'and drops a head on them', JSON.stringify(won));
     expect(won.headGone && won.stillThere, 'which then falls off and leaves, taking nothing with it',
         JSON.stringify(won));

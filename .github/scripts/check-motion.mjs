@@ -253,7 +253,7 @@ section('css transitions hear about it too');
     expect(sys.document.documentElement.classes.has('no-motion'), 'the system setting publishes it too');
 
     const css = read('css/style.css');
-    expect(/\.no-motion \.bj-card/.test(css) && /transition: none !important/.test(css),
+    expect(/\.no-motion \.jk-card/.test(css) && /transition: none !important/.test(css),
         'and the stylesheet turns the card transitions off when it sees it');
 }
 
@@ -267,9 +267,9 @@ section('jokerz 98');
 {
     const jwin = makeWindow();
     load(jwin, 'js/fx.js');
-    try { load(jwin, 'games/jokerz/balatro-fx.js'); ok('balatro-fx.js loads'); }
-    catch (e) { bad('balatro-fx.js loads', e.message); }
-    const BJ = jwin.BJFX;
+    try { load(jwin, 'games/jokerz/jokerz-fx.js'); ok('jokerz-fx.js loads'); }
+    catch (e) { bad('jokerz-fx.js loads', e.message); }
+    const BJ = jwin.JKFX;
     if (BJ) {
         expect(['selectCard', 'flyOut', 'dealIn', 'damage', 'countTo', 'pop', 'press', 'trigger', 'scorePulse', 'screenIn']
             .every(k => typeof BJ[k] === 'function'), 'it exposes the moves the table needs',
@@ -289,21 +289,21 @@ section('jokerz 98');
             'the ones the game awaits always hand back a promise');
     }
 
-    const game = read('games/jokerz/balatro.js');
-    expect(/el\.classList\.toggle\('sel', picked\)/.test(game) && /balUpdateReadout\(g\)/.test(game),
+    const game = read('games/jokerz/jokerz.js');
+    expect(/el\.classList\.toggle\('sel', picked\)/.test(game) && /jkUpdateReadout\(g\)/.test(game),
         'selecting a card touches that card and the readout, not the whole table');
-    expect(!/g\.selected\.sort[\s\S]{0,200}balRender\(\);\n    \}\);/.test(game),
+    expect(!/g\.selected\.sort[\s\S]{0,200}jkRender\(\);\n    \}\);/.test(game),
         'and no longer redraws everything on a click');
-    expect(/async function balDiscardUI/.test(game) && /await BJFX\.flyOut/.test(game),
-        'discarded cards fly out before the state changes');
-    expect(/case 'discard': balDiscardUI\(\)/.test(game),
-        'and the discard button is wired to the animated path');
-    expect(/on\('\[data-act\]', el => \{ BJFX\.press\(el\)/.test(game),
+    expect(/async function jkShredUI/.test(game) && /await JKFX\.flyOut/.test(game),
+        'shredded cards fly out before the state changes');
+    expect(/case 'shred': jkShredUI\(\)/.test(game),
+        'and the shred button is wired to the animated path');
+    expect(/on\('\[data-act\]', el => \{ JKFX\.press\(el\)/.test(game),
         'every button on the table acknowledges the click');
-    expect(/g\.pendingDeal/.test(game) && /BJFX\.dealIn/.test(game), 'drawn cards are dealt in');
-    expect(/hitTheBlind/.test(game) && /BJFX\.damage/.test(game), 'the blind visibly takes the hit');
-    expect(/BJFX\.bonk\(face, BAL\.WIN_HEAD[,)]/.test(game), 'and something lands on their head when they lose');
-    expect(/balFaceHtml/.test(game) && /bj-victim/.test(game), 'the opponent has a face to land it on');
+    expect(/g\.pendingDeal/.test(game) && /JKFX\.dealIn/.test(game), 'drawn cards are dealt in');
+    expect(/hitTheTarget/.test(game) && /JKFX\.damage/.test(game), 'the deadline visibly takes the hit');
+    expect(/JKFX\.bonk\(face, JKZ\.WIN_HEAD[,)]/.test(game), 'and something lands on their head when they lose');
+    expect(/jkFaceHtml/.test(game) && /jk-victim/.test(game), 'the opponent has a face to land it on');
     // the readout used to fall back to the last hand's numbers when
     // nothing was selected, which read as the game failing to
     // recalculate rather than as history
@@ -311,12 +311,12 @@ section('jokerz 98');
         'an empty readout reads zero, not whatever the last hand scored');
     expect(/typeof moneyBefore === 'number'/.test(game),
         'and the money float cannot subtract a number that is not there yet');
-    expect(/balLastScreen !== g\.screen/.test(game), 'a new screen animates in, a redraw of the same one does not');
+    expect(/jkLastScreen !== g\.screen/.test(game), 'a new screen animates in, a redraw of the same one does not');
 
     const loader = read('js/extras.js');
-    expect(/balatro-fx\.js'\)\)[\s\S]{0,80}balatro\.js/.test(loader),
+    expect(/jokerz-fx\.js'\)\)[\s\S]{0,80}jokerz\.js/.test(loader),
         'the loader pulls the animation layer in before the engine');
-    expect(read('sw.js').includes('/games/jokerz/balatro-fx.js'), 'and the service worker precaches it');
+    expect(read('sw.js').includes('/games/jokerz/jokerz-fx.js'), 'and the service worker precaches it');
 }
 
 // ===================================================================
