@@ -23,7 +23,7 @@ const bad = (m, d) => { failures++; console.log('  FAIL  ' + m + (d ? '\n       
 const expect = (c, m, d) => c ? ok(m) : bad(m, d);
 const section = n => console.log('\n== ' + n + ' ==');
 
-const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {});
+const browser = await chromium.launch({ args: ['--mute-audio', '--disable-audio-output'], ...(process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}) });
 const ctx = await browser.newContext({ viewport: { width: 1180, height: 900 } });
 await mockGiscus(ctx);
 // the welcome popup evicts whatever dialog is on screen 1.4s after boot
@@ -581,6 +581,157 @@ try {
         });
         expect(trouble.length === 0, 'each outer realm has an interior with people in it and a door both ways',
             trouble.join('; '));
+    }
+
+    // ---------------------------------------------------------------
+    // the first five minutes, as a new visitor gets them: opened from the
+    // start menu on a desktop and on a phone, with nothing saved yet
+    // ---------------------------------------------------------------
+    for (const size of [{ width: 1280, height: 800, tag: 'desk' }, { width: 390, height: 844, tag: 'phone' }]) {
+        const phone = size.width < 600;
+        section('a first visit (' + size.tag + ' ' + size.width + 'x' + size.height + ')');
+        const vctx = await browser.newContext({ viewport: { width: size.width, height: size.height }, hasTouch: phone, isMobile: phone });
+        await mockGiscus(vctx);
+        await vctx.addInitScript(() => { try { sessionStorage.setItem('welcomed', '1'); localStorage.setItem('sound-enabled', 'false'); } catch (e) { } });
+        const vp = await vctx.newPage();
+        const verr = [];
+        vp.on('pageerror', e => verr.push('pageerror: ' + e.message));
+        // wait for a condition, and say what was there instead when it never comes
+        const until = async (fn, arg, what, ms) => {
+            try { await vp.waitForFunction(fn, arg, { timeout: ms || 10000 }); return true; } catch (e) {
+                const ui = await vp.evaluate(() => window.ET_ENGINE && window.ET_ENGINE.ui()).catch(() => null);
+                bad('waited for ' + what, 'saw ' + JSON.stringify(ui));
+                return false;
+            }
+        };
+        const ui = () => vp.evaluate(() => window.ET_ENGINE.ui());
+        // re-measure right before every tap: the panel re-renders under us
+        const press = async sel => {
+            const el = vp.locator(sel).first();
+            await el.waitFor({ state: 'visible', timeout: 8000 });
+            await el.scrollIntoViewIfNeeded();
+            if (phone) await el.tap(); else await el.click();
+        };
+        try {
+            await vp.goto(BASE, { waitUntil: 'load' });
+            await vp.waitForFunction(() => typeof startMenuAction === 'function');
+            await vp.evaluate(() => document.getElementById('boot-screen')?.remove());
+            await vp.evaluate(() => startMenuAction('echoes'));
+            await until(() => document.querySelectorAll('.et-body .et-build').length === 4, null, 'the create screen');
+            const look = await vp.evaluate(() => {
+                const b = document.querySelector('.et-body');
+                const cs = getComputedStyle(b);
+                const lore = document.querySelector('.et-lorefold');
+                return {
+                    size: parseFloat(cs.fontSize), colour: cs.color, hidden: getComputedStyle(b.closest('.window-body') || b).visibility,
+                    loreOpen: lore ? lore.open : null, seed: !!document.querySelector('#et-seed'),
+                    wide: document.documentElement.scrollWidth - innerWidth
+                };
+            });
+            expect(look.size >= 14, 'the game stylesheet is in: body text is at least 14px', JSON.stringify(look));
+            expect(look.loreOpen === false, 'the long lore is folded away, not in the way', JSON.stringify(look));
+            expect(look.seed, 'and the seed is still there for those who want it');
+            expect(look.wide <= 1, 'nothing runs off the side of the screen', look.wide + 'px over');
+            const art = await vp.evaluate(() => {
+                const cv = document.querySelector('canvas[data-art="title"]');
+                if (!cv) return 0;
+                const d = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, seen = new Set();
+                for (let i = 0; i < d.length; i += 16) seen.add(d[i] + ',' + d[i + 1] + ',' + d[i + 2]);
+                return seen.size;
+            });
+            expect(art > 20, 'the title is a drawn scene, not just words', art + ' colours');
+            await vp.screenshot({ path: SHOTS + '/echoes-' + size.tag + '-1-create.png' });
+
+            // a quick start: one tap spends the five points
+            await press('.et-build[data-x="knife"]');
+            await until(() => { const u = window.ET_ENGINE.ui(); return u && u.attributes && u.attributes.finesse > u.attributes.might; }, null, 'the knife build to spend the points');
+            expect(await vp.locator('.et-main', { hasText: '0 of 5 free points left' }).count() === 1, 'a build spends all five free points');
+            expect(await vp.locator('.et-build.on[data-x="knife"]').count() === 1, 'and shows which build is picked');
+            await vp.fill('#et-name', 'first visit');
+            await vp.fill('#et-seed', '20261220');
+            if (phone) await press('.et-body [data-a="create"]');
+            else { await vp.focus('#et-name'); await vp.keyboard.press('Enter'); }
+            await until(() => { const w = window.ET_ENGINE.where(); return w && w.screen === 'world'; }, null, 'the overworld after ' + (phone ? 'a tap' : 'enter in the name field'));
+            const bar = await vp.evaluate(() => {
+                const t = document.querySelector('.et-tools'), r = t && t.getBoundingClientRect();
+                return r ? { left: r.left, right: r.right, top: r.top, text: t.textContent } : null;
+            });
+            expect(bar && /save/.test(bar.text) && /sound/.test(bar.text) && /menu/.test(bar.text), 'the save, sound and menu are on the top bar', JSON.stringify(bar));
+            expect(bar && bar.right <= size.width + 1 && bar.top >= 0 && bar.top < size.height, 'and the bar is on screen', JSON.stringify(bar));
+            await vp.screenshot({ path: SHOTS + '/echoes-' + size.tag + '-2-world.png' });
+
+            // the save you can find
+            await press('.et-tools [data-a="save-now"]');
+            await until(() => !!window.ET_ENGINE.ui().savedAt, null, 'a save time');
+            expect(/^saved/.test(await vp.locator('.et-saved').textContent()), 'save now says it saved', await vp.locator('.et-saved').textContent());
+            const stored = await vp.evaluate(() => { try { return JSON.parse(localStorage.getItem('ECHOES_OF_THE_TIDE_SAVE')).player.name; } catch (e) { return null; } });
+            expect(stored === 'first visit', 'under the same storage key as ever', String(stored));
+
+            // the sound toggle, kept apart from the run
+            await press('.et-tools [data-a="sound"]');
+            await until(() => window.ET_ENGINE.ui().muted === true, null, 'the game to be muted');
+            expect(/sound off/.test(await vp.locator('.et-tools [data-a="sound"]').textContent()), 'the sound button says it is off');
+            await press('.et-tools [data-a="sound"]');
+            await until(() => window.ET_ENGINE.ui().muted === false, null, 'the sound back on');
+
+            if (!phone) {
+                section('the keyboard (' + size.tag + ')');
+                await vp.evaluate(() => document.activeElement && document.activeElement.blur());
+                await vp.keyboard.press('Escape');
+                await until(() => window.ET_ENGINE.ui().screen === 'menu', null, 'esc to open the menu');
+                expect(await vp.locator('.et-keys kbd').count() >= 6, 'the menu lists the keys');
+                await vp.screenshot({ path: SHOTS + '/echoes-desk-3-menu.png' });
+                await vp.keyboard.press('Escape');
+                await until(() => window.ET_ENGINE.ui().screen === 'world', null, 'esc to close it again');
+                await vp.keyboard.press('c');
+                await until(() => window.ET_ENGINE.ui().screen === 'sheet', null, 'c for the character sheet');
+                await vp.keyboard.press('Escape');
+                await until(() => window.ET_ENGINE.ui().screen === 'world', null, 'esc back out of the sheet');
+            }
+
+            section('a fight that reads (' + size.tag + ')');
+            expect(await vp.evaluate(() => window.ET_ENGINE.spar()), 'a seeded spar starts through the engine');
+            await until(() => { const u = window.ET_ENGINE.ui(); return u.screen === 'combat' && document.querySelector('#et-battle'); }, null, 'the battle screen');
+            const firstMove = await vp.evaluate(() => { const b = document.querySelector('.et-abils [data-key="1"]'); return b ? b.getAttribute('data-a') : null; });
+            expect(firstMove === 'strike', 'strike is the first numbered move', String(firstMove));
+            let blows = 0;
+            while (blows++ < 40) {
+                const u = await ui();
+                if (!u.fight || u.fight.over) break;
+                const before = u.fight.round;
+                if (phone) await press('.et-abils [data-a="strike"]');
+                else { await vp.evaluate(() => document.activeElement && document.activeElement.blur()); await vp.keyboard.press('1'); }
+                if (!await until(r => { const f = window.ET_ENGINE.ui().fight; return !f || f.over || f.round !== r; }, before, 'the round to move on after a strike')) break;
+            }
+            const end = await ui();
+            expect(end.fight && end.fight.over, 'the spar ends', JSON.stringify(end.fight));
+            expect(end.fight && end.fight.pops > 0, 'and hits were shown on the picture as numbers', JSON.stringify(end.fight));
+            const place = await vp.evaluate(() => {
+                const o = document.querySelector('.et-outcome'), l = document.querySelector('.et-fightlog'), c = document.querySelector('#et-battle');
+                if (!o) return null;
+                const ro = o.getBoundingClientRect();
+                return { below: ro.top >= c.getBoundingClientRect().bottom - 1, aboveLog: !l || ro.bottom <= l.getBoundingClientRect().top + 1, text: o.textContent };
+            });
+            expect(place && place.below && place.aboveLog, 'the outcome sits under the picture, above the log', JSON.stringify(place));
+            await vp.screenshot({ path: SHOTS + '/echoes-' + size.tag + '-4-fight-end.png' });
+            if (phone) await press('.et-outcome [data-a="fight-done"]');
+            else { await vp.evaluate(() => document.activeElement && document.activeElement.blur()); await vp.keyboard.press('Enter'); }
+            await until(() => window.ET_ENGINE.ui().screen === 'world', null, 'the way on from the outcome');
+
+            section('continue (' + size.tag + ')');
+            await vp.reload({ waitUntil: 'load' });
+            await vp.waitForFunction(() => typeof startMenuAction === 'function');
+            await vp.evaluate(() => document.getElementById('boot-screen')?.remove());
+            await vp.evaluate(() => startMenuAction('echoes'));
+            await until(() => { const w = window.ET_ENGINE && window.ET_ENGINE.where(); return w && w.screen === 'world'; }, null, 'the saved run to open straight onto the water');
+            const again = await vp.locator('.et-saved').textContent().catch(() => '');
+            expect(/^saved/.test(again), 'and it says when it was last saved', again);
+        } catch (e) {
+            bad('the first visit fell over (' + size.tag + ')', e.stack || e.message);
+            await vp.screenshot({ path: SHOTS + '/echoes-' + size.tag + '-crash.png' }).catch(() => { });
+        }
+        expect(!verr.length, 'no javascript errors on the first visit (' + size.tag + ')', verr.slice(0, 6).join('\n        '));
+        await vctx.close();
     }
 } catch (e) {
     bad('the run fell over', e.stack || e.message);

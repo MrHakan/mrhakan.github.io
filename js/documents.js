@@ -119,16 +119,15 @@
             id: 'becomeuser',
             name: 'become user',
             icon: 'computer',
-            keys: ['becomeuser-run-v1', 'becomeuser-meta-v1'],
+            keys: ['becomeuser-run-v1', 'becomeuser-meta-v1', 'becomeuser-prefs-v1'],
             open: 'becomeuser',
             summary() {
                 const run = json('becomeuser-run-v1'), meta = json('becomeuser-meta-v1');
                 if (!run && !meta) return null;
                 const bits = [];
-                if (run && run.day) bits.push('day ' + run.day);
-                if (run && run.stage) bits.push(String(run.stage).replace(/_/g, ' '));
+                if (run && /^c\d$/.test(run.chapter)) bits.push('chapter ' + run.chapter.slice(1));
                 if (meta && meta.runs) bits.push(plural(meta.runs, 'run'));
-                if (meta && meta.best) bits.push('best ' + meta.best);
+                if (meta && Array.isArray(meta.endings) && meta.endings.length) bits.push(plural(meta.endings.length, 'ending'));
                 return { line: bits.length ? bits.join(' · ') : (run ? 'a run in progress' : 'no run, but a history'), when: '' };
             }
         },

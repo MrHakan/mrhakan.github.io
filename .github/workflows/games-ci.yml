@@ -30,12 +30,12 @@ jobs:
         timeout-minutes: 30
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v5
 
             - name: Setup Node
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v5
               with:
-                  node-version: "20"
+                  node-version: "24"
 
             # no npm install anywhere in here on purpose: the site has no
             # dependencies and neither does its test suite
@@ -219,6 +219,21 @@ jobs:
             - name: Check the trophy room and the manifest
               run: node .github/scripts/check-trophies.mjs
 
+            # a pull request run tests the merge GitHub would make; keep that
+            # merge's tree so deploy.yml can skip a second run of the same tree
+            # (tested-tree.mjs). The deploy still checks this run passed.
+            - name: Record the tested tree
+              if: github.event_name == 'pull_request'
+              run: git rev-parse 'HEAD^{tree}' > tested-tree.txt
+
+            - name: Keep the tested tree
+              if: github.event_name == 'pull_request'
+              uses: actions/upload-artifact@v6
+              with:
+                  name: tested-tree
+                  path: tested-tree.txt
+                  retention-days: 7
+
     # Three sequential lanes, balanced from successful Actions step timings.
     # Keep one Node runner + three browser runners, not a runner per game.
     browser:
@@ -232,12 +247,12 @@ jobs:
                 group: [arena, worlds, desktop]
         steps:
             - name: Checkout
-              uses: actions/checkout@v4
+              uses: actions/checkout@v5
 
             - name: Setup Node
-              uses: actions/setup-node@v4
+              uses: actions/setup-node@v5
               with:
-                  node-version: "20"
+                  node-version: "24"
 
             - name: Install playwright chromium
               run: npm install --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
@@ -397,6 +412,21 @@ jobs:
             - name: Play the troll problem
               if: matrix.group == 'worlds'
               run: node .github/scripts/browser-troll-problem.mjs
+
+            # become user from the start menu: chapter 1 with the keyboard, a timer that waits
+            # for its question, stops for a pause and runs out into the timeout branch, timing
+            # switched off and remembered, an inspect scene by mouse, a key sequence with a slip,
+            # the chapter card, continue after a reload, a save from before the overhaul,
+            # chapter select, an ending, and a phone with real taps
+            - name: Play become user
+              if: matrix.group == 'worlds'
+              run: |
+                  python3 -m http.server 8107 &
+                  site_pid=$!
+                  trap 'kill "$site_pid" 2>/dev/null || true' EXIT
+                  sleep 2
+                  kill -0 "$site_pid"
+                  SITE_URL=http://localhost:8107 node .github/scripts/browser-become-user.mjs
 
             # a match from the start menu to the end with real keys, the picture from every camera,
             # a phone with real taps, two browsers direct with lag on the line and the link dying,
@@ -570,7 +600,7 @@ jobs:
 
             - name: Keep the screenshots
               if: always()
-              uses: actions/upload-artifact@v4
+              uses: actions/upload-artifact@v6
               with:
                   name: screenshots-${{ matrix.group }}
                   path: .ci-shots/

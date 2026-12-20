@@ -979,7 +979,78 @@
         if (g.fight.log.length > 60) g.fight.log.pop();
     }
     function achieve(id) { try { if (window.unlockAchievement) unlockAchievement(id); } catch (e) { } }
-    function sound(name) { try { if (window.playSound) playSound(name); } catch (e) { } }
+
+    // the game's own switch, under the site's: the site can silence
+    // everything, this silences only the tide
+    const PREFS_KEY = 'mrhakan98-echoes-prefs';
+    let prefsCache = null;
+    function prefs() {
+        if (prefsCache) return prefsCache;
+        try { prefsCache = JSON.parse(localStorage.getItem(PREFS_KEY) || 'null') || {}; } catch (e) { prefsCache = {}; }
+        return prefsCache;
+    }
+    function setPref(k, v) {
+        prefs()[k] = v;
+        try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefsCache)); } catch (e) { }
+    }
+    const muted = () => !!prefs().mute;
+    function sound(name) { if (muted()) return; try { if (window.playSound) playSound(name); } catch (e) { } }
+
+    // short synth thumps for the things the samples do not cover: a blow
+    // landing, a miss, the anvil, the line
+    let actx = null;
+    function tone(freq, dur, o) {
+        if (muted() || window.soundEnabled === false) return;
+        if (typeof navigator !== 'undefined' && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        try {
+            if (!actx) actx = new AC();
+            if (actx.state === 'suspended') actx.resume().catch(() => { });
+            o = o || {};
+            const t0 = actx.currentTime + (o.delay || 0);
+            const osc = actx.createOscillator(), gain = actx.createGain();
+            osc.type = o.type || 'square';
+            osc.frequency.setValueAtTime(freq, t0);
+            if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t0 + dur);
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.exponentialRampToValueAtTime(o.gain || 0.03, t0 + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(gain); gain.connect(actx.destination);
+            osc.start(t0); osc.stop(t0 + dur + 0.02);
+        } catch (e) { }
+    }
+    const SFX = {
+        hit: () => tone(150, 0.12, { to: 70, type: 'triangle', gain: 0.07 }),
+        crit: () => { tone(220, 0.08, { type: 'square', gain: 0.04 }); tone(110, 0.2, { to: 50, type: 'triangle', gain: 0.08, delay: 0.05 }); },
+        miss: () => tone(700, 0.12, { to: 300, type: 'sine', gain: 0.025 }),
+        hurt: () => tone(110, 0.18, { to: 55, type: 'sawtooth', gain: 0.04 }),
+        heal: () => { tone(440, 0.08, { type: 'sine' }); tone(660, 0.12, { type: 'sine', delay: 0.07 }); },
+        win: () => { tone(392, 0.1); tone(523, 0.1, { delay: 0.1 }); tone(659, 0.22, { delay: 0.2 }); },
+        lose: () => { tone(220, 0.2, { type: 'sawtooth', gain: 0.025 }); tone(147, 0.4, { delay: 0.18, type: 'sawtooth', gain: 0.025 }); },
+        clink: good => tone(good ? 1320 : 520, good ? 0.14 : 0.1, { type: 'triangle', gain: 0.05 }),
+        splash: () => tone(320, 0.25, { to: 110, type: 'sine', gain: 0.05 })
+    };
+    function sfx(g, name, arg) { if (g && g.body && SFX[name]) SFX[name](arg); }
+
+    // a number that floats off whoever was hit; drawn by the battle loop,
+    // never saved — a fight is not part of the save
+    function pop(g, who, text, kind) {
+        const f = g.fight;
+        if (!f) return;
+        f.pops = f.pops || [];
+        const same = f.pops.filter(q => q.who === who && q.t < 20).length;
+        f.pops.push({ who: who, text: String(text), kind: kind, t: 0, lane: same });
+        if (f.pops.length > 8) f.pops.shift();
+        f.popCount = (f.popCount || 0) + 1;
+        if (who === 'foe' && (kind === 'hit' || kind === 'crit' || kind === 'weak')) f.shakeFoe = kind === 'crit' ? 12 : 7;
+        if (who === 'me' && kind === 'hurt') f.shake = 9;
+        if (kind === 'hurt') sfx(g, 'hurt');
+        else if (kind === 'crit') sfx(g, 'crit');
+        else if (kind === 'hit' || kind === 'weak') sfx(g, 'hit');
+        else if (kind === 'miss') sfx(g, 'miss');
+        else if (kind === 'heal') sfx(g, 'heal');
+    }
 
     // ---------- foes ----------
     function foeFromTemplate(tpl, statMultiplier) {
@@ -1079,6 +1150,7 @@
             const absorbed = Math.round(amount * 0.75);
             foe.hp = Math.min(foe.max_hp, foe.hp + absorbed);
             fightLog(g, label + ' — it drinks it. +' + absorbed + ' to ' + foe.name + '.', 'bad');
+            pop(g, 'foe', '+' + absorbed, 'heal');
             return 0;
         }
         if (foe.traits.vulnerabilities.indexOf('one_eyed') >= 0 && o.flank) mult *= 1.5;
@@ -1086,6 +1158,7 @@
         foe.hp -= dealt;
         if (dealt > 0) foe._flash = 6;
         g.fight.damageByType[type] = (g.fight.damageByType[type] || 0) + dealt;
+        pop(g, 'foe', mult === 0 ? 'immune' : dealt, mult === 0 ? 'miss' : o.crit ? 'crit' : mult >= 1.4 ? 'weak' : 'hit');
         if (mult === 0) fightLog(g, label + ' — immune. Nothing.', 'bad');
         else if (mult >= 1.4) fightLog(g, label + ' for ' + dealt + '. It is weak to that.', 'good');
         else if (mult <= 0.6) fightLog(g, label + ' for ' + dealt + '. It barely notices.', 'warn');
@@ -1173,7 +1246,7 @@
         const type = o.damageType || w.type;
 
         const swing = resolveSwing(rng, hitRating(p), foe.dodge * f.arena.dodgeMult);
-        if (swing.outcome === 'miss') { fightLog(g, (o.label || w.name) + ' goes through water.', 'warn'); return; }
+        if (swing.outcome === 'miss') { fightLog(g, (o.label || w.name) + ' goes through water.', 'warn'); pop(g, 'foe', 'miss', 'miss'); return; }
 
         const r = computeDamage(rng, {
             base: w.base,
@@ -1185,12 +1258,14 @@
         });
         let dmg = r.net;
         let label = o.label || (w.name + ' hits');
+        let crit = false;
 
         if (swing.outcome === 'glancing') {
             dmg *= GLANCING_MULTIPLIER;
             label = (o.label || w.name) + ' catches it a glancing blow';
         } else if (o.alwaysCrit || chance(rng, critChance(p))) {
             dmg *= critMultiplier(p);
+            crit = true;
             label = (o.label || w.name) + ' lands clean —';
         }
         if (o.execute && foe.hp / foe.max_hp <= o.execute.belowHpPct) {
@@ -1198,7 +1273,7 @@
             label = (o.label || w.name) + ' finds the thing under the ribs —';
         }
 
-        const dealt = applyDamageToFoe(g, foe, dmg, type, label, { steam: w.steam || o.steam, flank: o.flank });
+        const dealt = applyDamageToFoe(g, foe, dmg, type, label, { steam: w.steam || o.steam, flank: o.flank, crit: crit });
 
         // marrow leech
         const leech = gearStat(p, 'marrowLeechPct');
@@ -1365,6 +1440,7 @@
             p.vitals.hp = Math.min(p.vitals.max_hp, p.vitals.hp + healed);
             if (node.regen) f.playerDots.push({ id: node.id, name: node.name, type: 'regen', perTurn: -node.regen.marrowPerTurn, turns: node.regen.turns, marrow: true });
             fightLog(g, node.name + ': +' + healed + ' health.', 'good');
+            pop(g, 'me', '+' + healed, 'heal');
             return;
         }
         fightLog(g, node.name + '.', 'good');
@@ -1396,11 +1472,13 @@
         if (dmg > 0) {
             p.vitals.hp -= dmg;
             f.playerFlash = 6;
+            pop(g, 'me', '-' + dmg, 'hurt');
             f.lastDamageType = type;
             f.lastAttacker = source;
             fightLog(g, (source ? source + ' hits you' : 'you take') + ' for ' + dmg + '.', 'bad');
         } else {
             fightLog(g, 'the blow does not get through.', 'good');
+            pop(g, 'me', 'blocked', 'miss');
         }
         return dmg;
     }
@@ -1438,6 +1516,7 @@
             const swing = resolveSwing(rng, foe.hit, dodgeRating(p) * f.arena.dodgeMult);
             if (swing.outcome === 'miss') {
                 fightLog(g, foe.name + ' comes at you and misses.', 'good');
+                pop(g, 'me', 'miss', 'miss');
             } else {
                 const r = computeDamage(rng, {
                     base: foe.damage * dmgMult,
@@ -1586,6 +1665,8 @@
         gainXp(g, xp);
         fightLog(g, 'clear. +' + xp + ' xp, +' + coin + ' coin.', 'good');
         if (f.foes.some(x => x.boss)) achieve('echoes-boss');
+        f.reward = { xp: xp, coin: coin };
+        sfx(g, 'win');
         bus.emit('COMBAT_WON', { xp: xp, coin: coin });
         render(g);
     }
@@ -1612,6 +1693,8 @@
         surface(g);
         g.screen = 'combat';
         fightLog(g, 'you wake on the nearest Rest Rig, ' + lost + ' coin lighter.', 'bad');
+        f.lostCoin = lost;
+        sfx(g, 'lose');
         log(g, 'you died in ' + realmById(p.realm).name + '. It cost you ' + lost + ' coin, and the killer got a promotion out of it.', 'bad');
         advanceDay(g, 1);
         render(g);
@@ -2003,6 +2086,7 @@
             optimal: optimal, tolerance: tolerance, window: window,
             heatScore: 0, strikeScore: 0, strike: 0,
             marker: 0, dir: 1, sweet: [0.4, 0.56],
+            results: [], flash: 0, heatCall: null,
             done: false
         };
         rollSweetSpot(g);
@@ -2035,7 +2119,10 @@
             f.heatScore = Math.round(HEAT_WEIGHT * Math.max(0, 1 - off / (f.tolerance * 2.2)));
             f.pulledAt = Math.round(f.temp);
             f.phase = 'strike';
-            sound('click');
+            // what the pull was worth, said out loud rather than left as a number
+            f.heatCall = f.temp >= f.window[0] && f.temp <= f.window[1] ? 'good heat' : f.temp < f.window[0] ? 'too cold' : 'too hot';
+            f.flash = 14;
+            sfx(g, 'clink', f.heatCall === 'good heat');
             return;
         }
         const centre = (f.sweet[0] + f.sweet[1]) / 2;
@@ -2043,6 +2130,9 @@
         const off = Math.abs(f.marker - centre);
         f.strikeScore += (STRIKE_WEIGHT / 3) * Math.max(0, 1 - off / (half * 2.4));
         f.strike++;
+        f.results.push(off <= half ? 'clean' : off <= half * 2.4 ? 'close' : 'off');
+        f.flash = 14;
+        sfx(g, 'clink', off <= half);
         sound(off <= half ? 'click' : 'error');
         if (f.strike >= 3) return forgeFinish(g);
         rollSweetSpot(g);
@@ -2066,6 +2156,7 @@
             band.id === 'abyssal_forged' ? 'good' : band.id === 'defective' ? 'warn' : '');
         if (band.id === 'abyssal_forged') achieve('echoes-masterwork');
         bus.emit('ITEM_CRAFTED', item);
+        g.lastForgeReport = { heat: f.heatCall, strikes: f.results.slice(), quality: quality, band: band.name };
         g.forge = null;
         g.lastForged = item;
         g.screen = 'forge_done';
@@ -2163,6 +2254,7 @@
         p.coin += fish.value;
         gainXp(g, Math.round(60 + fish.value * 1.4));
         log(g, 'landed: ' + fish.name + '. ' + fish.text + ' +' + fish.value + ' coin.', 'good');
+        sfx(g, 'splash');
         if (fish.material) for (const m in fish.material) p.materials[m] = (p.materials[m] || 0) + fish.material[m];
         if (fish.codex) unlockCodex(g, fish.codex);
         if (fish.salvage && fish.rolls) {
@@ -2375,7 +2467,7 @@
         p.world_state.current_realm = p.realm;
         const player = {};
         for (const k in p) if (k !== 'world_state') player[k] = p[k];
-        return saves.saveGame({
+        const ok = saves.saveGame({
             player: player,
             world_state: p.world_state,
             nemesis_roster: g.roster,
@@ -2384,6 +2476,8 @@
                 dungeon_seq: g.dungeonSeq, dungeon: g.dungeon, ended: g.ended || null
             }
         });
+        if (ok) g.savedAt = Date.now();
+        return ok;
     }
 
     function loadInto(g) {
@@ -2401,6 +2495,7 @@
         g.dungeonSeq = e.dungeon_seq || 1;
         g.dungeon = e.dungeon || null;
         g.ended = e.ended || null;
+        g.savedAt = doc.save_timestamp || null;
         clampVitals(g.p);
         return true;
     }
@@ -2615,6 +2710,7 @@
 
     function talkTo(g, npc) {
         const p = g.p;
+        g.talkSprite = npc.sprite || null;
         npc.dir = { up: 'down', down: 'up', left: 'right', right: 'left' }[g.world.dir] || 'down';
         // a guild recruiter signs you up on the spot, once
         if (npc.guild && !p.faction) {
@@ -2710,64 +2806,96 @@
     function drawWorldHud(g, ctx, cv) {
         const s = g.world, p = g.p;
         const w = cv.width, h = cv.height;
-        // a slim band at the top: where you are, and the day
-        ctx.fillStyle = 'rgba(8,12,15,0.82)';
-        ctx.fillRect(0, 0, w, 20);
-        ctx.fillStyle = '#c9a227';
-        ctx.font = '11px monospace';
-        ctx.fillText(worldMap(g).name, 8, 14);
-        ctx.fillStyle = '#8fa38f';
+        // a band at the top: where you are, how you are, and the day. On a
+        // phone the canvas is drawn at three quarters size, so the type is
+        // set large enough to survive that
+        const top = 30;
+        ctx.fillStyle = 'rgba(8,12,15,0.86)';
+        ctx.fillRect(0, 0, w, top);
+        ctx.font = 'bold 15px Tahoma, Verdana, sans-serif';
+        ctx.textBaseline = 'middle';
         const right = g.dungeon
-            ? 'floor ' + dungeonFloor(g.dungeon) + ' / ' + g.dungeon.floors + ' · ' + g.dungeon.nodes.filter(n => n.cleared).length + ' cleared'
-            : 'day ' + p.world_state.current_day + ' · ' + (isBlackTide(p) ? 'black tide' : 'calm day');
-        ctx.fillText(right, w - ctx.measureText(right).width - 8, 14);
+            ? 'floor ' + dungeonFloor(g.dungeon) + '/' + g.dungeon.floors
+            : 'day ' + p.world_state.current_day + (isBlackTide(p) ? ' · black tide' : '');
+        const rightW = ctx.measureText(right).width;
+        // health as a bar, so it reads without the sidebar on a phone
+        const hpW = 74, hpX = w - rightW - hpW - 22;
+        ctx.fillStyle = '#f0c95a';
+        ctx.fillText(fitText(ctx, worldMap(g).name, hpX - 18), 10, top / 2 + 1);
+        ctx.fillStyle = '#0b120f';
+        ctx.fillRect(hpX, 9, hpW, 12);
+        const hpPct = clamp(p.vitals.hp / Math.max(1, p.vitals.max_hp), 0, 1);
+        ctx.fillStyle = hpPct > 0.5 ? '#6fbf6a' : hpPct > 0.2 ? '#e0b84a' : '#e0584a';
+        ctx.fillRect(hpX, 9, hpW * hpPct, 12);
+        ctx.strokeStyle = '#56735f';
+        ctx.strokeRect(hpX + 0.5, 9.5, hpW - 1, 11);
+        ctx.fillStyle = '#d8e4d2';
+        ctx.fillText(right, w - rightW - 10, top / 2 + 1);
+        ctx.textBaseline = 'alphabetic';
 
         if (!s.say) return;
         // and the message band at the bottom, which holds the world still
-        const bandH = 66;
-        ctx.fillStyle = 'rgba(8,12,15,0.94)';
-        ctx.fillRect(0, h - bandH, w, bandH);
-        ctx.strokeStyle = '#3d5162';
-        ctx.strokeRect(1.5, h - bandH + 1.5, w - 3, bandH - 3);
-        ctx.font = '12px monospace';
-        if (s.say.name) {
-            ctx.fillStyle = '#c9a227';
-            ctx.fillText(s.say.name, 12, h - bandH + 20);
-        }
-        ctx.fillStyle = '#e8e0cc';
+        ctx.font = '16px Tahoma, Verdana, sans-serif';
         const line = s.say.lines[s.say.index] || '';
-        wrapText(ctx, line, 12, h - bandH + (s.say.name ? 38 : 24), w - 24, 15);
-        ctx.fillStyle = '#7f9080';
-        ctx.font = '10px monospace';
-        const more = s.say.index < s.say.lines.length - 1 ? '[space] more' : '[space] close';
-        ctx.fillText(more, w - ctx.measureText(more).width - 12, h - 10);
+        const rows = wrapLines(ctx, line, w - 28);
+        const bandH = Math.max(84, (s.say.name ? 34 : 14) + rows.length * 21 + 26);
+        ctx.fillStyle = 'rgba(8,12,15,0.95)';
+        ctx.fillRect(0, h - bandH, w, bandH);
+        ctx.strokeStyle = '#e6be55';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(3, h - bandH + 3, w - 6, bandH - 6);
+        ctx.lineWidth = 1;
+        let y = h - bandH + 24;
+        if (s.say.name) {
+            ctx.font = 'bold 15px Tahoma, Verdana, sans-serif';
+            ctx.fillStyle = '#f0c95a';
+            ctx.fillText(s.say.name, 14, y);
+            y += 22;
+        }
+        ctx.font = '16px Tahoma, Verdana, sans-serif';
+        ctx.fillStyle = '#f4eedf';
+        for (const r of rows) { ctx.fillText(r, 14, y); y += 21; }
+        ctx.fillStyle = '#c2d0bc';
+        ctx.font = '13px Tahoma, Verdana, sans-serif';
+        const coarse = window.TOUCH && TOUCH.coarse && TOUCH.coarse();
+        const more = (s.say.index < s.say.lines.length - 1 ? 'more' : 'close') + (coarse ? ' — A' : ' — space');
+        const blink = Math.floor(s.frame / 30) % 2 ? ' ▼' : '  ';
+        ctx.fillText(more + blink, w - ctx.measureText(more + ' ▼').width - 14, h - 12);
     }
-    function wrapText(ctx, text, x, y, maxW, lh) {
-        const words = String(text).split(' ');
-        let line = '', ly = y;
+    function wrapLines(ctx, text, maxW) {
+        const words = String(text).split(' '), out = [];
+        let line = '';
         for (const word of words) {
             const test = line ? line + ' ' + word : word;
-            if (ctx.measureText(test).width > maxW && line) { ctx.fillText(line, x, ly); line = word; ly += lh; }
+            if (ctx.measureText(test).width > maxW && line) { out.push(line); line = word; }
             else line = test;
         }
-        if (line) ctx.fillText(line, x, ly);
+        if (line) out.push(line);
+        return out;
+    }
+    function wrapText(ctx, text, x, y, maxW, lh) {
+        wrapLines(ctx, text, maxW).forEach((l, i) => ctx.fillText(l, x, y + i * lh));
     }
 
     function screenWorld(g) {
-        const p = g.p;
+        const p = g.p, act = D.acts[p.act - 1];
+        const coarse = window.TOUCH && TOUCH.coarse();
         return '<div class="et-main"><div class="et-scroll">'
             + '<canvas class="et-canvas et-world" id="et-world" width="' + (VIEW_W * WORLD_SCALE) + '" height="' + (VIEW_H * WORLD_SCALE) + '"></canvas>'
             + '<div class="et-padhost"></div>'
-            + '<div class="et-dim">' + (window.TOUCH && TOUCH.coarse()
-                ? 'the pad walks · A looks at what you are facing'
-                : 'arrow keys or wasd to walk · space to look at what you are facing') + '</div>'
+            + '<div class="et-goal"><b>Act ' + p.act + ' — ' + esc(act.title) + '.</b> ' + esc(act.goal) + '</div>'
+            + (!p.stats.kills && !g.dungeon ? '<div class="et-goal"><b>first dive:</b> your boat is moored at the foot of the landing. walk up to it and look at it to take it out.</div>' : '')
+            + '<div class="et-hint">' + (coarse
+                ? 'the pad walks · A looks at what you are facing · ☰ is the menu'
+                : 'arrow keys or wasd to walk · space to look at what you are facing · esc for the menu') + '</div>'
             + '<div class="et-abils">'
-            + btn('screen:sheet', 'character') + btn('screen:skills', 'skills' + (p.skill_points ? ' (' + p.skill_points + ')' : ''))
-            + btn('screen:gear', 'gear') + btn('screen:chart', 'chart')
-            + btn('screen:codex', 'codex (' + p.codex.length + '/' + D.codex.length + ')') + btn('screen:factions', 'guilds')
-            + btn('screen:nemesis', 'admiralty')
+            + btn('screen:sheet', 'character', { key: 'c' }) + btn('screen:skills', 'skills' + (p.skill_points ? ' (' + p.skill_points + ')' : ''), { key: 'k' })
+            + btn('screen:gear', 'gear', { key: 'i' }) + btn('screen:chart', 'chart', { key: 'm' })
+            + btn('screen:codex', 'codex (' + p.codex.length + '/' + D.codex.length + ')', { key: 'o' }) + btn('screen:factions', 'guilds', { key: 'u' })
+            + btn('screen:nemesis', 'admiralty', { key: 'n' })
             + '</div>'
-            + '<div class="et-dim">' + esc(realmById(p.realm).name) + ' · Act ' + p.act + ' — ' + esc(D.acts[p.act - 1].title) + '. ' + esc(D.acts[p.act - 1].goal) + '</div>'
+            + '<div class="et-place"><span class="et-place-name">' + esc(realmById(p.realm).name) + '</span> <span class="et-place-weather">'
+            + (isBlackTide(p) ? 'black tide' : 'calm day') + '</span></div>'
             + hazardLine(p)
             + '</div></div>';
     }
@@ -2776,7 +2904,7 @@
     function hazardLine(p) {
         const h = realmById(p.realm).hazard;
         const countered = SLOTS.some(s => p.equipment[s] && p.equipment[s].counters === h.id);
-        return '<div class="et-dim" style="color:' + (countered ? '#8fa38f' : '#c0625a') + '">'
+        return '<div class="et-hazard' + (countered ? ' ok' : '') + '">'
             + esc(h.name) + ': ' + esc(h.text) + (countered ? ' — answered by your gear.' : ' You need ' + esc(h.counterName) + '.') + '</div>';
     }
 
@@ -2848,24 +2976,33 @@
         ctx.fillStyle = '#1b242b';
         ellipse(ctx, 62, 116, 58, 13);
 
+        // a hit shakes whoever took it, a hard one more; nothing moves when
+        // the desktop has motion turned down
+        const still = document.documentElement.classList.contains('no-motion');
+        const jolt = n => still || !n ? 0 : (n % 2 ? 1 : -1) * Math.ceil(n / 4);
+        f.tick = (f.tick || 0) + 1;
+
         // the foe, facing you
         if (foe && foe.hp > 0) {
-            const bob = Math.sin(f.round * 0.9 + (g.world ? g.world.frame : 0) * 0.05) * 1.5;
+            const bob = still ? 0 : Math.sin(f.round * 0.9 + f.tick * 0.05) * 1.5;
             const pal = foePalette(g, foe);
             const flash = foe._flash > 0;
             ctx.save();
             if (flash) ctx.globalAlpha = 0.45;
-            SPR.draw(ctx, foeSprite(g, foe), 168 - 28, 62 - 44 + bob, { scale: 2, palette: pal || undefined });
+            SPR.draw(ctx, foeSprite(g, foe), 168 - 28 + jolt(f.shakeFoe), 62 - 44 + bob, { scale: 2, palette: pal || undefined });
             ctx.restore();
             if (foe._flash > 0) foe._flash--;
         }
+        if (f.shakeFoe > 0) f.shakeFoe--;
         // and your own back
         const pflash = f.playerFlash > 0;
         ctx.save();
         if (pflash) ctx.globalAlpha = 0.45;
-        SPR.draw(ctx, 'diver_back', 62 - 24, 116 - 52, { scale: 2 });
+        SPR.draw(ctx, 'diver_back', 62 - 24 + jolt(f.shake), 116 - 52, { scale: 2 });
         ctx.restore();
+        if (pflash) { ctx.fillStyle = 'rgba(224,88,74,' + (f.playerFlash * 0.03).toFixed(2) + ')'; ctx.fillRect(0, 0, BATTLE_W, BATTLE_H); }
         if (f.playerFlash > 0) f.playerFlash--;
+        if (f.shake > 0) f.shake--;
 
         // the other foes, small, waiting their turn
         const others = f.foes.filter(x => x !== foe && x.hp > 0);
@@ -2880,8 +3017,8 @@
         if (f.arena.telegraph) {
             ctx.fillStyle = 'rgba(184,81,74,0.30)';
             ctx.fillRect(0, 96, BATTLE_W, 40);
-            ctx.fillStyle = '#c4604f';
-            ctx.font = '9px monospace';
+            ctx.fillStyle = '#f29a8c';
+            ctx.font = 'bold 8px Tahoma, Verdana, sans-serif';
             ctx.fillText('a red line across the deck', 8, 92);
         }
         if (f.barrier > 0) {
@@ -2889,6 +3026,38 @@
             ctx.beginPath();
             ctx.arc(62, 100, 32, 0, Math.PI * 2);
             ctx.stroke();
+        }
+        // numbers off whoever was hit: what a swing did, on the picture
+        const POP_COL = { hit: '#fff4d6', crit: '#ffd24a', weak: '#ffb070', miss: '#b8c6f0', hurt: '#ff8a7a', heal: '#a6dca0' };
+        for (const q of f.pops || []) {
+            const life = 50;
+            // once the fight is called, the banner says it; the numbers go
+            if (q.t > life || f.over) { q.t = life + 1; continue; }
+            const x = q.who === 'foe' ? 168 + (q.lane % 2 ? 16 : -10) : 62 + (q.lane % 2 ? 16 : -10);
+            const y = (q.who === 'foe' ? 52 : 92) - (still ? 0 : q.t * 0.4) - q.lane * 10;
+            ctx.globalAlpha = q.t < life - 15 ? 1 : (life - q.t) / 15;
+            ctx.font = 'bold ' + (q.kind === 'crit' ? 13 : 10) + 'px Tahoma, Verdana, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = '#000';
+            const t = q.kind === 'crit' ? q.text + '!' : q.text;
+            ctx.strokeText(t, x, y);
+            ctx.fillStyle = POP_COL[q.kind] || '#fff';
+            ctx.fillText(t, x, y);
+            ctx.textAlign = 'left';
+            ctx.globalAlpha = 1;
+            q.t++;
+        }
+        if (f.pops) f.pops = f.pops.filter(q => q.t <= 50);
+        // the end of a fight, said on the picture too
+        if (f.over) {
+            ctx.fillStyle = 'rgba(4,9,13,0.72)';
+            ctx.fillRect(0, 58, BATTLE_W, 26);
+            ctx.font = 'bold 13px Tahoma, Verdana, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillStyle = f.result === 'won' ? '#f6e2a0' : f.result === 'fled' ? '#d8e4d2' : '#f29a8c';
+            ctx.fillText(f.result === 'won' ? 'the deck is yours' : f.result === 'fled' ? 'away' : 'you went under', BATTLE_W / 2, 76);
+            ctx.textAlign = 'left';
         }
         ctx.restore();
     }
@@ -2907,27 +3076,26 @@
 
     function healthBox(ctx, x, y, name, hp, max, level, mine) {
         const w = 100, h = 34;
-        ctx.fillStyle = 'rgba(8,12,15,0.88)';
+        ctx.fillStyle = 'rgba(8,12,15,0.9)';
         ctx.fillRect(x, y, w, h);
-        ctx.strokeStyle = '#3d5162';
+        ctx.strokeStyle = mine ? '#56735f' : '#6a3747';
         ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-        ctx.font = '9px monospace';
-        const lv = 'lv' + level;
+        ctx.font = 'bold 8px Tahoma, Verdana, sans-serif';
+        const lv = 'lv ' + level;
         const lvW = ctx.measureText(lv).width;
-        ctx.fillStyle = '#e8e0cc';
+        ctx.fillStyle = '#f4eedf';
         // the level sits hard right, so the name gets whatever is left of it
-        ctx.fillText(fitText(ctx, String(name), w - 14 - lvW), x + 5, y + 12);
-        ctx.fillStyle = '#8fa38f';
-        ctx.fillText(lv, x + w - 5 - lvW, y + 12);
+        ctx.fillText(fitText(ctx, String(name), w - 14 - lvW), x + 5, y + 11);
+        ctx.fillStyle = '#e6be55';
+        ctx.fillText(lv, x + w - 5 - lvW, y + 11);
         ctx.fillStyle = '#0b120f';
-        ctx.fillRect(x + 5, y + 17, w - 10, 6);
+        ctx.fillRect(x + 5, y + 15, w - 10, 7);
         const pct = clamp(max > 0 ? hp / max : 0, 0, 1);
-        ctx.fillStyle = pct > 0.5 ? '#6f9f6a' : pct > 0.2 ? '#c9a227' : '#b8514a';
-        ctx.fillRect(x + 5, y + 17, (w - 10) * pct, 6);
-        if (mine) {
-            ctx.fillStyle = '#8fa38f';
-            ctx.fillText(hp + '/' + max, x + 5, y + 31);
-        }
+        ctx.fillStyle = pct > 0.5 ? '#6fbf6a' : pct > 0.2 ? '#e0b84a' : '#e0584a';
+        ctx.fillRect(x + 5, y + 15, (w - 10) * pct, 7);
+        ctx.font = '8px Tahoma, Verdana, sans-serif';
+        ctx.fillStyle = '#d8e4d2';
+        ctx.fillText(hp + ' / ' + max, x + 5, y + 30);
     }
 
     // ---------- html ----------
@@ -2940,8 +3108,9 @@
     }
     function btn(action, label, o) {
         o = o || {};
-        return '<button class="et-btn' + (o.wide ? ' et-wide' : '') + '" data-a="' + esc(action) + '"'
+        return '<button class="et-btn' + (o.wide ? ' et-wide' : '') + (o.cls ? ' ' + o.cls : '') + '" data-a="' + esc(action) + '"'
             + (o.arg !== undefined ? ' data-x="' + esc(o.arg) + '"' : '')
+            + (o.key ? ' data-key="' + esc(o.key) + '"' : '')
             + (o.disabled ? ' disabled' : '') + (o.title ? ' title="' + esc(o.title) + '"' : '')
             + '>' + esc(label) + '</button>';
     }
@@ -2982,21 +3151,50 @@
             + '</div>';
     }
 
+    // one-tap starts for a visitor who does not want to weigh five numbers;
+    // each spends the same five free points a hand-built diver gets
+    const BUILDS = [
+        { id: 'harpoon', name: 'harpoon hand', text: 'hits hard and takes it back. the plain way down.', add: { might: 3, fortitude: 2 } },
+        { id: 'knife', name: 'knife and lamp', text: 'quick, careful, sees the trick before it lands.', add: { finesse: 3, perception: 2 } },
+        { id: 'marrow', name: 'marrow reader', text: 'listens to the bone-light. strong skills, thin skin.', add: { attunement: 3, fortitude: 2 } },
+        { id: 'keel', name: 'even keel', text: 'a point everywhere. good at nothing, bad at nothing.', add: { might: 1, finesse: 1, attunement: 1, fortitude: 1, perception: 1 } }
+    ];
+    function buildMatches(c, b) {
+        return D.attributes.every(a => c.attributes[a.id] === ATTR_START + (b.add[a.id] || 0));
+    }
+
     function screenCreate(g) {
         const c = g.create;
         const spent = D.attributes.reduce((s, a) => s + (c.attributes[a.id] - ATTR_START), 0);
-        return '<div class="et-main"><div class="et-scroll">'
-            + '<div class="et-title">echoes of the tide</div><div class="et-sub">leviathan\'s wake</div>'
-            + '<div class="et-intro">Three hundred years ago the Celestial Sun broke out of the sky and fell into the deepest trench in the ocean. The seas rose to meet the hole it left and the continents went under entire.<br><br>What is left of us floats: iron rigs lashed together with chain, towns built on dead Leviathan skeletons, and a few rock towers that used to be mountains. You dredge scrap out of wrecks for a living, and this morning the harpoon line came up heavy and wrong.</div>'
-            + '<div class="et-field"><label>name</label><input id="et-name" maxlength="18" value="' + esc(c.name) + '"></div>'
-            + '<div class="et-field"><label>seed <span class="et-dim">— the same seed is the same admiralty</span></label><input id="et-seed" maxlength="10" value="' + esc(c.seed) + '"></div>'
-            + '<div class="et-h4">attributes — ' + (5 - spent) + ' of 5 free points left</div>'
-            + '<div class="et-stats">' + D.attributes.map(a => '<div>' + esc(a.name) + ' <b>' + c.attributes[a.id] + '</b> '
-                + btn('cre-', '−', { arg: a.id, disabled: c.attributes[a.id] <= ATTR_START })
-                + btn('cre+', '+', { arg: a.id, disabled: spent >= 5 })
-                + '<i class="et-dim">' + esc(a.governs) + '</i></div>').join('') + '</div>'
-            + '<div class="et-row">' + btn('create', 'take the boat out', { wide: true }) + '</div>'
-            + '<div class="et-row">' + btn('import', 'import a save string') + '</div>'
+        const top = ATTR_START + 5;
+        return '<div class="et-main et-create"><div class="et-scroll">'
+            + '<canvas class="et-vignette" data-art="title" width="480" height="136"></canvas>'
+            + '<div class="et-title">echoes of the tide</div><div class="et-sub">leviathan\'s wake · a drowned-world rpg</div>'
+            + '<p class="et-hook">The sun fell into the sea and the world went under. You dredge wrecks for a living, and this morning the line came up heavy and wrong.</p>'
+            + '<div class="et-fields">'
+            + '<div class="et-field"><label for="et-name">name</label><input id="et-name" maxlength="18" autocomplete="off" value="' + esc(c.name) + '"></div>'
+            + '<div class="et-field"><label for="et-seed">seed · same seed, same admiralty</label><input id="et-seed" maxlength="10" inputmode="numeric" autocomplete="off" value="' + esc(c.seed) + '"></div>'
+            + '</div>'
+            + '<div class="et-h4">pick a diver</div>'
+            + '<div class="et-builds">' + BUILDS.map((b, i) => '<button class="et-build' + (buildMatches(c, b) ? ' on' : '') + '" data-a="build" data-x="' + b.id + '" data-key="' + (i + 1) + '">'
+                + '<b>' + esc(b.name) + '</b><span>' + esc(b.text) + '</span><em>'
+                + D.attributes.filter(a => b.add[a.id]).map(a => esc(a.short) + ' +' + b.add[a.id]).join(' · ') + '</em></button>').join('') + '</div>'
+            + '<div class="et-start">' + btn('create', 'take the boat out', { cls: 'et-go', key: '↵' })
+            + btn('import', 'import a save string') + '</div>'
+            + '<div class="et-h4">or set the five by hand</div>'
+            + '<div class="et-points"><b>' + (5 - spent) + ' of 5 free points left</b> · ' + (spent < 5 ? 'what you do not spend now waits on the character sheet' : 'all spent') + '</div>'
+            + '<div class="et-stats et-attrs">' + D.attributes.map(a => {
+                const v = c.attributes[a.id];
+                let pips = '';
+                for (let i = ATTR_START - 3; i < top; i++) pips += '<span class="' + (i < ATTR_START ? 'base' : i < v ? 'add' : '') + '"></span>';
+                return '<div class="et-attr"><b>' + esc(a.name) + '</b>'
+                    + '<button class="et-step" data-a="cre-" data-x="' + a.id + '" aria-label="less ' + esc(a.name) + '"' + (v <= ATTR_START ? ' disabled' : '') + '>−</button>'
+                    + '<span class="et-val">' + v + '</span>'
+                    + '<button class="et-step" data-a="cre+" data-x="' + a.id + '" aria-label="more ' + esc(a.name) + '"' + (spent >= 5 ? ' disabled' : '') + '>+</button>'
+                    + '<div class="et-pips">' + pips + '</div>'
+                    + '<i>' + esc(a.governs) + '</i></div>';
+            }).join('') + '</div>'
+            + '<details class="et-lorefold"><summary>the long version</summary><div class="et-intro">Three hundred years ago the Celestial Sun broke out of the sky and fell into the deepest trench in the ocean. The seas rose to meet the hole it left and the continents went under entire.<br><br>What is left of us floats: iron rigs lashed together with chain, towns built on dead Leviathan skeletons, and a few rock towers that used to be mountains. You dredge scrap out of wrecks for a living, and this morning the harpoon line came up heavy and wrong.</div></details>'
             + '</div></div>';
     }
 
@@ -3010,8 +3208,25 @@
             skills.push(btn('skill', node.name, { arg: node.id, disabled: f.over || !c.ok, title: c.ok ? node.text : c.why }));
         }
         const harpoons = f.foes.some(x => x.phases && (x.phases[x.phase].mechanics || []).indexOf('interactable_harpoons') >= 0) && !f.arena.harpoonsUsed;
+        // the outcome goes straight under the picture, with the way on in it,
+        // so nobody has to scroll past the log to find out they won
+        const outcome = !f.over ? '' : '<div class="et-outcome' + (f.result === 'lost' ? ' lost' : '') + '"><b>'
+            + (f.result === 'won' ? 'the deck is yours' + (f.reward ? ' — +' + f.reward.xp + ' xp, +' + f.reward.coin + ' coin' : '')
+                : f.result === 'fled' ? 'you cut the line and got away'
+                : 'you went under' + (f.lostCoin ? ' — ' + f.lostCoin + ' coin gone' : ''))
+            + '</b>' + btn('fight-done', f.result === 'won' ? 'take what is left' : f.result === 'fled' ? 'go' : 'wake up', { cls: 'et-go', key: '↵' }) + '</div>';
         return '<div class="et-main"><div class="et-scroll">'
             + '<canvas class="et-canvas et-battle" id="et-battle" width="' + (BATTLE_W * BATTLE_SCALE) + '" height="' + (BATTLE_H * BATTLE_SCALE) + '"></canvas>'
+            + outcome
+            + (f.arena.telegraph ? '<div class="et-telegraph">a red line is marked across the deck. Next turn, that line — guard or finish it.</div>' : '')
+            + (f.over ? '' : '<div class="et-abils et-keyed">'
+                + btn('strike', 'strike (' + STRIKE_STAMINA + ')', { disabled: f.over })
+                + btn('guard', 'guard', { disabled: f.over })
+                + skills.join('')
+                + (harpoons ? btn('harpoon', 'pull the harpoon levers', { disabled: f.over }) : '')
+                + ((p.materials.flare || 0) > 0 ? btn('flare', 'flare (' + p.materials.flare + ')', { disabled: f.over }) : '')
+                + btn('flee', 'cut and run', { disabled: f.over })
+                + '</div>')
             + f.foes.map((foe, i) => foe.hp <= 0 ? '' :
                 '<div class="et-foe' + (target === foe ? ' here' : '') + '" data-a="target" data-x="' + i + '">'
                 + '<div class="et-foe-name">' + esc(foe.name) + ' <span class="et-dim">lv ' + foe.level + (foe.rank ? ' · ' + esc(foe.rank) : '') + '</span></div>'
@@ -3024,22 +3239,12 @@
                     const t = byId(pool, id);
                     return '<span class="et-trait known" title="' + esc(t ? t.text : id) + '">' + esc(t ? t.name : id) + '</span>';
                 }).join('')).join('')
-                + (foe.enraged ? '<span class="et-trait known" style="color:#c0625a">enraged</span>' : '')
+                + (foe.enraged ? '<span class="et-trait hot">enraged</span>' : '')
                 + '</div></div>').join('')
-            + (f.arena.telegraph ? '<div class="et-lore" style="color:#c9a227">a red line is marked across the deck. Next turn, that line.</div>' : '')
             + (f.barrier > 0 ? '<div class="et-dim">barrier ' + f.barrier + '</div>' : '')
-            + '<div class="et-abils">'
-            + btn('strike', 'strike (' + STRIKE_STAMINA + ')', { disabled: f.over })
-            + btn('guard', 'guard', { disabled: f.over })
-            + skills.join('')
-            + (harpoons ? btn('harpoon', 'pull the harpoon levers', { disabled: f.over }) : '')
-            + ((p.materials.flare || 0) > 0 ? btn('flare', 'flare (' + p.materials.flare + ')', { disabled: f.over }) : '')
-            + btn('flee', 'cut and run', { disabled: f.over })
-            + '</div>'
             + '<div class="et-dim">round ' + f.round + ' · armour ' + armourOf(p) + ' (' + pctText(armourMitigation(armourOf(p))) + ' mitigation) · crit ' + pctText(critChance(p)) + ' ×' + critMultiplier(p).toFixed(2)
             + ' · hit ' + pctText(clamp(BASE_HIT_CHANCE + hitRating(p) - (target ? target.dodge : 0), HIT_FLOOR, HIT_CEILING)) + '</div>'
             + '<div class="et-fightlog">' + f.log.map(l => '<div class="' + esc(l.kind) + '">' + esc(l.text) + '</div>').join('') + '</div>'
-            + (f.over ? '<div class="et-row">' + btn('fight-done', f.result === 'won' ? 'take what is left' : f.result === 'fled' ? 'go' : 'wake up', { wide: true }) + '</div>' : '')
             + '</div></div>';
     }
 
@@ -3069,10 +3274,10 @@
         const p = g.p;
         const spots = spotsIn(p.realm);
         return '<div class="et-main"><div class="et-scroll"><div class="et-h">where to cast</div>'
-            + '<div class="et-patterns">' + spots.map(s => {
+            + '<div class="et-patterns et-keyed">' + spots.map(s => {
                 const c = s.conditions;
                 const wrongTide = (c.tide_phase === 'black_tide') !== isBlackTide(p);
-                return '<div class="et-pattern' + (wrongTide ? ' locked' : '') + '"' + (wrongTide ? '' : ' data-a="cast" data-x="' + esc(s.id) + '"') + '>'
+                return '<div class="et-pattern' + (wrongTide ? ' locked' : '') + '"' + (wrongTide ? '' : ' data-a="cast" data-x="' + esc(s.id) + '" tabindex="0" role="button"') + '>'
                     + '<b>' + esc(s.name) + '</b><span>' + s.depth_meters + ' m · bait tier ' + s.requires_bait_tier + '</span>'
                     + '<i>' + (c.tide_phase === 'black_tide' ? 'black tide only' : 'calm day only') + (wrongTide ? ' — not now' : '') + '</i>'
                     + '<i class="et-dim">−' + c.sanity_drain_per_cast + ' sanity a cast · ' + c.monster_encounter_chance_pct + '% something comes up instead</i>'
@@ -3084,11 +3289,11 @@
 
     function screenAngling(g) {
         const s = g.angling, fish = catchById(s.catch_id);
-        return '<div class="et-main"><div class="et-scroll"><div class="et-h">the line is out</div>'
-            + '<canvas class="et-canvas" id="et-canvas" width="300" height="210"></canvas>'
-            + '<div class="et-dim">hold to reel, release for slack. Keep the tension in the green band — that is the only place its stamina goes down — and do not let it reach 100.</div>'
-            + '<div class="et-abils">' + btn('reel', 'hold the line', { wide: true }) + '</div>'
-            + '<div class="et-row">' + btn('cut', 'cut it loose') + '</div></div></div>';
+        return '<div class="et-main"><div class="et-scroll"><div class="et-h">the line is out <span class="et-dim">' + esc(fish ? fish.name : '') + '</span></div>'
+            + '<canvas class="et-canvas" id="et-canvas" width="480" height="300"></canvas>'
+            + '<div class="et-hint">hold to reel, let go for slack. keep the tension in the green band — only there does it tire — and never let it reach 100.</div>'
+            + '<div class="et-abils">' + btn('reel', 'hold the line', { wide: true, key: 'space' }) + '</div>'
+            + '<div class="et-row">' + btn('cut', 'cut it loose', { key: 'x' }) + '</div></div></div>';
     }
 
     function screenForgePick(g) {
@@ -3096,10 +3301,10 @@
         return '<div class="et-main"><div class="et-scroll"><div class="et-h">the deep-forge</div>'
             + '<div class="et-dim">smithing level ' + p.life_skills.smithing.level + ' · '
             + (D.materials.filter(m => (p.materials[m.id] || 0) > 0).map(m => esc(m.name) + ' ×' + p.materials[m.id]).join(' · ') || 'no stock at all') + '</div>'
-            + '<div class="et-patterns">' + craftable(p).map(r => {
+            + '<div class="et-patterns et-keyed">' + craftable(p).map(r => {
                 const ok = canCraft(p, r);
                 const mat = D.materials.find(m => m.tier === r.tier && !m.reagent) || D.materials[0];
-                return '<div class="et-pattern' + (ok ? '' : ' locked') + '"' + (ok ? ' data-a="forge" data-x="' + esc(r.id) + '"' : '') + '>'
+                return '<div class="et-pattern' + (ok ? '' : ' locked') + '"' + (ok ? ' data-a="forge" data-x="' + esc(r.id) + '" tabindex="0" role="button"' : '') + '>'
                     + '<b>' + esc(r.name) + '</b><span>tier ' + r.tier + ' · ' + esc(SLOT_NAMES[r.slot]) + ' · ' + mat.heat[0] + '–' + mat.heat[1] + '°C</span>'
                     + '<i>' + Object.keys(r.cost).map(m => esc((materialById(m) || {}).name) + ' ×' + r.cost[m]).join(', ') + (r.skill > 1 ? ' · needs smithing ' + r.skill : '') + '</i>'
                     + '<i class="et-dim">' + esc(r.text) + '</i></div>';
@@ -3110,27 +3315,31 @@
     function screenForge(g) {
         const f = g.forge, recipe = recipeById(f.recipe_id);
         return '<div class="et-main"><div class="et-scroll"><div class="et-h">' + esc(recipe.name) + '</div>'
-            + '<canvas class="et-canvas" id="et-canvas" width="300" height="200"></canvas>'
-            + '<div class="et-lore">' + (f.phase === 'heat'
-                ? 'Pull it when the needle is in the band: ' + f.window[0] + '–' + f.window[1] + '°C.'
-                : 'Strike ' + (f.strike + 1) + ' of 3 — hit the sweet spot.') + '</div>'
-            + '<div class="et-abils">' + btn('forge-hit', f.phase === 'heat' ? 'pull it out' : 'strike', { wide: true }) + '</div>'
+            + '<canvas class="et-canvas" id="et-canvas" width="480" height="300"></canvas>'
+            + '<div class="et-hint">' + (f.phase === 'heat'
+                ? 'pull it when the needle is in the gold band: ' + f.window[0] + '–' + f.window[1] + '°C.'
+                : 'strike ' + (f.strike + 1) + ' of 3 — hit when the hammer is over the blue.') + '</div>'
+            + '<div class="et-abils">' + btn('forge-hit', f.phase === 'heat' ? 'pull it out' : 'strike', { wide: true, cls: 'et-go', key: 'space' }) + '</div>'
             + '</div></div>';
     }
 
     function screenForgeDone(g) {
-        const it = g.lastForged;
+        const it = g.lastForged, r = g.lastForgeReport;
         return '<div class="et-main"><div class="et-scroll"><div class="et-h">' + esc(it.name) + '</div>'
             + itemCard(it, true)
-            + '<div class="et-abils">' + btn('equip', 'put it on', { arg: it.item_id }) + btn('screen:forge_pick', 'forge again') + btn('screen:world', 'done') + '</div>'
+            + (r ? '<div class="et-outcome"><b>' + esc(r.band) + ' — ' + r.quality + '/100</b><span class="et-dim">heat: ' + esc(r.heat || '—')
+                + ' · strikes: ' + esc(r.strikes.join(', ') || '—') + '</span></div>' : '')
+            + '<div class="et-abils et-keyed">' + btn('equip', 'put it on', { arg: it.item_id }) + btn('screen:forge_pick', 'forge again') + btn('screen:world', 'done') + '</div>'
             + '</div></div>';
     }
 
     function screenEvent(g) {
         const ev = g.pendingEvent;
-        return '<div class="et-main"><div class="et-scroll"><div class="et-h">' + esc(ev.name) + '</div>'
+        return '<div class="et-main"><div class="et-scroll">'
+            + '<canvas class="et-vignette" data-art="event" data-x="' + esc(ev.id || ev.name) + '" width="480" height="128"></canvas>'
+            + '<div class="et-h">' + esc(ev.name) + '</div>'
             + '<div class="et-lore">' + esc(ev.text) + '</div>'
-            + '<div class="et-abils">' + ev.options.map((o, i) => btn('event', o.text, { arg: i, wide: true })).join('') + '</div>'
+            + '<div class="et-abils et-keyed">' + ev.options.map((o, i) => btn('event', o.text, { arg: i, wide: true })).join('') + '</div>'
             + '</div></div>';
     }
 
@@ -3138,11 +3347,12 @@
         const dl = g.dialogue, node = dialogueNode(dl.node_id), p = g.p;
         const body = dialogueBody(g, node);
         return '<div class="et-main"><div class="et-scroll">'
+            + '<canvas class="et-vignette" data-art="talk" data-x="' + esc(g.talkSprite || node.speaker_name) + '" width="480" height="128"></canvas>'
             + '<div class="et-h">' + esc(node.speaker_name) + '</div>'
-            + (body.altered ? '<div class="et-dim" style="color:#a2617d">— you are not hearing this correctly —</div>' : '')
+            + (body.altered ? '<div class="et-hazard">— you are not hearing this correctly —</div>' : '')
             + '<div class="et-lore" style="white-space:pre-wrap">' + esc(body.text) + '</div>'
-            + (dl.roll ? '<div class="et-dim" style="color:' + (dl.roll.pass === false ? '#c0625a' : '#8fa38f') + '">' + esc(dl.roll.text) + '</div>' : '')
-            + '<div class="et-abils">' + node.options.map((o, i) => {
+            + (dl.roll ? '<div class="et-hazard' + (dl.roll.pass === false ? '' : ' ok') + '">' + esc(dl.roll.text) + '</div>' : '')
+            + '<div class="et-abils et-keyed">' + node.options.map((o, i) => {
                 const av = optionAvailable(g, o);
                 const label = o.skill_check
                     ? o.text + '  (d20+' + Math.floor(p.attributes[o.skill_check.attribute] / 2) + ' vs ' + o.skill_check.difficulty + ')'
@@ -3156,9 +3366,9 @@
         return '<div class="et-main"><div class="et-scroll"><div class="et-h">' + esc(p.name) + '</div>'
             + '<div class="et-dim">level ' + p.level + ' · seed ' + p.seed + ' · ' + (p.faction ? esc(D.factions[p.faction].name) : 'unaffiliated') + '</div>'
             + '<div class="et-h4">attributes' + (p.attributes.unallocated_points ? ' — ' + p.attributes.unallocated_points + ' unspent' : '') + '</div>'
-            + '<div class="et-stats">' + D.attributes.map(a => '<div>' + esc(a.name) + ' <b>' + p.attributes[a.id] + '</b> '
-                + (p.attributes.unallocated_points ? btn('attr', '+', { arg: a.id }) : '')
-                + '<i class="et-dim">' + esc(a.governs) + '</i></div>').join('') + '</div>'
+            + '<div class="et-stats et-attrs">' + D.attributes.map(a => '<div class="et-attr"><b>' + esc(a.name) + '</b><span class="et-val">' + p.attributes[a.id] + '</span>'
+                + (p.attributes.unallocated_points ? '<button class="et-step" data-a="attr" data-x="' + a.id + '" aria-label="more ' + esc(a.name) + '">+</button>' : '')
+                + '<i>' + esc(a.governs) + '</i></div>').join('') + '</div>'
             + '<div class="et-h4">derived</div><div class="et-stats">'
             + '<div>max hp <b>' + p.vitals.max_hp + '</b></div><div>max stamina <b>' + p.vitals.max_stamina + '</b></div>'
             + '<div>max marrow <b>' + p.vitals.max_marrow_mana + '</b></div><div>carry <b>' + carriedWeight(p) + ' / ' + carryCapacity(p) + '</b></div>'
@@ -3173,8 +3383,10 @@
             + '<div>smithing <b>' + p.life_skills.smithing.level + '</b></div><div>fishing <b>' + p.life_skills.fishing.level + '</b></div></div>'
             + '<div class="et-dim">' + p.stats.kills + ' kills · ' + p.stats.deaths + ' deaths · ' + p.stats.landed + ' landed · '
             + p.stats.lords_ended + ' lords ended · day ' + p.world_state.current_day + '</div>'
-            + '<div class="et-row">' + btn('export', 'export save') + btn('newgame', 'abandon this run') + '</div>'
-            + '<div class="et-row">' + btn('screen:world', 'back') + '</div></div></div>';
+            + '<div class="et-h4">the save</div>'
+            + '<div class="et-dim">' + savedText(g, true) + '</div>'
+            + '<div class="et-row">' + btn('save-now', 'save now') + btn('export', 'export save') + btn('newgame', 'abandon this run') + '</div>'
+            + '<div class="et-row">' + btn('screen:world', 'back', { key: 'esc' }) + '</div></div></div>';
     }
 
     function screenSkills(g) {
@@ -3231,7 +3443,7 @@
             const here = p.realm === r.id;
             const canSail = sailing && open && !here;
             return '<div class="et-realm' + (here ? ' here' : '') + (open ? '' : ' locked') + '"'
-                + (canSail ? ' data-a="travel" data-x="' + esc(r.id) + '"' : '') + '>'
+                + (canSail ? ' data-a="travel" data-x="' + esc(r.id) + '" tabindex="0" role="button"' : '') + '>'
                 + '<b>' + esc(r.name) + '</b><i>' + r.depth[0] + '–' + r.depth[1] + ' m</i>'
                 + '<span>' + esc(r.long) + '</span>'
                 + '<span>' + esc(r.hazard.name) + ' — ' + esc(r.hazard.text) + '</span>'
@@ -3251,7 +3463,9 @@
     function screenBerth(g) {
         const p = g.p;
         const reachable = D.realms.filter(r => p.realms_unlocked.indexOf(r.id) >= 0 && r.id !== p.realm);
-        return '<div class="et-main"><div class="et-scroll"><div class="et-h">the deep-water hauler</div>'
+        return '<div class="et-main"><div class="et-scroll">'
+            + '<canvas class="et-vignette" data-art="hauler" data-x="' + esc(p.realm) + '" width="480" height="128"></canvas>'
+            + '<div class="et-h">the deep-water hauler</div>'
             + '<div class="et-dim">' + (reachable.length
                 ? 'she runs on the turn of the tide. pick a berth and she will take you down.'
                 : 'she is not going anywhere you can go yet. the way down is something you are given, not something you buy.') + '</div>'
@@ -3312,14 +3526,223 @@
             + '<div class="et-row">' + btn('screen:world', 'back') + '</div></div></div>';
     }
 
+    // how long ago the run was last written down, in words
+    function savedText(g, long) {
+        if (!g.savedAt) return long ? 'not saved yet.' : 'not saved';
+        const mins = Math.floor((Date.now() - g.savedAt) / 60000);
+        const ago = mins < 1 ? 'just now' : mins < 60 ? mins + ' min ago' : Math.floor(mins / 60) + ' h ago';
+        return long ? 'saved ' + ago + '. the run also saves itself after fights, crossings and sleeps, and when you close the window.' : 'saved ' + ago;
+    }
+
+    const KEY_HELP = [
+        ['arrows / wasd', 'walk'], ['space', 'look, talk, open; next line'], ['esc', 'menu, or back'],
+        ['1 – 9', 'the numbered buttons: fight moves, answers, choices'], ['enter', 'go on after a fight'],
+        ['c k i m', 'character, skills, gear, chart'], ['o u n', 'codex, guilds, admiralty'],
+        ['space (hold)', 'reel a fish in'], ['space', 'pull the iron, strike the anvil']
+    ];
+
+    function screenMenu(g) {
+        const p = g.p;
+        return '<div class="et-main"><div class="et-scroll"><div class="et-h">paused <span class="et-dim">day ' + p.world_state.current_day + '</span></div>'
+            + '<div class="et-abils et-keyed">'
+            + btn('menu', 'back to the game') + btn('save-now', 'save now') + btn('sound', muted() ? 'sound: off' : 'sound: on')
+            + btn('export', 'export save') + btn('import', 'import a save string') + btn('newgame', 'abandon this run')
+            + '</div>'
+            + '<div class="et-dim">' + savedText(g, true) + '</div>'
+            + '<div class="et-h4">how to play</div>'
+            + '<div class="et-lore" style="font-size:14px">walk the rigs, talk to people, and take the boat out to dive a wreck. each wreck is rooms of fights, finds and rests; a boss waits at the bottom. '
+            + 'the forge makes gear from what you bring up, the water gives fish and coin. the drowned admiralty remembers who killed you and who ran.</div>'
+            + '<div class="et-h4">keys</div>'
+            + '<div class="et-keys">' + KEY_HELP.map(k => '<kbd>' + esc(k[0]) + '</kbd><span>' + esc(k[1]) + '</span>').join('') + '</div>'
+            + '</div></div>';
+    }
+
+    function toolBar(g) {
+        const p = g.p;
+        const where = g.dungeon ? 'wreck · floor ' + dungeonFloor(g.dungeon) + '/' + g.dungeon.floors : realmById(p.realm).name;
+        return '<div class="et-tools">'
+            + '<div class="et-tools-where">' + esc(where) + ' <span>· lv ' + p.level + ' · ' + p.coin + ' coin</span></div>'
+            + '<span class="et-saved' + (g.savedAt && Date.now() - g.savedAt < 4000 ? ' fresh' : '') + '">' + savedText(g) + '</span>'
+            + '<button class="et-tool" data-a="save-now" title="save the run now">save</button>'
+            + '<button class="et-tool" data-a="sound" aria-pressed="' + (!muted()) + '" title="sound for this game">' + (muted() ? 'sound off' : 'sound on') + '</button>'
+            + '<button class="et-tool" data-a="menu" data-key="esc" title="pause, keys, save and help">' + (g.screen === 'menu' ? 'close' : 'menu') + '</button>'
+            + '</div>';
+    }
+
     function screenEnding(g) {
         const e = byId(D.endings, g.ended) || D.endings[0];
         const p = g.p;
         return '<div class="et-main"><div class="et-scroll et-endscreen">'
+            + '<canvas class="et-vignette" data-art="ending" data-x="' + esc(e.id) + '" width="480" height="176"></canvas>'
             + '<div class="et-title">' + esc(e.name) + '</div>'
             + '<div class="et-endtext">' + esc(e.text) + '</div>'
             + '<div class="et-dim">day ' + p.world_state.current_day + ' · level ' + p.level + ' · ' + p.stats.kills + ' kills · ' + p.stats.deaths + ' deaths · ' + p.stats.landed + ' landed · ' + p.codex.length + '/' + D.codex.length + ' codex · ' + p.stats.lords_ended + ' lords ended for good</div>'
             + '<div class="et-row">' + btn('newgame', 'begin again', { wide: true }) + '</div></div></div>';
+    }
+
+    // ---------- drawn scenes ----------
+    // Small pictures over the screens that used to be text only. Each is
+    // painted once per render at half size and doubled, so it sits with
+    // the pixel art of the overworld; what is in it is picked from a hash of
+    // the thing it illustrates, so the same event always looks the same.
+    function hashStr(t) {
+        let h = 2166136261;
+        t = String(t);
+        for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); }
+        return h >>> 0;
+    }
+    const SKY = [
+        ['#3a2420', '#7a4630', '#d08a4a'],     // the rust shallows: a sore orange dusk
+        ['#10282c', '#1f4c4c', '#5a9a8a'],     // the reefs: green water-light
+        ['#081521', '#11283a', '#2f5670'],     // the trench: cold blue
+        ['#08060d', '#1a1026', '#4a2f5a']      // the abyss: no sky at all
+    ];
+    function paintVignette(g, cv) {
+        const ctx = cv.getContext('2d');
+        const W = cv.width / 2, H = cv.height / 2;
+        const kind = cv.getAttribute('data-art'), key = cv.getAttribute('data-x') || kind;
+        const p = g.p;
+        const layer = p ? Math.max(1, realmById(p.realm).layer || 1) : 1;
+        let h = hashStr(kind + ':' + key);
+        const rnd = () => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; h ^= h >>> 13; return (h >>> 0) / 4294967296; };
+        ctx.save();
+        ctx.imageSmoothingEnabled = false;
+        ctx.scale(2, 2);
+        const sky = kind === 'title' ? ['#0b1220', '#1d2a3c', '#c9773a'] : kind === 'ending' ? ['#141a26', '#3a3f52', '#e6be55'] : SKY[Math.min(3, layer - 1)];
+        const horizon = Math.round(H * (kind === 'talk' ? 1 : 0.56));
+
+        // sky
+        const sg = ctx.createLinearGradient(0, 0, 0, horizon);
+        sg.addColorStop(0, sky[0]); sg.addColorStop(0.7, sky[1]); sg.addColorStop(1, sky[2]);
+        ctx.fillStyle = sg;
+        ctx.fillRect(0, 0, W, horizon);
+        if (kind !== 'talk') {
+            // a few stars where there is still a sky
+            ctx.fillStyle = 'rgba(255,240,210,0.7)';
+            for (let i = 0; i < 18; i++) ctx.fillRect(Math.floor(rnd() * W), Math.floor(rnd() * horizon * 0.55), 1, 1);
+            // the sea, and the light of the sun that fell into it
+            const seaG = ctx.createLinearGradient(0, horizon, 0, H);
+            seaG.addColorStop(0, '#16303a'); seaG.addColorStop(1, '#040a10');
+            ctx.fillStyle = seaG;
+            ctx.fillRect(0, horizon, W, H - horizon);
+            const sx = kind === 'title' ? W * 0.62 : W * (0.3 + rnd() * 0.4);
+            const glow = ctx.createRadialGradient(sx, H + 6, 2, sx, H + 6, H * 0.7);
+            glow.addColorStop(0, kind === 'ending' ? 'rgba(255,226,140,0.55)' : 'rgba(240,170,80,0.42)');
+            glow.addColorStop(1, 'rgba(240,170,80,0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, horizon, W, H - horizon);
+            // wave dashes
+            for (let y = horizon + 3; y < H; y += 4) {
+                ctx.fillStyle = 'rgba(190,220,220,' + (0.10 + (y - horizon) / H * 0.18).toFixed(2) + ')';
+                for (let x = Math.floor(rnd() * 14); x < W; x += 10 + Math.floor(rnd() * 16)) ctx.fillRect(x, y, 3 + Math.floor(rnd() * 4), 1);
+            }
+        }
+        const ink = '#06090c';
+        const rig = (x, base, s) => {
+            // a rig: legs into the water, a deck, a derrick, a lamp
+            ctx.fillStyle = ink;
+            ctx.fillRect(x, base - 10 * s, 2 * s, 10 * s + 6); ctx.fillRect(x + 14 * s, base - 10 * s, 2 * s, 10 * s + 6);
+            ctx.fillRect(x - 3 * s, base - 12 * s, 22 * s, 3 * s);
+            ctx.fillRect(x + 3 * s, base - 18 * s, 8 * s, 6 * s);
+            ctx.beginPath(); ctx.moveTo(x + 12 * s, base - 12 * s); ctx.lineTo(x + 16 * s, base - 34 * s); ctx.lineTo(x + 20 * s, base - 12 * s); ctx.fill();
+            ctx.fillRect(x + 16 * s, base - 34 * s, 14 * s, 1 * s);
+            ctx.fillRect(x + 29 * s, base - 34 * s, 1, 8 * s);
+            ctx.fillStyle = '#f0c95a';
+            ctx.fillRect(x + 5 * s, base - 16 * s, s, s); ctx.fillRect(x + 8 * s, base - 16 * s, s, s);
+        };
+        const ribs = (x, base, n, s) => {
+            // a town on the bones of something very large
+            ctx.strokeStyle = '#d8cfb8'; ctx.lineWidth = 1.5;
+            for (let i = 0; i < n; i++) {
+                const cx = x + i * 9 * s, r = (14 - Math.abs(i - n / 2) * 2) * s;
+                ctx.beginPath(); ctx.arc(cx, base, r, Math.PI * 1.05, Math.PI * 1.95); ctx.stroke();
+            }
+            ctx.fillStyle = ink;
+            ctx.fillRect(x - 10 * s, base - 2, n * 9 * s + 14 * s, 4);
+            ctx.fillStyle = '#f0c95a';
+            for (let i = 0; i < n; i += 2) ctx.fillRect(x + i * 9 * s, base - 6, 1, 1);
+        };
+        const boat = (x, base) => {
+            ctx.fillStyle = ink;
+            ctx.beginPath(); ctx.moveTo(x, base - 3); ctx.lineTo(x + 22, base - 3); ctx.lineTo(x + 18, base + 2); ctx.lineTo(x + 4, base + 2); ctx.fill();
+            ctx.fillRect(x + 10, base - 14, 1, 11);
+            ctx.fillRect(x + 14, base - 8, 3, 5);
+            ctx.fillStyle = '#f0c95a'; ctx.fillRect(x + 11, base - 13, 1, 1);
+            ctx.strokeStyle = 'rgba(220,220,200,0.6)'; ctx.lineWidth = 0.5;
+            ctx.beginPath(); ctx.moveTo(x + 22, base - 3); ctx.lineTo(x + 30, base + 14); ctx.stroke();
+        };
+        const wreck = (x, base) => {
+            ctx.fillStyle = ink;
+            ctx.save(); ctx.translate(x, base); ctx.rotate(-0.22);
+            ctx.fillRect(-26, -6, 52, 8); ctx.fillRect(-6, -26, 2, 20); ctx.fillRect(10, -18, 2, 12); ctx.fillRect(-20, -12, 12, 6);
+            ctx.restore();
+        };
+        const buoy = (x, base) => {
+            ctx.fillStyle = ink;
+            ctx.fillRect(x - 4, base - 4, 8, 6); ctx.fillRect(x - 1, base - 16, 2, 12); ctx.fillRect(x - 3, base - 18, 6, 3);
+            const lg = ctx.createRadialGradient(x, base - 17, 1, x, base - 17, 14);
+            lg.addColorStop(0, 'rgba(255,220,140,0.85)'); lg.addColorStop(1, 'rgba(255,220,140,0)');
+            ctx.fillStyle = lg; ctx.fillRect(x - 14, base - 31, 28, 28);
+        };
+        const hauler = (x, base) => {
+            ctx.fillStyle = ink;
+            ctx.beginPath(); ctx.moveTo(x, base - 6); ctx.lineTo(x + 120, base - 6); ctx.lineTo(x + 112, base + 4); ctx.lineTo(x + 8, base + 4); ctx.fill();
+            ctx.fillRect(x + 70, base - 22, 30, 16); ctx.fillRect(x + 80, base - 36, 8, 14); ctx.fillRect(x + 20, base - 30, 2, 24);
+            ctx.fillRect(x + 22, base - 30, 30, 1);
+            ctx.fillStyle = '#f0c95a';
+            for (let i = 0; i < 5; i++) ctx.fillRect(x + 73 + i * 5, base - 17, 2, 2);
+            ctx.fillStyle = 'rgba(200,200,190,0.35)';
+            ctx.fillRect(x + 82, base - 44, 4, 6); ctx.fillRect(x + 86, base - 52, 5, 6);
+        };
+
+        if (kind === 'title') {
+            rig(26, horizon + 2, 2);
+            ribs(W - 86, horizon + 1, 8, 1);
+            boat(Math.round(W * 0.44), horizon + 10);
+            // the line, going down into the light
+            ctx.strokeStyle = 'rgba(240,201,90,0.55)'; ctx.lineWidth = 0.6;
+            ctx.beginPath(); ctx.moveTo(W * 0.44 + 30, horizon + 24); ctx.lineTo(W * 0.6, H - 4); ctx.stroke();
+        } else if (kind === 'ending') {
+            rig(20, horizon + 2, 1.5);
+            ribs(W - 70, horizon + 1, 6, 1);
+            boat(Math.round(W * 0.5), horizon + 8);
+        } else if (kind === 'hauler') {
+            rig(14, horizon + 2, 1);
+            hauler(Math.round(W * 0.36), horizon + 4);
+        } else if (kind === 'event') {
+            const pickN = Math.floor(rnd() * 4);
+            if (pickN === 0) wreck(Math.round(W * (0.35 + rnd() * 0.3)), horizon + 4);
+            else if (pickN === 1) buoy(Math.round(W * (0.3 + rnd() * 0.4)), horizon + 6);
+            else if (pickN === 2) ribs(Math.round(W * 0.25), horizon + 1, 6 + Math.floor(rnd() * 4), 1);
+            else rig(Math.round(W * (0.2 + rnd() * 0.5)), horizon + 2, 1.5);
+            boat(Math.round(W * (rnd() < 0.5 ? 0.08 : 0.78)), horizon + 12);
+        } else if (kind === 'talk') {
+            // a lamp-lit cabin: planks, a porthole of the sea, a lamp, them
+            ctx.fillStyle = '#1c140e'; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = '#2a1e14';
+            for (let y = 0; y < H; y += 8) ctx.fillRect(0, y, W, 6);
+            ctx.fillStyle = '#120d09';
+            for (let y = 0; y < H; y += 8) ctx.fillRect(Math.floor(rnd() * W), y, 1, 6);
+            const px = Math.round(W * 0.72), py = Math.round(H * 0.42);
+            ctx.fillStyle = '#5a4a36'; ctx.beginPath(); ctx.arc(px, py, 15, 0, Math.PI * 2); ctx.fill();
+            const pg = ctx.createLinearGradient(0, py - 12, 0, py + 12);
+            pg.addColorStop(0, SKY[Math.min(3, layer - 1)][1]); pg.addColorStop(0.5, SKY[Math.min(3, layer - 1)][2]); pg.addColorStop(0.55, '#16303a'); pg.addColorStop(1, '#06101a');
+            ctx.fillStyle = pg; ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.fill();
+            const lx = Math.round(W * 0.16);
+            const lg = ctx.createRadialGradient(lx, 20, 2, lx, 20, 70);
+            lg.addColorStop(0, 'rgba(255,200,110,0.45)'); lg.addColorStop(1, 'rgba(255,200,110,0)');
+            ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H);
+            ctx.fillStyle = ink; ctx.fillRect(lx, 0, 1, 12); ctx.fillRect(lx - 3, 12, 7, 2);
+            ctx.fillStyle = '#ffd98a'; ctx.fillRect(lx - 2, 14, 5, 5);
+            ctx.fillStyle = ink; ctx.fillRect(lx - 3, 19, 7, 1);
+            const spr = /^npc_|^arch_/.test(key) ? key : ['npc_smith', 'npc_dredger', 'npc_inquisitor'][hashStr(key) % 3];
+            ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.beginPath(); ctx.ellipse(W * 0.42, H - 4, 26, 4, 0, 0, Math.PI * 2); ctx.fill();
+            if (SPR && SPR.draw) SPR.draw(ctx, spr, Math.round(W * 0.42) - 16, H - 4 - 48, { scale: 3 });
+        }
+        // a thin frame, lamp-gold
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(230,190,85,0.35)';
+        ctx.strokeRect(0.5, 0.5, cv.width - 1, cv.height - 1);
     }
 
     // ---------- canvas ----------
@@ -3327,39 +3750,69 @@
         const cv = g.body && g.body.querySelector('#et-canvas');
         if (!cv || !g.angling) return;
         const c = cv.getContext('2d'), s = g.angling, W = cv.width, H = cv.height;
+        const still = document.documentElement.classList.contains('no-motion');
         const grad = c.createLinearGradient(0, 0, 0, H);
-        grad.addColorStop(0, '#12222b'); grad.addColorStop(1, '#04090d');
+        grad.addColorStop(0, '#16303a'); grad.addColorStop(1, '#03070b');
         c.fillStyle = grad; c.fillRect(0, 0, W, H);
+        const band = s.tension > TENSION_GREEN[1] ? 'hot' : s.tension < TENSION_GREEN[0] ? 'slack' : 'good';
+        const col = band === 'hot' ? '#e0584a' : band === 'slack' ? '#6fa8d8' : '#7fd07f';
 
         // tension gauge with the green band marked
-        const bx = 24, by = 26, bw = W - 48, bh = 22;
+        const bx = 24, by = 34, bw = W - 48, bh = 26;
+        c.font = 'bold 15px Tahoma, Verdana, sans-serif';
+        c.fillStyle = '#f4eedf';
+        c.fillText('line tension ' + Math.round(s.tension), bx, by - 10);
+        c.fillStyle = col;
+        const call = band === 'hot' ? 'too tight — let go' : band === 'slack' ? 'too slack — it rests' : 'in the band — it tires';
+        c.fillText(call, bx + bw - c.measureText(call).width, by - 10);
         c.fillStyle = '#0a1319'; c.fillRect(bx, by, bw, bh);
-        c.fillStyle = 'rgba(90,160,110,0.30)';
+        c.fillStyle = 'rgba(90,190,110,0.32)';
         c.fillRect(bx + bw * (TENSION_GREEN[0] / TENSION_MAX), by, bw * ((TENSION_GREEN[1] - TENSION_GREEN[0]) / TENSION_MAX), bh);
         const t = clamp(s.tension / TENSION_MAX, 0, 1);
-        c.fillStyle = s.tension > TENSION_GREEN[1] ? '#b8514a' : s.tension < TENSION_GREEN[0] ? '#5a8fb8' : '#7fbf7f';
-        c.fillRect(bx, by, bw * t, bh);
-        c.strokeStyle = '#b8514a'; c.beginPath(); c.moveTo(bx + bw, by - 4); c.lineTo(bx + bw, by + bh + 4); c.stroke();
-        c.fillStyle = '#8fa38f'; c.font = '10px monospace';
-        c.fillText('line tension ' + Math.round(s.tension) + ' / 100', bx, by - 6);
+        c.fillStyle = col;
+        c.fillRect(bx, by + 6, bw * t, bh - 12);
+        c.fillStyle = '#fff'; c.fillRect(bx + bw * t - 1, by - 3, 3, bh + 6);
+        c.strokeStyle = '#e0584a'; c.lineWidth = 2; c.beginPath(); c.moveTo(bx + bw, by - 5); c.lineTo(bx + bw, by + bh + 5); c.stroke(); c.lineWidth = 1;
 
         // the fish's stamina
-        const sy = by + bh + 26;
-        c.fillStyle = '#0a1319'; c.fillRect(bx, sy, bw, 16);
-        c.fillStyle = '#a2617d';
-        c.fillRect(bx, sy, bw * clamp(s.stamina / s.max_stamina, 0, 1), 16);
-        c.fillStyle = '#8fa38f';
-        c.fillText('its stamina ' + Math.round(s.stamina) + ' / ' + s.max_stamina, bx, sy - 5);
+        const sy = by + bh + 34;
+        c.font = '14px Tahoma, Verdana, sans-serif';
+        c.fillStyle = '#edc3d4';
+        c.fillText('its stamina ' + Math.round(s.stamina) + ' / ' + s.max_stamina, bx, sy - 8);
+        c.fillStyle = '#0a1319'; c.fillRect(bx, sy, bw, 14);
+        c.fillStyle = '#b06a8a';
+        c.fillRect(bx, sy, bw * clamp(s.stamina / s.max_stamina, 0, 1), 14);
 
-        c.fillStyle = s.holding ? '#c9a227' : '#55645a';
-        c.fillText(s.holding ? 'reeling' : 'slack', bx, H - 40);
-        c.fillStyle = '#7f9080';
-        c.fillText('rod ' + s.rod + ' · reel ' + s.reel + ' · pull ' + s.pull, bx, H - 24);
+        // under the surface: the line runs down to the fish, which comes
+        // nearer as it tires and thrashes when it runs
+        const surf = sy + 36;
+        c.fillStyle = 'rgba(190,220,220,0.25)';
+        for (let x = (s.ticks || 0) % 12; x < W; x += 12) c.fillRect(x, surf, 6, 1);
+        const tired = 1 - clamp(s.stamina / s.max_stamina, 0, 1);
+        const wob = still ? 0 : Math.sin((s.ticks || 0) * (s.burst > 0 ? 0.9 : 0.25)) * (s.burst > 0 ? 9 : 4);
+        const fx = W - 70 - tired * (W - 190), fy = H - 52 + wob;
+        c.strokeStyle = col; c.lineWidth = band === 'hot' ? 2 : 1;
+        c.beginPath(); c.moveTo(40, surf - 12);
+        c.quadraticCurveTo((40 + fx) / 2, band === 'slack' ? fy + 30 : (surf + fy) / 2, fx - 14, fy);
+        c.stroke(); c.lineWidth = 1;
+        c.fillStyle = '#c2d0bc'; c.fillRect(22, surf - 14, 3, 14); c.fillRect(25, surf - 14, 16, 2);
+        c.fillStyle = s.burst > 0 ? '#e0a0b8' : '#8a5a72';
+        c.beginPath(); c.ellipse(fx, fy, 22, 9, 0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.moveTo(fx + 18, fy); c.lineTo(fx + 34, fy - 10 - wob * 0.5); c.lineTo(fx + 34, fy + 10 + wob * 0.5); c.fill();
+        c.fillStyle = '#fff'; c.fillRect(fx - 13, fy - 3, 3, 3);
+
+        c.font = '14px Tahoma, Verdana, sans-serif';
+        c.fillStyle = s.holding ? '#f0c95a' : '#c2d0bc';
+        c.fillText(s.holding ? 'reeling' : 'slack', bx, H - 14);
+        c.fillStyle = '#c2d0bc';
+        const gear = 'rod ' + s.rod + ' · reel ' + s.reel + ' · pull ' + s.pull;
+        c.fillText(gear, W - bx - c.measureText(gear).width, H - 14);
         if (s.burst > 0) {
-            c.fillStyle = 'rgba(184,81,74,' + (0.10 + 0.10 * Math.sin(s.ticks * 0.4)) + ')';
+            c.fillStyle = 'rgba(224,88,74,' + (0.10 + 0.08 * Math.sin((s.ticks || 0) * 0.4)) + ')';
             c.fillRect(0, 0, W, H);
-            c.fillStyle = '#e0b8c8';
-            c.fillText('it is running', bx, H - 8);
+            c.font = 'bold 16px Tahoma, Verdana, sans-serif';
+            c.fillStyle = '#ffd0dc';
+            c.fillText('it is running!', W / 2 - 50, surf + 26);
         }
     }
 
@@ -3367,33 +3820,76 @@
         const cv = g.body && g.body.querySelector('#et-canvas');
         if (!cv || !g.forge) return;
         const c = cv.getContext('2d'), f = g.forge, W = cv.width, H = cv.height;
-        c.fillStyle = '#100b08'; c.fillRect(0, 0, W, H);
-        const bx = 20, bw = W - 40, bh = 26;
+        const bg = c.createLinearGradient(0, 0, 0, H);
+        bg.addColorStop(0, '#1c120c'); bg.addColorStop(1, '#0a0604');
+        c.fillStyle = bg; c.fillRect(0, 0, W, H);
+        const bx = 28, bw = W - 56, bh = 30;
+        const glowA = f.phase === 'heat' ? clamp(f.temp / (f.window[1] * 1.2), 0, 1) : 0.4;
+        const glow = c.createRadialGradient(W / 2, H, 10, W / 2, H, H * 0.9);
+        glow.addColorStop(0, 'rgba(230,120,40,' + (0.35 * glowA).toFixed(2) + ')'); glow.addColorStop(1, 'rgba(230,120,40,0)');
+        c.fillStyle = glow; c.fillRect(0, 0, W, H);
+
+        // the anvil, with the work on it
+        const ax = W / 2, ay = H - 54;
+        c.fillStyle = '#2b2f33';
+        c.fillRect(ax - 70, ay, 140, 14); c.beginPath(); c.moveTo(ax - 70, ay); c.lineTo(ax - 100, ay + 4); c.lineTo(ax - 70, ay + 10); c.fill();
+        c.fillRect(ax - 30, ay + 14, 60, 18); c.fillRect(ax - 50, ay + 32, 100, 10);
+        const hot = f.phase === 'heat' ? clamp(f.temp / f.window[1], 0, 1.2) : 0.8;
+        c.fillStyle = hot > 0.9 ? '#ffd27a' : hot > 0.6 ? '#e8742a' : hot > 0.3 ? '#a8381c' : '#4a3a30';
+        c.fillRect(ax - 44, ay - 6, 88, 6);
+
+        c.font = 'bold 15px Tahoma, Verdana, sans-serif';
         if (f.phase === 'heat') {
-            const by = 78, span = f.window[1] * 1.35;
+            const by = 74, span = f.window[1] * 1.35;
+            c.fillStyle = '#f4eedf';
+            c.fillText(Math.round(f.temp) + '°C', bx, by - 14);
+            const inBand = f.temp >= f.window[0] && f.temp <= f.window[1];
+            const call = inBand ? 'now!' : f.temp < f.window[0] ? 'heating…' : 'over-worked — pull';
+            c.fillStyle = inBand ? '#a6dca0' : f.temp > f.window[1] ? '#f29a8c' : '#c2d0bc';
+            c.fillText(call, bx + bw - c.measureText(call).width, by - 14);
             c.fillStyle = '#1a1310'; c.fillRect(bx, by, bw, bh);
-            c.fillStyle = 'rgba(201,162,39,0.30)';
+            c.fillStyle = 'rgba(230,190,85,0.38)';
             c.fillRect(bx + bw * (f.window[0] / span), by - 6, bw * ((f.window[1] - f.window[0]) / span), bh + 12);
             const hg = c.createLinearGradient(bx, 0, bx + bw, 0);
             hg.addColorStop(0, '#3a1a10'); hg.addColorStop(0.55, '#c9622a'); hg.addColorStop(1, '#fff3c4');
-            c.fillStyle = hg; c.fillRect(bx, by, bw * clamp(f.temp / span, 0, 1), bh);
-            c.fillStyle = '#e8e0cc'; c.font = '11px monospace';
-            c.fillText(Math.round(f.temp) + '°C', bx, by - 14);
-            c.fillStyle = '#8fa38f'; c.font = '10px monospace';
-            c.fillText('band ' + f.window[0] + '–' + f.window[1] + '°C', bx, by + bh + 16);
-            if (f.temp > f.window[1]) { c.fillStyle = '#b8514a'; c.fillText('over-worked', bx, by + bh + 30); }
+            c.fillStyle = hg; c.fillRect(bx, by + 4, bw * clamp(f.temp / span, 0, 1), bh - 8);
+            c.font = '14px Tahoma, Verdana, sans-serif';
+            c.fillStyle = '#e6be55';
+            c.fillText('band ' + f.window[0] + '–' + f.window[1] + '°C', bx, by + bh + 22);
         } else {
-            const by = 86;
+            const by = 84;
+            c.fillStyle = '#f4eedf';
+            c.fillText('strike ' + Math.min(3, f.strike + 1) + ' of 3', bx, by - 16);
+            if (f.heatCall) {
+                c.fillStyle = f.heatCall === 'good heat' ? '#a6dca0' : '#f29a8c';
+                c.fillText(f.heatCall + (f.pulledAt ? ' (' + f.pulledAt + '°C)' : ''), bx + bw - c.measureText(f.heatCall + (f.pulledAt ? ' (' + f.pulledAt + '°C)' : '')).width, by - 16);
+            }
             c.fillStyle = '#1a1310'; c.fillRect(bx, by, bw, bh);
-            c.fillStyle = 'rgba(90,143,184,0.35)';
+            c.fillStyle = 'rgba(111,168,216,0.45)';
             c.fillRect(bx + bw * f.sweet[0], by, bw * (f.sweet[1] - f.sweet[0]), bh);
             c.fillStyle = '#f0d98a';
-            c.fillRect(bx + bw * f.marker - 2, by - 8, 4, bh + 16);
-            c.fillStyle = '#e8e0cc'; c.font = '11px monospace';
-            c.fillText('quench — strike ' + (f.strike + 1) + ' / 3', bx, by - 16);
-            c.fillStyle = '#8fa38f'; c.font = '10px monospace';
-            c.fillText('heat ' + Math.round(f.heatScore) + '/' + HEAT_WEIGHT + (f.pulledAt ? ' (pulled at ' + f.pulledAt + '°C)' : '')
-                + ' · strikes ' + Math.round(f.strikeScore) + '/' + STRIKE_WEIGHT, bx, by + bh + 18);
+            c.fillRect(bx + bw * f.marker - 3, by - 10, 6, bh + 20);
+            // what the strikes so far came out as
+            const RES = { clean: '#a6dca0', close: '#e6be55', off: '#f29a8c' };
+            c.font = '14px Tahoma, Verdana, sans-serif';
+            for (let i = 0; i < 3; i++) {
+                const r = f.results[i];
+                const x = bx + i * 92, y = by + bh + 16;
+                c.fillStyle = r ? RES[r] : '#3a2e26';
+                c.fillRect(x, y, 84, 22);
+                c.fillStyle = r ? '#0a0604' : '#8a7a6a';
+                c.fillText(r || '—', x + 8, y + 16);
+            }
+        }
+        // sparks off the last blow
+        if (f.flash > 0) {
+            const ok = f.phase === 'strike' && f.results.length ? f.results[f.results.length - 1] === 'clean' : f.heatCall === 'good heat';
+            c.fillStyle = ok ? '#ffe9a0' : '#e8742a';
+            for (let i = 0; i < 14; i++) {
+                const a = (i / 14) * Math.PI - Math.PI, r = (15 - f.flash) * 5 + (i % 3) * 4;
+                c.fillRect(ax + Math.cos(a) * r, ay - 6 + Math.sin(a) * r * 0.7, 3, 3);
+            }
+            f.flash--;
         }
     }
 
@@ -3429,12 +3925,30 @@
         codex: screenCodex, factions: screenFactions, nemesis: screenNemesis, ending: screenEnding
     };
     SCREENS.angling_pick = screenAnglingPick;
+    SCREENS.menu = screenMenu;
 
     function render(g) {
         if (!g.body) return;
         const fn = SCREENS[g.screen] || screenWorld;
         const withSide = g.screen !== 'create' && g.screen !== 'ending';
-        g.body.innerHTML = '<div class="et-body"><div class="et-two">' + (withSide ? sideBar(g) : '') + fn(g) + '</div></div>';
+        // keep the reader's place: a re-render inside the same screen should
+        // not throw the panel back to the top
+        const scroller = g.body.querySelector('.et-main > .et-scroll');
+        const keep = scroller && g.renderedScreen === g.screen ? scroller.scrollTop : 0;
+        g.body.innerHTML = '<div class="et-body">' + (withSide && g.p ? toolBar(g) : '') + '<div class="et-two">' + (withSide ? sideBar(g) : '') + fn(g) + '</div></div>';
+        // a new screen starts at its top, in the window as well as the panel
+        // (on a phone it is the window that scrolls)
+        if (g.renderedScreen !== g.screen) for (let el = g.body; el && el !== g.win.parentElement; el = el.parentElement) if (el.scrollTop) el.scrollTop = 0;
+        g.renderedScreen = g.screen;
+        if (keep) { const sc = g.body.querySelector('.et-main > .et-scroll'); if (sc) sc.scrollTop = keep; }
+        // number what can be numbered, so 1-9 presses it; the number is drawn
+        // by css from the attribute and never becomes part of the label
+        g.body.querySelectorAll('.et-keyed').forEach(box => {
+            let n = 0;
+            box.querySelectorAll(':scope > [data-a]').forEach(el => { if (n < 9 && !el.hasAttribute('data-key')) el.setAttribute('data-key', String(++n)); });
+        });
+        g.body.querySelectorAll('.et-main [data-a="screen:world"]:not([data-key])').forEach(el => el.setAttribute('data-key', 'esc'));
+        g.body.querySelectorAll('canvas[data-art]').forEach(cv => paintVignette(g, cv));
         if (['angling', 'forge', 'world', 'combat'].indexOf(g.screen) >= 0) ensureLoop(g);
         // render() replaces the whole body, so the pad goes with it and has
         // to be put back — and only on the screen that walks
@@ -3463,6 +3977,25 @@
             case 'cre+': syncCreate(g); g.create.attributes[x]++; return render(g);
             case 'cre-': syncCreate(g); g.create.attributes[x]--; return render(g);
             case 'create': return startNewGame(g);
+            case 'build': {
+                const b = BUILDS.find(bd => bd.id === x);
+                if (!b) return;
+                syncCreate(g);
+                for (const at of D.attributes) g.create.attributes[at.id] = ATTR_START + (b.add[at.id] || 0);
+                sound('click');
+                render(g);
+                const go = g.body.querySelector('[data-a="create"]');
+                if (go && go.focus) go.focus();
+                return;
+            }
+            case 'menu': return toggleMenu(g);
+            case 'save-now': {
+                const ok = save(g);
+                log(g, ok ? 'saved.' : 'the save did not take: ' + (saves.lastError || 'storage is full or blocked') + '.', ok ? 'good' : 'bad');
+                sound(ok ? 'ding' : 'error');
+                return render(g);
+            }
+            case 'sound': setPref('mute', !muted()); return render(g);
             case 'newgame': return confirmNew(g);
             case 'export': return exportSave(g);
             case 'import': return importSave(g);
@@ -3514,6 +4047,16 @@
             }
             case 'socket': return socketRune(g, parseInt(x, 10));
         }
+    }
+
+    // the menu is a pause: whatever was running stops drawing and ticking
+    // until you come back to exactly where you were
+    function toggleMenu(g) {
+        if (!g.p) return;
+        if (g.screen === 'menu') g.screen = g.menuFrom && SCREENS[g.menuFrom] ? g.menuFrom : 'world';
+        else { g.menuFrom = g.screen; if (g.angling) g.angling.holding = false; g.screen = 'menu'; }
+        sound('click');
+        render(g);
     }
 
     function syncCreate(g) {
@@ -3734,12 +4277,35 @@
     // ---------- boot ----------
     let current = null;
 
+    // the game's look ships with the game, not with the desktop's boot css
+    function ensureCss() {
+        let l = document.getElementById('et-css');
+        if (!l) {
+            l = document.createElement('link');
+            l.id = 'et-css'; l.rel = 'stylesheet'; l.href = 'games/echoes/echoes.css';
+            document.head.appendChild(l);
+        }
+        return l;
+    }
+    // the panel stays blank until its stylesheet is in, rather than
+    // flashing up as raw text first; a sheet that never comes still shows
+    function whenStyled(link, body) {
+        if (link.sheet) return;
+        body.style.visibility = 'hidden';
+        const show = () => { body.style.visibility = ''; };
+        link.addEventListener('load', show, { once: true });
+        link.addEventListener('error', show, { once: true });
+        setTimeout(show, 2500);
+    }
+
     function startEchoes() {
         if (current && current.win && document.getElementById(current.win.id)) {
             current.win.style.zIndex = (parseInt(current.win.style.zIndex, 10) || 200) + 1;
             return;
         }
-        const { body, win } = createAppWindow('echoes of the tide', { icon: 'explore', width: 760 });
+        const css = ensureCss();
+        const { body, win } = createAppWindow('echoes of the tide', { icon: 'explore', width: 820 });
+        whenStyled(css, body);
         const g = {
             body: body, win: win, open: true,
             p: null, roster: [], log: [], screen: 'create',
@@ -3763,21 +4329,67 @@
             ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
             KeyW: 'up', KeyS: 'down', KeyA: 'left', KeyD: 'right'
         };
+        // the rest of the keys only count when this is the window in front,
+        // nothing is being typed, and no dialog is up
+        const mine = e => {
+            if (e.ctrlKey || e.metaKey || e.altKey) return false;
+            const t = e.target;
+            if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return false;
+            if (document.querySelector('.retro-dialog-overlay')) return false;
+            const z = parseInt(win.style.zIndex, 10);
+            return !(typeof topWindowZ === 'function' && isFinite(z) && z < topWindowZ());
+        };
+        const press = el => { if (el && !el.disabled) { el.click(); return true; } return false; };
+        const SHORT = { KeyC: 'sheet', KeyK: 'skills', KeyI: 'gear', KeyM: 'chart', KeyO: 'codex', KeyU: 'factions', KeyN: 'nemesis' };
         const keyDown = e => {
             if (!g.open) return;
             const inWorld = g.screen === 'world' && g.world;
-            if (inWorld && WALK[e.code]) { e.preventDefault(); g.world.held[WALK[e.code]] = true; return; }
-            if (e.code !== 'Space' && e.code !== 'Enter') return;
-            if (g.screen === 'angling' && g.angling) { e.preventDefault(); g.angling.holding = true; }
-            else if (g.screen === 'forge' && g.forge) { e.preventDefault(); forgeInput(g); render(g); }
-            else if (inWorld) { e.preventDefault(); worldInteract(g); }
+            const typing = e.target && (e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName));
+            if (inWorld && WALK[e.code] && !typing) { e.preventDefault(); g.world.held[WALK[e.code]] = true; return; }
+            if (e.code === 'Space' || e.code === 'Enter') {
+                if (g.screen === 'angling' && g.angling) { e.preventDefault(); g.angling.holding = true; return; }
+                if (g.screen === 'forge' && g.forge) { e.preventDefault(); if (!e.repeat) { forgeInput(g); render(g); } return; }
+                if (inWorld) { e.preventDefault(); worldInteract(g); return; }
+                // the one obvious way on: the gold button, wherever it is
+                if (e.code === 'Enter' && e.target && e.target.id === 'et-name' && g.screen === 'create') { e.preventDefault(); return startNewGame(g); }
+                if (!mine(e) || e.repeat || (e.target && e.target.tagName === 'BUTTON')) return;
+                const go = g.screen === 'create' ? null : body.querySelector('.et-main .et-go, .et-outcome .et-btn');
+                if (go && (e.code === 'Enter' || g.screen === 'combat')) { e.preventDefault(); press(go); }
+                return;
+            }
+            if (!mine(e) || e.repeat) return;
+            if (e.code === 'Escape') {
+                if (!g.p || g.screen === 'create' || g.screen === 'ending') return;
+                // the desktop closes the front window on escape; inside a run
+                // it means pause or back, so it stops here
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                const back = body.querySelector('.et-main [data-key="esc"]');
+                if (g.screen !== 'menu' && back) return void press(back);
+                return toggleMenu(g);
+            }
+            const digit = /^(Digit|Numpad)([1-9])$/.exec(e.code);
+            if (digit) {
+                const el = body.querySelector('.et-body [data-key="' + digit[2] + '"]');
+                if (el) { e.preventDefault(); if (el.classList.contains('et-pattern') || el.classList.contains('et-realm') || el.classList.contains('et-build')) el.click(); else press(el); }
+                return;
+            }
+            if (g.screen === 'angling' && e.code === 'KeyX') return void press(body.querySelector('[data-a="cut"]'));
+            const to = SHORT[e.code];
+            if (to && g.p && (inWorld || g.screen === to || ['sheet', 'skills', 'gear', 'chart', 'codex', 'factions', 'nemesis'].indexOf(g.screen) >= 0)) {
+                e.preventDefault();
+                g.screen = g.screen === to ? 'world' : to;
+                sound('click');
+                render(g);
+            }
         };
         const keyUp = e => {
             if (!g.open) return;
             if (WALK[e.code] && g.world) g.world.held[WALK[e.code]] = false;
-            if (e.code === 'Space' && g.angling) g.angling.holding = false;
+            if ((e.code === 'Space' || e.code === 'Enter') && g.angling) g.angling.holding = false;
         };
-        document.addEventListener('keydown', keyDown);
+        // capture on window, so escape is ours before the desktop's own
+        window.addEventListener('keydown', keyDown, true);
         document.addEventListener('keyup', keyUp);
 
         // A phone has no arrow keys, so the overworld was not merely awkward
@@ -3795,7 +4407,7 @@
                 },
                 buttons: [
                     { label: 'A', title: 'look at what you are facing', onPress: () => { if (g.screen === 'world') worldInteract(g); } },
-                    { label: '☰', title: 'the menu', onPress: () => { g.screen = 'sheet'; render(g); } }
+                    { label: '☰', title: 'the menu', onPress: () => { if (g.screen === 'world') toggleMenu(g); } }
                 ]
             });
         };
@@ -3805,7 +4417,7 @@
             g.open = false;
             if (g.raf) cancelAnimationFrame(g.raf);
             if (g.pad) { g.pad.destroy(); g.pad = null; }
-            document.removeEventListener('keydown', keyDown);
+            window.removeEventListener('keydown', keyDown, true);
             document.removeEventListener('keyup', keyUp);
             if (g.p) save(g);
             if (current === g) current = null;
@@ -3859,6 +4471,24 @@
         // the map the diver is standing on, generated floors included, so a
         // test can route across one without duplicating the layout rules
         map: function () { return current && current.world ? worldMap(current) : null; },
+        // a known fight against the first thing in the bestiary, on the spot,
+        // so a test can check how a fight reads without walking to one
+        spar: function () {
+            if (!current || !current.p || current.screen !== 'world') return false;
+            startFight(current, [foeFromTemplate(D.bestiary[0], 1)], 'field');
+            return true;
+        },
+        // what the overhaul put on screen that the map snapshot does not show
+        ui: function () {
+            const g = current;
+            if (!g) return null;
+            return {
+                screen: g.screen, savedAt: g.savedAt || null, muted: muted(),
+                fight: g.fight ? { over: g.fight.over, result: g.fight.result, pops: g.fight.popCount || 0, round: g.fight.round } : null,
+                forge: g.forge ? { phase: g.forge.phase, results: g.forge.results.slice() } : null,
+                attributes: g.create ? Object.assign({}, g.create.attributes) : null
+            };
+        },
         // a read-only snapshot of where the diver is standing, so a test can
         // walk the overworld without guessing at frame timings
         where: function () {

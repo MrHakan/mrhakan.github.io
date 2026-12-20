@@ -5,6 +5,7 @@
     "workers_dev": true,
     "preview_urls": false,
     "observability": { "enabled": false },
+    "vars": { "SHOUTS_GIST": "73cb5a6e7e8325e0858427b255a95a87" },
     "d1_databases": [
         {
             "binding": "DB",
