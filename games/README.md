@@ -1685,6 +1685,79 @@ taps, and two tabs at one table in `local` mode (passes, plays, hidden hands,
 forged moves, the end, deal again, a guest leaving and coming back).
 `join/hearts/preview.jpg` is a frame of the game itself.
 
+## poker 98 and 21 98: the gece kuşu lounge
+
+Two card games at one table in one room: the night lounge of the *gece kuşu*,
+an old ferry crossing the bosphorus. `/?app=poker` and `/?app=twentyone`, the
+start menu and `join/poker/`, `join/twentyone/` open them. Each game is solo
+against the four regulars or online with up to six (poker) or five (21)
+people, the regulars filling the empty seats.
+
+- **poker 98** is no-limit texas hold'em: blinds, the button, side pots, split
+  pots, a cash table (5/10, buy in 1000 from a bankroll that starts at 5000;
+  run dry and the captain spots you a loan) or a tournament (1500 each, the
+  blinds go up every few hands, last one standing). An uncontested winner who
+  bluffed may show it.
+- **21 98** is twenty-one against the house, a brass automaton with no name:
+  2, 6 or 8 decks cut at three quarters, up to five spots, the dealer peeks
+  with a ten or an ace up and stands on all 17s, blackjack pays 3 to 2,
+  insurance 2 to 1, double on any two, split to four hands, double after split.
+  The running count is hi-lo; the bankroll is the save.
+
+The regulars (`casino-crew.js`) play by their own sheet and talk by event,
+to you and to each other, in Win98 bubbles with a Web Audio babble voice each
+(no audio files; the site's sound toggle mutes it):
+
+| who | poker | 21 | the bit |
+| --- | --- | --- | --- |
+| kaptan rıza, a retired ferry captain | tight and aggressive, rare big bluffs; clicks his amber beads when strong (an animation and a sound you can learn) | basic strategy, every time, and says so | stories that never end, Turkish with its letters |
+| DOT-98, a 1998 desktop with a CRT face | loose and aggressive, bluffs a lot | counts out loud; the count is right | odds to two decimals, often wrong; dial-up and floppy noises; a blue screen on a big loss |
+| nana rosa, knitting | slow-plays and check-raises | never insures, doubles anything she can | calls everyone dear |
+| lucky lou, gold sequin tux | calls and calls; tilts after a bad beat | hunches, hits hard 17 for luck | sings when he wins; argues luck with DOT |
+
+| file | what is in it |
+| --- | --- |
+| `casino/casino-crew.js` | the four: sheets, 40+ lines each by event, banter, the seeded talker (`CASINO_CREW`) |
+| `casino/casino-ui.js` | the room layer both games share: the window, plates, bubbles, babble, sound, dialogs, the lesson box, the panel (`CASINO`) |
+| `casino/lounge.html`, `casino-3d.js` | the lounge in three.js, in an iframe so three.js loads only here: the room, the round table or the half-moon, cards, chips, the four drawn in code with their clips, DOT's canvas face |
+| `casino/casino-2d.js` | the same picture API on a flat canvas, for a browser with no WebGL (`?gl=0`) |
+| `casino/vendor/three/` | three.js 0.185.1 (MIT) and the GLTF loader, for the models when they come |
+| `poker/poker-sim.js` | hold'em rules, the evaluator, the bots, a seat's view and the action reader (`PK_SIM`) |
+| `poker/poker.js` | the poker page: menu, lesson, panel, keys, pace, save, the wire |
+| `twentyone/twentyone-sim.js` | the shoe, the rules, basic strategy, the count, the bots, a seat's view (`BJ_SIM`) |
+| `twentyone/twentyone.js` | the 21 page: menu, lesson, chips, panel, keys, pace, the wire |
+
+A match is one JSON object with its seeded rng (mulberry32) inside; the deck
+or shoe follows a secret the host keeps. Online the host runs it: guests send
+`poker:act` / `twentyone:act` and `:hi`; the host checks them and sends each
+seat its own `:state` view (no deck, no shoe, no secret, no hole card that is
+not shown). A guest who walks out becomes one of the regulars; coming back
+through the lobby gives the seat back.
+
+The lounge looks for `casino/models/manifest.json` (`{key:{file,bytes,faces,
+height,clips:{idle,talk,clap,lose,thumbs,no,think,cheer}}}`, +Z forward, feet
+at y=0, metres); a model listed there replaces the one drawn in code, and
+the drawn ones stay as the fallback. The picture drops from high to low when
+frames run slow (`picture` in the window's bar cycles low / high / auto).
+
+Keys: poker `f` fold, `c` check or call, `r` raise, `a` all in; 21 `b` bet,
+`h` hit, `s` stand, `d` double, `p` split; the arrows nudge the camera. Both
+have a lesson on a stacked deck, a coach, the rules and (21) the chart.
+Storage: `mrhakan98-poker-prefs|stats|save`, `mrhakan98-twentyone-prefs|stats`.
+Achievements: `poker_lesson`, `poker_royal`, `poker_tourney`, `poker_crew`,
+`poker_online`, `twentyone_lesson`, `twentyone_bj`, `twentyone_five`,
+`twentyone_crew`, `twentyone_online`.
+
+`check-casino.mjs` holds the evaluator, 4000 seeded bot hands (legal moves,
+side and split pots, the button, chips), ten tournaments to the end, the wire,
+the regulars measured against their sheets, 2000 rounds of 21 over 2, 6 and 8
+deck shoes (3:2, pushes, the cut card, the count, the chart), the talk, and
+the pages loading under node. `browser-casino.mjs` plays both in a browser:
+the lessons by hand, a cash table with clicks and keys, a reload, a
+tournament's end, chips and moves in 21, the bankroll across a reload, a phone
+at 390x844, and two tabs at one table for each game. The join previews are
+frames of the lounge itself.
+
 ## slopez 98
 
 `slopez/index.html` is a framed single-player downhill game: `games/classics.js`
