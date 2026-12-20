@@ -7,7 +7,7 @@
  * train, on a plane, or on a dial-up connection that dropped mid-download.
  */
 
-const CACHE = 'mrhakan98-v71';
+const CACHE = 'mrhakan98-v72';
 
 // what it takes to boot the desktop with the cable out. The install waits for these.
 const PRECACHE = [
@@ -145,6 +145,14 @@ const PRECACHE_LATER = [
     '/games/lobz/lobz.js',
     '/games/arrowz/arrowz-sim.js',
     '/games/arrowz/arrowz.js',
+    '/games/casino/casino-crew.js',
+    '/games/casino/casino-ui.js',
+    '/games/casino/lounge.html',
+    '/games/casino/casino-2d.js',
+    '/games/poker/poker-sim.js',
+    '/games/poker/poker.js',
+    '/games/twentyone/twentyone-sim.js',
+    '/games/twentyone/twentyone.js',
     '/games/scribblez/',
     '/games/scribblez/?embed=1',
     '/games/chainz/',

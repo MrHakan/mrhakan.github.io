@@ -1,0 +1,52 @@
+{
+  "buffet": {
+    "file": "buffet.glb",
+    "bytes": 222412,
+    "faces": 5387,
+    "size": [
+      1.51,
+      2.21,
+      0.51
+    ]
+  },
+  "samovar": {
+    "file": "samovar.glb",
+    "bytes": 128624,
+    "faces": 3544,
+    "size": [
+      0.44,
+      0.6,
+      0.414
+    ]
+  },
+  "banquette": {
+    "file": "banquette.glb",
+    "bytes": 129584,
+    "faces": 3338,
+    "size": [
+      1.74,
+      0.96,
+      0.63
+    ]
+  },
+  "radio": {
+    "file": "radio.glb",
+    "bytes": 87208,
+    "faces": 1997,
+    "size": [
+      0.48,
+      0.29,
+      0.2
+    ]
+  },
+  "palm": {
+    "file": "palm.glb",
+    "bytes": 121612,
+    "faces": 3183,
+    "size": [
+      0.91,
+      1.3,
+      0.92
+    ]
+  }
+}

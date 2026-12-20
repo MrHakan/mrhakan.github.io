@@ -12,7 +12,9 @@ const NET_CLASSICS = {
     hearts: { title: 'hearts 98', icon: 'favorite', start: 'startHearts', loading: 'passing the queen...' },
     bombz: { title: 'bombz 98', icon: 'bug_report', start: 'startBombz', loading: 'lighting the fuses...' },
     lobz: { title: 'lobz 98', icon: 'public', start: 'startLobz', loading: 'piling up the hills...' },
-    arrowz: { title: 'arrowz 98', icon: 'emoji_events', start: 'startArrowz', loading: 'checking the wind...' }
+    arrowz: { title: 'arrowz 98', icon: 'emoji_events', start: 'startArrowz', loading: 'checking the wind...' },
+    poker: { title: 'poker 98', icon: 'style', start: 'startPoker', loading: 'shuffling the deck...' },
+    twentyone: { title: '21 98', icon: 'style', start: 'startTwentyOne', loading: 'counting the shoe...' }
 };
 function openNetClassic(id) {
     const g = NET_CLASSICS[id];

@@ -8,6 +8,21 @@
     <atom:link href="https://mrhakan.github.io/feed.xml" rel="self" type="application/rss+xml" />
 
     <item>
+      <title>v11.0 — poker and 21 in the ferry lounge</title>
+      <link>https://mrhakan.github.io/?app=poker</link>
+      <guid isPermaLink="false">mrhakan-v11.0</guid>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 +0300</pubDate>
+      <description><![CDATA[
+        Poker 98 and 21 98 are in the games menu. Both play at one 3D table in the
+        lounge of the Night Owl, an old Bosphorus ferry, against four
+        regulars: a retired captain who clicks his beads when he is strong, a 1998
+        desktop that counts cards out loud, an egg-headed patron in a fedora who
+        check-raises politely and a goofy card sharp who is sharper than he
+        looks. Each has a lesson, bots and online seats.
+      ]]></description>
+    </item>
+
+    <item>
       <title>v10.9 — ten more classics</title>
       <link>https://mrhakan.github.io/?app=chainz</link>
       <guid isPermaLink="false">mrhakan-v10.9</guid>
