@@ -431,14 +431,24 @@ function startMenuAction(action) {
 }
 
 // start menu flyouts: hover on desktop, tap on touch
-// long flyouts spill into columns, down to the taskbar
+// every flyout spills into columns to the right, down to the taskbar, instead of scrolling
 function fitFlyoutColumns(sub) {
-    const fly = sub.querySelector('.start-flyout-columns'), item = fly && fly.querySelector('.start-item:not(.gf-hide)');
+    const fly = sub.querySelector(':scope > .start-flyout'), item = fly && fly.querySelector('.start-item:not(.gf-hide)');
     if (!item) return;
-    // search, favorites and recent (js/games-finder.js) come the first time it opens
-    LAZY.load('js/games-finder.js').catch(() => { });
-    const room = (document.getElementById('taskbar')?.getBoundingClientRect().top ?? innerHeight) - sub.getBoundingClientRect().top - 12;
-    fly.style.setProperty('--flyout-rows', Math.max(6, Math.floor(room / (item.getBoundingClientRect().height || 28))));
+    // search, favorites and recent (js/games-finder.js) come the first time games opens
+    if (fly.classList.contains('start-flyout-columns')) LAZY.load('js/games-finder.js').catch(() => { });
+    const bar = document.getElementById('taskbar')?.getBoundingClientRect().top ?? innerHeight;
+    const room = bar - sub.getBoundingClientRect().top - 12;
+    const most = Math.max(6, Math.floor(room / (item.getBoundingClientRect().height || 28)));
+    // as many columns as it takes, then the rows shared out evenly: no column of one
+    const n = [...fly.children].filter(c => !c.classList.contains('gf-hide')).length;
+    fly.style.setProperty('--flyout-rows', Math.ceil(n / Math.ceil(n / most)));
+    // one low in the menu that still runs past the taskbar moves up until it clears it, as 98 did.
+    // getBoundingClientRect is in zoomed pixels and top is not: offsetHeight gives the ratio
+    fly.style.top = '';
+    if (!matchMedia('(min-width: 768px)').matches) return;
+    const r = fly.getBoundingClientRect(), over = r.bottom - (bar - 2);
+    if (over > 0 && r.height) fly.style.top = (-4 - over * fly.offsetHeight / r.height) + 'px';
 }
 
 function initStartFlyouts() {
@@ -451,7 +461,7 @@ function initStartFlyouts() {
             e.stopPropagation();
             const wasOpen = sub.classList.contains('open');
             closeStartFlyouts();
-            if (!wasOpen) { fitFlyoutColumns(sub); sub.classList.add('open'); btn.setAttribute('aria-expanded', 'true'); playSound('click'); }
+            if (!wasOpen) { sub.classList.add('open'); fitFlyoutColumns(sub); btn.setAttribute('aria-expanded', 'true'); playSound('click'); }
         });
     });
 }
@@ -1724,19 +1734,19 @@ async function fetchManualProjects() {
     try {
         const res = await fetch('data/projects.json');
         const projects = await res.json();
+        // the projects I put the most commits into, most first; data/projects.json
         container.innerHTML = projects.map(project => `
-            <div class="bg-white border-2 border-black p-2 shadow-[2px_2px_0_rgba(0,0,0,0.5)] hover:bg-[#f0f0f0]">
-                <a href="${escapeHtml(project.url)}" target="_blank" rel="noopener" class="block">
-                    ${project.image ? `<div class="mb-2 border border-black overflow-hidden h-32 relative group-hover:opacity-80 transition-opacity">
-                        <img src="${escapeHtml(project.image)}" alt="${escapeHtml(project.name)}" class="w-full h-full object-cover" loading="lazy">
-                    </div>` : ''}
-                    <div class="font-bold text-blue-800 underline font-header mb-1 text-sm">${escapeHtml(project.name)}</div>
-                    <div class="text-[10px] h-8 overflow-hidden text-black font-body mb-2">${escapeHtml(project.description || 'no description available.')}</div>
-                    <div class="flex gap-2 text-[10px] font-pixel text-gray-600">
-                        <span>★ ${escapeHtml(project.type || 'Project')}</span>
-                        <span>⑂ ${escapeHtml(project.language || 'N/A')}</span>
-                    </div>
+            <div class="pj-card">
+                <a href="${escapeHtml(project.url)}" target="_blank" rel="noopener" class="pj-main">
+                    ${project.image ? `<span class="pj-shot"><img src="${escapeHtml(project.image)}" alt="" loading="lazy" width="720" height="405"></span>` : ''}
+                    <span class="pj-name font-header">${escapeHtml(project.name)}</span>
+                    <span class="pj-desc font-body">${escapeHtml(project.description || 'no description available.')}</span>
                 </a>
+                <div class="pj-foot font-pixel">
+                    <span>★ ${escapeHtml(project.type || 'Project')}</span>
+                    <span>⑂ ${escapeHtml(project.language || 'N/A')}</span>
+                    ${project.demo ? `<a class="pj-play" href="${escapeHtml(project.demo)}" target="_blank" rel="noopener" aria-label="open ${escapeHtml(project.name)}">▶ open</a>` : ''}
+                </div>
             </div>
         `).join('');
     } catch (e) {
