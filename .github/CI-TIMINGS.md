@@ -48,6 +48,30 @@ push before build/deploy. This eliminates duplicate test execution, rather than
 skipping validation. No game logic, browser command, environment or assertion
 changes. Wizardz's step timeout stays 15 minutes; grouped jobs stop after 30.
 
+## 2026-12-20: a fourth lane, for poker & 21
+
+The three lanes grew to about 21, 23 and 24 minutes. Those are step medians over
+the last three green PR runs (50649225019, 50634172752, 50620687334). The job
+maxima were 21.6, 24.4 and 25.8 minutes against the 30-minute job timeout, so the
+browser lanes, not the Node job, set the critical path. One script made worlds the
+slowest lane: `browser-casino.mjs` took 12-14 minutes on these runs and 22 minutes
+on one run (50645404864). That swing cancelled worlds twice: once on that run, and
+once on 50656741912, where the script was still running when the job hit 30 minutes.
+
+The script now has a lane of its own. Age of troll moves from desktop to worlds,
+where it ran before poker & 21 took its place, and hearts moves from arena to
+worlds. Projected from the same medians, not yet measured:
+
+| Browser lane | Projected | Biggest steps |
+| --- | --- | --- |
+| arena | 18.6 min | wizardz, the 3d shooters, Brawlz 98, trailz, tankz |
+| worlds | 18.2 min | age of troll, iphone (webkit), hearts, dungeonz, troll problem |
+| desktop | 18.1 min | batak/king/pisti, boot + sigil + lobbies, bombz |
+| casino | 13.3 min | poker & 21; its 22-minute run would still finish at about 23 minutes |
+
+`max-parallel: 4`, so one workflow uses at most five runners: one Node and four
+browser. The critical path goes from ~24-26 minutes to ~19.
+
 ## Review before every PR
 
 1. Inspect current main failures before interpreting timing data.

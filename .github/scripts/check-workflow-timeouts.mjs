@@ -6,7 +6,7 @@ import fs from 'node:fs';
 const source = fs.readFileSync('.github/workflows/games-ci.yml', 'utf8');
 const deploy = fs.readFileSync('.github/workflows/deploy.yml', 'utf8');
 const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
-const groups = ['arena', 'worlds', 'desktop'];
+const groups = ['arena', 'worlds', 'desktop', 'casino'];
 const job = (text, name) => text.match(new RegExp('^    ' + name + ':\\s*\\n([\\s\\S]*?)(?=^    [\\w-]+:|(?![\\s\\S]))', 'm'))?.[1];
 const commands = text => [...text.split('\n').filter(line => !line.trimStart().startsWith('#')).join('\n')
     .matchAll(/\bnode ([.\w/-]+\.mjs)(?:[ \t]+(--check))?/g)]
@@ -39,8 +39,8 @@ const checkLayout = (text, pages) => {
     assert.deepEqual([...jobs.matchAll(/^    ([\w-]+):[ \t]*$/gm)].map(match => match[1]), ['games', 'browser'], 'one Node job and one browser matrix, without extra job fan-out');
     const browser = job(text, 'browser');
     assert.deepEqual([...browser.matchAll(/^                ([\w-]+):/gm)].map(match => match[1]), ['group'], 'a single matrix dimension keeps the job count bounded');
-    assert.match(browser, /^                group: \[arena, worlds, desktop\]$/m, 'browser coverage must be divided into three bounded groups');
-    assert.match(browser, /^            max-parallel: 3$/m, 'at most three browser runners');
+    assert.match(browser, /^                group: \[arena, worlds, desktop, casino\]$/m, 'browser coverage must be divided into four bounded groups');
+    assert.match(browser, /^            max-parallel: 4$/m, 'at most four browser runners');
     assert.match(browser, /^            fail-fast: false$/m, 'a failing lane must not cancel the other coverage');
     assert.match(browser, /^                  name: screenshots-\$\{\{ matrix.group \}\}$/m, 'matrix artifacts need unique names');
     assert.doesNotMatch(text, /^\s*continue-on-error:/m, 'verification failures must remain blocking');
@@ -56,7 +56,7 @@ const checkLayout = (text, pages) => {
     for (const step of browser.matchAll(/^            - name: ([^\n]+)\n([\s\S]*?)(?=^            - name:|(?![\s\S]))/gm)) {
         const scripts = browserCommands(step[2]);
         if (!scripts.length) continue;
-        const group = step[2].match(/^              if: matrix\.group == '(arena|worlds|desktop)'$/m)?.[1];
+        const group = step[2].match(/^              if: matrix\.group == '(arena|worlds|desktop|casino)'$/m)?.[1];
         assert.ok(group, step[1] + ': browser test step must select exactly one known group');
         counts[group] += scripts.length;
     }
@@ -95,7 +95,7 @@ const brokenLayouts = [
     ['lost reusable entry', source.replace('    workflow_call:\n', ''), deploy, /workflow_call/],
     ['extra unnamed job', source + '\n    surprise:\n        runs-on: ubuntu-latest\n        steps: []\n', deploy, /without extra job fan-out/],
     ['extra matrix dimension', source.replace('            matrix:\n', '            matrix:\n                os: [one, two]\n'), deploy, /single matrix dimension/],
-    ['too many runners', source.replace('max-parallel: 3', 'max-parallel: 20'), deploy, /three browser runners/],
+    ['too many runners', source.replace('max-parallel: 4', 'max-parallel: 20'), deploy, /four browser runners/],
     ['cancel other coverage', source.replace('fail-fast: false', 'fail-fast: true'), deploy, /must not cancel/],
     ['artifact collision', source.replace('name: screenshots-${{ matrix.group }}', 'name: screenshots'), deploy, /unique names/],
     ['missing test', source.replace('node .github/scripts/browser-trailz.mjs', 'true'), deploy, /every browser script/],
