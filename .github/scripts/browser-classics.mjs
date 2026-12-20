@@ -41,7 +41,11 @@ try {
     // time its loading window exists (a second open finds start* defined and
     // skips it), so it is the only time the handoff can leave one behind.
     // A closing window keeps an empty id="" (so :not([id]) never sees it) for its
-    // ~110 ms fade, hence !w.id and a wait, not a count.
+    // ~110 ms fade, hence !w.id and a wait, not a count. The fade ends on a frame,
+    // and with software GL (CI) the 3d lounges hold frames back for seconds while
+    // their shaders compile, so a closed placeholder can linger well past 2 s:
+    // no open window may still be loading (the leak, checked tight), and the
+    // closed ones get time to finish leaving.
     for (const key of ['okey', 'kartz', 'tavla', 'lavatide', 'popz', 'goldclaw', 'pizzashift', 'learntoglide', 'blockroll', 'deepdrill', 'battleship',
         'freecell', 'spider', 'hearts', 'poker', 'twentyone', 'slopez', 'splitz', 'bombz', 'lobz', 'arrowz', 'scribblez', 'chainz']) {
         const live = () => [...document.querySelectorAll('.app-window')].filter(w => w.id && !w.querySelector('.bj-loading')).length;
@@ -67,7 +71,8 @@ try {
         const sawLoading = await p.evaluate(() => window.__sawLoading);
         if (!loaded) ok(sawLoading, key + ' showed its loading window first (so the handoff was exercised)');
         else ok(!sawLoading, key + ' opened straight away, its loader already here');
-        const cleared = await p.waitForFunction(() => !document.querySelector('.bj-loading') && ![...document.querySelectorAll('.app-window')].some(w => !w.id), null, { timeout: 2000 }).then(() => true, () => false);
+        const handed = await p.waitForFunction(() => ![...document.querySelectorAll('.app-window')].some(w => w.id && w.querySelector('.bj-loading')), null, { timeout: 2000 }).then(() => true, () => false);
+        const cleared = handed && await p.waitForFunction(() => !document.querySelector('.bj-loading') && ![...document.querySelectorAll('.app-window')].some(w => !w.id), null, { timeout: 12000 }).then(() => true, () => false);
         const left = await p.evaluate(() => [...document.querySelectorAll('.app-window')].map(w => (w.id || '(no id)') + ':' + (w.querySelector('.bj-loading')?.textContent || '')).join(', '));
         ok(cleared, key + ' leaves no loading window behind  [' + left + ']');
     }
