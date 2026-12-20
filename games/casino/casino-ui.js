@@ -257,6 +257,31 @@
 .cz-narrow .cz-plate { font-size: 10px; padding: 0 3px; }
 .cz-narrow .cz-crew { grid-template-columns: 1fr; }
 .cz-narrow .cz-chat input { width: 100px; }
+.cz-short .cz-panel { padding: 4px; gap: 6px; }
+.cz-short .cz-box { padding: 3px 5px; }
+.cz-short .cz-card { width: 40px; height: 57px; font-size: 16px; }
+.cz-short .cz-card i { left: 3px; top: 3px; }
+.cz-short .cz-card i small { font-size: 12px; }
+.cz-short .cz-card u { right: 4px; bottom: 3px; font-size: 20px; }
+.cz-short .cz-card.cz-sm { width: 30px; height: 42px; font-size: 12px; }
+.cz-short .cz-card.cz-sm u { font-size: 14px; }
+.cz-short .cz-btn { height: 34px; min-width: 60px; }
+.cz-short .cz-panel .cz-tool { height: 30px; min-width: 42px; }
+.cz-short .cz-ctl { gap: 3px; }
+.cz-short .cz-bubble { max-width: 180px; font-size: 11px; padding: 3px 6px 4px; }
+.cz-short .cz-plate { font-size: 10px; padding: 0 3px; }
+.cz-short .cz-dlg { width: min(640px, calc(100% - 16px)); max-height: calc(100% - 10px); }
+.cz-short .cz-dlg-b { padding: 6px 8px; }
+.cz-short .cz-menu { grid-template-columns: 1fr 1fr; }
+.cz-short .cz-crew { grid-template-columns: repeat(4, 1fr); }
+.cz-short .cz-lesson { top: 30px; padding: 4px 8px; font-size: 11px; }
+.cz-short .cz-feed { top: 4px; }
+.cz-turn { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 12px; background: rgba(8, 4, 2, .9); }
+.cz-turn[hidden] { display: none; }
+.cz-turn .cz-dlg { width: min(300px, 100%); }
+.cz-turn .cz-dlg-b { text-align: center; }
+.cz-turn i { display: block; width: 34px; height: 56px; margin: 6px auto 12px; border: 3px solid #000; border-radius: 6px; background: #ffffe1; box-shadow: inset 0 -6px 0 #c0c0c0; animation: cz-turn 2.4s ease-in-out infinite; }
+@keyframes cz-turn { 0%, 25% { transform: rotate(0); } 55%, 100% { transform: rotate(-90deg); } }
 `;
     function ensureCss() {
         if (document.getElementById('cz-css')) return;
@@ -294,6 +319,7 @@
                 <div class="cz-panel"></div>
             </div>
             <div class="cz-over" role="dialog"></div>
+            <div class="cz-turn" hidden><div class="cz-dlg"><div class="cz-dlg-t"><span>${esc(o.title)}</span></div><div class="cz-dlg-b"><i aria-hidden="true"></i><p><b>turn your phone sideways.</b></p><p>the table needs the whole width of the screen.</p><p class="cz-turn-go" hidden><button class="cz-btn" data-a="turn-go">turn it for me</button></p></div></div></div>
         </div>`;
         const stage = root.querySelector('.cz-stage');
         const T = {
@@ -335,25 +361,55 @@
                     view.onSound(k => { if (k === 'deal') sfx.deal(); else if (k === 'flip') sfx.flip(); else if (k === 'chips') sfx.chips(); });
                     if (lastSync) view.sync(lastSync);
                     pending.splice(0).forEach(([n, a]) => { try { view[n](...a); } catch (e) { } });
-                    if (T.hidden) view.pause(true);
+                    if (T.hidden || T.upright) view.pause(true);
                     res(view);
                 });
             };
             T.frame.addEventListener('load', go);
         });
         // ---- size: above the taskbar, and a phone layout when narrow
+        // a phone plays the tables sideways. held upright it is asked to turn; held
+        // sideways the window takes the whole screen (once: leaving it is allowed)
+        const turn = stage.querySelector('.cz-turn');
+        const isPhone = () => { try { return matchMedia('(pointer: coarse)').matches && min(screen.width || 1e4, screen.height || 1e4) < 600; } catch (e) { return false; } };
+        const canTurn = () => !!(screen.orientation && typeof screen.orientation.lock === 'function' && app.win.requestFullscreen);
+        const lockSideways = () => { try { if (canTurn() && document.fullscreenElement) screen.orientation.lock('landscape').catch(() => { }); } catch (e) { } };
+        T.upright = false;
+        turn.addEventListener('click', e => {
+            if (!e.target.closest('[data-a="turn-go"]')) return;
+            Promise.resolve(document.fullscreenElement || app.win.requestFullscreen()).then(() => screen.orientation.lock('landscape')).catch(() => {
+                turn.querySelector('.cz-turn-go').textContent = 'this browser cannot turn it for you. turn the phone by hand.';
+            });
+        });
+        function sideways(vw, vh) {
+            const up = isPhone() && vh > vw;
+            if (up !== T.upright) {
+                T.upright = up;
+                turn.hidden = !up;
+                turn.querySelector('.cz-turn-go').hidden = !canTurn();
+                T.v('pause', up || T.hidden || document.hidden);
+            }
+            if (up || !isPhone() || T.wentFull || app.win.classList.contains('fs-active') || typeof toggleWindowFullscreen !== 'function') return;
+            T.wentFull = true;
+            toggleWindowFullscreen(app.win);
+            setTimeout(() => { lockSideways(); T.fit(); }, 150);
+        }
         T.fit = function () {
             const w = root.clientWidth || 360;
             const vh = document.documentElement.clientHeight || window.innerHeight || 700;
+            sideways(document.documentElement.clientWidth || window.innerWidth || 1000, vh);
             const tb = document.getElementById('taskbar');
             const floorY = tb && tb.getBoundingClientRect().top > vh / 2 ? tb.getBoundingClientRect().top : vh;
             const fs = app.win.classList.contains('fs-active');
             const top = max(0, root.getBoundingClientRect().top);
             T.narrow = w < 600;
+            // a phone on its side, or any window that low: everything smaller, nothing below the fold
+            T.short = !T.narrow && vh < 520;
             let h = fs ? root.clientHeight : floorY - top - 8;
-            h = max(T.narrow ? 560 : 460, min(h, T.narrow ? 900 : 720));
+            h = max(T.short ? 200 : T.narrow ? 560 : 460, min(h, T.narrow ? 900 : 720));
             stage.style.height = floor(h) + 'px';
             stage.classList.toggle('cz-narrow', T.narrow);
+            stage.classList.toggle('cz-short', T.short);
             if (T.view) T.view.resize();
         };
         // on a phone the arc is narrower than four name plates. put them
@@ -610,11 +666,11 @@
             const hid = app.win.style.display === 'none';
             if (hid === T.hidden) return;
             T.hidden = hid;
-            T.v('pause', hid);
+            T.v('pause', hid || T.upright);
             if (T.onHidden) T.onHidden(hid);
         });
         vis.observe(app.win, { attributes: true, attributeFilter: ['style'] });
-        const onVis = () => { T.v('pause', document.hidden || T.hidden); if (T.onHidden) T.onHidden(document.hidden || T.hidden); };
+        const onVis = () => { T.v('pause', document.hidden || T.hidden || T.upright); if (T.onHidden) T.onHidden(document.hidden || T.hidden); };
         document.addEventListener('visibilitychange', onVis);
         const onResize = () => T.fit();
         window.addEventListener('resize', onResize);

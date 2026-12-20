@@ -328,10 +328,21 @@ try {
 
     // ===================================================================
     if (part('phone')) {
-        section('phone, 390x844');
+        section('phone: sideways 844x390, upright asks to turn');
         for (const id of ['poker', 'twentyone']) {
             const G = GAMES[id], { E, W } = G;
-            const ctx = await context({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+            // held upright, the table asks to be turned and stops drawing
+            {
+                const ctx = await context({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+                const p = await open(ctx, id + '-upright');
+                await p.evaluate(g => startMenuAction(g), id);
+                await p.waitForSelector(W + ' .cz-dlg', { timeout: 20000 });
+                const up = await p.evaluate(w => { const t = document.querySelector(w + ' .cz-turn'); return { shown: !!(t && !t.hidden && t.offsetParent), text: t && t.textContent.trim().slice(0, 40) }; }, W);
+                expect(up.shown && /sideways/.test(up.text), id + ': upright, the phone is asked to turn sideways', JSON.stringify(up));
+                await p.screenshot({ path: SHOTS + `/cz-${id}-upright.png` });
+                await ctx.close();
+            }
+            const ctx = await context({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
             const p = await open(ctx, id + '-phone');
             await p.evaluate(g => startMenuAction(g), id);
             await p.waitForSelector(W + ' .cz-dlg', { timeout: 20000 });
@@ -342,10 +353,12 @@ try {
                 const win = document.querySelector(w).getBoundingClientRect();
                 const panel = document.querySelector(w + ' .cz-panel').getBoundingClientRect();
                 const btns = [...document.querySelectorAll(w + ' .cz-panel button')].map(b => b.getBoundingClientRect()).filter(r => r.width);
-                const bar = document.getElementById('taskbar')?.getBoundingClientRect().top ?? innerHeight;
-                return { sw: document.documentElement.scrollWidth, w: innerWidth, win: [win.left, win.right, win.bottom], bar, panel: [panel.left, panel.right, panel.bottom], btnsIn: btns.every(r => r.left >= -1 && r.right <= innerWidth + 1 && r.bottom <= bar + 1), small: btns.filter(r => r.height < 30).length, narrow: !!document.querySelector(w + ' .cz-narrow') };
+                // sideways, the window takes the screen: there is no taskbar to stay above
+                const full = document.querySelector(w).classList.contains('fs-active');
+                const bar = full ? innerHeight : document.getElementById('taskbar')?.getBoundingClientRect().top ?? innerHeight;
+                return { sw: document.documentElement.scrollWidth, w: innerWidth, h: innerHeight, win: [win.left, win.right, win.bottom], bar, panel: [panel.left, panel.right, panel.bottom], btnsIn: btns.every(r => r.left >= -1 && r.right <= innerWidth + 1 && r.bottom <= bar + 1), small: btns.filter(r => r.height < 30).length, full, short: !!document.querySelector(w + ' .cz-short'), turn: !document.querySelector(w + ' .cz-turn').hidden };
             }, W);
-            expect(mine && fit.sw <= fit.w && fit.win[0] >= -1 && fit.win[1] <= fit.w + 1 && fit.panel[2] <= fit.bar + 1 && fit.btnsIn && fit.narrow, id + ': the table and every button fit the phone, above the taskbar', JSON.stringify(fit));
+            expect(mine && fit.sw <= fit.w && fit.full && fit.short && !fit.turn && fit.win[0] >= -1 && fit.win[1] <= fit.w + 1 && fit.win[2] <= fit.h + 1 && fit.panel[2] <= fit.bar + 1 && fit.btnsIn, id + ': sideways, the window takes the screen and the table and every button fit', JSON.stringify(fit));
             let taps = 0;
             for (let k = 0; k < 30 && taps < 3; k++) {
                 const ok = await p.waitForFunction(e => { const g = window[e].game(); return g && !g.pending && window[e].legal(); }, E, { timeout: 30000 }).then(() => true, () => false);
