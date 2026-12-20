@@ -1897,6 +1897,8 @@ export function createStage(canvasEl, opts) {
     // the loop
     // ===============================================================
     let clock = 0, last = performance.now(), raf = 0, paused = false, frameNo = 0;
+    // behind another window: a few frames a second, so the one on top gets the machine
+    let slow = false, drewAt = 0;
     const tmpQ = new THREE.Quaternion();
     // a slow display or a throttled tab can miss every other tick even on
     // an empty page. after three slow samples check whether drawing really
@@ -1919,8 +1921,10 @@ export function createStage(canvasEl, opts) {
     function frame(now) {
         raf = requestAnimationFrame(frame);
         if (paused) { last = now; return; }
+        if (slow && now - drewAt < 200) return;
+        drewAt = now;
         const start = performance.now();
-        const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+        const dt = Math.min(slow ? 0.25 : 0.05, Math.max(0, (now - last) / 1000));
         last = now;
         clock += dt;
         frameNo++;
@@ -1983,7 +1987,8 @@ export function createStage(canvasEl, opts) {
         clip.frame(clock);
         renderer.render(scene, camera);
         clip.draw();
-        // frame time, and the automatic low mode for slow machines
+        // frame time, and the automatic low mode for slow machines (not counted while held back)
+        if (slow) return;
         perf.acc += dt; perf.frames++;
         if (perf.acc >= 1) {
             perf.fps = perf.frames / perf.acc;
@@ -2043,10 +2048,11 @@ export function createStage(canvasEl, opts) {
         resize,
         quality(q) { if (q) setQuality(q); return { setting: quality, mode: perf.mode }; },
         pause(on) { paused = !!on; },
+        slow(on) { on = !!on; if (on === slow) return; slow = on; perf.acc = 0; perf.frames = 0; },
         onSound(fn) { onCard = fn; },
         stats() {
             const s = perf.samples.slice(-10);
-            return { mode: '3d', fps: Math.round(perf.fps * 10) / 10, ms: Math.round(perf.ms * 10) / 10, avgMs: s.length ? Math.round(s.reduce((a, b) => a + b, 0) / s.length * 10) / 10 : 0, quality: perf.mode, setting: quality, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, frames: frameNo, pixelRatio: renderer.getPixelRatio(), models: Object.keys(assets.gltf), modelErrors: assets.errors.slice(), helper: clip.stats() };
+            return { mode: '3d', slow, fps: Math.round(perf.fps * 10) / 10, ms: Math.round(perf.ms * 10) / 10, avgMs: s.length ? Math.round(s.reduce((a, b) => a + b, 0) / s.length * 10) / 10 : 0, quality: perf.mode, setting: quality, calls: renderer.info.render.calls, tris: renderer.info.render.triangles, frames: frameNo, pixelRatio: renderer.getPixelRatio(), models: Object.keys(assets.gltf), modelErrors: assets.errors.slice(), helper: clip.stats() };
         },
         clips() {
             const o = {};

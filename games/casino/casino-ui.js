@@ -433,10 +433,22 @@
             house.innerHTML = '<b>dealer</b>' + cards.map(c => cardHtml(c, { sm: true })).join('');
         }
         // ---- the hud follows the camera: plates and bubbles every frame
-        let raf = 0;
-        const loop = () => {
+        let raf = 0, hudAt = 0, backAt = -1e9;
+        T.back = false;
+        // under another open window the table runs at a few frames a second
+        function behind(now) {
+            if (now - backAt < 400) return T.back;
+            backAt = now;
+            const z = +app.win.style.zIndex || 0;
+            const back = [...document.querySelectorAll('.app-window[id]')].some(w => w !== app.win && w.style.display !== 'none' && (+w.style.zIndex || 0) > z);
+            if (back !== T.back) { T.back = back; T.v('slow', back); }
+            return back;
+        }
+        const loop = now => {
             raf = requestAnimationFrame(loop);
             if (!T.view || T.hidden) return;
+            if (behind(now) && now - hudAt < 200) return;
+            hudAt = now;
             placeAll();
         };
         raf = requestAnimationFrame(loop);
