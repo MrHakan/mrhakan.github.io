@@ -177,7 +177,8 @@ try {
             if (await waitEv(p, E, b)) did[t]++;
         }
         expect(did.check + did.call >= 3 && did.raise >= 1 && did.keys >= 1, 'moves made with the buttons and with the keys', JSON.stringify(did));
-        const talk = await p.evaluate(() => document.querySelectorAll('.pk-window .cz-bubble').length + document.querySelectorAll('.pk-window .cz-feed > *').length);
+        // every bubble said since the table opened, not just the ones still up
+        const talk = await p.evaluate(e => window[e].table().said || 0, E);
         expect(talk > 0, 'the table talks back', talk);
         await p.screenshot({ path: SHOTS + '/cz-poker-table.png' });
         // a reload, and the same table
@@ -391,10 +392,13 @@ try {
             // the guest sees its own cards only
             const hidden = await guest.evaluate(e => {
                 const s = window[e].state(), me = window[e].game().me;
-                if (s.hand) return s.hand.hole.every((h, i) => !h || !h.length || i === me || s.hand.shown && s.hand.shown[i] || h.every(c => c === -1)) && !s.hand.deck && !('rng' in s);
-                return !s.shoe && !('rng' in s) && (!s.dealer.hide || s.dealer.cards[1] === -1);
+                const why = s.hand && s.hand.hole ? { hole: s.hand.hole, shown: s.hand.shown, deck: !!s.hand.deck, rng: 'rng' in s, me } : { shoe: !!s.shoe, rng: 'rng' in s, hide: s.dealer.hide, dealer: s.dealer.cards, stage: s.stage };
+                const ok = s.hand && s.hand.hole
+                    ? s.hand.hole.every((h, i) => !h || !h.length || i === me || s.hand.shown && s.hand.shown[i] || h.every(c => c === -1)) && !s.hand.deck && !('rng' in s)
+                    : !s.shoe && !('rng' in s) && (!s.dealer.hide || s.dealer.cards.length < 2 || s.dealer.cards[1] === -1);
+                return { ok, why: JSON.stringify(why) };
             }, E);
-            expect(hidden, 'the guest is sent no deck and none of the cards it may not see');
+            expect(hidden.ok, 'the guest is sent no deck and none of the cards it may not see', hidden.why);
             // a forged move: out of turn, junk, an absurd raise
             const mark = await host.evaluate(e => JSON.stringify(window[e].state().seats.map(x => x.stack)), E);
             const n0 = await evN(host, E);
@@ -406,7 +410,11 @@ try {
                 g.session.sendToHost(i + ':act', { m: g.mid, a: 'stand' });
             }, [E, id]);
             await host.waitForTimeout(500);
-            const forgedChanged = await host.evaluate(([e, me]) => { const s = window[e].state(); return s.log.some(x => x.s === me && x.n > 0 && (x.amt < 0 || x.to >= 1e9)); }, [E, await guest.evaluate(e => window[e].game().me, E)]);
+            // a raise past the stack may stand as all in; a negative bet, a raise to a billion or a stranger's match may not
+            const forgedChanged = await host.evaluate(([e, me, n0]) => {
+                const s = window[e].state(), p = s.seats[me];
+                return s.log.some(x => x.n > n0 && x.s === me && ((x.e === 'bet' && !(x.amt > 0)) || (x.e === 'act' && x.to >= 1e9))) || p.stack < 0 || !Number.isFinite(p.stack);
+            }, [E, await guest.evaluate(e => window[e].game().me, E), n0]);
             expect(!forgedChanged, 'forged moves from the guest change nothing', mark + ' ev ' + n0);
             await guest.screenshot({ path: SHOTS + `/cz-${id}-guest.png` });
             // the guest walks out: a regular takes the seat; and comes back

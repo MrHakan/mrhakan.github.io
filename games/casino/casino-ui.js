@@ -411,6 +411,7 @@
             if (T.view) placeAll();
             T.lastSay = now;
             T.quietSince = now + dur;
+            T.said = (T.said || 0) + 1;
             if (crew && !o2.silent) {
                 if (/\u266a/.test(text)) croon(); else speak(key, text);
                 T.v('play', seat, 'talk', min(3.2, dur / 1000));
