@@ -172,6 +172,7 @@ const PRECACHE_LATER = [
     '/games/troll-problem/troll-problem.css',
     '/games/become-user/become-user-data.js',
     '/games/become-user/become-user.js',
+    '/games/become-user/become-user.css',
     '/games/echoes/echoes-core.js',
     '/games/echoes/echoes-sprites.js',
     '/games/echoes/echoes-world.js',
