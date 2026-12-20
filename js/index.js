@@ -195,6 +195,17 @@ function initTypedTagline() {
         'try the konami code ;)',
         'made with notepad and pure love'
     ];
+    // an invisible copy of every line sits under the one being typed, so the box is
+    // as tall as the longest of them at this width from the start, and typing one
+    // out or deleting it never pushes whats_new.txt and the rest up and down
+    const line = el.closest('.tagline');
+    if (line) for (const s of strings) {
+        const ghost = document.createElement('span');
+        ghost.className = 'tagline-ghost';
+        ghost.setAttribute('aria-hidden', 'true');
+        ghost.textContent = 'C:\\> ' + s + '|';
+        line.append(ghost);
+    }
     if (typeof Typed !== 'undefined') {
         new Typed('#typed-tagline', {
             strings, typeSpeed: 40, backSpeed: 20, backDelay: 2200, loop: true, smartBackspace: false

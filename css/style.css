@@ -7979,10 +7979,24 @@ html {
     #shoutbox-window { min-height: 260px; }
 }
 
+/* the about me text goes under the picture when the window is too narrow for
+   both (a 1024 screen squeezed it into a 160px column beside it) */
+.about-row { flex-wrap: wrap; }
+.about-copy { min-width: min(100%, 18rem); }
+
+/* the C:\> line on the home page: js/index.js puts an invisible copy of each
+   line it types in the same grid cell, so the box keeps the height of the
+   longest one while the text is typed and deleted */
+p.tagline { display: grid; line-height: 1.15; }
+.tagline > * { grid-area: 1 / 1; min-width: 0; overflow-wrap: anywhere; }
+.tagline-ghost { visibility: hidden; pointer-events: none; }
+
 /* ==========================================================================
    whats_new.txt, on the home page. js/pages.js fills it from data/news.json
    ========================================================================== */
-.news-panel { margin-top: 2rem; padding: 3px; background: #c0c0c0; color: #000; }
+/* 1rem like the rest of the hello block: at 2560x1440 the panel has to end inside
+   the window with the tagline at its two-line height (browser-scale) */
+.news-panel { margin-top: 1rem; padding: 3px; background: #c0c0c0; color: #000; }
 .news-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 6px; color: #fff; }
 .news-bar h2 { font-size: 14px; font-weight: 700; }
 .news-bar span { font-size: 10px; opacity: .85; white-space: nowrap; }
