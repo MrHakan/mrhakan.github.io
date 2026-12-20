@@ -1,5 +1,5 @@
 // ===================================================================
-// poker 98: no-limit hold'em in the lounge of the gece kuşu
+// poker 98: no-limit hold'em in the lounge of the night owl
 //
 // The window, the clock and the talk. The rules are poker-sim.js; the
 // room, the bubbles and the voices are games/casino/. Solo is a cash table
@@ -688,7 +688,7 @@
         const canResume = sv && sv.st && sv.st.game === 'poker' && !sv.st.over;
         const lost = T._lost ? `<div class="cz-lost">${esc(T._lost)}</div>` : '';
         T._lost = '';
-        T.dialog('poker 98', `${lost}<p>no-limit texas hold'em in the lounge of the <b>gece kuşu</b>, an old ferry crossing the bosphorus at night. the regulars are already sitting down.</p>
+        T.dialog('poker 98', `${lost}<p>no-limit texas hold'em in the lounge of the <b>night owl</b>, an old ferry crossing the bosphorus at night. the regulars are already sitting down.</p>
             <div class="cz-menu">
                 ${G && G.st && !G.st.over ? `<button class="cz-btn" data-a="dlgclose">back to the table<small>${G.online ? 'the online game is still on' : 'leaving it later cashes you out'}</small></button>` : ''}
                 <button class="cz-btn" data-a="lesson">learn to play<small>${p.tutorialDone ? 'one dealt hand, explained step by step' : 'new here? one dealt hand, explained step by step'}</small></button>

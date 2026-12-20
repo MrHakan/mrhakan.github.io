@@ -1807,9 +1807,9 @@ taps, and two tabs at one table in `local` mode (passes, plays, hidden hands,
 forged moves, the end, deal again, a guest leaving and coming back).
 `join/hearts/preview.jpg` is a frame of the game itself.
 
-## poker 98 and 21 98: the gece kuşu lounge
+## poker 98 and 21 98: the night owl lounge
 
-Two card games at one table in one room: the night lounge of the *gece kuşu*,
+Two card games at one table in one room: the lounge of the *night owl*,
 an old ferry crossing the bosphorus. `/?app=poker` and `/?app=twentyone`, the
 start menu and `join/poker/`, `join/twentyone/` open them. Each game is solo
 against the four regulars or online with up to six (poker) or five (21)

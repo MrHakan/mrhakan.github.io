@@ -1,5 +1,5 @@
 // ===================================================================
-// the lounge in 3d: the night lounge of the gece kuşu, an old istanbul
+// the lounge in 3d: the lounge of the night owl, an old istanbul
 // ferry crossing the bosphorus in 1998, with a card table in the middle
 //
 // An es module, loaded by games/casino/lounge.html (which has the import
@@ -418,7 +418,7 @@ function buildRoom(scene, Q, M) {
             const bars = ['#c0c0c0', '#c0c000', '#00c0c0', '#00c000', '#c000c0', '#c00000', '#0000c0'];
             bars.forEach((b, i) => { g.fillStyle = b; g.fillRect(i * 128 / 7, 0, 128 / 7 + 1, 70); });
             g.fillStyle = '#111'; g.fillRect(0, 70, 128, 26);
-            g.fillStyle = '#fff'; g.font = '10px monospace'; g.fillText('GECE KU\u015eU TV', 26, 86);
+            g.fillStyle = '#fff'; g.font = '10px monospace'; g.fillText('NIGHT OWL TV', 26, 86);
         } else if (phase === 1) {
             // the weather over the strait, a wobbly line and a sun that is a moon
             g.fillStyle = '#0a2a6a'; g.fillRect(0, 0, 128, 96);

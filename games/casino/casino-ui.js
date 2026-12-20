@@ -1,5 +1,5 @@
 // ===================================================================
-// the gece kuşu lounge: what poker 98 and 21 98 share on the desktop
+// the night owl lounge: what poker 98 and 21 98 share on the desktop
 //
 // The window, the picture of the table in it (games/casino/lounge.html in
 // an iframe, so three.js only loads when a card game opens), the speech

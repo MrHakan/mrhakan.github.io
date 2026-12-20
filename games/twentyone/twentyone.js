@@ -1,5 +1,5 @@
 // ===================================================================
-// 21 98: twenty-one against the house, in the lounge of the gece kuşu
+// 21 98: twenty-one against the house, in the lounge of the night owl
 //
 // The window, the clock and the talk. The rules are twentyone-sim.js; the
 // room, the bubbles and the voices are games/casino/. The house is a small
@@ -563,7 +563,7 @@
         const p = prefs(), s = stats();
         const lost = T._lost ? `<div class="cz-lost">${esc(T._lost)}</div>` : '';
         T._lost = '';
-        T.dialog('21 98', `${lost}<p>twenty-one against the house, in the lounge of the <b>gece kuşu</b>, an old ferry crossing the bosphorus at night. the dealer is a brass automaton; the regulars play the other spots.</p>
+        T.dialog('21 98', `${lost}<p>twenty-one against the house, in the lounge of the <b>night owl</b>, an old ferry crossing the bosphorus at night. the dealer is a brass automaton; the regulars play the other spots.</p>
             <div class="cz-menu">
                 ${G && G.st ? `<button class="cz-btn" data-a="dlgclose">back to the table<small>${G.online ? 'the online game is still on' : 'the round is waiting for you'}</small></button>` : ''}
                 <button class="cz-btn" data-a="lesson">learn to play<small>${p.tutorialDone ? 'one stacked round, explained step by step' : 'new here? one stacked round, explained step by step'}</small></button>
