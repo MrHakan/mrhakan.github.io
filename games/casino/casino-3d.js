@@ -921,8 +921,9 @@ function standIn(key, M, Q) {
         face.jaw = jaw; face.jawY = 0.14;
         const visorM = new THREE.MeshStandardMaterial({ color: 0x1fa64a, transparent: true, opacity: 0.55, roughness: 0.1, side: THREE.DoubleSide, depthWrite: false });
         const vband = new THREE.Mesh(new THREE.CylinderGeometry(0.163, 0.163, 0.035, seg + 6, 1, true), mat(0x178a3a, { roughness: 0.3 })); vband.position.y = 0.31; head.add(vband);
-        const peak = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.006, seg + 6, 1, false, -PI / 2, PI), visorM);
-        peak.position.set(0, 0.3, 0.05); peak.rotation.x = 0.28; peak.userData.keep = true; head.add(peak);
+        // the peak: a half-disc flush with the band at the sides, reaching well out in front
+        const peak = new THREE.Mesh(new THREE.CylinderGeometry(0.166, 0.166, 0.006, seg + 6, 1, false, -PI / 2, PI), visorM);
+        peak.scale.z = 1.65; peak.position.set(0, 0.305, 0); peak.rotation.x = 0.3; peak.userData.keep = true; head.add(peak);
     } else {
         const skull = new THREE.Mesh(new THREE.SphereGeometry(0.105, seg + 2, seg), skin);
         skull.scale.set(0.95, 1.08, 1); skull.position.y = 0.11; head.add(skull);

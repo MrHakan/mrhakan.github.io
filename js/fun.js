@@ -130,7 +130,7 @@ const ACHIEVEMENTS = {
     poker_lesson: { icon: 'cards', name: 'the captain\'s pupil', desc: 'finished the poker 98 lesson' },
     poker_royal: { icon: 'crown', name: 'rüzgar döndü', desc: 'won a pot with a royal flush in poker 98' },
     poker_tourney: { icon: 'coins', name: 'last one on the ferry', desc: 'won a poker 98 tournament' },
-    poker_crew: { icon: 'cards', name: 'read them all', desc: 'beat each of the four regulars at a poker 98 showdown' },
+    poker_crew: { icon: 'cards', name: 'read them all', desc: 'beat old cap reed, dot-98, the patron and crazy joe at a poker 98 showdown' },
     poker_online: { icon: 'cards', name: 'nobody saw my cards', desc: 'won a poker 98 tournament online' },
     twentyone_lesson: { icon: 'card', name: 'eights against a ten', desc: 'finished the 21 98 lesson' },
     twentyone_bj: { icon: 'card', name: 'three to two', desc: 'got a blackjack in 21 98' },

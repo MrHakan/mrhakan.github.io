@@ -1785,7 +1785,7 @@
             name: 'poker 98',
             icon: 'style',
             min: 1, max: 6,
-            blurb: 'no-limit hold\'em in the night lounge of an old bosphorus ferry. a captain, a 1998 desktop, a grandmother and a lounge singer take the empty seats',
+            blurb: 'no-limit hold\'em in the night lounge of an old bosphorus ferry. an old ferry captain, a 1998 desktop, a polite egg-headed patron and a goofy card sharp take the empty seats',
             options: [
                 { key: 'table', label: 'table', values: [['cash', 'cash table, blinds 5/10'], ['high', 'high stakes, blinds 25/50'], ['tourney', 'tournament, rising blinds']] }
             ],
