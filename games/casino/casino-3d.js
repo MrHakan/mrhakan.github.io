@@ -15,6 +15,7 @@
 //   idle talk clap lose thumbs no think cheer
 // ===================================================================
 import * as THREE from 'three';
+import { cabinLight, fitSaloon } from './saloon.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const { PI, sin, cos, min, max, abs, atan2, sqrt, floor, round } = Math;
@@ -145,7 +146,7 @@ function feltTexture(color, seed) {
     g.fillStyle = color; g.fillRect(0, 0, 256, 256);
     const d = g.getImageData(0, 0, 256, 256);
     for (let i = 0; i < d.data.length; i += 4) {
-        const k = (r() - 0.5) * 18;
+        const k = (r() - 0.5) * 33;
         d.data[i] += k; d.data[i + 1] += k; d.data[i + 2] += k;
     }
     g.putImageData(d, 0, 0);
@@ -153,15 +154,17 @@ function feltTexture(color, seed) {
 }
 function carpetTexture() {
     const c = canvas(256, 256), g = c.getContext('2d');
-    g.fillStyle = '#5a1418'; g.fillRect(0, 0, 256, 256);
-    g.strokeStyle = '#7a2a22'; g.lineWidth = 6;
+    g.drawImage(feltTexture('#461522', 39), 0, 0);
     for (let k = 0; k < 2; k++) for (let j = 0; j < 2; j++) {
+        g.strokeStyle = '#672629'; g.lineWidth = 4;
         const x = 64 + k * 128, y = 64 + j * 128;
         g.beginPath(); g.moveTo(x, y - 44); g.lineTo(x + 44, y); g.lineTo(x, y + 44); g.lineTo(x - 44, y); g.closePath(); g.stroke();
-        g.fillStyle = '#c89a3a'; g.beginPath(); g.arc(x, y, 7, 0, TAU); g.fill();
+        g.strokeStyle = '#763733'; g.lineWidth = 2;
+        g.beginPath(); g.arc(x, y, 23, 0, TAU); g.stroke();
+        g.fillStyle = '#9b6138'; g.fillRect(x - 4, y - 4, 8, 8);
     }
-    g.strokeStyle = '#3c0c10'; g.lineWidth = 3;
-    g.strokeRect(0, 0, 256, 256);
+    g.fillStyle = 'rgba(28,8,16,.18)';
+    for (let y = 0; y < 256; y += 3) g.fillRect(0, y, 256, 1);
     return c;
 }
 // the city at night: hills, domes and towers, lit windows, a bridge with a
@@ -169,7 +172,7 @@ function carpetTexture() {
 function cityPanorama() {
     const W = 2048, H = 256, c = canvas(W, H), g = c.getContext('2d'), r = rng(1998);
     const sky = g.createLinearGradient(0, 0, 0, H * 0.6);
-    sky.addColorStop(0, '#060a1c'); sky.addColorStop(1, '#1c2348');
+    sky.addColorStop(0, '#06112b'); sky.addColorStop(1, '#364c78');
     g.fillStyle = sky; g.fillRect(0, 0, W, H);
     for (let i = 0; i < 140; i++) { g.fillStyle = `rgba(255,255,240,${0.3 + r() * 0.6})`; g.fillRect(r() * W, r() * H * 0.4, 1, 1); }
     // the moon, once
@@ -211,7 +214,7 @@ function cityPanorama() {
     const bx0 = 470, bx1 = 1030, top = shore - 96, deck = shore - 36;
     g.strokeStyle = '#1c2246'; g.lineWidth = 5;
     g.beginPath(); g.moveTo(bx0, shore); g.lineTo(bx0, top); g.moveTo(bx1, shore); g.lineTo(bx1, top); g.stroke();
-    g.lineWidth = 2; g.strokeStyle = '#2a3260';
+    g.lineWidth = 2; g.strokeStyle = '#6386af';
     g.beginPath(); g.moveTo(bx0 - 160, deck + 6); g.quadraticCurveTo((bx0 + bx1) / 2, deck + 70 - 60, bx1 + 160, deck + 6); g.stroke();
     g.beginPath(); g.moveTo(bx0 - 160, deck); g.lineTo(bx0, top); g.quadraticCurveTo((bx0 + bx1) / 2, deck + 30, bx1, top); g.lineTo(bx1 + 160, deck); g.stroke();
     g.fillStyle = '#1c2246'; g.fillRect(bx0 - 160, deck, bx1 - bx0 + 320, 4);
@@ -219,13 +222,20 @@ function cityPanorama() {
         g.fillStyle = (x / 9) % 3 < 1 ? '#7fd3ff' : '#f6e08a'; g.fillRect(x, deck - 2, 2, 2);
     }
     for (let k = 0; k <= 24; k++) {
-        const t = k / 24, x = lerp(bx0, bx1, t), y = top + (deck + 30 - top) * (1 - Math.pow(2 * t - 1, 2)) * 0.98;
-        g.fillStyle = '#9fe0ff'; g.fillRect(x, y, 2, 2);
+        const t = k / 24, x = lerp(bx0, bx1, t), y = top + (deck + 30 - top) * 2 * t * (1 - t);
+        g.fillStyle = '#7085ae'; g.fillRect(x, y, 1, deck - y);
+        g.fillStyle = '#c5edff'; g.fillRect(x - 1, y, 3, 3);
     }
     // the water: dark, with long broken reflections
     const sea = g.createLinearGradient(0, shore, 0, H);
-    sea.addColorStop(0, '#0b1230'); sea.addColorStop(1, '#03050e');
+    sea.addColorStop(0, '#14294d'); sea.addColorStop(1, '#040b1c');
     g.fillStyle = sea; g.fillRect(0, shore, W, H - shore);
+    for (const x of [310, bx0, 780, bx1, 1106, 1410, 1890]) {
+        for (let i = 0; i < 45; i++) {
+            g.fillStyle = x === bx0 || x === bx1 ? '#91deff99' : '#ffbd5899';
+            g.fillRect(x - 8 + (r() - 0.5) * (12 + i), shore + 2 * i, 3 + 14 * r(), 1.5);
+        }
+    }
     for (let i = 0; i < 520; i++) {
         const x = r() * W, y = shore + 3 + Math.pow(r(), 1.6) * (H - shore - 4);
         g.fillStyle = r() < 0.75 ? `rgba(246,200,110,${0.25 + r() * 0.4})` : `rgba(140,210,255,${0.25 + r() * 0.3})`;
@@ -287,7 +297,7 @@ function feltRules21(lines, color) {
     const c = canvas(2048, 1024), g = c.getContext('2d');
     g.fillStyle = color; g.fillRect(0, 0, 2048, 1024);
     const d = g.getImageData(0, 0, 2048, 1024), r = rng(21);
-    for (let i = 0; i < d.data.length; i += 4) { const k = (r() - 0.5) * 14; d.data[i] += k; d.data[i + 1] += k; d.data[i + 2] += k; }
+    for (let i = 0; i < d.data.length; i += 4) { const k = (r() - 0.5) * 42; d.data[i] += k; d.data[i + 1] += k; d.data[i + 2] += k; }
     g.putImageData(d, 0, 0);
     return c;
 }
@@ -297,16 +307,18 @@ function feltRules21(lines, color) {
 // ===================================================================
 function buildRoom(scene, Q, M) {
     const room = new THREE.Group();
+    // the table and the company hide much of the floor and walls
+    room.renderOrder = 1;
     scene.add(room);
     const RW = 9, RD = 8, RH = 2.75;
     const panel = tex(woodTexture('#6b3a1c', '#2a1408', 7, 8), { repeat: [6, 1] });
     const wallMat = new THREE.MeshStandardMaterial({ map: panel, roughness: 0.62, metalness: 0.0 });
-    const upper = new THREE.MeshStandardMaterial({ color: 0xcdb48a, roughness: 0.9 });
-    const floorMat = new THREE.MeshStandardMaterial({ map: tex(carpetTexture(), { repeat: [10, 9] }), roughness: 0.95 });
+    const upper = new THREE.MeshStandardMaterial({ color: 0x856c55, roughness: 0.9 });
+    const floorMat = new THREE.MeshBasicMaterial({ map: tex(carpetTexture(), { repeat: [14, 12] }), toneMapped: false });
     const ceilMat = new THREE.MeshStandardMaterial({ color: 0x3a2414, roughness: 0.8 });
     M.brass = new THREE.MeshStandardMaterial({ color: 0xc89a3a, roughness: 0.3, metalness: 0.85, emissive: 0x2a1a04 });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), floorMat);
-    ground.rotation.x = -PI / 2; ground.receiveShadow = true; room.add(ground);
+    ground.rotation.x = -PI / 2; room.add(ground);
     const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RW, RD), ceilMat);
     ceil.rotation.x = PI / 2; ceil.position.y = RH; room.add(ceil);
     for (let k = -3; k <= 3; k++) {
@@ -331,12 +343,12 @@ function buildRoom(scene, Q, M) {
     wall(RD, -RW / 2, 0, PI / 2);
     wall(RD, RW / 2, 0, -PI / 2);
     // portholes: brass rings, the city sliding past behind them
-    const pano = cityPanorama();
+    const pano = tex(cityPanorama());
     const views = [];
     const ringGeo = new THREE.TorusGeometry(0.27, 0.045, 10, Q.low ? 20 : 32);
     const glassGeo = new THREE.CircleGeometry(0.255, Q.low ? 20 : 32);
     const porthole = (x, y, z, ry, off) => {
-        const t = tex(pano);
+        const t = pano.clone();
         t.wrapS = THREE.RepeatWrapping; t.repeat.set(0.16, 0.9); t.offset.set(off, 0.06);
         const m = new THREE.MeshBasicMaterial({ map: t });
         const glass = new THREE.Mesh(glassGeo, m);
@@ -351,7 +363,7 @@ function buildRoom(scene, Q, M) {
         room.add(grp);
         views.push({ t, base: off });
     };
-    for (let k = -1; k <= 1; k++) porthole(k * 2.0, 1.95, -RD / 2 + 0.03, 0, 0.3 + k * 0.17);
+    const saloon = fitSaloon(room, M, wallMat, pano, tex, () => buildTea(M, Q));
     porthole(-RW / 2 + 0.03, 1.95, -1.6, PI / 2, 0.05);
     porthole(-RW / 2 + 0.03, 1.95, 1.2, PI / 2, 0.55);
     porthole(RW / 2 - 0.03, 1.95, -1.6, -PI / 2, 0.7);
@@ -361,7 +373,7 @@ function buildRoom(scene, Q, M) {
     for (let q = 0; q < 4; q++) {
         const seg = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.07, 8, 10, PI / 2), ringMat[q % 2]);
         seg.rotation.z = q * PI / 2;
-        seg.position.set(3.1, 1.95, -RD / 2 + 0.1); room.add(seg);
+        seg.position.set(3.77, 1.88, -RD / 2 + 0.1); room.add(seg);
     }
     // the television in the corner: a 1998 set on a cabinet, flickering
     const tv = new THREE.Group();
@@ -380,34 +392,23 @@ function buildRoom(scene, Q, M) {
     const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.5, 4), M.brass);
     ant.position.set(-0.1, 1.38, 0); ant.rotation.z = 0.5; tv.add(ant);
     const ant2 = ant.clone(); ant2.position.x = 0.1; ant2.rotation.z = -0.5; tv.add(ant2);
-    tv.position.set(-RW / 2 + 0.7, 0, -RD / 2 + 0.6); tv.rotation.y = PI / 5;
+    tv.position.set(RW / 2 - 0.46, 0, -2.24); tv.rotation.y = -PI / 3;
     room.add(tv);
-    // its light on the wall
-    let tvLight = null;
-    if (!Q.low) { tvLight = new THREE.PointLight(0x8fb0ff, 0.6, 3.2, 2); tvLight.position.set(-RW / 2 + 1.0, 1.0, -RD / 2 + 1.0); room.add(tvLight); }
-    // a bench along the back and the sides, so the room is not a box
+    // benches along the sides
     const bench = new THREE.MeshStandardMaterial({ color: 0x6e1a20, roughness: 0.85 });
-    [[0, -RD / 2 + 0.35, 0, 5.6], [-RW / 2 + 0.35, 0.6, PI / 2, 4.2], [RW / 2 - 0.35, 0.6, -PI / 2, 4.2]].forEach(([x, z, ry, w]) => {
+    [[-RW / 2 + 0.35, 0.6, PI / 2, 4.2], [RW / 2 - 0.35, 0.6, -PI / 2, 4.2]].forEach(([x, z, ry, w]) => {
         const seat = new THREE.Mesh(new THREE.BoxGeometry(w, 0.42, 0.55), bench);
         seat.position.set(x, 0.21, z); seat.rotation.y = ry; room.add(seat);
         const back = new THREE.Mesh(new THREE.BoxGeometry(w, 0.5, 0.12), bench);
         back.position.set(x, 0.62, z); back.rotation.y = ry;
         back.position.add(new THREE.Vector3(0, 0, -0.24).applyAxisAngle(new THREE.Vector3(0, 1, 0), ry)); room.add(back);
     });
-    // wall lamps: brass with a warm glass, light on high
-    const shadeM = new THREE.MeshStandardMaterial({ color: 0xffd89a, emissive: 0xffb050, emissiveIntensity: 1.6 });
-    [[-2.6, -RD / 2 + 0.12, 0], [2.6, -RD / 2 + 0.12, 0], [-RW / 2 + 0.12, -0.2, PI / 2], [RW / 2 - 0.12, -0.2, -PI / 2]].forEach(([x, z, ry]) => {
-        const g = new THREE.Group();
-        const s = new THREE.Mesh(new THREE.SphereGeometry(0.08, 10, 8), shadeM); s.position.z = 0.1; g.add(s);
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.12, 6), M.brass); arm.rotation.x = PI / 2; arm.position.z = 0.04; g.add(arm);
-        g.position.set(x, 1.85, z); g.rotation.y = ry; room.add(g);
+    // a pool at the buffet, another by the windows
+    const sconces = [[-2.94, 1.85, -2.41], [2.91, 1.87, -3.24]].map(([x, y, z]) => {
+        const light = new THREE.PointLight(0xffad63, 2.15, 3.45, 2);
+        light.position.set(x, y, z); room.add(light);
+        return light;
     });
-    let sconces = [];
-    if (!Q.low) {
-        sconces = [[-2.6, -RD / 2 + 0.45], [2.6, -RD / 2 + 0.45]].map(([x, z]) => {
-            const l = new THREE.PointLight(0xffb060, 1.4, 4.5, 2); l.position.set(x, 1.85, z); room.add(l); return l;
-        });
-    }
     let tvT0 = 0;
     const snow = rng(1998);
     function drawTv(t) {
@@ -439,13 +440,27 @@ function buildRoom(scene, Q, M) {
     }
     drawTv(0);
     flatten(room);
+    // the fittings never move. leave their matrices alone when the lamp sways
+    room.traverse(o => {
+        if (o === room) return;
+        o.updateMatrix(); o.matrixAutoUpdate = false;
+    });
+    const timber = new THREE.MeshBasicMaterial({ map: panel, color: 0xbd9880, toneMapped: false });
     return {
         group: room,
-        update(t, dt) {
-            // the city slides by: the ferry is going somewhere
-            for (const v of views) v.t.offset.x = v.base + t * 0.0045;
-            if (t - tvT0 > 0.12) { tvT0 = t; drawTv(t); if (tvLight) tvLight.intensity = 0.45 + snow() * 0.3; }
-            for (let i = 0; i < sconces.length; i++) sconces[i].intensity = 1.35 + sin(t * 7.3 + i * 2) * 0.03;
+        quality(low, models) {
+            floorMat.map.anisotropy = panel.anisotropy = low ? 1 : 4;
+            floorMat.map.needsUpdate = panel.needsUpdate = true;
+            room.traverse(o => {
+                if (o.material === wallMat || o.material === timber) o.material = low ? timber : wallMat;
+            });
+            for (const light of sconces) light.visible = !low;
+            if (models) saloon.quality(low);
+        },
+        update(t) {
+            saloon.update(t);
+            for (const v of views) v.t.offset.x = v.base + t * 0.0024;
+            if (!Q.low && t - tvT0 > 0.12) { tvT0 = t; drawTv(t); }
         }
     };
 }
@@ -453,10 +468,39 @@ function buildRoom(scene, Q, M) {
 // ===================================================================
 // the tables
 // ===================================================================
+// cloth has no shine. on low, paint the pool of light into the nap once
+// instead of running the whole lighting shader across the playing surface
+function clothLight(felt, source, poker) {
+    const lit = felt.material;
+    let painted;
+    return low => {
+        if (!low) { felt.material = lit; return; }
+        if (!painted) painted = new THREE.MeshBasicMaterial({ map: tex(canvas(source.width, source.height)), toneMapped: false });
+        const g = painted.map.image.getContext('2d');
+        g.drawImage(source, 0, 0);
+        const x = source.width / 2, y = poker ? 512 : 340;
+        const light = g.createRadialGradient(x, y, 0, x, y, x);
+        light.addColorStop(0, poker ? '#72bd574d' : '#80dbec55');
+        light.addColorStop(0.7, poker ? '#55953a33' : '#67c5f22a');
+        light.addColorStop(1, '#04172055');
+        g.fillStyle = light; g.fillRect(0, 0, source.width, source.height);
+        painted.map.needsUpdate = true;
+        felt.material = painted;
+    };
+}
 function buildPokerTable(M, Q) {
     const g = new THREE.Group();
     const R = 1.05, RIM = 0.13;
-    const feltM = new THREE.MeshStandardMaterial({ map: tex(feltTexture('#17512d', 5), { repeat: [3, 3] }), roughness: 0.95 });
+    const cloth = canvas(1024, 1024), ink = cloth.getContext('2d');
+    ink.fillStyle = ink.createPattern(feltTexture('#104735', 5), 'repeat');
+    ink.fillRect(0, 0, 1024, 1024);
+    ink.strokeStyle = '#d8ba76aa'; ink.lineWidth = 2;
+    for (const r of [330, 459, 465]) {
+        ink.beginPath(); ink.arc(512, 512, r, 0, TAU); ink.stroke();
+    }
+    ink.setLineDash([5, 10]);
+    ink.beginPath(); ink.arc(512, 512, 452, 0, TAU); ink.stroke();
+    const feltM = new THREE.MeshStandardMaterial({ map: tex(cloth), roughness: 1 });
     const railM = new THREE.MeshStandardMaterial({ color: 0x3a1c10, roughness: 0.45, metalness: 0.05 });
     const woodM = new THREE.MeshStandardMaterial({ map: tex(woodTexture('#5a2e14', '#24100a', 11, 4)), roughness: 0.55 });
     const seg = Q.low ? 40 : 72;
@@ -470,11 +514,8 @@ function buildPokerTable(M, Q) {
     ped.position.y = (TABLE_Y - 0.1) / 2; g.add(ped);
     const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.55, 0.06, 24), woodM);
     foot.position.y = 0.03; g.add(foot);
-    // a brass line round the felt
-    const line = new THREE.Mesh(new THREE.TorusGeometry(R * 0.6, 0.004, 4, seg), new THREE.MeshBasicMaterial({ color: 0xc8a050, transparent: true, opacity: 0.6 }));
-    line.rotation.x = PI / 2; line.position.y = TABLE_Y + 0.001; g.add(line);
     flatten(g);
-    return { group: g, radius: R, edge: R - RIM };
+    return { group: g, radius: R, edge: R - RIM, quality: clothLight(felt, cloth, true) };
 }
 function buildHalfMoon(M, Q, rules) {
     const g = new THREE.Group();
@@ -490,28 +531,31 @@ function buildHalfMoon(M, Q, rules) {
     const fg = fc.getContext('2d');
     // the felt can be painted again when the shoe changes size
     function paint(rules) {
-        fg.drawImage(feltRules21(rules, '#1b5e78'), 0, 0);
+        fg.drawImage(feltRules21(rules, '#104966'), 0, 0);
         const ink = 'rgba(240,220,160,.95)';
         fg.fillStyle = ink; fg.strokeStyle = ink; fg.textAlign = 'center'; fg.textBaseline = 'middle';
-        // text round the arc's centre, letters upright for the players, read left to right
+        // the rules read from the straight edge, like the cards
         const arcText = (text, rad, size, spacing) => {
             fg.font = `bold ${size}px Georgia, serif`;
             const r = rad * PX;
             const ws = [...text].map(ch => fg.measureText(ch).width + (spacing || 0));
             const total = ws.reduce((x, y) => x + y, 0);
-            let a = PI / 2 + total / r / 2;
+            let a = PI / 2 - total / r / 2;
             [...text].forEach((ch, i) => {
-                const mid = a - ws[i] / r / 2;
-                fg.save(); fg.translate(1024 + cos(mid) * r, sin(mid) * r); fg.rotate(mid - PI / 2); fg.fillText(ch, 0, 0); fg.restore();
-                a -= ws[i] / r;
+                const mid = a + ws[i] / r / 2;
+                fg.save(); fg.translate(1024 + cos(mid) * r, sin(mid) * r); fg.rotate(mid + PI / 2); fg.fillText(ch, 0, 0); fg.restore();
+                a += ws[i] / r;
             });
         };
-        arcText('insurance pays 2 to 1', 0.4, 30, 2);
         fg.lineWidth = 4;
-        fg.beginPath(); fg.arc(1024, 0, 0.46 * PX, PI * 0.16, PI * 0.84); fg.stroke();
-        arcText(rules[0] || '', 0.56, 56, 6);
-        arcText(rules[1] || '', 0.66, 38, 4);
-        arcText(rules[2] || '', 0.74, 30, 3);
+        for (const radius of [1.11, 1.13]) {
+            fg.beginPath(); fg.arc(1024, 0, radius * PX, 0.04, PI - 0.04); fg.stroke();
+        }
+        arcText(rules[0] || '', 0.6, 56, 6);
+        arcText(rules[1] || '', 0.52, 38, 4);
+        arcText(rules[2] || '', 0.46, 30, 3);
+        fg.beginPath(); fg.arc(1024, 0, 0.416 * PX, PI * 0.16, PI * 0.84); fg.stroke();
+        arcText('insurance pays 2 to 1', 0.36, 30, 2);
         // the betting spots, under each seat's cards
         fg.lineWidth = 5;
         for (let k = 0; k < 5; k++) {
@@ -547,16 +591,17 @@ function buildHalfMoon(M, Q, rules) {
     }
     // the chip tray and the shoe on the dealer's side
     const tray = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.03, 0.14), new THREE.MeshStandardMaterial({ color: 0x1a1a1a, roughness: 0.6 }));
-    tray.position.set(0, TABLE_Y + 0.015, cz + 0.12); g.add(tray);
+    tray.position.set(-0.65, TABLE_Y + 0.015, cz + 0.12); g.add(tray);
     const shoe = new THREE.Group();
     const sb = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.11, 0.3), new THREE.MeshStandardMaterial({ color: 0x5a1a1a, roughness: 0.5 }));
     sb.position.y = 0.055; shoe.add(sb);
     const lip = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.02, 0.05), M.brass);
     lip.position.set(0, 0.03, 0.16); shoe.add(lip);
-    shoe.position.set(0.62, TABLE_Y, cz + 0.2); shoe.rotation.y = -0.5;
+    shoe.position.set(0.91, TABLE_Y, cz + 0.15); shoe.rotation.y = -PI / 2;
     g.add(shoe);
     flatten(g);
-    return { group: g, radius: R, cz, shoe, rules: lines => { paint(lines); feltT.needsUpdate = true; } };
+    const quality = clothLight(felt, fc, false);
+    return { group: g, radius: R, cz, shoe, quality, rules: lines => { paint(lines); feltT.needsUpdate = true; quality(Q.low); } };
 }
 
 // a chair: wood frame and a red velvet seat, facing the table
@@ -617,7 +662,7 @@ function makeCardKit(atlasInfo) {
             const b = new THREE.Mesh(backGeo, front);
             b.rotation.x = PI / 2; b.position.y = -0.0007; g.add(b);
             const e = new THREE.Mesh(edgeGeo, edgeM); g.add(e);
-            g.userData.front = f;
+            g.userData.front = f; g.userData.back = b; g.userData.edge = e;
             return g;
         },
         face(card, code) {
@@ -1222,19 +1267,49 @@ export function createStage(canvasEl, opts) {
         saucer: new THREE.MeshStandardMaterial({ color: 0xf4f0e8, roughness: 0.4 })
     };
     const room = buildRoom(scene, Q, M);
+    const blackjack = game === 'twentyone';
+    if (blackjack) room.group.rotation.y = PI;
+    // spend reflection samples on shiny things, not on every pixel of cloth
+    const reflections = cabinLight();
+    function polish(m) {
+        m.envMap = Q.low ? null : reflections;
+        m.envMapIntensity = 0.56;
+    }
+    // the backs of the cast's faces and their fine bump maps cost a lot
+    // for what fits on a phone. keep the painted colour and the lamp
+    const costumes = new WeakMap();
+    function dress(o) {
+        if (!o.isSkinnedMesh) return;
+        if (!costumes.has(o)) {
+            const lit = o.material;
+            const plain = new THREE.MeshLambertMaterial({ map: lit.map, color: lit.color });
+            costumes.set(o, { lit, plain });
+        }
+        const { lit, plain } = costumes.get(o);
+        polish(lit);
+        o.material = Q.low ? plain : lit;
+    }
+    function dressRoom() {
+        room.quality(Q.low, opts.models !== false);
+        polish(M.glass); polish(M.brass);
+        scene.traverse(dress);
+    }
+    dressRoom();
 
     // light: the lamp over the table (it sways with the swell), the room's glow
-    const hemi = new THREE.HemisphereLight(0xffd9b0, 0x2a1410, 0.55);
+    const hemi = new THREE.HemisphereLight(0xa5c6ff, 0x71362e, Q.low ? 1.26 : 0.86);
     scene.add(hemi);
     const lampPivot = new THREE.Group(); lampPivot.position.set(0, 2.75, game === 'poker' ? 0 : -0.2); scene.add(lampPivot);
     const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.7, 4), new THREE.MeshStandardMaterial({ color: 0x111111 }));
     cable.position.y = -0.35; lampPivot.add(cable);
     const shadeGeo = new THREE.CylinderGeometry(0.07, 0.3, 0.2, 24, 1, true);
-    const shade = new THREE.Mesh(shadeGeo, new THREE.MeshStandardMaterial({ color: 0x1d4a2a, roughness: 0.4, metalness: 0.3, side: THREE.DoubleSide }));
+    const shade = new THREE.Mesh(shadeGeo, new THREE.MeshStandardMaterial({ color: 0x125640, emissive: 0x0d3426, roughness: 0.35, metalness: 0.25, side: THREE.DoubleSide }));
     shade.position.y = -0.8; lampPivot.add(shade);
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.05, 12, 8), new THREE.MeshStandardMaterial({ color: 0xffe2a8, emissive: 0xffc060, emissiveIntensity: 3 }));
-    bulb.position.y = -0.84; lampPivot.add(bulb);
-    const spot = new THREE.SpotLight(0xffd49a, 13, 6, 0.9, 0.6, 1.6);
+    const lip = new THREE.Mesh(new THREE.TorusGeometry(0.297, 0.011, 6, 32), M.brass);
+    lip.rotation.x = PI / 2; lip.position.y = -0.9; lampPivot.add(lip);
+    const diffuser = new THREE.Mesh(new THREE.CircleGeometry(0.29, 32), new THREE.MeshBasicMaterial({ color: 0xffdb8f, side: THREE.DoubleSide, toneMapped: false }));
+    diffuser.position.y = -0.904; diffuser.rotation.x = PI / 2; lampPivot.add(diffuser);
+    const spot = new THREE.SpotLight(0xffdcaa, 10.5, 4, 1.04, 0.72, 1.8);
     spot.position.y = -0.85; lampPivot.add(spot);
     spot.target.position.set(0, -2.75 + TABLE_Y, 0); lampPivot.add(spot.target);
     spot.castShadow = !Q.low;
@@ -1243,8 +1318,8 @@ export function createStage(canvasEl, opts) {
     spot.shadow.radius = 4;
     spot.shadow.camera.near = 0.5; spot.shadow.camera.far = 4;
     // a soft fill from the front so faces are not black against the lamp
-    const fill = new THREE.DirectionalLight(0xffc89a, 0.55);
-    fill.position.set(0, 2.2, 3); scene.add(fill);
+    const fill = new THREE.DirectionalLight(0xffd5a8, 1.4);
+    fill.position.set(-1.45, 1.6, blackjack ? -3 : 3); scene.add(fill);
 
     // the table and the seats
     const tableGroup = new THREE.Group(); scene.add(tableGroup);
@@ -1253,8 +1328,9 @@ export function createStage(canvasEl, opts) {
     if (game === 'poker') { tableInfo = buildPokerTable(M, Q); }
     else { tableInfo = buildHalfMoon(M, Q, RULES21); }
     tableGroup.add(tableInfo.group);
+    tableInfo.quality(Q.low);
 
-    // the seats in view order: seat 0 is wherever the camera sits
+    // poker counts from the near chair, 21 from the shoe
     let seatCount = game === 'poker' ? 6 : 5;
     let me = 0;
     let handsOf = [];             // 21: how many hands each spot plays
@@ -1277,7 +1353,8 @@ export function createStage(canvasEl, opts) {
                 const a = PI * (0.18 + i * 0.16);
                 const R = 1.68, cz = tableInfo.cz;
                 const x = cos(a) * R, z = cz + sin(a) * R;
-                seatPos.push({ x, z, yaw: atan2(-x, cz - z), a, k: i });
+                // chairs turn part way towards the dealer; bets stay radial
+                seatPos.push({ x, z, yaw: PI + (PI / 2 - a) * 0.61, a, k: i });
             }
         }
     }
@@ -1310,7 +1387,7 @@ export function createStage(canvasEl, opts) {
                     return { p: spot.clone().add(dir.clone().multiplyScalar(0.1)).add(side.clone().multiplyScalar((k - ((handsOf[i] || 1) - 1) / 2) * 0.13)), yaw: s.yaw, side, dir, hands };
                 }
                 if (what === 'bet') return { p: spot.clone().add(side.clone().multiplyScalar(k * 0.13)).add(dir.clone().multiplyScalar(-0.06)), yaw: s.yaw, side, dir };
-                if (what === 'stack') return { p: spot.clone().add(dir.clone().multiplyScalar(-0.3)).add(side.clone().multiplyScalar(-0.2)), yaw: s.yaw, side, dir };
+                if (what === 'stack') return { p: spot.clone().add(dir.clone().multiplyScalar(-0.17)).add(side.clone().multiplyScalar(-0.17)), yaw: s.yaw, side, dir };
                 if (what === 'head') return { p: new THREE.Vector3(s.x, 1.35, s.z), yaw: s.yaw };
                 if (what === 'plate') return { p: spot.clone().add(dir.clone().multiplyScalar(-0.32)), yaw: s.yaw };
             }
@@ -1323,9 +1400,9 @@ export function createStage(canvasEl, opts) {
             if (name === 'house') return { p: new THREE.Vector3(0, TABLE_Y, -0.28), yaw: 0 };
         } else {
             const cz = tableInfo.cz;
-            if (name === 'dealer') return { p: new THREE.Vector3(-0.05, TABLE_Y, cz + 0.2), yaw: 0 };
-            if (name === 'deck' || name === 'shoe') return { p: new THREE.Vector3(0.6, TABLE_Y + 0.1, cz + 0.32), yaw: -0.5 };
-            if (name === 'house' || name === 'tray') return { p: new THREE.Vector3(0, TABLE_Y + 0.02, cz + 0.12), yaw: 0 };
+            if (name === 'dealer') return { p: new THREE.Vector3(0, TABLE_Y, cz + 0.17), yaw: PI };
+            if (name === 'deck' || name === 'shoe') return { p: new THREE.Vector3(0.82, TABLE_Y + 0.1, cz + 0.15), yaw: -PI / 2 };
+            if (name === 'house' || name === 'tray') return { p: new THREE.Vector3(-0.65, TABLE_Y + 0.02, cz + 0.12), yaw: 0 };
             if (name === 'discard') return { p: new THREE.Vector3(-0.62, TABLE_Y, cz + 0.2), yaw: 0.5 };
             if (name === 'rules') return { p: new THREE.Vector3(0, TABLE_Y, cz + 0.75), yaw: 0 };
         }
@@ -1349,7 +1426,8 @@ export function createStage(canvasEl, opts) {
             const tea = buildTea(M, Q);
             const a = anchorPos('seat' + i + '.stack');
             if (a) {
-                const p = a.p.clone().add(a.side.clone().multiplyScalar(game === 'poker' ? -0.2 : -0.12)).add(a.dir.clone().multiplyScalar(game === 'poker' ? -0.12 : -0.05));
+                // the first glass sits on the other side of the stack, clear of the shoe
+                const p = a.p.clone().addScaledVector(a.side, blackjack && !i ? 0.32 : -0.14).addScaledVector(a.dir, blackjack ? 0 : 0.09);
                 tea.position.set(p.x, TABLE_Y + 0.004, p.z);
             }
             tea.visible = false;
@@ -1380,7 +1458,9 @@ export function createStage(canvasEl, opts) {
             sh.rotation.x = -0.9;
             arms.push(sh);
         }
-        a.position.set(0, 0, tableInfo.cz - 0.35);
+        a.position.set(-1.04, 0, tableInfo.cz - 0.26);
+        a.scale.setScalar(0.77);
+        a.rotation.y = 1.63;
         a.traverse(o => { if (o.isMesh) o.castShadow = !Q.low; });
         scene.add(a);
         automaton = { g: a, head: headG, arms, gear, busyUntil: 0 };
@@ -1405,12 +1485,12 @@ export function createStage(canvasEl, opts) {
             p.add(a.side.clone().multiplyScalar((k - (n - 1) / 2) * CARD_W * 0.62));
             q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a.yaw + PI + (k - 0.5) * 0.12);
         } else if (/\.hand/.test(anchor)) {
-            // 21: a little ladder up toward the dealer and to the right
-            p.add(a.dir.clone().multiplyScalar(k * 0.03)).add(a.side.clone().multiplyScalar(-k * 0.022));
-            q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a.yaw + PI);
+            // fan to screen right, leaving the indices clear on the left
+            p.add(a.dir.clone().multiplyScalar(k * 0.024)).add(a.side.clone().multiplyScalar(k * 0.041));
+            q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a.yaw);
         } else if (anchor === 'dealer') {
-            p.add(new THREE.Vector3((k - (n - 1) / 2) * (CARD_W * 0.7), 0, 0));
-            q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0);
+            p.x -= (k - (n - 1) / 2) * min(0.15, 0.62 / max(1, n - 1));
+            q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), PI);
         } else {
             q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), a.yaw || 0);
         }
@@ -1502,7 +1582,7 @@ export function createStage(canvasEl, opts) {
         if (!key || i === me) { if (teas[i]) teas[i].visible = !!key && i !== me ? true : false; return; }
         const ch = new Character(key, M, Q);
         const s = seatPos[i];
-        ch.group.position.set(s.x, 0, s.z);
+        ch.group.position.set(s.x, key === 'dot98' ? 0.09 : 0, s.z);
         ch.group.rotation.y = s.yaw;
         // closer to the table than the chair's middle
         const dir = new THREE.Vector3(-s.x, 0, (game === 'poker' ? 0 : tableInfo.cz) - s.z).normalize();
@@ -1519,6 +1599,7 @@ export function createStage(canvasEl, opts) {
         import('three/addons/utils/SkeletonUtils.js').then(SU => {
             const scene2 = SU.clone(g.gltf.scene);
             ch.useModel({ scene: scene2, animations: g.gltf.animations }, g.info, THREE);
+            scene2.traverse(dress);
         }).catch(e => assets.errors.push(String(e && e.message || e)));
     }
     // the models, if somebody made them: manifest.json beside them
@@ -1545,30 +1626,33 @@ export function createStage(canvasEl, opts) {
     }
     if (opts.models !== false) loadModels();
 
-    // ---- the camera: in the chair at seat `me`, looking across; it eases toward
-    // whoever acts and the player can look round a little
+    // ---- poker from the player's chair, 21 from the straight edge
     const cam = { yaw: 0, pitch: 0, dragYaw: 0, dragPitch: 0, focus: null, fx: 0, fy: 0, fz: 0, ready: false };
     let aspect = 1, W = 1, H = 1;
     function cameraBase() {
         const s = seatPos[me] || { x: 0, z: 1.5 };
         const portrait = aspect < 0.8;
-        const center = new THREE.Vector3(0, TABLE_Y, game === 'poker' ? 0 : tableInfo.cz + 0.35);
-        const back = new THREE.Vector3(s.x - center.x, 0, s.z - center.z).normalize();
-        // high enough that the two neighbours sit below the frame's edges, not in front of it;
-        // a phone at 21 stands back so the far chairs at both ends of the arc stay in view
-        const dist = game === 'poker' ? (portrait ? 2.5 : 2.3) : (portrait ? 3.05 : 2.85);
-        const height = game === 'poker' ? (portrait ? 2.55 : 1.95) : (portrait ? 2.6 : 2.35);
-        const pos = new THREE.Vector3(center.x + back.x * dist, height, center.z + back.z * dist);
+        if (blackjack) {
+            // see both ends of the arc past the dealer, with room below the
+            // house cards for the player's panel on a tall screen
+            const pos = new THREE.Vector3(0, portrait ? 2.38 : 2.08, portrait ? -3.16 : -2.43);
+            const look = new THREE.Vector3(0, portrait ? 0.39 : 0.94, 0);
+            return { pos, look };
+        }
+        const center = new THREE.Vector3(0, TABLE_Y, 0);
+        const back = new THREE.Vector3(s.x, 0, s.z).normalize();
+        const dist = portrait ? 2.5 : 2.3;
+        const height = portrait ? 2.55 : 1.95;
+        const pos = new THREE.Vector3(back.x * dist, height, back.z * dist);
         const look = center.clone().add(back.clone().multiplyScalar(portrait ? -0.25 : -0.2));
-        // a phone is tall: aim lower so the table fills the middle, not the ceiling
-        look.y = portrait ? TABLE_Y - (game === 'poker' ? 0.15 : 0.4) : TABLE_Y + 0.22;
+        look.y = portrait ? TABLE_Y - 0.15 : TABLE_Y + 0.22;
         return { pos, look };
     }
     function setFov() {
         // keep about the same width of table in view in any shape of window
-        const hfov = 80;
+        const hfov = blackjack ? (aspect < 0.8 ? 57 : 72) : 80;
         const v = 2 * Math.atan(Math.tan(hfov * PI / 360) / aspect) * 180 / PI;
-        camera.fov = aspect < 0.8 ? 80 : clamp(v, 40, 80);
+        camera.fov = blackjack ? max(44, v) : aspect < 0.8 ? 80 : clamp(v, 40, 80);
         camera.aspect = aspect;
         camera.updateProjectionMatrix();
     }
@@ -1579,7 +1663,7 @@ export function createStage(canvasEl, opts) {
         if (cam.focus !== null && seatPos[cam.focus] && cam.focus !== me) {
             const s = seatPos[cam.focus];
             const head = new THREE.Vector3(s.x, 1.0, s.z);
-            look.lerp(head, aspect < 0.8 ? 0.12 : 0.22);
+            look.lerp(head, blackjack ? 0.08 : aspect < 0.8 ? 0.12 : 0.22);
         } else if (cam.focusPoint) look.lerp(cam.focusPoint, 0.3);
         // the drag: yaw and pitch round the camera
         const dir = look.clone().sub(b.pos);
@@ -1622,9 +1706,12 @@ export function createStage(canvasEl, opts) {
     const perf = { frames: 0, acc: 0, samples: [], ms: 0, fps: 0, downgraded: false, mode: Q.low ? 'low' : 'high' };
     function setQuality(qv) {
         quality = qv;
-        const low = qv === 'low';
+        const low = qv === 'low' || (qv === 'auto' && phoneish && !opts.forceHigh);
         if (low === Q.low && qv !== 'auto') return;
         Q.low = low;
+        dressRoom();
+        tableInfo.quality(low);
+        hemi.intensity = low ? 1.26 : 0.86;
         renderer.setPixelRatio(dprCap());
         renderer.shadowMap.enabled = !low;
         spot.castShadow = !low;
@@ -1677,6 +1764,7 @@ export function createStage(canvasEl, opts) {
             if (w.anchor === 'seat' + me + '.hole' && up) to.q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.5)), to.p.y += 0.02;
             const changed = fresh || c.code !== w.code || c.anchor !== w.anchor || c.k !== w.k || c.n !== w.n;
             if (changed) {
+                if (w.anchor === 'dealer') c.obj.scale.set(1.58, 1, 1.58);
                 if (fresh) { moveCard(c, to, up, delay, 0.42, 0.1); delay += 0.11; if (onCard) setTimeout(() => onCard('deal'), (delay - 0.11) * 1000); }
                 else if (c.code !== w.code) { moveCard(c, to, up, delay * 0.5, 0.4, 0.07); if (onCard) onCard('flip'); }
                 else moveCard(c, to, up, 0, 0.3, 0.02);
@@ -1775,9 +1863,28 @@ export function createStage(canvasEl, opts) {
     // ===============================================================
     let clock = 0, last = performance.now(), raf = 0, paused = false, frameNo = 0;
     const tmpQ = new THREE.Quaternion();
+    // a slow display or a throttled tab can miss every other tick even on
+    // an empty page. after three slow samples check whether drawing really
+    // took the budget. never wait on the gpu in the animation loop
+    function checkLoad(start) {
+        const gl = renderer.getContext();
+        const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        gl.flush();       // send the fence now, not with the next frame
+        const spent = performance.now() - start;
+        setTimeout(() => {
+            const busy = !fence || gl.clientWaitSync(fence, 0, 0) === gl.TIMEOUT_EXPIRED;
+            if (fence) gl.deleteSync(fence);
+            if (quality !== 'auto' || Q.low || paused || document.hidden || gl.isContextLost()) return;
+            if (busy || spent >= 20) {
+                perf.downgraded = true;
+                setQuality('low'); quality = 'auto';
+            }
+        }, max(0, 20 - spent));
+    }
     function frame(now) {
         raf = requestAnimationFrame(frame);
         if (paused) { last = now; return; }
+        const start = performance.now();
         const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
         last = now;
         clock += dt;
@@ -1823,7 +1930,8 @@ export function createStage(canvasEl, opts) {
                     const wy = atan2(t.x - s.x, t.z - s.z);
                     let yaw = wy - s.yaw;
                     while (yaw > PI) yaw -= TAU; while (yaw < -PI) yaw += TAU;
-                    target = { yaw: clamp(yaw, -1.0, 1.0), pitch: look === 'table' ? 0.35 : 0.05 };
+                    target = blackjack ? { yaw: clamp(yaw, -0.32, 0.32), pitch: -0.32 }
+                        : { yaw: clamp(yaw, -1.0, 1.0), pitch: look === 'table' ? 0.35 : 0.05 };
                 }
             }
             ch.lookTarget = target;
@@ -1847,8 +1955,7 @@ export function createStage(canvasEl, opts) {
             if (perf.samples.length > 30) perf.samples.shift();
             perf.acc = 0; perf.frames = 0;
             if (quality === 'auto' && !Q.low && !perf.downgraded && perf.samples.length >= 3 && perf.samples.slice(-3).every(x => x > 26) && !document.hidden) {
-                perf.downgraded = true;
-                setQuality('low'); quality = 'auto';
+                checkLoad(start);
             }
         }
     }
@@ -1861,6 +1968,12 @@ export function createStage(canvasEl, opts) {
         c.obj.position.y += sin(t * PI) * c.arc;
         tmpQ.slerpQuaternions(c.from.q, c.to.q, e);
         c.obj.quaternion.copy(tmpQ);
+        // once flat, only the upper print is visible. bring the other side
+        // and the edge back for the flip or the trip to the discard pile
+        const { front, back, edge } = c.obj.userData;
+        front.visible = t < 1 || c.up;
+        back.visible = t < 1 || !c.up;
+        edge.visible = t < 1 || !Q.low;
         if (t >= 1) { c.to = null; return true; }
         return false;
     }

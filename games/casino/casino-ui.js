@@ -242,6 +242,9 @@
 .cz-narrow .cz-card { width: 58px; height: 82px; font-size: 22px; }
 .cz-narrow .cz-card u { font-size: 30px; }
 .cz-narrow .cz-panel { flex-direction: column; align-items: stretch; }
+.cz-house:not([hidden]) { position: absolute; top: 34px; right: 5px; display: flex; align-items: center; gap: 3px; background: #c0c0c0; padding: 3px; border: 2px outset #fff; color: #111; font: 11px Tahoma, Arial, sans-serif; }
+.cz-house .cz-card.cz-sm { width: 29px; height: 40px; font-size: 14px; }
+.cz-house .cz-card.cz-sm u { font-size: 14px; }
 .cz-narrow .cz-mine { justify-content: center; }
 .cz-narrow .cz-raise input[type=range] { flex: 1 1 auto; width: auto; }
 .cz-narrow .cz-bubble { max-width: 150px; font-size: 11px; }
@@ -347,6 +350,20 @@
             stage.classList.toggle('cz-narrow', T.narrow);
             if (T.view) T.view.resize();
         };
+        // on a phone the arc is narrower than four name plates. put them
+        // in seat order below the rail, with a readable copy of the house
+        // cards. use only what the picture was dealt, never the shoe
+        const house = document.createElement('div');
+        if (o.game === 'twentyone') {
+            house.className = 'cz-house'; house.hidden = true; T.hud.appendChild(house);
+        }
+        function phoneHouse(show) {
+            const cards = show && lastSync && lastSync.cards && lastSync.cards.dealer;
+            house.hidden = !cards || !cards.length;
+            if (house.hidden || house.dataset.cards === cards.join()) return;
+            house.dataset.cards = cards.join();
+            house.innerHTML = '<b>dealer</b>' + cards.map(c => cardHtml(c, { sm: true })).join('');
+        }
         // ---- the hud follows the camera: plates and bubbles every frame
         let raf = 0;
         const loop = () => {
@@ -357,22 +374,44 @@
         raf = requestAnimationFrame(loop);
         function placeAll() {
             const W = T.hud.clientWidth, H = T.hud.clientHeight;
+            const row = T.narrow && o.game === 'twentyone' && T.mode === '3d';
+            const slots = row ? Object.keys(T.plates).length : 0;
+            let slot = 0;
+            if (o.game === 'twentyone') phoneHouse(row);
             for (const k in T.plates) {
                 const el = T.plates[k];
+                if (row) {
+                    el.style.display = '';
+                    el.style.left = (slot++ + 0.5) * W / slots + 'px';
+                    el.style.top = (H * 0.56) + 'px';
+                    continue;
+                }
                 const p = T.view.where('seat' + k + '.plate');
                 if (!p) { el.style.display = 'none'; continue; }
                 el.style.display = '';
                 el.style.left = clampN(p.x, 40, W - 40) + 'px';
                 el.style.top = clampN(p.y, 30, H - 20) + 'px';
             }
+            // two neighbours can talk at once. give each a half of the
+            // window on a phone, above the faces and below the house cards
+            const now = performance.now();
+            const replies = row && Object.values(T.bubbles).filter(b => b.until >= now).length > 1;
+            const bottoms = replies ? [H * 0.31, H * 0.31] : null;
+            let reply = 0;
             for (const k in T.bubbles) {
                 const b = T.bubbles[k];
-                if (performance.now() > b.until) { b.el.classList.remove('cz-show'); if (performance.now() > b.until + 300) { b.el.remove(); delete T.bubbles[k]; } continue; }
+                if (now > b.until) { b.el.classList.remove('cz-show'); if (now > b.until + 300) { b.el.remove(); delete T.bubbles[k]; } continue; }
                 let p = b.seat >= 0 && b.seat !== T.me ? T.view.where('seat' + b.seat + '.head') : null;
                 if (!p) p = { x: W / 2, y: H * (T.narrow ? 0.5 : 0.62) };
+                const width = replies ? W / 2 : W;
+                const column = replies ? reply++ % 2 : 0;
+                const left = column * width;
+                b.el.style.maxWidth = replies ? min(150, width - 8) + 'px' : '';
                 const bw = b.el.offsetWidth, bh = b.el.offsetHeight;
-                const x = clampN(p.x, bw / 2 + 4, W - bw / 2 - 4);
-                const y = clampN(p.y, bh + 30, H - 10);
+                const x = clampN(p.x, left + bw / 2 + 4, left + width - bw / 2 - 4);
+                const bottom = replies ? bottoms[column] : row ? H * 0.31 : H - 10;
+                const y = clampN(p.y, bh + 30, bottom);
+                if (replies) bottoms[column] = y - bh - 12;
                 b.el.style.left = x + 'px';
                 b.el.style.top = y + 'px';
                 b.el.style.setProperty('--tail', clampN(p.x - x, -bw / 2 + 14, bw / 2 - 14) + 'px');
