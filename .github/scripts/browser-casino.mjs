@@ -248,10 +248,12 @@ try {
         // six hands from wherever the reload left it, not hand 12: from hand 2 that was
         // ten hands, 84 s of the 90 on a software-gl runner (and over it once)
         const from = await p.evaluate(e => { window[e].auto(true); window[e].ff(60); return window[e].state().handNo; }, E);
+        // the bound is how long a slow runner may take, not a speed check: six hands took
+        // ~60 s on most CI runs and over 90 s on one that ran the whole script at half speed
         const live = await p.waitForFunction(([e, n]) => {
             const s = window[e].state(); if (!s) return false;
             return s.handNo >= n + 6;
-        }, [E, from], { timeout: 90000, polling: 250 }).then(() => true, () => false);
+        }, [E, from], { timeout: 180000, polling: 250 }).then(() => true, () => false);
         const seen = await p.evaluate(e => ({ hand: window[e].state() && window[e].state().handNo, clips: window[e].stage().clips ? window[e].stage().clips() : {} }), E);
         const clips = seen.clips;
         expect(live && Object.keys(clips).length >= 4, 'six hands on auto, the four animated at their seats', 'hands ' + from + '->' + seen.hand + ' ' + Object.entries(clips).map(([k, v]) => k + ':' + v.clip).join(' '));
@@ -443,7 +445,10 @@ try {
             await guest.click('#np-ready');
             await host.waitForTimeout(300);
             await host.click('#np-start');
-            await Promise.all([host, guest].map(p => p.waitForFunction(e => window[e] && window[e].state(), E, { timeout: 30000 })));
+            // two lounges load at once here. Poker's took 44 s and 21's over 30 s on a runner
+            // that ran the whole script at half speed, so the bound is generous: it only has to
+            // catch a game that never starts
+            await Promise.all([host, guest].map(p => p.waitForFunction(e => window[e] && window[e].state(), E, { timeout: 90000 })));
             const seats = p => p.evaluate(e => { const s = window[e].state(), g = window[e].game(); return s.seats.map(x => (x.bot ? 'bot:' : '') + x.name).join(',') + ' me=' + g.me + ' host=' + !!g.host; }, E);
             const [hs, gs] = [await seats(host), await seats(guest)];
             expect(hs.split(' me=')[0] === gs.split(' me=')[0] && /ana/.test(hs) && /bob/.test(hs) && /bot:/.test(hs) && /host=true/.test(hs) && /host=false/.test(gs), 'one table on both: two people and the regulars', hs + ' | ' + gs);

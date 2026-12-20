@@ -244,7 +244,8 @@ jobs:
     browser:
         name: browser / ${{ matrix.group }}
         runs-on: ubuntu-latest
-        timeout-minutes: 30
+        # the casino script runs 13-15 min on most runners and has taken twice that on a slow one
+        timeout-minutes: ${{ matrix.group == 'casino' && 40 || 30 }}
         strategy:
             fail-fast: false
             max-parallel: 4
@@ -253,6 +254,12 @@ jobs:
         steps:
             - name: Checkout
               uses: actions/checkout@v5
+
+            # the same script has run 13 min on one runner and 25 on another: log the machine,
+            # so a slow run can be told apart from a slow change
+            - name: Runner cpu
+              run: |
+                  echo "$(nproc) cpus, $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2), $(grep -o -w -m1 -E 'avx512f|avx2' /proc/cpuinfo | sort -u | tr '\n' ' ')"
 
             - name: Setup Node
               uses: actions/setup-node@v5
