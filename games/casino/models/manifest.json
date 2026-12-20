@@ -30,5 +30,37 @@
       "think": "Sit_on_Chair_Arms_Crossed",
       "cheer": "Seated_Fist_Pump"
     }
+  },
+  "patron": {
+    "file": "patron.glb",
+    "bytes": 1041492,
+    "faces": 10000,
+    "height": 1.75,
+    "clips": {
+      "idle": "Chair_Sit_Idle_M",
+      "talk": "Sitting_Answering_Questions",
+      "clap": "Sitting_Clap",
+      "lose": "Sit_Hands_on_Head_Lean_Back",
+      "thumbs": "Sit_Thumbs_Up_Right",
+      "no": "Sit_Finger_Wag_No",
+      "think": "Sit_on_Chair_Arms_Crossed",
+      "cheer": "Seated_Fist_Pump"
+    }
+  },
+  "crazyjoe": {
+    "file": "crazyjoe.glb",
+    "bytes": 1088068,
+    "faces": 10000,
+    "height": 1.75,
+    "clips": {
+      "idle": "Chair_Sit_Idle_M",
+      "talk": "Sitting_Answering_Questions",
+      "clap": "Sitting_Clap",
+      "lose": "Sit_Hands_on_Head_Lean_Back",
+      "thumbs": "Sit_Thumbs_Up_Right",
+      "no": "Sit_Finger_Wag_No",
+      "think": "Sit_on_Chair_Arms_Crossed",
+      "cheer": "Seated_Fist_Pump"
+    }
   }
 }
