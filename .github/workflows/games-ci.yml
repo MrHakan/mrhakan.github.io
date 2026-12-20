@@ -237,17 +237,19 @@ jobs:
                   path: tested-tree.txt
                   retention-days: 7
 
-    # Three sequential lanes, balanced from successful Actions step timings.
-    # Keep one Node runner + three browser runners, not a runner per game.
+    # Four sequential lanes, balanced from successful Actions step timings
+    # (.github/CI-TIMINGS.md). poker & 21 has a lane of its own: on CI's software
+    # GL it runs 12-22 min, and its swings took worlds past the job timeout.
+    # Keep one Node runner + four browser runners, not a runner per game.
     browser:
         name: browser / ${{ matrix.group }}
         runs-on: ubuntu-latest
         timeout-minutes: 30
         strategy:
             fail-fast: false
-            max-parallel: 3
+            max-parallel: 4
             matrix:
-                group: [arena, worlds, desktop]
+                group: [arena, worlds, desktop, casino]
         steps:
             - name: Checkout
               uses: actions/checkout@v5
@@ -371,7 +373,7 @@ jobs:
             # another between two browsers, direct and over the relays. It brings
             # its own stand-ins for peerjs and the relays
             - name: Play age of troll
-              if: matrix.group == 'desktop'
+              if: matrix.group == 'worlds'
               run: |
                   python3 -m http.server 8103 &
                   site_pid=$!
@@ -560,7 +562,7 @@ jobs:
               if: matrix.group == 'arena'
               run: node .github/scripts/browser-spider.mjs
             - name: Play hearts against bots and online
-              if: matrix.group == 'arena'
+              if: matrix.group == 'worlds'
               run: node .github/scripts/browser-hearts.mjs
             - name: Ski slopez 98
               if: matrix.group == 'worlds'
@@ -582,7 +584,7 @@ jobs:
               run: node .github/scripts/browser-scribblez.mjs
             # poker 98 and 21 98 share one lounge (three.js in an iframe, or the flat picture)
             - name: Play poker and 21 against the regulars and online
-              if: matrix.group == 'worlds'
+              if: matrix.group == 'casino'
               run: node .github/scripts/browser-casino.mjs
             - name: Play chainz
               if: matrix.group == 'worlds'
