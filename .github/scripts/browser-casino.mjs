@@ -265,7 +265,13 @@ try {
             if (L.insure) { await press(p, W + ' [data-a="ins-no"]'); await waitEv(p, E, b); continue; }
             const t = await p.evaluate(e => { const s = window[e].state(), g = window[e].game(); const L = window[e].legal(); const h = s.seats[g.me].hands[L.hand]; const t = window[e].sim.total(h.cards).t; return t <= 11 && L.double ? 'double' : t < 17 ? 'hit' : 'stand'; }, E);
             if (t === 'stand' || did[t] < 3) { await press(p, W + ` [data-a="${t}"]`); if (await waitEv(p, E, b)) did[t]++; }
-            else { await p.keyboard.press(t === 'hit' ? 'h' : 'd'); if (await waitEv(p, E, b, 3000)) did[t]++; }
+            else {
+                // the keys go to the window that has the focus: the table first, then the key; the button if the key went nowhere
+                await p.locator(W + ' .cz-stage').click({ position: { x: 20, y: 60 } });
+                await p.keyboard.press(t === 'hit' ? 'h' : 'd');
+                if (await waitEv(p, E, b, 3000)) did[t]++;
+                else if (await p.evaluate(e => { const g = window[e].game(); return g && !g.pending && !!window[e].legal(); }, E)) { await press(p, W + ` [data-a="${t}"]`); if (await waitEv(p, E, b)) did[t]++; }
+            }
             // DOT's running count is the count of the cards that are face up
             const c = await p.evaluate(e => { const s = window[e].state(); const C = window[e].counts && window[e].counts(); return C && { rc: C.rc, real: s.count }; }, E);
             if (c) { countSeen++; if (+c.rc !== c.real) countOk = false; }
