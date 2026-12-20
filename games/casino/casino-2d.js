@@ -337,7 +337,7 @@
                 const a = anchor(name);
                 return a ? { x: a.x, y: name.endsWith('.head') ? a.y - 34 * scale() : a.y, on: true } : null;
             },
-            resize, pause(on) { paused = !!on; },
+            resize, pause(on) { paused = !!on; }, slow() { },
             quality() { return { setting: 'flat', mode: '2d' }; },
             onSound(fn) { onSound = fn; },
             stats() { return { mode: '2d', ms: Math.round(perf.ms * 10) / 10, frames, quality: '2d' }; },

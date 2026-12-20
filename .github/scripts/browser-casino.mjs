@@ -191,6 +191,18 @@ try {
         // every bubble said since the table opened, not just the ones still up
         const talk = await p.evaluate(e => window[e].table().said || 0, E);
         expect(talk > 0, 'the table talks back', talk);
+        // whose turn it is lights their name plate: still a plate, not a sheet over the table
+        // (a second .cz-turn rule once stretched it across the whole picture)
+        await p.evaluate(e => window[e].auto(true), E);
+        const lit = await p.waitForSelector(W + ' .cz-plate.cz-turn', { timeout: 20000 }).then(h => h.evaluate((el, w) => { const r = el.getBoundingClientRect(), s = document.querySelector(w + ' .cz-stage').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), sw: Math.round(s.width), text: el.textContent.trim().slice(0, 30) }; }, W), () => null);
+        await p.evaluate(e => window[e].auto(false), E);
+        expect(lit && lit.w < lit.sw * .3 && lit.h < 60, 'the one to act has a lit name plate, plate sized', JSON.stringify(lit));
+        // the rules: the example hands are five small cards side by side, not a squashed strip
+        await press(p, W + ' [data-a="rules"]');
+        const ex = await p.waitForSelector(W + ' .cz-over .cz-tbl .cz-card', { timeout: 10000 }).then(() => p.evaluate(w => [...document.querySelectorAll(w + ' .cz-over .cz-tbl tr')].filter(tr => tr.querySelector('.cz-card')).map(tr => { const r = [...tr.querySelectorAll('.cz-card')].map(c => c.getBoundingClientRect()); return { n: r.length, w: Math.min(...r.map(x => x.width)), h: Math.min(...r.map(x => x.height)), apart: r.slice(1).every((x, i) => x.left >= r[i].right - 0.5) }; }), W), () => []);
+        expect(ex.length === 10 && ex.every(r => r.n === 5 && r.w >= 20 && r.h >= 28 && r.apart), 'the rules show ten example hands, five cards apart each', JSON.stringify(ex[0] || ex));
+        await p.screenshot({ path: SHOTS + '/cz-poker-rules.png' });
+        await press(p, W + ' .cz-over [data-a="dlgclose"]');
         // the coach button brings clip to the corner: his tip in a balloon on my move, then he goes
         await press(p, W + ' [data-a="coach"]');
         const tipped = await p.waitForFunction(([e, w]) => window[e].legal() && document.querySelector(w + ' .cz-bubble.cz-tip em'), [E, W], { timeout: 30000 }).then(() => true, () => false);
@@ -340,7 +352,7 @@ try {
                 const p = await open(ctx, id + '-upright');
                 await p.evaluate(g => startMenuAction(g), id);
                 await p.waitForSelector(W + ' .cz-dlg', { timeout: 20000 });
-                const up = await p.evaluate(w => { const t = document.querySelector(w + ' .cz-turn'); return { shown: !!(t && !t.hidden && t.offsetParent), text: t && t.textContent.trim().slice(0, 40) }; }, W);
+                const up = await p.evaluate(w => { const t = document.querySelector(w + ' .cz-rotate'); return { shown: !!(t && !t.hidden && t.offsetParent), text: t && t.textContent.trim().slice(0, 40) }; }, W);
                 expect(up.shown && /sideways/.test(up.text), id + ': upright, the phone is asked to turn sideways', JSON.stringify(up));
                 await p.screenshot({ path: SHOTS + `/cz-${id}-upright.png` });
                 await ctx.close();
@@ -359,7 +371,7 @@ try {
                 // sideways, the window takes the screen: there is no taskbar to stay above
                 const full = document.querySelector(w).classList.contains('fs-active');
                 const bar = full ? innerHeight : document.getElementById('taskbar')?.getBoundingClientRect().top ?? innerHeight;
-                return { sw: document.documentElement.scrollWidth, w: innerWidth, h: innerHeight, win: [win.left, win.right, win.bottom], bar, panel: [panel.left, panel.right, panel.bottom], btnsIn: btns.every(r => r.left >= -1 && r.right <= innerWidth + 1 && r.bottom <= bar + 1), small: btns.filter(r => r.height < 30).length, full, short: !!document.querySelector(w + ' .cz-short'), turn: !document.querySelector(w + ' .cz-turn').hidden };
+                return { sw: document.documentElement.scrollWidth, w: innerWidth, h: innerHeight, win: [win.left, win.right, win.bottom], bar, panel: [panel.left, panel.right, panel.bottom], btnsIn: btns.every(r => r.left >= -1 && r.right <= innerWidth + 1 && r.bottom <= bar + 1), small: btns.filter(r => r.height < 30).length, full, short: !!document.querySelector(w + ' .cz-short'), turn: !document.querySelector(w + ' .cz-rotate').hidden };
             }, W);
             expect(mine && fit.sw <= fit.w && fit.full && fit.short && !fit.turn && fit.win[0] >= -1 && fit.win[1] <= fit.w + 1 && fit.win[2] <= fit.h + 1 && fit.panel[2] <= fit.bar + 1 && fit.btnsIn, id + ': sideways, the window takes the screen and the table and every button fit', JSON.stringify(fit));
             let taps = 0;

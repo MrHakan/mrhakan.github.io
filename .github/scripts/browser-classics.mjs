@@ -50,6 +50,7 @@ try {
         'freecell', 'spider', 'hearts', 'poker', 'twentyone', 'slopez', 'splitz', 'bombz', 'lobz', 'arrowz', 'scribblez', 'chainz']) {
         const live = () => [...document.querySelectorAll('.app-window')].filter(w => w.id && !w.querySelector('.bj-loading')).length;
         const before = await p.evaluate(live);
+        const had = await p.evaluate(() => [...document.querySelectorAll('.app-window[id]')].map(w => w.id));
         // Record the loading window from inside the page: classics.js may still be
         // loading (first game) or already here (the rest), and a fast local load can
         // add and remove the placeholder between two polls from out here.
@@ -71,10 +72,17 @@ try {
         const sawLoading = await p.evaluate(() => window.__sawLoading);
         if (!loaded) ok(sawLoading, key + ' showed its loading window first (so the handoff was exercised)');
         else ok(!sawLoading, key + ' opened straight away, its loader already here');
-        const handed = await p.waitForFunction(() => ![...document.querySelectorAll('.app-window')].some(w => w.id && w.querySelector('.bj-loading')), null, { timeout: 2000 }).then(() => true, () => false);
-        const cleared = handed && await p.waitForFunction(() => !document.querySelector('.bj-loading') && ![...document.querySelectorAll('.app-window')].some(w => !w.id), null, { timeout: 12000 }).then(() => true, () => false);
+        // polled on a timer, not on frames: these are about the windows, and with the
+        // lounges and the 3d games open on software gl a frame can take seconds to come
+        // (chainz, with no loading window at all, once failed the 2 s here unpolled)
+        const handed = await p.waitForFunction(() => ![...document.querySelectorAll('.app-window')].some(w => w.id && w.querySelector('.bj-loading')), null, { timeout: 2000, polling: 50 }).then(() => true, () => false);
+        const cleared = handed && await p.waitForFunction(() => !document.querySelector('.bj-loading') && ![...document.querySelectorAll('.app-window')].some(w => !w.id), null, { timeout: 12000, polling: 100 }).then(() => true, () => false);
         const left = await p.evaluate(() => [...document.querySelectorAll('.app-window')].map(w => (w.id || '(no id)') + ':' + (w.querySelector('.bj-loading')?.textContent || '')).join(', '));
         ok(cleared, key + ' leaves no loading window behind  [' + left + ']');
+        // then close it: two dozen games left open (the lounges and the 3d ones drawing on
+        // software gl) made every later open take seconds, which is not what this checks
+        await p.evaluate(had => [...document.querySelectorAll('.app-window[id]')].filter(w => !had.includes(w.id)).forEach(w => closeAppWindow(w.id)), had);
+        await p.waitForFunction(() => ![...document.querySelectorAll('.app-window')].some(w => !w.id), null, { timeout: 15000, polling: 100 }).catch(() => { });
     }
     ok(!errors.length, 'no page errors ' + errors.join(' | '));
 } finally { await browser.close(); server.close(); }
