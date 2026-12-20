@@ -25,6 +25,10 @@ const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const ease = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
 const easeOut = t => 1 - Math.pow(1 - t, 3);
 export const CLIPS = ['idle', 'talk', 'clap', 'lose', 'thumbs', 'no', 'think', 'cheer'];
+// where a model's hips go, from its seat: centred, 3 cm behind the seat's middle
+// (the body stands 5 cm nearer the table than its chair), clear of the chair's back
+const SEAT_HIPS = { x: 0, z: -0.08 };
+const _va = new THREE.Vector3(), _vb = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0), _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _eu = new THREE.Euler();
 const TABLE_Y = 0.76;
 const CARD_W = 0.09, CARD_H = 0.126;           // a little bigger than life, to read from a chair
 const CHIP_R = 0.021, CHIP_H = 0.0068;
@@ -1178,6 +1182,7 @@ class Character {
         }
         if (this.actions.idle) this.actions.idle.play();
         scene.traverse(o => { if (!this.headBone && o.isBone && /head/i.test(o.name) && !/top|end/i.test(o.name)) this.headBone = o; });
+        scene.traverse(o => { if (!this.hipsBone && o.isBone && (/hips$/i.test(o.name) || !(o.parent && o.parent.isBone))) this.hipsBone = o; });
         scene.traverse(o => { if (!this.handBone && o.isBone && /(right|r_|_r\b|\.r\b).*hand|hand.*(right|_r\b|\.r\b)/i.test(o.name)) this.handBone = o; });
         // the props go with the model's hand, the face onto the screen
         if (this.body.props.beads && this.handBone) this.handBone.add(this.body.props.beads);
@@ -1208,7 +1213,32 @@ class Character {
         this.lookPitch = lerp(this.lookPitch, pitch, min(1, dt * 4));
         if (this.mixer) {
             this.mixer.update(dt);
-            if (this.headBone) { this.headBone.rotation.y += this.lookYaw * 0.8; this.headBone.rotation.x += this.lookPitch * 0.5; }
+            if (this.headBone) {
+                // turn the head round the room's up and the body's right, whatever axes
+                // the rig gave the bone; dot's whole head is a monitor, so it turns less
+                // and hardly nods (a nodding box shows the camera its lid)
+                const box = this.key === 'dot98';
+                const bone = this.headBone, pq = bone.parent.getWorldQuaternion(_qa), gq = this.group.getWorldQuaternion(_qb);
+                _qc.setFromEuler(_eu.set(this.lookPitch * (box ? 0.1 : 0.5), this.lookYaw * (box ? 0.45 : 0.8), 0, 'YXZ'));
+                _qc.premultiply(gq).multiply(gq.invert());
+                bone.quaternion.premultiply(_qc.premultiply(pq.clone().invert()).multiply(pq));
+                if (box) {
+                    // and its screen never tips below the horizon, whatever the clip does
+                    const n = _va.set(0, 0, 1).applyQuaternion(bone.getWorldQuaternion(_qb));
+                    const down = Math.asin(clamp(-n.y, -1, 1)) - 0.05;
+                    if (down > 0) {
+                        _qc.setFromAxisAngle(_vb.crossVectors(n, _up).normalize(), down);
+                        bone.quaternion.premultiply(_qc.premultiply(pq.clone().invert()).multiply(pq));
+                    }
+                }
+            }
+            if (this.hipsBone) {
+                // the clips sit at different depths (idle and talk some 17 cm further back,
+                // through the chair's back), so the hips stay over the seat
+                const h = this.group.worldToLocal(this.hipsBone.getWorldPosition(_va));
+                this.model.position.x += SEAT_HIPS.x - h.x;
+                this.model.position.z += SEAT_HIPS.z - h.z;
+            }
             if (this.body.props.beads) this.body.props.beads.rotation.z = this.t < this.beadsUntil ? sin(this.t * 14) * 0.8 : sin(this.t * 1.1) * 0.2;
         } else {
             const cur = poseOf(this.t < this.beadsUntil && this.clip === 'idle' ? 'beads' : this.clip, this.t - this.since, this.key, this.ph);
@@ -1342,12 +1372,13 @@ export function createStage(canvasEl, opts) {
             if (game === 'poker') {
                 // round the table, clockwise from above starting at the camera
                 // the player gets the near side to themselves; the others
-                // spread over the far arc, where the camera can see them
+                // spread over the far half, where the camera sees their faces,
+                // and the ones at the ends turn a little towards the player
                 const k = (i - me + n) % n;
-                const a = k === 0 ? 0 : n === 2 ? PI : (68 + (k - 1) * 224 / (n - 2)) * PI / 180;
+                const a = k === 0 ? 0 : n === 2 ? PI : (90 + (k - 1) * 180 / (n - 2)) * PI / 180;
                 const R = 1.5;
                 const x = -sin(a) * R, z = cos(a) * R;
-                seatPos.push({ x, z, yaw: atan2(-x, -z), a, k });
+                seatPos.push({ x, z, yaw: atan2(-x, -z) - (k ? sin(a) * 0.3 : 0), a, k });
             } else {
                 // spots along the arc, first base on the players' right (+x)
                 const a = PI * (0.18 + i * 0.16);
