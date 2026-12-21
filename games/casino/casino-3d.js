@@ -1905,7 +1905,9 @@ export function createStage(canvasEl, opts) {
             if (w.code >= 0 && c.code !== w.code) kit.face(c.obj, w.code);
             // the player's own cards stand up a little toward the camera
             if (w.anchor === 'seat' + me + '.hole' && up) to.q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.5)), to.p.y += 0.02;
-            const changed = fresh || c.code !== w.code || c.anchor !== w.anchor || c.k !== w.k || c.n !== w.n;
+            // (a board card's place does not depend on how many are out: a turn dealt while
+            // the flop is still in the air on a slow stage must not snap it down)
+            const changed = fresh || c.code !== w.code || c.anchor !== w.anchor || c.k !== w.k || (c.n !== w.n && w.anchor !== 'board');
             if (changed) {
                 if (w.anchor === 'dealer') c.obj.scale.set(1.58, 1, 1.58);
                 if (fresh && reveal && w.anchor === 'board' && up) {

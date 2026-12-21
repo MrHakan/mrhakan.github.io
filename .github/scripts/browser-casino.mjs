@@ -78,7 +78,7 @@ async function context(opts, name) {
     }, name || null);
     return ctx;
 }
-const ACH = () => { window.__ach = []; const o = window.unlockAchievement; window.unlockAchievement = id => { window.__ach.push(id); if (o) o(id); }; };
+const ACH = () => { window.__ach = []; const o = window.unlockAchievement; window.unlockAchievement = (id, opts) => { window.__ach.push(id); return o ? o(id, opts) : null; }; };
 async function open(ctx, label) {
     const p = await ctx.newPage();
     watch(p, label || 'page');
