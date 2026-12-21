@@ -25,7 +25,15 @@
     const savePrefs = p => K.writeJson(PREFS, Object.assign(prefs(), p));
     const stats = () => Object.assign({ hands: 0, won: 0, biggest: 0, best: -1, tourneys: 0, tourneyWins: 0, bankroll: BANKROLL, loans: 0, beat: {} }, K.readJson(STATS) || {});
     const record = f => { const s = stats(); f(s); K.writeJson(STATS, s); return s; };
-    function unlock(id) { try { if (typeof unlockAchievement === 'function') unlockAchievement(id); } catch (e) { } }
+    // (earned in a showdown not yet played out: kept now, its toast comes with the winner)
+    function unlock(id) {
+        try {
+            if (typeof unlockAchievement !== 'function') return;
+            const sd = G && G.show && !G.show.paid ? G.show : null;
+            const toast = unlockAchievement(id, sd ? { quiet: true } : undefined);
+            if (sd && typeof toast === 'function') sd.toasts.push(toast);
+        } catch (e) { }
+    }
     const seed32 = () => (Math.floor(performance.now() * 1000) ^ Date.now() ^ (crypto && crypto.getRandomValues ? crypto.getRandomValues(new Uint32Array(1))[0] : 0)) >>> 0;
 
     let T = null;         // the table window (casino-ui)
@@ -357,7 +365,7 @@
             const won = () => h.results ? h.results.reduce((a, r) => (r.winners.forEach((w, k) => { a[w] = (a[w] || 0) + r.shares[k]; }), a), {}) : {};
             const pre = {};
             if (h.allShown) h.dealt.forEach((d, j) => { if (d && !h.folded[j]) pre[j] = 1; });
-            g.show = { h, no: h.no, steps: [], later: [], books: [], up: pre, paid: false, started: false, i: -1, at: 0, last: 0, named: false, namedAt: 0, won: won(), pot: (h.results || []).reduce((a, r) => a + r.amt, 0) };
+            g.show = { h, no: h.no, steps: [], later: [], toasts: [], up: pre, paid: false, started: false, i: -1, at: 0, last: 0, named: false, namedAt: 0, won: won(), pot: (h.results || []).reduce((a, r) => a + r.amt, 0) };
         }
         return g.show;
     }
@@ -380,13 +388,13 @@
         const st = g.st;
         const step = sd.steps[sd.i];
         // the hand is named once both cards are up: on the stage's clock, which runs
-        // slower than this one on a busy machine (up to four times as long; a table
+        // slower than this one on a busy machine (up to six times as long; a table
         // nobody is looking at does not wait on it)
         if (step && step.kind === 'show' && !sd.named) {
             const el = now - sd.at, v = T.view;
             const seen = !(T.hidden || T.upright || document.hidden);
             const turning = seen && v && v.cardsOnTable ? v.cardsOnTable().some(c => c.id.startsWith('seat' + step.s + '.hole') && (c.moving || c.code < 0)) : false;
-            if (el < SHOW.name / ff || (turning && el < 4 * SHOW.name / ff)) return;
+            if (el < SHOW.name / ff || (turning && el < 6 * SHOW.name / ff)) return;
             sd.named = true;
             sd.namedAt = now;
             g.tags[step.s] = step.hand;
@@ -405,7 +413,7 @@
         else {
             // the winner: the chips go, the table says what it has to say about it
             sd.paid = true;
-            sd.books.splice(0).forEach(f => f());
+            sd.toasts.splice(0).forEach(f => f());
             for (const w in sd.won) if (+w !== g.me) T.callout(+w, nameOf(st, +w), 'wins ' + sd.won[w], 'win', SHOW.win / ff);
             const later = sd.later; sd.later = [];
             later.forEach(f => f());
@@ -421,8 +429,8 @@
         g.show = null;
         // what the table was going to see and hear: now, or not at all once the hand is gone
         const later = sd.later; sd.later = [];
-        sd.books.splice(0).forEach(f => f());
-        if (same && !drop) later.forEach(f => f());
+        const toasts = sd.toasts.splice(0);
+        if (same && !drop) { toasts.forEach(f => f()); later.forEach(f => f()); }
         if (T) T.v('shot', null);
         if (g.host && g.st) { setWait(g); if (sd.started && same) g.waitUntil = performance.now() + SHOW.after / ff; }
         render();
@@ -636,12 +644,7 @@
         }
     }
     function royal(g, e) {
-        if ((e.who || [e.s]).includes(g.me) && e.cat === 8 && e.hand && /royal/.test(e.hand)) book(g, () => unlock('poker_royal'));
-    }
-    // an achievement earned in a showdown not yet played out: its toast would give the
-    // result away, so it comes with the winner (or when the showdown ends, however it ends)
-    function book(g, f) {
-        if (g.show && !g.show.paid) g.show.books.push(f); else f();
+        if ((e.who || [e.s]).includes(g.me) && e.cat === 8 && e.hand && /royal/.test(e.hand)) unlock('poker_royal');
     }
     function onPaid(g, e) {
         const st = g.st, h = st.hand;
@@ -673,7 +676,7 @@
                 h.dealt.forEach((d, j) => { const k = charOf(st, j); if (d && k && !h.folded[j] && j !== g.me) s.beat[k] = (s.beat[k] || 0) + 1; });
             }
         });
-        book(g, checkCrew);
+        checkCrew();
         saveSolo();
     }
     function checkCrew() {
@@ -1223,8 +1226,6 @@
     function leave(keepSession) {
         const g = G;
         if (!g) return;
-        // an achievement held back for a showdown is still earned
-        if (g.show) g.show.books.splice(0).forEach(f => f());
         if (!g.online && !g.lesson && g.st && g.st.mode === 'cash' && !g.st.over) { saveSolo(); cashOut(); }
         else if (!g.online && g.st && g.st.mode === 'tourney') saveSolo();
         g.offs.forEach(off => { try { off(); } catch (e) { } });

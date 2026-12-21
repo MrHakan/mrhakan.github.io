@@ -1722,6 +1722,27 @@ export function createStage(canvasEl, opts) {
     const _shotP = new THREE.Vector3();
     // the part of the picture's height the panel covers, at the bottom (the hud says)
     let reserveB = 0;
+    const _fitU = new THREE.Vector3(), _fitF = new THREE.Vector3(), _fitV = new THREE.Vector3(), _fitH = new THREE.Vector3();
+    // a close-up's picture fitted above the panel: how far it has to widen (s, the
+    // tangent of the half-angle shrinks by it) and how far up its middle moves (o, a
+    // part of the picture's height) so that the top of the head and the near edge of
+    // the cards are both in the part the panel does not cover
+    function fitShot(pos, look, zoom, ch, cards) {
+        const tanV = Math.tan((cam.fov * (1 - 0.13 * zoom)) * PI / 360);
+        const f = _fitF.copy(look).sub(pos).normalize();
+        const u = _fitU.set(0, 1, 0).addScaledVector(f, -f.y).normalize();
+        const t = p => { const v = _fitV.copy(p).sub(pos); return v.dot(u) / max(0.05, v.dot(f)) / tanV; };
+        const head = _fitH.set(look.x, 1.5, look.z);
+        if (ch) { (ch.headBone || ch.body.head).getWorldPosition(head); head.y += 0.22; }
+        const tH = t(head);
+        // the near edge of the cards: in from them toward the camera, a card's length
+        const near = _fitV.set(pos.x - cards.x, 0, pos.z - cards.z).normalize().multiplyScalar(0.08).add(cards);
+        const tC = t(near);
+        const room = 1 - reserveB - 0.04 - 0.03;
+        const s = clamp(room / max(0.01, 0.5 * (tH - tC)), 0.45, 1);
+        const o = clamp(reserveB + 0.04 - 0.5 - 0.5 * s * tC, 0, 0.35);
+        return { s, o };
+    }
     function updateCamera(dt) {
         const b = cameraBase();
         let look = b.look.clone();
@@ -1729,7 +1750,7 @@ export function createStage(canvasEl, opts) {
         // closes in a little (the fov), eased, so a move is watched, not glimpsed
         const shot = blackjack ? null : cam.shot;
         const on = !shot && cam.focus !== null && seatPos[cam.focus] && cam.focus !== me;
-        let zoomTo = on ? 1 : 0;
+        let zoomTo = on ? 1 : 0, fitTo = null;
         const pos = b.pos.clone();
         if (shot && shot.board) {
             // in over the felt and down at it, where the card is coming
@@ -1747,13 +1768,11 @@ export function createStage(canvasEl, opts) {
             const c = a ? anchorPos('board') : null;
             if (a && c) {
                 // from over the middle of the table, facing them: the face, and the cards
-                // turning over in front of it (a wide picture is a short one, and a tall
-                // panel takes more of it: aim lower and come back a little)
-                // (a portrait picture was framed with its panel in)
-                const wide = aspect > 1.9, low = aspect < 0.8 ? 0 : max(0, reserveB - 0.2);
-                look.set(s.x, 1.12, s.z).lerp(a.p, min(0.9, (aspect < 0.8 ? 0.7 : wide ? 0.62 : 0.45) + low * 0.5));
+                // turning over in front of it (a wide picture is a short one: aim lower)
+                look.set(s.x, 1.12, s.z).lerp(a.p, aspect < 0.8 ? 0.7 : aspect > 1.9 ? 0.62 : 0.45);
                 pos.set(c.p.x - (s.x - c.p.x) * 0.1, 1.3, c.p.z - (s.z - c.p.z) * 0.1);
-                zoomTo = (aspect < 0.8 ? 0.85 : wide ? 1.1 : 1.5) - low * 8;
+                zoomTo = aspect < 0.8 ? 0.85 : aspect > 1.9 ? 1.1 : 1.5;
+                fitTo = fitShot(pos, look, zoomTo, people[shot.seat], a.p);
             } else {
                 look.set(s.x, 1.08, s.z);
                 pos.lerp(look, aspect < 0.8 ? 0.36 : 0.55);
@@ -1768,8 +1787,19 @@ export function createStage(canvasEl, opts) {
         if (!blackjack && cam.fov) {
             const z0 = cam.zoom || 0;
             cam.zoom = z0 + (zoomTo - z0) * min(1, dt * (shot ? 2.8 : 1.6));
-            const fov = cam.fov * (1 - 0.13 * cam.zoom);
-            if (abs(fov - camera.fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+            // (eased the same way: the widening and the lift for the panel)
+            const kf = min(1, dt * (shot ? 2.8 : 1.6)), fs = cam.fitS || 1, fo = cam.fitO || 0;
+            cam.fitS = fs + ((fitTo ? fitTo.s : 1) - fs) * kf;
+            cam.fitO = fo + ((fitTo ? fitTo.o : 0) - fo) * kf;
+            if (!fitTo && cam.fitS > 0.999 && cam.fitO < 0.001) { cam.fitS = 1; cam.fitO = 0; }
+            let fov = cam.fov * (1 - 0.13 * cam.zoom);
+            if (cam.fitS < 1) fov = 2 * Math.atan(Math.tan(fov * PI / 360) / cam.fitS) * 180 / PI;
+            if (abs(fov - camera.fov) > 0.01 || abs(cam.fitO - (cam.offO || 0)) > 0.0005) {
+                camera.fov = fov;
+                if (cam.fitO > 0) camera.setViewOffset(aspect, 1, 0, cam.fitO, aspect, 1); else camera.clearViewOffset();
+                cam.offO = cam.fitO;
+                camera.updateProjectionMatrix();
+            }
         }
         // the drag: yaw and pitch round the camera
         const dir = look.clone().sub(pos);
