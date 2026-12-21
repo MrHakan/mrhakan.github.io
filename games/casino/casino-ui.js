@@ -527,6 +527,12 @@
         function placeAll() {
             const W = T.hud.clientWidth, H = T.hud.clientHeight;
             hudWH = W + 'x' + H;
+            // the stage frames its close-ups above the panel, which covers the picture's bottom
+            if (T.view && T.view.reserve && H) {
+                const pt = T.panel.offsetHeight ? T.panel.getBoundingClientRect().top - T.hud.getBoundingClientRect().top : H;
+                const f = max(0, min(0.6, 1 - pt / H));
+                if (abs(f - (T.reserved || 0)) > 0.01) { T.reserved = f; T.view.reserve(f); }
+            }
             const row = T.narrow && o.game === 'twentyone' && T.mode === '3d';
             const slots = row ? Object.keys(T.plates).length : 0;
             let slot = 0;

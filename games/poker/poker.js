@@ -174,6 +174,7 @@
         G = makeG({ st: sv.st, host: true, me: 0, mid: 'solo' + sv.st.seed });
         G.lastEv = sv.st.evN;
         T.closeDialog();
+        T.clearTalk();
         greet();
         T.news('back at the table.');
         changed(true);
@@ -356,7 +357,7 @@
             const won = () => h.results ? h.results.reduce((a, r) => (r.winners.forEach((w, k) => { a[w] = (a[w] || 0) + r.shares[k]; }), a), {}) : {};
             const pre = {};
             if (h.allShown) h.dealt.forEach((d, j) => { if (d && !h.folded[j]) pre[j] = 1; });
-            g.show = { h, no: h.no, steps: [], later: [], up: pre, paid: false, started: false, i: -1, at: 0, last: 0, named: false, namedAt: 0, won: won(), pot: (h.results || []).reduce((a, r) => a + r.amt, 0) };
+            g.show = { h, no: h.no, steps: [], later: [], books: [], up: pre, paid: false, started: false, i: -1, at: 0, last: 0, named: false, namedAt: 0, won: won(), pot: (h.results || []).reduce((a, r) => a + r.amt, 0) };
         }
         return g.show;
     }
@@ -379,11 +380,13 @@
         const st = g.st;
         const step = sd.steps[sd.i];
         // the hand is named once both cards are up: on the stage's clock, which runs
-        // slower than this one on a busy machine (but never more than twice as long)
+        // slower than this one on a busy machine (up to four times as long; a table
+        // nobody is looking at does not wait on it)
         if (step && step.kind === 'show' && !sd.named) {
             const el = now - sd.at, v = T.view;
-            const turning = v && v.cardsOnTable ? v.cardsOnTable().some(c => c.id.startsWith('seat' + step.s + '.hole') && (c.moving || c.code < 0)) : false;
-            if (el < SHOW.name / ff || (turning && el < 2 * SHOW.name / ff)) return;
+            const seen = !(T.hidden || T.upright || document.hidden);
+            const turning = seen && v && v.cardsOnTable ? v.cardsOnTable().some(c => c.id.startsWith('seat' + step.s + '.hole') && (c.moving || c.code < 0)) : false;
+            if (el < SHOW.name / ff || (turning && el < 4 * SHOW.name / ff)) return;
             sd.named = true;
             sd.namedAt = now;
             g.tags[step.s] = step.hand;
@@ -402,22 +405,24 @@
         else {
             // the winner: the chips go, the table says what it has to say about it
             sd.paid = true;
+            sd.books.splice(0).forEach(f => f());
             for (const w in sd.won) if (+w !== g.me) T.callout(+w, nameOf(st, +w), 'wins ' + sd.won[w], 'win', SHOW.win / ff);
             const later = sd.later; sd.later = [];
             later.forEach(f => f());
         }
         render();
     }
-    // the showdown is over, or called off (a new hand, the clock changed): what was held
-    // back happens now, the camera comes back, the table plays on after a short wait
-    function endShow(g) {
+    // the showdown is over, or called off (a new hand, the clock changed, another match):
+    // what was held back happens now (if it is still the same hand), the camera comes back, the table plays on after a short wait
+    function endShow(g, drop) {
         const sd = g.show;
         if (!sd) return;
         const same = !!(g.st && g.st.hand && g.st.hand.no === sd.no);
         g.show = null;
         // what the table was going to see and hear: now, or not at all once the hand is gone
         const later = sd.later; sd.later = [];
-        if (same) later.forEach(f => f());
+        sd.books.splice(0).forEach(f => f());
+        if (same && !drop) later.forEach(f => f());
         if (T) T.v('shot', null);
         if (g.host && g.st) { setWait(g); if (sd.started && same) g.waitUntil = performance.now() + SHOW.after / ff; }
         render();
@@ -488,7 +493,7 @@
         // the hand's accounting is done at once (a save or a leave mid-showdown must not
         // lose it); only what the table sees and hears waits
         if (g.show && !g.show.started && e.e !== 'show' && e.e !== 'hand') {
-            if (e.e === 'paid') { onPaid(g); return; }
+            if (e.e === 'paid') { onPaid(g, e); return; }
             if (e.e === 'win') royal(g, e);
             g.show.later.push(() => { const cur = g.st; g.st = st; try { onEvent(g, e); } finally { g.st = cur; } });
             return;
@@ -566,7 +571,7 @@
                 if (charOf(st, e.s) === 'dot98') { T.v('mood', e.s, 'bsod', 4.5); if (!quick) K.sfx.crash(); }
                 break;
             }
-            case 'paid': onPaid(g); break;
+            case 'paid': onPaid(g, e); break;
             case 'level': T.news('blinds up: ' + e.sb + '/' + e.bb + '.', 3200); { const d = st.seats.findIndex(p => p.char === 'dot98' && !p.out); if (d >= 0 && !quick) T.say(d, 'dot98', 'BLINDS NOW ' + e.sb + '/' + e.bb + '. MY ADVANTAGE: +' + C.fakeOdds(T.rnd) + '%.', { force: false }); } break;
             case 'bust':
                 T.news(nameOf(st, e.s) + ' ' + (e.s === g.me ? 'are' : 'is') + ' out, in place ' + e.place + '.', 3600);
@@ -631,11 +636,18 @@
         }
     }
     function royal(g, e) {
-        if ((e.who || [e.s]).includes(g.me) && e.cat === 8 && e.hand && /royal/.test(e.hand)) unlock('poker_royal');
+        if ((e.who || [e.s]).includes(g.me) && e.cat === 8 && e.hand && /royal/.test(e.hand)) book(g, () => unlock('poker_royal'));
     }
-    function onPaid(g) {
+    // an achievement earned in a showdown not yet played out: its toast would give the
+    // result away, so it comes with the winner (or when the showdown ends, however it ends)
+    function book(g, f) {
+        if (g.show && !g.show.paid) g.show.books.push(f); else f();
+    }
+    function onPaid(g, e) {
         const st = g.st, h = st.hand;
         if (!h || !h.dealt[g.me]) return;
+        // (a guest catching up can get the last hand's 'paid' with the next hand's state)
+        if (e && e.no !== undefined && e.no !== h.no) return;
         const key = 'h' + h.no + g.mid;
         if (g.recorded[key]) return;
         g.recorded[key] = 1;
@@ -661,7 +673,7 @@
                 h.dealt.forEach((d, j) => { const k = charOf(st, j); if (d && k && !h.folded[j] && j !== g.me) s.beat[k] = (s.beat[k] || 0) + 1; });
             }
         });
-        checkCrew();
+        book(g, checkCrew);
         saveSolo();
     }
     function checkCrew() {
@@ -1185,7 +1197,7 @@
                     if (G !== g || !from || from.id !== hostIdOf(s) || !d || typeof d !== 'object') return;
                     const st = d.st;
                     if (!st || st.v !== 1 || st.game !== 'poker' || !Array.isArray(st.seats) || !Array.isArray(st.log)) return;
-                    if (d.m !== g.mid) { g.mid = String(d.m); g.lastEv = 0; g.recorded = {}; }
+                    if (d.m !== g.mid) { endShow(g, true); g.mid = String(d.m); g.lastEv = 0; g.recorded = {}; }
                     else if (g.st && st.evN < g.st.evN) return;
                     const first = !g.st;
                     g.st = st; g.me = st.me; g.pending = false; g.netDown = false;
@@ -1211,6 +1223,8 @@
     function leave(keepSession) {
         const g = G;
         if (!g) return;
+        // an achievement held back for a showdown is still earned
+        if (g.show) g.show.books.splice(0).forEach(f => f());
         if (!g.online && !g.lesson && g.st && g.st.mode === 'cash' && !g.st.over) { saveSolo(); cashOut(); }
         else if (!g.online && g.st && g.st.mode === 'tourney') saveSolo();
         g.offs.forEach(off => { try { off(); } catch (e) { } });

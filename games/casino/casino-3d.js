@@ -1720,6 +1720,8 @@ export function createStage(canvasEl, opts) {
     }
     const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
     const _shotP = new THREE.Vector3();
+    // the part of the picture's height the panel covers, at the bottom (the hud says)
+    let reserveB = 0;
     function updateCamera(dt) {
         const b = cameraBase();
         let look = b.look.clone();
@@ -1745,12 +1747,13 @@ export function createStage(canvasEl, opts) {
             const c = a ? anchorPos('board') : null;
             if (a && c) {
                 // from over the middle of the table, facing them: the face, and the cards
-                // turning over in front of it
-                // (a wide picture is a short one: aim lower and come back a little)
-                const wide = aspect > 1.9;
-                look.set(s.x, 1.12, s.z).lerp(a.p, aspect < 0.8 ? 0.7 : wide ? 0.62 : 0.45);
+                // turning over in front of it (a wide picture is a short one, and a tall
+                // panel takes more of it: aim lower and come back a little)
+                // (a portrait picture was framed with its panel in)
+                const wide = aspect > 1.9, low = aspect < 0.8 ? 0 : max(0, reserveB - 0.2);
+                look.set(s.x, 1.12, s.z).lerp(a.p, min(0.9, (aspect < 0.8 ? 0.7 : wide ? 0.62 : 0.45) + low * 0.5));
                 pos.set(c.p.x - (s.x - c.p.x) * 0.1, 1.3, c.p.z - (s.z - c.p.z) * 0.1);
-                zoomTo = aspect < 0.8 ? 0.85 : wide ? 1.1 : 1.5;
+                zoomTo = (aspect < 0.8 ? 0.85 : wide ? 1.1 : 1.5) - low * 8;
             } else {
                 look.set(s.x, 1.08, s.z);
                 pos.lerp(look, aspect < 0.8 ? 0.36 : 0.55);
@@ -2173,6 +2176,7 @@ export function createStage(canvasEl, opts) {
         focus(seat) { cam.focus = seat; },
         // a close-up over the focus: {seat}, {board}, or null to give the camera back
         shot(s) { cam.shot = s && (s.board || s.seat !== undefined) ? s : null; },
+        reserve(f) { reserveB = clamp(+f || 0, 0, 0.6); },
         nerves(seat, sec) { const ch = people[seat]; if (ch) ch.nerves(sec); },
         // the coach: {on, x, y, h} in parts of the picture (his feet, his height), {hop}
         helper(o) { return opts.models !== false && clip.set(o); },
