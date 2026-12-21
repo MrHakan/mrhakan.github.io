@@ -352,6 +352,74 @@ try {
             const apart = lands.length >= 3 && lands.slice(0, 3).every((x, i) => i === 0 || x - lands[i - 1] > 0.08);
             expect(apart, 'three cards land one by one (stage clock)', JSON.stringify(lands));
         }
+        // the showdown, the slow way: every hand still in is turned over, one seat at a
+        // time with the camera on it, and the pot goes to the winner only after the last
+        // one; the table talks one at a time all along. hands go by at x8 until one
+        // reaches the river with two or more in, then x2
+        const sd = await p.evaluate(([e, w]) => new Promise(res => {
+            const E = window[e], v = E.stage(), t0 = performance.now();
+            const seen = { shots: [], downAtShot: [], steps: null, stackAtShots: [], paidLate: null, bubbles: 0, after: false };
+            const shot0 = v.shot;
+            // the winner's chips as last drawn on the table
+            let drawn = null;
+            const sync0 = v.sync;
+            v.sync = function (m) { drawn = m && m.chips; return sync0.apply(this, arguments); };
+            v.shot = function (o) {
+                const g = E.game();
+                if (g && g.show && g.show.started) {
+                    seen.shots.push(o ? (o.cards ? 'cards' : 'face') + o.seat : '-');
+                    if (o && o.cards) {
+                        // that hand is still face down on the felt when the camera gets there
+                        const holes = v.cardsOnTable().filter(c => c.id.startsWith('seat' + o.seat + '.hole'));
+                        seen.downAtShot.push(holes.length === 2 && holes.every(c => c.code < 0));
+                    }
+                    // and the winner's chips are not counted until the winner is named
+                    const win = g.show.h.results[0].winners[0];
+                    if (!g.show.paid) seen.stackAtShots.push(!!drawn && drawn['seat' + win + '.stack'] === g.st.seats[win].stack - g.show.h.results.reduce((a, r) => a + r.winners.reduce((b, x, k) => b + (x === win ? r.shares[k] : 0), 0), 0) && g.show.pot > 0 && drawn.pot === g.show.pot);
+                }
+                return shot0.apply(this, arguments);
+            };
+            const undo = () => { v.shot = shot0; v.sync = sync0; };
+            E.startSolo({ mode: 'cash', opps: 4, seed: 31, quiet: true }); E.auto(true); E.ff(8);
+            let slowed = false, startedAt = 0;
+            const look = () => {
+                const g = E.game(), h = g && g.st && g.st.hand;
+                if (performance.now() - t0 > 120000) { seen.timeout = true; undo(); return res(seen); }
+                if (h && !slowed && h.street === 3 && h.stage === 'bet' && !g.reveal && h.dealt.filter((d, j) => d && !h.folded[j]).length >= 2) { slowed = true; E.ff(2); }
+                if (slowed) seen.bubbles = Math.max(seen.bubbles, document.querySelectorAll(w + ' .cz-bubble.cz-show:not(.cz-tip)').length);
+                if (g && g.show && g.show.started && !seen.steps) { seen.steps = g.show.steps.map(s => s.kind + s.s); seen.live = h.dealt.map((d, j) => d && !h.folded[j] ? j : -1).filter(j => j >= 0); startedAt = performance.now(); }
+                if (seen.steps && !g.show && !seen.after) { seen.after = true; seen.ms = Math.round(performance.now() - startedAt); }
+                if (seen.after && h && h.stage === 'bet') { undo(); return res(seen); }
+                requestAnimationFrame(look);
+            };
+            look();
+        }), [E, W]);
+        const shows = (sd.steps || []).filter(s => /^show/.test(s)).map(s => +s.slice(4));
+        const others = shows.filter(s => s !== 0);
+        expect(!sd.timeout && sd.after && shows.length >= 2 && JSON.stringify(shows.slice().sort()) === JSON.stringify((sd.live || []).slice().sort()) && /^win/.test(sd.steps[sd.steps.length - 1]),
+            'at the showdown every hand still in is shown, one at a time, then the winner', JSON.stringify(sd).slice(0, 300));
+        expect(sd.shots.filter(s => /^cards/.test(s)).length === others.length && sd.downAtShot.length === others.length && sd.downAtShot.every(Boolean) && sd.stackAtShots.length && sd.stackAtShots.every(Boolean) && sd.shots[sd.shots.length - 1] === '-',
+            'the camera on each one as their cards turn over, and the pot paid only after', JSON.stringify(sd.shots) + ' down ' + JSON.stringify(sd.downAtShot) + ' stacks ' + JSON.stringify(sd.stackAtShots));
+        // three of them all want to say something at once: one bubble at a time, in order
+        const queued = await p.evaluate(([e, w]) => new Promise(res => {
+            const E = window[e], T = E.table(), st = E.game().st, t0 = performance.now();
+            const lines = ['first of three.', 'second of three.', 'third of three.'];
+            const who = [1, 2, 3].filter(j => st.seats[j]);
+            T.clearTalk();
+            who.forEach((j, k) => T.say(j, st.seats[j].char || 'reed', lines[k], { force: true, dur: 900 }));
+            const seen = { most: 0, order: [], at: [] };
+            const look = () => {
+                const up = [...document.querySelectorAll(w + ' .cz-bubble.cz-show:not(.cz-tip)')];
+                seen.most = Math.max(seen.most, up.length);
+                up.forEach(el => { const k = lines.findIndex(l => el.textContent.includes(l)); if (k >= 0 && !seen.order.includes(k)) { seen.order.push(k); seen.at.push(Math.round(performance.now() - t0)); } });
+                if (seen.order.length === who.length || performance.now() - t0 > 15000) return res(seen);
+                requestAnimationFrame(look);
+            };
+            look();
+        }), [E, W]);
+        const talkGaps = queued.at.slice(1).map((t, k) => t - queued.at[k]);
+        expect(sd.bubbles <= 1 && queued.most === 1 && queued.order.join() === '0,1,2' && talkGaps.every(g => g >= 900),
+            'the table talks one at a time, each line after the last one is down', JSON.stringify({ showdown: sd.bubbles, queued, talkGaps }));
         await p.evaluate(e => { window[e].ff(1); window[e].auto(false); }, E);
         // frame times, on a fresh hand
         await p.evaluate(e => { window[e].startSolo({ mode: 'cash', opps: 4, seed: 9, quiet: true }); }, E);

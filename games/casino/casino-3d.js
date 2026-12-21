@@ -1738,12 +1738,23 @@ export function createStage(canvasEl, opts) {
                 zoomTo = aspect < 0.8 ? 1.2 : 2.1;
             }
         } else if (shot && seatPos[shot.seat] && shot.seat !== me) {
-            // a close-up: in across the table to the face
+            // a close-up: in across the table to the face; at a showdown a little wider
+            // and lower, the face and the two cards in front of it both in the picture
             const s = seatPos[shot.seat];
-            look.set(s.x, 1.08, s.z);
-            pos.lerp(look, aspect < 0.8 ? 0.36 : 0.55);
-            pos.y = max(pos.y, 1.4);
-            zoomTo = aspect < 0.8 ? 1.6 : 2.8;
+            const a = shot.cards ? anchorPos('seat' + shot.seat + '.hole') : null;
+            const c = a ? anchorPos('board') : null;
+            if (a && c) {
+                // from over the middle of the table, facing them: the face, and the cards
+                // turning over in front of it
+                look.set(s.x, 1.12, s.z).lerp(a.p, aspect < 0.8 ? 0.7 : 0.45);
+                pos.set(c.p.x - (s.x - c.p.x) * 0.1, 1.3, c.p.z - (s.z - c.p.z) * 0.1);
+                zoomTo = aspect < 0.8 ? 0.85 : 1.5;
+            } else {
+                look.set(s.x, 1.08, s.z);
+                pos.lerp(look, aspect < 0.8 ? 0.36 : 0.55);
+                pos.y = max(pos.y, 1.4);
+                zoomTo = aspect < 0.8 ? 1.6 : 2.8;
+            }
         } else if (on) {
             const s = seatPos[cam.focus];
             const head = new THREE.Vector3(s.x, 1.0, s.z);
@@ -1844,6 +1855,9 @@ export function createStage(canvasEl, opts) {
         const sweepTo = model.sweepTo || null;
         // the board, when the game asks for it ({gap, dur} in seconds): each card on its own, slowly
         const reveal = game === 'poker' && model.reveal && model.reveal.dur > 0 ? model.reveal : null;
+        // a showdown's hands ({at, dur, gap} in seconds): turned over slowly
+        const flip = game === 'poker' && model.flip && model.flip.dur > 0 ? model.flip : null;
+        let flipAt = flip ? flip.at : 0;
         for (const [id] of cards) if (!want.has(id)) dropCard(id, sweepTo);
         for (const [id, w] of want) {
             let c = cards.get(id);
@@ -1865,6 +1879,12 @@ export function createStage(canvasEl, opts) {
                     if (onCard) setTimeout(() => onCard('deal'), boardAt * 1000);
                     boardAt += reveal.gap;
                 } else if (fresh) { moveCard(c, to, up, delay, 0.42, 0.1); delay += 0.11; if (onCard) setTimeout(() => onCard('deal'), (delay - 0.11) * 1000); }
+                else if (c.code !== w.code && flip && up && /\.hole$/.test(w.anchor)) {
+                    // a showdown: the hand turns over slowly, one card and then the other
+                    moveCard(c, to, up, flipAt, flip.dur, 0.16);
+                    if (onCard) setTimeout(() => onCard('flip'), flipAt * 1000);
+                    flipAt += flip.gap;
+                }
                 else if (c.code !== w.code) { moveCard(c, to, up, delay * 0.5, 0.4, 0.07); if (onCard) onCard('flip'); }
                 else moveCard(c, to, up, 0, 0.3, 0.02);
             }
@@ -1947,6 +1967,10 @@ export function createStage(canvasEl, opts) {
         // board0..board4: the board's card spots
         const b = /^board(\d)$/.exec(name);
         if (b) { const t = cardTarget('board', +b[1], 5); return t ? project(t.p) : null; }
+        // a showdown close-up: the seat's name (and the hand it shows) over its head,
+        // off the cards it is turning over
+        const pl = /^seat(\d+)\.plate$/.exec(name);
+        if (pl && cam.shot && cam.shot.cards && cam.shot.seat === +pl[1] && people[+pl[1]]) return where('seat' + pl[1] + '.head');
         if (/^seat\d+\.head$/.test(name)) {
             const i = +name.slice(4, name.indexOf('.'));
             const ch = people[i];
