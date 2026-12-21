@@ -179,11 +179,13 @@ function unlockAchievement(id, opts) {
     un[id] = Date.now();
     try { localStorage.setItem('achievements', JSON.stringify(un)); } catch (e) { }
     const a = ACHIEVEMENTS[id];
+    // completionist unlocks once every other achievement is done: kept now too, its
+    // toast shown a moment after this one
+    const ids = Object.keys(ACHIEVEMENTS).filter(k => k !== 'completionist');
+    const all = id !== 'completionist' && ids.every(k => un[k]) ? unlockAchievement('completionist', { quiet: true }) : null;
     const show = () => {
         showAchievementToast(a);
-        // completionist unlocks once every other achievement is done
-        const ids = Object.keys(ACHIEVEMENTS).filter(k => k !== 'completionist');
-        if (id !== 'completionist' && ids.every(k => un[k])) setTimeout(() => unlockAchievement('completionist'), 1800);
+        if (all) setTimeout(all, 1800);
     };
     if (opts && opts.quiet) return show;
     show();
