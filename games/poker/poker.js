@@ -298,14 +298,18 @@
     function stepReveal(g, now) {
         const r = g.reveal;
         if (!r) return;
-        // while the picture stands still (minimised, a hidden tab, a phone held upright)
-        // so does the reveal: its clock moves on with the time that went by
+        // while the picture stands still (minimised, a hidden tab, a phone held upright, or
+        // the ticks themselves stopped for a while) so does a solo reveal: its clock moves on
+        // with the time that went by. an online host's table can't wait for one player's
+        // window: there the reveal runs on, and is not kept for cards that can't be seen land
         const gone = now - r.last;
         r.last = now;
-        if (T.hidden || T.upright || document.hidden) {
-            r.t0 += gone;
-            if (g.hold && g.hold.s === -1) g.hold.until += gone;
-            return;
+        const still = T.hidden || T.upright || document.hidden;
+        if (!g.online && (still || gone > 1000)) {
+            const lost = still ? gone : gone - 50;
+            r.t0 += lost;
+            if (g.hold && g.hold.s === -1) g.hold.until += lost;
+            if (still) return;
         }
         if (!g.st || !g.st.hand) { endReveal(g); render(); return; }
         const el = (now - r.t0) * ff;
@@ -328,7 +332,7 @@
         // 50 ms at most): the betting waits for the last one to land, up to six times as
         // long (a software-gl runner draws a few frames a second)
         const v = T.view, flying = v && v.cardsOnTable ? v.cardsOnTable().some(c => c.moving && /^board/.test(c.id)) : false;
-        if (flying && el < r.end * 6) return;
+        if (flying && el < r.end * 6 && !still) return;
         endReveal(g);
         render();
     }
@@ -1155,7 +1159,7 @@
         lessonStep: () => (G && G.lesson ? G.lesson.i : -1),
         act: a => doAct(a),
         legal: () => myMove(G),
-        ff: n => { ff = max(1, n | 0); if (G) { if (G.reveal) { endReveal(G); render(); } G.waitUntil = 0; G.hold = null; } },
+        ff: n => { ff = max(1, n | 0); if (G) { const was = !!G.reveal; endReveal(G); G.waitUntil = 0; G.hold = null; if (was) render(); } },
         auto: on => { if (G) { G.auto = !!on; G.waitUntil = 0; } },
         stats,
         prefs,
