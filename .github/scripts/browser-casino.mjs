@@ -187,7 +187,8 @@ try {
         }, W);
         const did = { fold: 0, check: 0, call: 0, raise: 0, keys: 0 };
         for (let k = 0; k < 120 && (did.check + did.call < 3 || did.raise < 1 || did.keys < 1); k++) {
-            const mine = await p.waitForFunction(e => { const g = window[e].game(); return g && !g.pending && window[e].legal(); }, E, { timeout: 30000 }).then(() => true, () => false);
+            // (a software-gl runner can take 30 s between my turns, the rest of a hand i folded played out)
+            const mine = await p.waitForFunction(e => { const g = window[e].game(); return g && !g.pending && window[e].legal(); }, E, { timeout: 60000 }).then(() => true, () => false);
             if (!mine) break;
             const L = await p.evaluate(e => window[e].legal(), E);
             const b = await evN(p, E);
@@ -296,7 +297,8 @@ try {
                     // who should sweat: everyone dealt in, not folded, not me, from my left
                     seen.expect = [];
                     for (let k = 1; k <= st.seats.length; k++) { const j = (g.me + k) % st.seats.length; if (j !== g.me && h.dealt[j] && !h.folded[j] && !h.mucked[j]) seen.expect.push(j); }
-                    lands0 = v.landings ? v.landings().length : 0;
+                    // (the stage keeps only its last 12 landings: count from the last one seen, not by index)
+                    lands0 = v.landings ? (v.landings().slice(-1)[0] ?? -1) : -1;
                     streetN = st.log.filter(x => x.e === 'street').pop().n;
                     seen.flopAt = performance.now();
                 }
@@ -327,8 +329,8 @@ try {
                     } else {
                         seen.done = true;
                         seen.ms = Math.round(performance.now() - seen.flopAt);
-                        seen.lands = v.landings ? v.landings().slice(lands0) : [];
-                        if (v.landings) { const tick = () => { window.__flopLands = v.landings().slice(lands0); if (window.__flopLands.length < 3 && ++n < 600) setTimeout(tick, 100); }; let n = 0; tick(); }
+                        seen.lands = v.landings ? v.landings().filter(x => x > lands0) : [];
+                        if (v.landings) { const tick = () => { window.__flopLands = v.landings().filter(x => x > lands0); if (window.__flopLands.length < 3 && ++n < 600) setTimeout(tick, 100); }; let n = 0; tick(); }
                         const b = boardOn();
                         seen.board = b.length; seen.flying = b.filter(c => c.moving).length;
                     }
