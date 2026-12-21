@@ -812,6 +812,7 @@
         // the rest are let go. a player's own typed chat and clip's asides don't wait
         const TALK_GAP = 450, TALK_STALE = 9000;
         T.talkQ = [];
+        T.banterT = [];                       // banter still to come, called off with the talk
         T.talkFree = 0;                       // when the last bubble is down (and the gap gone)
         const talking = now => now < T.talkFree;
         T.drainTalk = function (now) {
@@ -877,7 +878,7 @@
             let at = 0;
             ex.forEach((b, k) => {
                 const d = min(5200, 1700 + b.text.length * 55);
-                setTimeout(() => { if (T.alive) T.say(seatOf[b.key], b.key, b.text, { force: true, dur: d }); }, at);
+                T.banterT.push(setTimeout(() => { if (T.alive) T.say(seatOf[b.key], b.key, b.text, { force: true, dur: d }); }, at));
                 at += d + TALK_GAP;
             });
             T.quietSince = performance.now() + at + 2000;
@@ -887,7 +888,7 @@
         let rs = (Date.now() ^ 0x5bd1e995) >>> 0;
         T.rnd = () => { rs = (rs + 0x6D2B79F5) >>> 0; let t = rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
         T.talker = C ? C.makeTalk(T.rnd) : null;
-        T.clearTalk = function () { for (const k in T.bubbles) T.bubbles[k].el.remove(); T.bubbles = {}; for (const k in T.calls) T.calls[k].el.remove(); T.calls = {}; T.talkQ.length = 0; T.talkFree = 0; };
+        T.clearTalk = function () { for (const k in T.bubbles) T.bubbles[k].el.remove(); T.bubbles = {}; for (const k in T.calls) T.calls[k].el.remove(); T.calls = {}; T.talkQ.length = 0; T.talkFree = 0; T.banterT.forEach(clearTimeout); T.banterT.length = 0; };
         // ---- the news line
         const feed = [];
         T.news = function (text, ms) {

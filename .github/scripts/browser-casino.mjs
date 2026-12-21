@@ -358,7 +358,7 @@ try {
         // reaches the river with two or more in, then x2
         const sd = await p.evaluate(([e, w]) => new Promise(res => {
             const E = window[e], v = E.stage(), t0 = performance.now();
-            const seen = { shots: [], downAtShot: [], steps: null, stackAtShots: [], paidLate: null, bubbles: 0, after: false };
+            const seen = { shots: [], downAtShot: [], steps: null, stackAtShots: [], bubbles: 0, after: false };
             const shot0 = v.shot;
             // the winner's chips as last drawn on the table
             let drawn = null;
@@ -366,6 +366,8 @@ try {
             v.sync = function (m) { drawn = m && m.chips; return sync0.apply(this, arguments); };
             v.shot = function (o) {
                 const g = E.game();
+                // (and the camera called back as the showdown ends)
+                if (seen.steps && !seen.after && !(g && g.show)) seen.shots.push('end' + (o ? o.seat : '-'));
                 if (g && g.show && g.show.started) {
                     seen.shots.push(o ? (o.cards ? 'cards' : 'face') + o.seat : '-');
                     if (o && o.cards) {
@@ -387,8 +389,13 @@ try {
                 if (performance.now() - t0 > 120000) { seen.timeout = true; undo(); return res(seen); }
                 if (h && !slowed && h.street === 3 && h.stage === 'bet' && !g.reveal && h.dealt.filter((d, j) => d && !h.folded[j]).length >= 2) { slowed = true; E.ff(2); }
                 if (slowed) seen.bubbles = Math.max(seen.bubbles, document.querySelectorAll(w + ' .cz-bubble.cz-show:not(.cz-tip)').length);
-                if (g && g.show && g.show.started && !seen.steps) { seen.steps = g.show.steps.map(s => s.kind + s.s); seen.live = h.dealt.map((d, j) => d && !h.folded[j] ? j : -1).filter(j => j >= 0); startedAt = performance.now(); }
-                if (seen.steps && !g.show && !seen.after) { seen.after = true; seen.ms = Math.round(performance.now() - startedAt); }
+                if (g && g.show && g.show.started && !seen.steps) { seen.steps = g.show.steps.map(s => s.kind + s.s); seen.live = h.dealt.map((d, j) => d && !h.folded[j] ? j : -1).filter(j => j >= 0); seen.win = g.show.h.results[0].winners[0]; startedAt = performance.now(); }
+                if (seen.steps && !g.show && !seen.after) {
+                    // over: the camera back on the table, the winner's chips all counted
+                    seen.after = true; seen.ms = Math.round(performance.now() - startedAt);
+                    seen.finalShot = v.shotNow ? v.shotNow() : '';
+                    seen.paidAfter = !!drawn && drawn['seat' + seen.win + '.stack'] === g.st.seats[seen.win].stack;
+                }
                 if (seen.after && h && h.stage === 'bet') { undo(); return res(seen); }
                 requestAnimationFrame(look);
             };
@@ -398,21 +405,26 @@ try {
         const others = shows.filter(s => s !== 0);
         expect(!sd.timeout && sd.after && shows.length >= 2 && JSON.stringify(shows.slice().sort()) === JSON.stringify((sd.live || []).slice().sort()) && /^win/.test(sd.steps[sd.steps.length - 1]),
             'at the showdown every hand still in is shown, one at a time, then the winner', JSON.stringify(sd).slice(0, 300));
-        expect(sd.shots.filter(s => /^cards/.test(s)).length === others.length && sd.downAtShot.length === others.length && sd.downAtShot.every(Boolean) && sd.stackAtShots.length && sd.stackAtShots.every(Boolean) && sd.shots[sd.shots.length - 1] === '-',
-            'the camera on each one as their cards turn over, and the pot paid only after', JSON.stringify(sd.shots) + ' down ' + JSON.stringify(sd.downAtShot) + ' stacks ' + JSON.stringify(sd.stackAtShots));
+        expect(sd.shots.filter(s => /^cards/.test(s)).length === others.length && sd.downAtShot.length === others.length && sd.downAtShot.every(Boolean) && sd.stackAtShots.length && sd.stackAtShots.every(Boolean)
+            && sd.shots[sd.shots.length - 1] === 'end-' && !sd.finalShot && sd.paidAfter,
+            'the camera on each one as their cards turn over, and the pot paid only after', JSON.stringify(sd.shots) + ' down ' + JSON.stringify(sd.downAtShot) + ' stacks ' + JSON.stringify(sd.stackAtShots) + ' after ' + JSON.stringify([sd.finalShot, sd.paidAfter]));
         // three of them all want to say something at once: one bubble at a time, in order
         const queued = await p.evaluate(([e, w]) => new Promise(res => {
             const E = window[e], T = E.table(), st = E.game().st, t0 = performance.now();
             const lines = ['first of three.', 'second of three.', 'third of three.'];
             const who = [1, 2, 3].filter(j => st.seats[j]);
             T.clearTalk();
-            who.forEach((j, k) => T.say(j, st.seats[j].char || 'reed', lines[k], { force: true, dur: 900 }));
             const seen = { most: 0, order: [], at: [] };
+            // when each bubble is put up (not when a frame happens to see it)
+            const mo = new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(el => {
+                const k = el.classList && el.classList.contains('cz-bubble') ? lines.findIndex(l => el.textContent.includes(l)) : -1;
+                if (k >= 0 && !seen.order.includes(k)) { seen.order.push(k); seen.at.push(Math.round(performance.now() - t0)); }
+            })));
+            mo.observe(T.hud, { childList: true });
+            who.forEach((j, k) => T.say(j, st.seats[j].char || 'reed', lines[k], { force: true, dur: 900 }));
             const look = () => {
-                const up = [...document.querySelectorAll(w + ' .cz-bubble.cz-show:not(.cz-tip)')];
-                seen.most = Math.max(seen.most, up.length);
-                up.forEach(el => { const k = lines.findIndex(l => el.textContent.includes(l)); if (k >= 0 && !seen.order.includes(k)) { seen.order.push(k); seen.at.push(Math.round(performance.now() - t0)); } });
-                if (seen.order.length === who.length || performance.now() - t0 > 15000) return res(seen);
+                seen.most = Math.max(seen.most, document.querySelectorAll(w + ' .cz-bubble.cz-show:not(.cz-tip)').length);
+                if ((seen.order.length === who.length && performance.now() - t0 > seen.at[seen.at.length - 1] + 1200) || performance.now() - t0 > 15000) { mo.disconnect(); return res(seen); }
                 requestAnimationFrame(look);
             };
             look();

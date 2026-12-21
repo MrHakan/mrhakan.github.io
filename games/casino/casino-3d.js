@@ -1746,9 +1746,11 @@ export function createStage(canvasEl, opts) {
             if (a && c) {
                 // from over the middle of the table, facing them: the face, and the cards
                 // turning over in front of it
-                look.set(s.x, 1.12, s.z).lerp(a.p, aspect < 0.8 ? 0.7 : 0.45);
+                // (a wide picture is a short one: aim lower and come back a little)
+                const wide = aspect > 1.9;
+                look.set(s.x, 1.12, s.z).lerp(a.p, aspect < 0.8 ? 0.7 : wide ? 0.62 : 0.45);
                 pos.set(c.p.x - (s.x - c.p.x) * 0.1, 1.3, c.p.z - (s.z - c.p.z) * 0.1);
-                zoomTo = aspect < 0.8 ? 0.85 : 1.5;
+                zoomTo = aspect < 0.8 ? 0.85 : wide ? 1.1 : 1.5;
             } else {
                 look.set(s.x, 1.08, s.z);
                 pos.lerp(look, aspect < 0.8 ? 0.36 : 0.55);
@@ -1967,10 +1969,13 @@ export function createStage(canvasEl, opts) {
         // board0..board4: the board's card spots
         const b = /^board(\d)$/.exec(name);
         if (b) { const t = cardTarget('board', +b[1], 5); return t ? project(t.p) : null; }
-        // a showdown close-up: the seat's name (and the hand it shows) over its head,
-        // off the cards it is turning over
+        // a showdown close-up: the seat's name (and the hand it shows) on its chest,
+        // off the cards it is turning over and off its face
         const pl = /^seat(\d+)\.plate$/.exec(name);
-        if (pl && cam.shot && cam.shot.cards && cam.shot.seat === +pl[1] && people[+pl[1]]) return where('seat' + pl[1] + '.head');
+        if (pl && cam.shot && cam.shot.cards && cam.shot.seat === +pl[1]) {
+            const ch = people[+pl[1]], a = anchorPos('seat' + pl[1] + '.hole');
+            if (ch && a) { const p = new THREE.Vector3(); (ch.headBone || ch.body.head).getWorldPosition(p); return project(p.lerp(a.p, 0.45)); }
+        }
         if (/^seat\d+\.head$/.test(name)) {
             const i = +name.slice(4, name.indexOf('.'));
             const ch = people[i];
