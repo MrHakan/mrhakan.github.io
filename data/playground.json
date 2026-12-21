@@ -1,5 +1,36 @@
 [
   {
+    "name": "Magnet Salvage 98",
+    "type": "game",
+    "date": "2026-12-21",
+    "url": "/games/magnet-salvage/",
+    "description": "Recover drifting salvage, evade maintenance drones and deliver cargo across three timed arcade sectors.",
+    "icon": "gem",
+    "tags": [
+      "arcade",
+      "action",
+      "keyboard",
+      "touch",
+      "offline",
+      "procedural"
+    ]
+  },
+  {
+    "name": "Storage Atlas 98",
+    "type": "app",
+    "date": "2026-12-21",
+    "url": "/apps/storage-atlas/",
+    "description": "Explore local folder and file sizes by extension, search the inventory and export a storage summary without uploading anything.",
+    "icon": "folder",
+    "tags": [
+      "files",
+      "visualization",
+      "privacy",
+      "offline",
+      "export"
+    ]
+  },
+  {
     "name": "Kayles Alley 98",
     "type": "game",
     "date": "2026-12-20",
