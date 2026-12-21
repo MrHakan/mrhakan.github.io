@@ -223,6 +223,8 @@
         if (!g.host) { guestTick(g, now); return; }
         if (g.online) callBack(g);
         if (g.paused || g.st.over || (T.dlgOpen && !g.online)) return;
+        // the table waits for the board to be down (endReveal sets the next wait)
+        if (g.reveal) return;
         idleTalk(g, now);
         if (g.lesson && lessonHolds(g)) return;
         if (now < g.waitUntil) return;
@@ -287,7 +289,7 @@
         const land = (n - 1) * REVEAL.gap + fly;
         const end = sweep + land + REVEAL.settle;
         const now = performance.now();
-        g.reveal = { t0: now, from: max(0, h.board.length - n), seats, per, sweep, fly, end, step: -1, dealt: false };
+        g.reveal = { t0: now, last: now, from: max(0, h.board.length - n), seats, per, sweep, fly, end, step: -1, dealt: false };
         g.hold = { s: -1, until: max(g.hold ? g.hold.until : 0, now + end / ff) };
         seats.forEach(s => T.v('nerves', s, (sweep + land) / 1000 / ff));
         // the title under the faces, gone before the cards come down
@@ -296,34 +298,54 @@
     function stepReveal(g, now) {
         const r = g.reveal;
         if (!r) return;
-        const el = (now - r.t0) * ff;
-        if (el >= r.end && g.st && g.st.hand) {
-            // a slow machine draws the cards slower than the clock runs: the betting waits
-            // for the last one to land (up to six times as long: a software-gl runner draws
-            // a few frames a second, and a stage frame counts 50 ms at most)
-            // (the 3d one: the flat picture deals on the clock itself)
-            const v = T.view, flying = v && v.landings ? v.cardsOnTable().some(c => c.moving && /^board/.test(c.id)) : false;
-            if (flying && el < r.end * 6) {
-                g.hold = { s: -1, until: now + 150 };
-                g.waitUntil = max(g.waitUntil, now + 600 / ff);
-                return;
-            }
+        // while the picture stands still (minimised, a hidden tab, a phone held upright)
+        // so does the reveal: its clock moves on with the time that went by
+        const gone = now - r.last;
+        r.last = now;
+        if (T.hidden || T.upright || document.hidden) {
+            r.t0 += gone;
+            if (g.hold && g.hold.s === -1) g.hold.until += gone;
+            return;
         }
-        if (el >= r.end || !g.st || !g.st.hand) { g.reveal = null; T.v('shot', null); render(); return; }
+        if (!g.st || !g.st.hand) { endReveal(g); render(); return; }
+        const el = (now - r.t0) * ff;
         if (el < r.sweep) {
             const i = min(r.seats.length - 1, floor(el / r.per));
             if (i !== r.step) { r.step = i; T.v('shot', { seat: r.seats[i] }); }
-        } else if (!r.dealt) {
+            return;
+        }
+        if (!r.dealt) {
+            // late (a slow tick): the cards still get their whole time to come down
             r.dealt = true;
+            r.t0 = now - r.sweep / ff;
+            if (g.hold && g.hold.s === -1) g.hold.until = max(g.hold.until, now + (r.end - r.sweep) / ff);
             T.v('shot', { board: true });
             render();
+            return;
         }
+        if (el < r.end) return;
+        // a slow machine draws the cards slower than the clock runs (a stage frame counts
+        // 50 ms at most): the betting waits for the last one to land, up to six times as
+        // long (a software-gl runner draws a few frames a second)
+        const v = T.view, flying = v && v.cardsOnTable ? v.cardsOnTable().some(c => c.moving && /^board/.test(c.id)) : false;
+        if (flying && el < r.end * 6) return;
+        endReveal(g);
+        render();
+    }
+    // the reveal is over, or called off (a new hand, the clock changed, the table left):
+    // its hold goes, the camera comes back, the table plays on after a normal wait
+    function endReveal(g) {
+        if (!g.reveal) return;
+        g.reveal = null;
+        if (g.hold && g.hold.s === -1) g.hold = null;
+        if (T) T.v('shot', null);
+        if (g.host && g.st) setWait(g);
     }
     // the board as far as the table has seen it
     const shownBoard = (g, h) => (g.reveal && !g.reveal.dealt ? h.board.slice(0, g.reveal.from) : h.board);
     // the moment after a move: the camera is still on whoever made it and
     // nobody's turn is shown yet (the player's buttons come after it too)
-    const held = g => !!(g && g.hold && performance.now() < g.hold.until);
+    const held = g => !!(g && (g.reveal || (g.hold && performance.now() < g.hold.until)));
     const myMove = g => (g && g.st && !held(g) ? S.legal(g.st, g.me) : null);
     function callBack(g) {
         const now = performance.now();
@@ -382,7 +404,7 @@
         switch (e.e) {
             case 'hand': {
                 g.tags = {};
-                if (g.reveal) { g.reveal = null; T.v('shot', null); }
+                endReveal(g);
                 g.startStacks = st.seats.map(p => p.stack);
                 if (h) h.startStack && h.startStack.forEach((v, i) => { g.startStacks[i] = v; });
                 if (!quick) K.sfx.shuffle();
@@ -551,7 +573,7 @@
         const g = G;
         if (!g || !g.st) return false;
         const L = S.legal(g.st, g.me);
-        if (!L) return false;
+        if (!L || g.reveal) return false;
         if (g.lesson) {
             const step = LESSON.steps[g.lesson.i];
             if (!step || !step.wait || !step.wait.includes(a.t === 'allin' ? 'raise' : a.t)) { T.news('the lesson wants: ' + (step && step.waitText || 'the next button') + '.'); return false; }
@@ -604,7 +626,7 @@
         }
         st.seats.forEach((p, j) => { if (!p.out && p.stack > 0) chips['seat' + j + '.stack'] = p.stack; });
         const holding = held(g);
-        const hold = holding ? g.hold.s : -1;
+        const hold = holding && g.hold ? g.hold.s : -1;
         const turn = h && h.stage === 'bet' && !holding ? h.turn : -1;
         const focus = hold >= 0 ? hold : turn;
         const reveal = g.reveal && g.reveal.dealt ? { gap: REVEAL.gap / 1000 / ff, dur: g.reveal.fly / 1000 / ff } : null;
@@ -672,7 +694,7 @@
             else if (mine && board.length < 3) status += ' \u00b7 you hold ' + esc(S.label(mine[0]) + ' ' + S.label(mine[1]));
             if (h.folded[g.me]) status += ' \u00b7 you folded';
             if (L) status += ' \u00b7 <b>your move</b>' + (L.call ? ', ' + L.call + ' to call' : '');
-            else if (held(g) && g.hold.s >= 0 && g.hold.s !== g.me) status += ' \u00b7 ' + esc(nameOf(st, g.hold.s) + ' ' + (g.tags[g.hold.s] || ''));
+            else if (held(g) && g.hold && g.hold.s >= 0 && g.hold.s !== g.me) status += ' \u00b7 ' + esc(nameOf(st, g.hold.s) + ' ' + (g.tags[g.hold.s] || ''));
             else if (h.stage === 'bet' && h.turn >= 0 && h.turn !== g.me && !g.reveal) status += ' \u00b7 waiting on ' + esc(nameOf(st, h.turn));
         } else status = st.over ? 'the table is closed.' : me.sitout || me.stack === 0 ? 'you are out of chips.' : 'next hand coming...';
         if (g.pending) status += ' \u00b7 sending...';
@@ -1133,7 +1155,7 @@
         lessonStep: () => (G && G.lesson ? G.lesson.i : -1),
         act: a => doAct(a),
         legal: () => myMove(G),
-        ff: n => { ff = max(1, n | 0); if (G) { G.waitUntil = 0; G.hold = null; if (G.reveal) { G.reveal = null; if (T) { T.v('shot', null); render(); } } } },
+        ff: n => { ff = max(1, n | 0); if (G) { if (G.reveal) { endReveal(G); render(); } G.waitUntil = 0; G.hold = null; } },
         auto: on => { if (G) { G.auto = !!on; G.waitUntil = 0; } },
         stats,
         prefs,

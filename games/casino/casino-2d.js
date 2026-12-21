@@ -108,9 +108,14 @@
                     cards.set(id, c);
                     if (onSound) onSound('deal');
                 } else if (c.code !== w.code && onSound) onSound('flip');
-                c.from = { x: c.x, y: c.y };
-                c.to = to; c.code = w.code; c.w = w;
-                if (!c.t0 || c.t0 < clock) c.t0 = clock;
+                // a card that stays where it is, as it is, does not start over
+                // (it would read as moving after every sync)
+                if (!c.to || c.to.x !== to.x || c.to.y !== to.y || c.code !== w.code) {
+                    c.from = { x: c.x, y: c.y };
+                    c.to = to;
+                    if (!c.t0 || c.t0 < clock) c.t0 = clock;
+                }
+                c.code = w.code; c.w = w;
             }
             if (m.focus !== undefined) focus = m.focus;
             model = Object.assign({}, m, { cards: m.cards || {}, chips: m.chips || {} });
@@ -335,6 +340,9 @@
             highlight(names) { highlights = (names || []).slice(); },
             rules(lines) { if (Array.isArray(lines)) opts.rules = lines.slice(); },
             where(name) {
+                // board0..board4: the board's card spots
+                const b = /^board(\d)$/.exec(name);
+                if (b) { const c = cardXY('board', +b[1], 5); return c ? { x: c.x, y: c.y, on: true } : null; }
                 const a = anchor(name);
                 return a ? { x: a.x, y: name.endsWith('.head') ? a.y - 34 * scale() : a.y, on: true } : null;
             },

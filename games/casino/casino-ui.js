@@ -278,6 +278,7 @@
 .pk-window .cz-btn:hover:not([disabled]) { filter: brightness(1.18); }
 .pk-window .cz-btn:active:not([disabled]) { border-color: var(--pn-gold); transform: translateY(1px); box-shadow: inset 0 1px 3px rgba(0,0,0,.6); }
 .pk-window .cz-btn[disabled] { color: rgba(251,241,216,.4); text-shadow: none; filter: saturate(.3); }
+.pk-window .cz-menu .cz-btn small { color: #e9dcbc; text-transform: none; letter-spacing: 0; }
 .pk-window .cz-btn[data-a="fold"] { background: linear-gradient(#7c2b21, #3c120b); }
 .pk-window .cz-btn[data-a="check"], .pk-window .cz-btn[data-a="call"] { background: linear-gradient(#2f5f2b, #13300f); }
 .pk-window .cz-btn[data-a="raise"] { background: linear-gradient(#94691f, #4a3006); }
@@ -516,8 +517,10 @@
             placeAll();
         };
         raf = requestAnimationFrame(loop);
+        let hudWH = '';     // the hud's size this frame, for sizeOf
         function placeAll() {
             const W = T.hud.clientWidth, H = T.hud.clientHeight;
+            hudWH = W + 'x' + H;
             const row = T.narrow && o.game === 'twentyone' && T.mode === '3d';
             const slots = row ? Object.keys(T.plates).length : 0;
             let slot = 0;
@@ -612,17 +615,19 @@
                 const w = b.el.offsetWidth, h = b.el.offsetHeight, x = parseFloat(b.el.style.left), y = parseFloat(b.el.style.top);
                 live.push({ b, k, w, h, x, y, l: x - w / 2, r: x + w / 2, t: y - h, bt: y, tail: parseFloat(b.el.style.getPropertyValue('--tail')) || 0 });
             }
-            if (!live.length || (live.length < 2 && live[0].k !== 'clip')) return;
+            const pot = potEl && potEl.style.display !== 'none' ? potEl : null;
+            // one balloon alone needs no room made, unless the pot badge is out on the felt
+            if (!live.length || (live.length < 2 && live[0].k !== 'clip' && !pot)) return;
             const placed = [];
             for (const k in T.plates) {
                 const el = T.plates[k];
                 if (el.style.display === 'none') continue;
-                const w = el.offsetWidth, h = el.offsetHeight, x = parseFloat(el.style.left), y = parseFloat(el.style.top);
+                const [w, h] = sizeOf(el), x = parseFloat(el.style.left), y = parseFloat(el.style.top);
                 placed.push({ l: x - w / 2, r: x + w / 2, t: y - h / 2, bt: y + h / 2 });
             }
             // the pot badge is one more thing on the felt to keep clear of
-            if (potEl && potEl.style.display !== 'none') {
-                const w = potEl.offsetWidth, h = potEl.offsetHeight, x = parseFloat(potEl.style.left), y = parseFloat(potEl.style.top);
+            if (pot) {
+                const [w, h] = sizeOf(pot), x = parseFloat(pot.style.left), y = parseFloat(pot.style.top);
                 placed.push({ l: x - w / 2, r: x + w / 2, t: y - h / 2, bt: y + h / 2 });
             }
             live.sort((p, q) => (p.k === 'clip' ? -1 : q.k === 'clip' ? 1 : q.bt - p.bt));
@@ -648,6 +653,13 @@
             }
         }
         const clampN = (x, a, b) => (x < a ? a : x > b ? b : x);
+        // a plate's or the badge's size, measured again only when its text, its class or
+        // the window changes: no layout read every frame
+        function sizeOf(el) {
+            const key = el.textContent + '|' + el.className + '|' + hudWH;
+            if (el._sizeKey !== key || !el._size[0]) { el._sizeKey = key; el._size = [el.offsetWidth, el.offsetHeight]; }
+            return el._size;
+        }
         // ---- the pot, written over its chips on the felt (poker): T.setPot('pot 340') or ''
         let potEl = null;
         T.setPot = function (text) {
@@ -656,24 +668,38 @@
             if (potEl._text !== text) { potEl.textContent = text; potEl._text = text; }
         };
         // over its chips, else under them, else a little to the side: never on a name plate
+        // or on the board's cards (the five spots, whether dealt yet or not, so it does
+        // not jump as they come). nowhere clear: no badge (the status line has the pot)
+        const potRects = [];
         function placePot(W, H) {
             if (!potEl) return;
             const p = T.view.where('pot');
             if (!p || !p.on) { potEl.style.display = 'none'; return; }
             potEl.style.display = '';
-            const w = potEl.offsetWidth, h = potEl.offsetHeight;
-            const plates = [];
+            const [w, h] = sizeOf(potEl);
+            potRects.length = 0;
             for (const k in T.plates) {
                 const el = T.plates[k];
                 if (el.style.display === 'none') continue;
-                const pw = el.offsetWidth, ph = el.offsetHeight, px = parseFloat(el.style.left), py = parseFloat(el.style.top);
-                plates.push({ l: px - pw / 2, r: px + pw / 2, t: py - ph / 2, b: py + ph / 2 });
+                const [pw, ph] = sizeOf(el), px = parseFloat(el.style.left), py = parseFloat(el.style.top);
+                potRects.push({ l: px - pw / 2, r: px + pw / 2, t: py - ph / 2, b: py + ph / 2 });
             }
-            const hit = (x, y) => plates.some(q => x - w / 2 < q.r + 3 && x + w / 2 > q.l - 3 && y - h / 2 < q.b + 3 && y + h / 2 > q.t - 3);
+            const b0 = T.view.where('board0'), b4 = T.view.where('board4');
+            if (b0 && b4) {
+                // a card is about a fifth of the row wide, and lies flat: a little less tall
+                const cw = Math.hypot(b4.x - b0.x, b4.y - b0.y) / 4 * 0.6;
+                const ch = Math.max(cw * 0.9, 18);
+                potRects.push({ l: Math.min(b0.x, b4.x) - cw, r: Math.max(b0.x, b4.x) + cw, t: Math.min(b0.y, b4.y) - ch, b: Math.max(b0.y, b4.y) + ch });
+            }
+            const hit = (x, y) => potRects.some(q => x - w / 2 < q.r + 3 && x + w / 2 > q.l - 3 && y - h / 2 < q.b + 3 && y + h / 2 > q.t - 3);
             const gap = h / 2 + 8;
-            const spots = [[p.x, p.y - gap], [p.x, p.y + gap], [p.x - w * 0.8, p.y + gap], [p.x + w * 0.8, p.y + gap], [p.x, p.y + gap * 2]]
-                .map(([x, y]) => [clampN(x, w / 2 + 4, W - w / 2 - 4), clampN(y, 30 + h / 2, H - h / 2 - 4)]);
-            const at = spots.find(([x, y]) => !hit(x, y)) || spots[1];
+            const spots = [[p.x, p.y - gap], [p.x, p.y + gap], [p.x - w * 0.8, p.y + gap], [p.x + w * 0.8, p.y + gap], [p.x, p.y + gap * 2], [p.x - w * 0.9, p.y], [p.x + w * 0.9, p.y]];
+            let at = null;
+            for (const s of spots) {
+                const x = clampN(s[0], w / 2 + 4, W - w / 2 - 4), y = clampN(s[1], 30 + h / 2, H - h / 2 - 4);
+                if (!hit(x, y)) { at = [x, y]; break; }
+            }
+            if (!at) { potEl.style.display = 'none'; return; }
             potEl.style.left = at[0] + 'px';
             potEl.style.top = at[1] + 'px';
         }

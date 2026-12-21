@@ -1944,6 +1944,9 @@ export function createStage(canvasEl, opts) {
     }
     function where(name) {
         if (name === 'clip.head') return clip.head(project);
+        // board0..board4: the board's card spots
+        const b = /^board(\d)$/.exec(name);
+        if (b) { const t = cardTarget('board', +b[1], 5); return t ? project(t.p) : null; }
         if (/^seat\d+\.head$/.test(name)) {
             const i = +name.slice(4, name.indexOf('.'));
             const ch = people[i];
