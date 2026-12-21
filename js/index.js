@@ -698,9 +698,6 @@ function applyTheme(track) {
         body.style.backgroundColor = '#1a0b2e';
     }
 
-    document.title = `▶ ${track.artist} - ${track.title} | mrhakan's shithole`;
-
-
     effectsContainer.className = "absolute inset-0 z-1 pointer-events-none h-full w-full fixed overflow-hidden";
     effectsContainer.innerHTML = '';
     document.getElementById('main-window').classList.remove('effect-pulse');

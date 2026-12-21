@@ -165,6 +165,16 @@ test('choreographed sets change with the song position, not just the set clock',
         assert.notEqual(draw(5), draw(130), mode + ' should follow the song');
     }
 });
+test('the tab names a song only while it plays', () => {
+    const env = setup(); env.doc.title = 'home';
+    env.mount(tracks[0]); assert.equal(env.doc.title, 'home', 'loading a track leaves the title alone');
+    env.play(); assert.ok(env.doc.title.startsWith('▶') && env.doc.title.includes(tracks[0].title));
+    env.mount(tracks[1]); assert.ok(env.doc.title.includes(tracks[1].title), 'the next track takes over');
+    env.pause(); assert.equal(env.doc.title, 'home');
+    env.doc.title = 'a theme set this'; env.events.visibilitychange();
+    assert.equal(env.doc.title, 'a theme set this', 'and somebody else\'s title is not ours to change');
+    env.play(); env.pause(); assert.equal(env.doc.title, 'a theme set this');
+});
 test('slow devices draw in concert mode but rest behind the desktop', () => {
     const env = setup(); env.slow(true); env.mount(tracks[15]); env.play();
     assert.equal(env.frames.size, 0);
