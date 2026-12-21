@@ -775,6 +775,18 @@ function drawDotFace(c, mood, t) {
         g.globalAlpha = 1;
     } else {
         // the eyes
+        if (mood === 'nervous') {
+            // eyes that won't keep still, a wobbly mouth and a drop of sweat
+            const dx = [-1, 0, 1, 0][floor(t * 2.6) % 4];
+            px(-4 + dx, -3, 2, 2); px(2 + dx, -3, 2, 2);
+            for (let k = 0; k < 8; k++) px(-4 + k, 2 + (k % 2), 1, 1);
+            g.fillStyle = '#8fdcff'; g.shadowColor = '#8fdcff';
+            px(6, -5 + floor(t * 3) % 3, 1, 2);
+            g.shadowBlur = 0;
+            g.fillStyle = 'rgba(0,0,0,.22)';
+            for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
+            return;
+        }
         if (mood === 'smug') { px(-5, -3, 3, 1); px(2, -3, 3, 1); px(-5, -4, 1, 1); px(4, -4, 1, 1); }
         else if (blink) { px(-5, -2, 3, 1); px(2, -2, 3, 1); }
         else if (mood === 'sad' || mood === 'lose') { px(-4, -3, 2, 2); px(2, -3, 2, 2); px(-5, -4, 1, 1); px(5, -4, 1, 1); }
@@ -1148,6 +1160,12 @@ class Character {
         this.mood = 'idle';
         this.model = null; this.mixer = null; this.actions = {};
         this.beadsUntil = 0;
+        this.nervesUntil = 0;
+    }
+    // before a card comes: quick glances round the table and a tremor, for dur seconds
+    nerves(dur) {
+        this.nervesUntil = this.t + (dur || 2);
+        this.setMood('nervous', dur || 2);
     }
     play(clip, dur) {
         if (!CLIPS.includes(clip) && clip !== 'beads') return;
@@ -1209,9 +1227,17 @@ class Character {
         this.t += dt;
         if (this.until && this.t > this.until) this.play('idle');
         // the head turns to whoever has the floor
-        const yaw = this.lookTarget ? this.lookTarget.yaw : 0, pitch = this.lookTarget ? this.lookTarget.pitch : 0;
-        this.lookYaw = lerp(this.lookYaw, yaw, min(1, dt * 4));
-        this.lookPitch = lerp(this.lookPitch, pitch, min(1, dt * 4));
+        let yaw = this.lookTarget ? this.lookTarget.yaw : 0, pitch = this.lookTarget ? this.lookTarget.pitch : 0;
+        const nervous = this.t < this.nervesUntil;
+        if (nervous) {
+            // nerves: a glance to one side, to the other, down at the felt, never still for long
+            const k = floor(this.t * 1.9 + this.ph) % 4;
+            yaw += [-0.34, 0.06, 0.3, -0.1][k];
+            pitch += [0.05, 0.2, 0.02, 0.15][k];
+        }
+        this.lookYaw = lerp(this.lookYaw, yaw, min(1, dt * (nervous ? 9 : 4)));
+        this.lookPitch = lerp(this.lookPitch, pitch, min(1, dt * (nervous ? 9 : 4)));
+        const tremor = nervous ? sin(this.t * 33) * 0.014 : 0;
         if (this.mixer) {
             this.mixer.update(dt);
             if (this.headBone) {
@@ -1220,7 +1246,7 @@ class Character {
                 // and hardly nods (a nodding box shows the camera its lid)
                 const box = this.key === 'dot98';
                 const bone = this.headBone, pq = bone.parent.getWorldQuaternion(_qa), gq = this.group.getWorldQuaternion(_qb);
-                _qc.setFromEuler(_eu.set(this.lookPitch * (box ? 0.1 : 0.5), this.lookYaw * (box ? 0.45 : 0.8), 0, 'YXZ'));
+                _qc.setFromEuler(_eu.set(this.lookPitch * (box ? 0.1 : 0.5), (this.lookYaw + tremor) * (box ? 0.45 : 0.8), tremor * 0.6, 'YXZ'));
                 _qc.premultiply(gq).multiply(gq.invert());
                 bone.quaternion.premultiply(_qc.premultiply(pq.clone().invert()).multiply(pq));
                 if (box) {
@@ -1247,8 +1273,8 @@ class Character {
             const p = w < 1 ? mixPose(this.prevPose, cur, ease(w)) : cur;
             this.lastPose = p;
             const B = this.body;
-            B.spine.rotation.set(p.spine[0], p.spine[1], p.spine[2] || 0);
-            B.neck.rotation.set(p.neck[0] + this.lookPitch, p.neck[1] + this.lookYaw, p.neck[2]);
+            B.spine.rotation.set(p.spine[0], p.spine[1], (p.spine[2] || 0) + (nervous ? sin(this.t * 2.3) * 0.03 : 0));
+            B.neck.rotation.set(p.neck[0] + this.lookPitch, p.neck[1] + this.lookYaw + tremor, p.neck[2]);
             B.arms.l.sh.rotation.set(p.ls[0], p.ls[1], p.ls[2]); B.arms.l.el.rotation.x = p.le[0];
             B.arms.r.sh.rotation.set(p.rs[0], p.rs[1], p.rs[2]); B.arms.r.el.rotation.x = p.re[0];
             if (B.face.jaw) B.face.jaw.position.y = (B.face.jawY || 0.06) - p.jaw * 0.012, B.face.jaw.scale.y = 1 + p.jaw * 3;
@@ -1541,6 +1567,7 @@ export function createStage(canvasEl, opts) {
         if (!up) tq.multiply(flipQ);
         c.to = { p: to.p.clone(), q: tq };
         c.t0 = now + (delay || 0); c.dur = dur || 0.42; c.arc = arc === undefined ? 0.12 : arc;
+        c.heavy = null;
     }
     function spawnCard(id, from) {
         const obj = kit.make();
@@ -1562,7 +1589,7 @@ export function createStage(canvasEl, opts) {
         to.p.y = TABLE_Y + 0.003;
         c.from = { p: c.obj.position.clone(), q: c.obj.quaternion.clone() };
         c.to = { p: to.p, q: new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a ? a.yaw : 0).multiply(flipQ) };
-        c.t0 = clock; c.dur = 0.45; c.arc = 0.08; c.dying = true;
+        c.t0 = clock; c.dur = 0.45; c.arc = 0.08; c.dying = true; c.heavy = null;
         leaving.push(c);
     }
     const leaving = [];
@@ -1661,7 +1688,8 @@ export function createStage(canvasEl, opts) {
     if (opts.models !== false) loadModels();
 
     // ---- poker from the player's chair, 21 from the straight edge
-    const cam = { yaw: 0, pitch: 0, dragYaw: 0, dragPitch: 0, focus: null, fx: 0, fy: 0, fz: 0, ready: false };
+    // shot: a close-up the game asks for ({seat} or {board}), over the focus; shake: a card slammed down
+    const cam = { yaw: 0, pitch: 0, dragYaw: 0, dragPitch: 0, focus: null, fx: 0, fy: 0, fz: 0, ready: false, shot: null, shake: 0 };
     let aspect = 1, W = 1, H = 1;
     function cameraBase() {
         const s = seatPos[me] || { x: 0, z: 1.5 };
@@ -1691,35 +1719,56 @@ export function createStage(canvasEl, opts) {
         camera.updateProjectionMatrix();
     }
     const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
+    const _shotP = new THREE.Vector3();
     function updateCamera(dt) {
         const b = cameraBase();
         let look = b.look.clone();
         // at poker the one whose turn it is gets the camera: it turns to them and
         // closes in a little (the fov), eased, so a move is watched, not glimpsed
-        const on = cam.focus !== null && seatPos[cam.focus] && cam.focus !== me;
-        if (on) {
+        const shot = blackjack ? null : cam.shot;
+        const on = !shot && cam.focus !== null && seatPos[cam.focus] && cam.focus !== me;
+        let zoomTo = on ? 1 : 0;
+        const pos = b.pos.clone();
+        if (shot && shot.board) {
+            // in over the felt and down at it, where the card is coming
+            const a = anchorPos('board');
+            if (a) {
+                look.copy(a.p);
+                pos.lerp(_shotP.copy(a.p).setY(a.p.y + 1.05), aspect < 0.8 ? 0.25 : 0.42);
+                zoomTo = aspect < 0.8 ? 1.2 : 2.1;
+            }
+        } else if (shot && seatPos[shot.seat] && shot.seat !== me) {
+            // a close-up: in across the table to the face
+            const s = seatPos[shot.seat];
+            look.set(s.x, 1.08, s.z);
+            pos.lerp(look, aspect < 0.8 ? 0.36 : 0.55);
+            pos.y = max(pos.y, 1.4);
+            zoomTo = aspect < 0.8 ? 1.6 : 2.8;
+        } else if (on) {
             const s = seatPos[cam.focus];
             const head = new THREE.Vector3(s.x, 1.0, s.z);
             look.lerp(head, blackjack ? 0.08 : aspect < 0.8 ? 0.2 : 0.36);
         } else if (cam.focusPoint) look.lerp(cam.focusPoint, 0.3);
         if (!blackjack && cam.fov) {
             const z0 = cam.zoom || 0;
-            cam.zoom = z0 + ((on ? 1 : 0) - z0) * min(1, dt * 1.6);
+            cam.zoom = z0 + (zoomTo - z0) * min(1, dt * (shot ? 2.8 : 1.6));
             const fov = cam.fov * (1 - 0.13 * cam.zoom);
             if (abs(fov - camera.fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
         }
         // the drag: yaw and pitch round the camera
-        const dir = look.clone().sub(b.pos);
+        const dir = look.clone().sub(pos);
         dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), cam.dragYaw);
         const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
         dir.applyAxisAngle(right, cam.dragPitch);
-        look = b.pos.clone().add(dir);
-        const k = cam.ready ? min(1, dt * 2.2) : 1;
-        camPos.lerp(b.pos, k); camLook.lerp(look, k);
+        look = pos.clone().add(dir);
+        const k = cam.ready ? min(1, dt * (shot ? 3.4 : 2.2)) : 1;
+        camPos.lerp(pos, k); camLook.lerp(look, k);
         cam.ready = true;
         camera.position.copy(camPos);
         // the swell: the whole room moves a little, so the camera does too
         camera.position.y += sin(clock * 0.55) * 0.006;
+        // and a card slammed down jolts it
+        if (cam.shake > 0.0003) { camera.position.y += sin(clock * 95) * cam.shake; cam.shake *= max(0, 1 - dt * 9); } else cam.shake = 0;
         camera.lookAt(camLook);
         camera.rotation.z += sin(clock * 0.42) * 0.004;
         // let go of a drag and the view drifts back
@@ -1791,8 +1840,10 @@ export function createStage(canvasEl, opts) {
             list.forEach((code, k) => want.set(anchor + ':' + k, { anchor, k, n: list.length, code }));
         }
         for (const anchor in model.cards || {}) if (!order.includes(anchor)) (model.cards[anchor] || []).forEach((code, k) => want.set(anchor + ':' + k, { anchor, k, n: model.cards[anchor].length, code }));
-        let delay = 0;
+        let delay = 0, boardAt = 0;
         const sweepTo = model.sweepTo || null;
+        // the board, when the game asks for it ({gap, dur} in seconds): each card on its own, slowly
+        const reveal = game === 'poker' && model.reveal && model.reveal.dur > 0 ? model.reveal : null;
         for (const [id] of cards) if (!want.has(id)) dropCard(id, sweepTo);
         for (const [id, w] of want) {
             let c = cards.get(id);
@@ -1808,7 +1859,12 @@ export function createStage(canvasEl, opts) {
             const changed = fresh || c.code !== w.code || c.anchor !== w.anchor || c.k !== w.k || c.n !== w.n;
             if (changed) {
                 if (w.anchor === 'dealer') c.obj.scale.set(1.58, 1, 1.58);
-                if (fresh) { moveCard(c, to, up, delay, 0.42, 0.1); delay += 0.11; if (onCard) setTimeout(() => onCard('deal'), (delay - 0.11) * 1000); }
+                if (fresh && reveal && w.anchor === 'board' && up) {
+                    moveCard(c, to, up, boardAt, reveal.dur, 0);
+                    c.heavy = { landed: false };
+                    if (onCard) setTimeout(() => onCard('deal'), boardAt * 1000);
+                    boardAt += reveal.gap;
+                } else if (fresh) { moveCard(c, to, up, delay, 0.42, 0.1); delay += 0.11; if (onCard) setTimeout(() => onCard('deal'), (delay - 0.11) * 1000); }
                 else if (c.code !== w.code) { moveCard(c, to, up, delay * 0.5, 0.4, 0.07); if (onCard) onCard('flip'); }
                 else moveCard(c, to, up, 0, 0.3, 0.02);
             }
@@ -2010,10 +2066,46 @@ export function createStage(canvasEl, opts) {
             }
         }
     }
+    // a board card laid down the slow way: over from the deck face down, held up and turned
+    // over in the air, then dropped flat, with a thud
+    const _hp = new THREE.Vector3(), _hq = new THREE.Quaternion();
+    function stepHeavy(c, t) {
+        const travel = 0.4, turn = 0.8, hover = 0.17;
+        _hp.copy(c.to.p); _hp.y += hover;
+        _hq.copy(c.to.q).multiply(flipQ);
+        if (t < travel) {
+            const e = easeOut(t / travel);
+            c.obj.position.lerpVectors(c.from.p, _hp, e);
+            c.obj.quaternion.slerpQuaternions(c.from.q, _hq, e);
+        } else if (t < turn) {
+            const e = ease((t - travel) / (turn - travel));
+            c.obj.position.copy(_hp); c.obj.position.y += sin(e * PI) * 0.035;
+            c.obj.quaternion.slerpQuaternions(_hq, c.to.q, e);
+        } else {
+            const e = (t - turn) / (1 - turn);
+            c.obj.position.lerpVectors(_hp, c.to.p, e * e);
+            c.obj.quaternion.copy(c.to.q);
+        }
+        if (t >= 1 && !c.heavy.landed) {
+            c.heavy.landed = true;
+            cam.shake = 0.006;
+            landed.push(clock);
+            if (landed.length > 12) landed.shift();
+            if (onCard) onCard('thud');
+        }
+    }
+    const landed = [];
     function stepCard(c) {
         if (!c.to) return true;
         if (clock < c.t0) return false;
         const t = clamp((clock - c.t0) / c.dur, 0, 1);
+        if (c.heavy) {
+            stepHeavy(c, t);
+            const { front, back, edge } = c.obj.userData;
+            front.visible = t < 1 || c.up; back.visible = t < 1 || !c.up; edge.visible = t < 1 || !Q.low;
+            if (t >= 1) { c.to = null; c.heavy = null; return true; }
+            return false;
+        }
         const e = easeOut(t);
         c.obj.position.lerpVectors(c.from.p, c.to.p, e);
         c.obj.position.y += sin(t * PI) * c.arc;
@@ -2047,6 +2139,9 @@ export function createStage(canvasEl, opts) {
         tell(who) { api.play(who, 'beads', 1.6); },
         look(seat, target) { if (target === null || target === undefined) delete lookAt[seat]; else lookAt[seat] = target; },
         focus(seat) { cam.focus = seat; },
+        // a close-up over the focus: {seat}, {board}, or null to give the camera back
+        shot(s) { cam.shot = s && (s.board || s.seat !== undefined) ? s : null; },
+        nerves(seat, sec) { const ch = people[seat]; if (ch) ch.nerves(sec); },
         // the coach: {on, x, y, h} in parts of the picture (his feet, his height), {hop}
         helper(o) { return opts.models !== false && clip.set(o); },
         dealerBusy(sec) { if (automaton) automaton.busyUntil = clock + (sec || 0.8); },
@@ -2065,10 +2160,14 @@ export function createStage(canvasEl, opts) {
         },
         clips() {
             const o = {};
-            for (const i in people) o[people[i].key] = { seat: +i, clip: people[i].clip, model: !!people[i].model, anims: Object.keys(people[i].actions).length, mood: people[i].body.face.dot ? (people[i].body.face.dot.last || 'idle') : undefined };
+            for (const i in people) o[people[i].key] = { seat: +i, clip: people[i].clip, model: !!people[i].model, anims: Object.keys(people[i].actions).length, mood: people[i].body.face.dot ? (people[i].body.face.dot.last || 'idle') : undefined, nervous: people[i].t < people[i].nervesUntil };
             return o;
         },
         cardsOnTable() { return [...cards.values()].map(c => ({ id: c.id, code: c.code, up: c.up, moving: !!c.to })); },
+        // what the camera is on, and the stage clock when each slow board card landed
+        shotNow() { return cam.shot ? (cam.shot.board ? 'board' : 'seat' + cam.shot.seat) : ''; },
+        landings() { return landed.slice(); },
+        clock: () => clock,
         models: loadModels,
         renderer, scene, camera
     };

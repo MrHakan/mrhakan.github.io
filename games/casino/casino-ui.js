@@ -83,6 +83,8 @@
     const sfx = {
         deal: () => noise(0.05, { freq: 3200, q: 0.8, gain: 0.05 }),
         flip: () => { noise(0.04, { freq: 2400, gain: 0.04 }); noise(0.03, { freq: 4200, gain: 0.03, delay: 0.04 }); },
+        // a card slapped down on the felt
+        thud: () => { noise(0.08, { freq: 170, q: 0.7, gain: 0.14 }); noise(0.03, { freq: 2200, gain: 0.03 }); },
         chips: () => { for (let k = 0; k < 4; k++) tone(2600 + k * 340, 0.035, { type: 'sine', gain: 0.025, delay: k * 0.045 }); },
         shuffle: () => { for (let k = 0; k < 14; k++) noise(0.03, { freq: 2600 + (k % 3) * 600, gain: 0.03, delay: k * 0.035 }); },
         turn: () => { tone(784, 0.07); tone(1047, 0.1, { delay: 0.07 }); },
@@ -257,6 +259,49 @@
 .cz-chat { display: flex; gap: 3px; }
 .cz-chat input { width: 150px; font: 12px Tahoma, sans-serif; border: 2px solid; border-color: #404040 #fff #fff #404040; padding: 1px 3px; }
 .cz-lost { margin-bottom: 8px; padding: 4px 6px; background: #ffffe1; border: 1px solid #000; }
+/* poker 98 after dark (Hakan: more like Poker Night at the Inventory): smoked glass and brass over the felt.
+   Colours, faces and borders only: the sizes stay the base and phone rules' (the readability floor). */
+.pk-window .cz-stage { --pn-gold: #e7c26b; --pn-brass: #a7823f; --pn-ink: #f4ead2; --pn-glass: rgba(12, 8, 5, .86); --pn-cap: "Franklin Gothic Medium", "Arial Narrow", "Helvetica Neue", Arial, sans-serif; }
+.pk-window .cz-bar { color: var(--pn-ink); background: linear-gradient(#2b1d12, #140d08); border-bottom: 1px solid var(--pn-brass); font-family: var(--pn-cap); letter-spacing: .03em; }
+.pk-window .cz-tool { color: var(--pn-ink); background: linear-gradient(#4a3220, #2a1b10); border: 1px solid var(--pn-brass); border-radius: 3px; font-family: var(--pn-cap); letter-spacing: .04em; }
+.pk-window .cz-tool:active, .pk-window .cz-tool.cz-on { color: #fff3cf; background: linear-gradient(#6b4a22, #3d2810); border-color: var(--pn-gold); }
+.pk-window .cz-tool[disabled] { opacity: .45; cursor: default; }
+.pk-window .cz-plate { color: var(--pn-ink); background: var(--pn-glass); border: 1px solid var(--pn-brass); border-radius: 5px; box-shadow: 0 2px 8px rgba(0,0,0,.55); font-family: var(--pn-cap); }
+.pk-window .cz-plate b { color: var(--pn-gold); text-transform: uppercase; letter-spacing: .06em; }
+.pk-window .cz-plate .cz-tag { color: #f7f0dc; font-weight: normal; font-style: italic; }
+.pk-window .cz-plate.cz-turn { background: linear-gradient(rgba(84,56,16,.95), rgba(36,22,6,.95)); box-shadow: 0 0 0 2px var(--pn-gold), 0 0 16px rgba(231,194,107,.55); }
+.pk-window .cz-plate.cz-dim { opacity: .55; }
+.pk-window .cz-box { color: var(--pn-ink); background: linear-gradient(rgba(44,29,17,.94), rgba(14,9,5,.94)); border: 1px solid var(--pn-brass); border-radius: 7px; box-shadow: inset 0 1px 0 rgba(255,228,160,.16), 0 4px 14px rgba(0,0,0,.6); }
+.pk-window .cz-status { font-family: var(--pn-cap); letter-spacing: .02em; }
+.pk-window .cz-status b { color: var(--pn-gold); }
+.pk-window .cz-btn { color: #fbf1d8; background: linear-gradient(#5b4026, #2d1d0f); border: 1px solid #c9a24a; border-radius: 5px; box-shadow: inset 0 1px 0 rgba(255,235,180,.28), 0 2px 0 #090503; font-family: var(--pn-cap); text-transform: uppercase; letter-spacing: .04em; text-shadow: 0 1px 0 #000; }
+.pk-window .cz-btn:hover:not([disabled]) { filter: brightness(1.18); }
+.pk-window .cz-btn:active:not([disabled]) { border-color: var(--pn-gold); transform: translateY(1px); box-shadow: inset 0 1px 3px rgba(0,0,0,.6); }
+.pk-window .cz-btn[disabled] { color: rgba(251,241,216,.4); text-shadow: none; filter: saturate(.3); }
+.pk-window .cz-btn[data-a="fold"] { background: linear-gradient(#7c2b21, #3c120b); }
+.pk-window .cz-btn[data-a="check"], .pk-window .cz-btn[data-a="call"] { background: linear-gradient(#2f5f2b, #13300f); }
+.pk-window .cz-btn[data-a="raise"] { background: linear-gradient(#94691f, #4a3006); }
+.pk-window .cz-btn.cz-hint { box-shadow: 0 0 0 2px #ffe94a, 0 0 14px rgba(255,233,74,.7); }
+.pk-window .cz-raise input[type=range] { accent-color: var(--pn-gold); }
+.pk-window .cz-raise .cz-amt { color: #fff3cf; }
+.pk-window .cz-mine .cz-card:first-child { transform: rotate(-4deg); }
+.pk-window .cz-mine .cz-card:nth-child(2) { transform: rotate(4deg) translateY(2px); }
+.pk-window .cz-mine .cz-status { color: rgba(244,234,210,.6); }
+.pk-window .cz-call { color: #fff6dc; background: rgba(12,8,5,.9); border: 1px solid var(--pn-gold); border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.6); font-family: var(--pn-cap); letter-spacing: .06em; text-shadow: 0 2px 0 #000; }
+.pk-window .cz-call small { color: var(--pn-gold); letter-spacing: .1em; text-transform: uppercase; }
+.pk-window .cz-call.cz-k-fold { color: #cfc8bb; background: rgba(40,36,32,.9); border-color: #7a7266; }
+.pk-window .cz-call.cz-k-call { background: rgba(14,48,16,.92); border-color: #7fbf6a; }
+.pk-window .cz-call.cz-k-bet, .pk-window .cz-call.cz-k-raise { background: rgba(84,52,8,.94); }
+.pk-window .cz-call.cz-k-allin { background: rgba(120,10,10,.95); border-color: #ff8a6a; animation: pk-allin .5s steps(2) 3; }
+@keyframes pk-allin { 50% { background: rgba(200,24,24,.95); } }
+.pk-window .cz-feed div { color: var(--pn-ink); background: var(--pn-glass); border: 1px solid var(--pn-brass); border-radius: 4px; font-family: var(--pn-cap); letter-spacing: .03em; }
+.pk-window .cz-bubble { border-color: #2a1a0e; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,.45); }
+.pk-window .cz-bubble b { color: #7a3f0c; text-transform: uppercase; letter-spacing: .06em; font-family: var(--pn-cap); }
+.cz-pot { position: absolute; transform: translate(-50%, -50%); padding: 2px 11px 3px; color: var(--pn-gold, #e7c26b); background: rgba(12, 8, 5, .8); border: 1px solid var(--pn-brass, #a7823f); border-radius: 12px; font: bold 13px var(--pn-cap, Arial, sans-serif); letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; pointer-events: none; box-shadow: 0 2px 8px rgba(0,0,0,.5); }
+.cz-title { position: absolute; left: 50%; top: 64%; z-index: 3; transform: translate(-50%, -50%) scale(1.15); opacity: 0; padding: 4px 34px 6px; color: var(--pn-gold, #e7c26b); background: linear-gradient(90deg, rgba(12,8,5,0), rgba(12,8,5,.85) 22%, rgba(12,8,5,.85) 78%, rgba(12,8,5,0)); font: bold 30px var(--pn-cap, Arial, sans-serif); letter-spacing: .34em; text-transform: uppercase; text-shadow: 0 2px 0 #000, 0 0 18px rgba(231,194,107,.45); white-space: nowrap; pointer-events: none; transition: opacity .35s, transform .9s cubic-bezier(.2, .8, .3, 1); }
+.cz-title.cz-show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.cz-narrow .cz-title, .cz-short .cz-title { font-size: 20px; letter-spacing: .24em; }
+.cz-short .cz-pot { font-size: 11px; padding: 1px 8px 2px; }
 .cz-narrow .cz-btn { height: 40px; min-width: 70px; font-size: 13px; }
 .cz-narrow .cz-card { width: 58px; height: 82px; font-size: 22px; }
 .cz-narrow .cz-card u { font-size: 30px; }
@@ -346,7 +391,7 @@
             frame: stage.querySelector('.cz-frame'), hud: stage.querySelector('.cz-hud'), feed: stage.querySelector('.cz-feed'),
             panel: stage.querySelector('.cz-panel'), over: stage.querySelector('.cz-over'),
             view: null, mode: '', seats: [], me: 0, narrow: false, hidden: false, alive: true,
-            bubbles: {}, plates: {}, lastSay: 0, queue: [], quietSince: performance.now(), talker: null
+            bubbles: {}, plates: {}, lastSay: 0, queue: [], quietSince: performance.now(), talker: null, thuds: []
         };
         // ---- the picture
         const q = new URLSearchParams({ game: o.game });
@@ -376,7 +421,7 @@
                     T.mode = view.mode;
                     const load = T.hud.querySelector('.cz-load');
                     if (load) load.remove();
-                    view.onSound(k => { if (k === 'deal') sfx.deal(); else if (k === 'flip') sfx.flip(); else if (k === 'chips') sfx.chips(); });
+                    view.onSound(k => { if (k === 'deal') sfx.deal(); else if (k === 'flip') sfx.flip(); else if (k === 'chips') sfx.chips(); else if (k === 'thud') { sfx.thud(); T.thuds.push(performance.now()); if (T.thuds.length > 12) T.thuds.shift(); } });
                     if (lastSync) view.sync(lastSync);
                     pending.splice(0).forEach(([n, a]) => { try { view[n](...a); } catch (e) { } });
                     if (T.hidden || T.upright) view.pause(true);
@@ -493,6 +538,7 @@
                 el.style.top = clampN(p.y, 30, H - 20) + 'px';
             }
             placeCalls(W, H);
+            placePot(W, H);
             // two neighbours can talk at once. give each a half of the
             // window on a phone, above the faces and below the house cards
             const now = performance.now();
@@ -574,6 +620,11 @@
                 const w = el.offsetWidth, h = el.offsetHeight, x = parseFloat(el.style.left), y = parseFloat(el.style.top);
                 placed.push({ l: x - w / 2, r: x + w / 2, t: y - h / 2, bt: y + h / 2 });
             }
+            // the pot badge is one more thing on the felt to keep clear of
+            if (potEl && potEl.style.display !== 'none') {
+                const w = potEl.offsetWidth, h = potEl.offsetHeight, x = parseFloat(potEl.style.left), y = parseFloat(potEl.style.top);
+                placed.push({ l: x - w / 2, r: x + w / 2, t: y - h / 2, bt: y + h / 2 });
+            }
             live.sort((p, q) => (p.k === 'clip' ? -1 : q.k === 'clip' ? 1 : q.bt - p.bt));
             const hits = (o, l, r, t, bt) => o.find(q => l < q.r + 4 && r > q.l - 4 && t < q.bt + 4 && bt > q.t - 4);
             for (const o of live) {
@@ -597,6 +648,48 @@
             }
         }
         const clampN = (x, a, b) => (x < a ? a : x > b ? b : x);
+        // ---- the pot, written over its chips on the felt (poker): T.setPot('pot 340') or ''
+        let potEl = null;
+        T.setPot = function (text) {
+            if (!text) { if (potEl) { potEl.remove(); potEl = null; } return; }
+            if (!potEl) { potEl = document.createElement('div'); potEl.className = 'cz-pot'; T.hud.appendChild(potEl); }
+            if (potEl._text !== text) { potEl.textContent = text; potEl._text = text; }
+        };
+        // over its chips, else under them, else a little to the side: never on a name plate
+        function placePot(W, H) {
+            if (!potEl) return;
+            const p = T.view.where('pot');
+            if (!p || !p.on) { potEl.style.display = 'none'; return; }
+            potEl.style.display = '';
+            const w = potEl.offsetWidth, h = potEl.offsetHeight;
+            const plates = [];
+            for (const k in T.plates) {
+                const el = T.plates[k];
+                if (el.style.display === 'none') continue;
+                const pw = el.offsetWidth, ph = el.offsetHeight, px = parseFloat(el.style.left), py = parseFloat(el.style.top);
+                plates.push({ l: px - pw / 2, r: px + pw / 2, t: py - ph / 2, b: py + ph / 2 });
+            }
+            const hit = (x, y) => plates.some(q => x - w / 2 < q.r + 3 && x + w / 2 > q.l - 3 && y - h / 2 < q.b + 3 && y + h / 2 > q.t - 3);
+            const gap = h / 2 + 8;
+            const spots = [[p.x, p.y - gap], [p.x, p.y + gap], [p.x - w * 0.8, p.y + gap], [p.x + w * 0.8, p.y + gap], [p.x, p.y + gap * 2]]
+                .map(([x, y]) => [clampN(x, w / 2 + 4, W - w / 2 - 4), clampN(y, 30 + h / 2, H - h / 2 - 4)]);
+            const at = spots.find(([x, y]) => !hit(x, y)) || spots[1];
+            potEl.style.left = at[0] + 'px';
+            potEl.style.top = at[1] + 'px';
+        }
+        // ---- a title over the picture, for a moment: T.title('the flop', ms)
+        let titleEl = null, titleTimer = 0;
+        T.title = function (text, ms) {
+            if (titleEl) titleEl.remove();
+            clearTimeout(titleTimer);
+            titleEl = document.createElement('div');
+            titleEl.className = 'cz-title';
+            titleEl.textContent = text;
+            T.hud.appendChild(titleEl);
+            requestAnimationFrame(() => titleEl && titleEl.classList.add('cz-show'));
+            const el = titleEl;
+            titleTimer = setTimeout(() => { el.classList.remove('cz-show'); setTimeout(() => { el.remove(); if (titleEl === el) titleEl = null; }, 500); }, ms || 1800);
+        };
         // ---- clip, the coach: standing on the panel's top edge at the right.
         // the 3d picture draws him; the flat one (or a failed model) gets his picture
         let clipImg = null, clipHead = null;

@@ -103,7 +103,8 @@
                 if (!c) {
                     const d = anchor(game === 'poker' ? 'deck' : 'shoe');
                     c = { code: w.code, x: d.x, y: d.y, from: { x: d.x, y: d.y }, t0: clock + delay, w };
-                    delay += 0.09;
+                    // the board, when the game asks for it: one card at a time, slowly
+                    delay += m.reveal && w.a === 'board' ? m.reveal.gap : 0.09;
                     cards.set(id, c);
                     if (onSound) onSound('deal');
                 } else if (c.code !== w.code && onSound) onSound('flip');
@@ -330,7 +331,7 @@
             },
             mood(who, m, dur) { const p = find(who); if (p) { p.mood = m; p.moodUntil = clock + (dur || 2.5); } },
             tell(who) { this.play(who, 'beads', 1.6); },
-            look() { }, focus(s) { focus = s; }, dealerBusy() { }, nudge() { },
+            look() { }, focus(s) { focus = s; }, dealerBusy() { }, nudge() { }, shot() { }, nerves() { },
             highlight(names) { highlights = (names || []).slice(); },
             rules(lines) { if (Array.isArray(lines)) opts.rules = lines.slice(); },
             where(name) {
