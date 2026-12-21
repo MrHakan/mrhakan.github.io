@@ -170,17 +170,26 @@ function getUnlocked() {
     if (v[old]) { if (!v.jokerz_week3) v.jokerz_week3 = v[old]; delete v[old]; }
     return v;
 }
-function unlockAchievement(id) {
-    if (!ACHIEVEMENTS[id]) return;
+// opts.quiet: kept at once, but the toast is handed back to be shown later (a poker
+// showdown not yet played out would be given away by it)
+function unlockAchievement(id, opts) {
+    if (!ACHIEVEMENTS[id]) return null;
     const un = getUnlocked();
-    if (un[id]) return;
+    if (un[id]) return null;
     un[id] = Date.now();
     try { localStorage.setItem('achievements', JSON.stringify(un)); } catch (e) { }
     const a = ACHIEVEMENTS[id];
-    showAchievementToast(a);
-    // completionist unlocks once every other achievement is done
+    // completionist unlocks once every other achievement is done: kept now too, its
+    // toast shown a moment after this one
     const ids = Object.keys(ACHIEVEMENTS).filter(k => k !== 'completionist');
-    if (id !== 'completionist' && ids.every(k => un[k])) setTimeout(() => unlockAchievement('completionist'), 1800);
+    const all = id !== 'completionist' && ids.every(k => un[k]) ? unlockAchievement('completionist', { quiet: true }) : null;
+    const show = () => {
+        showAchievementToast(a);
+        if (all) setTimeout(all, 1800);
+    };
+    if (opts && opts.quiet) return show;
+    show();
+    return null;
 }
 function showAchievementToast(a) {
     const el = document.createElement('div');

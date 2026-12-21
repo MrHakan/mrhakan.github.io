@@ -196,6 +196,8 @@
 .cz-call.cz-k-call { background: #006000; }
 .cz-call.cz-k-bet, .cz-call.cz-k-raise { background: #a04800; }
 .cz-call.cz-k-allin { background: #b00000; animation: cz-allin .5s steps(2) 3; }
+.cz-call.cz-k-show { background: #000080; }
+.cz-call.cz-k-win { background: #806000; color: #fff6c8; }
 @keyframes cz-allin { 50% { background: #ff2020; } }
 .cz-clip { position: absolute; display: none; transform-origin: 50% 100%; animation: cz-clip 2.6s ease-in-out infinite; filter: drop-shadow(2px 3px 0 rgba(0,0,0,.35)); }
 .cz-clip.cz-hop { animation: cz-clip-hop .7s ease-out; }
@@ -294,6 +296,9 @@
 .pk-window .cz-call.cz-k-call { background: rgba(14,48,16,.92); border-color: #7fbf6a; }
 .pk-window .cz-call.cz-k-bet, .pk-window .cz-call.cz-k-raise { background: rgba(84,52,8,.94); }
 .pk-window .cz-call.cz-k-allin { background: rgba(120,10,10,.95); border-color: #ff8a6a; animation: pk-allin .5s steps(2) 3; }
+.pk-window .cz-call.cz-k-show { background: rgba(16,26,58,.94); border-color: #9fb4ff; }
+.pk-window .cz-call.cz-k-win { color: #2a1c00; background: linear-gradient(#ffe9a0, #d9a830); border-color: #fff2c0; box-shadow: 0 0 14px rgba(255,210,90,.55); text-shadow: none; }
+.pk-window .cz-call.cz-k-win small { color: #6a4400; }
 @keyframes pk-allin { 50% { background: rgba(200,24,24,.95); } }
 .pk-window .cz-feed div { color: var(--pn-ink); background: var(--pn-glass); border: 1px solid var(--pn-brass); border-radius: 4px; font-family: var(--pn-cap); letter-spacing: .03em; }
 .pk-window .cz-bubble { border-color: #2a1a0e; border-radius: 10px; box-shadow: 0 3px 10px rgba(0,0,0,.45); }
@@ -514,6 +519,7 @@
             if (!T.view || T.hidden) return;
             if (behind(now) && now - hudAt < 1000) return;
             hudAt = now;
+            T.drainTalk(now);
             placeAll();
         };
         raf = requestAnimationFrame(loop);
@@ -521,6 +527,12 @@
         function placeAll() {
             const W = T.hud.clientWidth, H = T.hud.clientHeight;
             hudWH = W + 'x' + H;
+            // the stage frames its close-ups above the panel, which covers the picture's bottom
+            if (T.view && T.view.reserve && H) {
+                const pt = T.panel.offsetHeight ? T.panel.getBoundingClientRect().top - T.hud.getBoundingClientRect().top : H;
+                const f = max(0, min(0.6, 1 - pt / H));
+                if (abs(f - (T.reserved || 0)) > 0.01) { T.reserved = f; T.view.reserve(f); }
+            }
             const row = T.narrow && o.game === 'twentyone' && T.mode === '3d';
             const slots = row ? Object.keys(T.plates).length : 0;
             let slot = 0;
@@ -801,14 +813,36 @@
             requestAnimationFrame(() => el.classList.add('cz-show'));
         };
         // ---- talk
+        // the table talks one at a time: while a bubble is up, a line that has to be said
+        // (force) waits its turn in a short queue, a little after the last one is gone, and
+        // the rest are let go. a player's own typed chat and clip's asides don't wait
+        const TALK_GAP = 450, TALK_STALE = 9000;
+        T.talkQ = [];
+        T.banterT = [];                       // banter still to come, called off with the talk
+        T.talkFree = 0;                       // when the last bubble is down (and the gap gone)
+        const talking = now => now < T.talkFree;
+        T.drainTalk = function (now) {
+            while (T.talkQ.length && !talking(now)) {
+                const q = T.talkQ.shift();
+                if (now - q.at > TALK_STALE) continue;
+                T.say(q.seat, q.key, q.text, Object.assign({}, q.o2, { queued: true }));
+            }
+        };
         // say(seat, key, text): a bubble over the seat's head and a voice
         T.say = function (seat, key, text, o2) {
             o2 = o2 || {};
             if (!text) return false;
             const now = performance.now();
             const id = String(seat);
+            const own = o2.aside || !key;
+            if (!own && (talking(now) || (T.talkQ.length && !o2.queued))) {
+                if (!o2.force) return false;
+                if (T.talkQ.length >= 3) return false;
+                T.talkQ.push({ seat, key, text, o2, at: now });
+                return true;
+            }
             const old = T.bubbles[id];
-            if (old && now < old.until - 400 && !o2.force) return false;
+            if (old && now < old.until - 400 && !o2.force && !o2.queued) return false;
             if (old) old.el.remove();
             const el = document.createElement('div');
             const crew = C && C.CREW[key];
@@ -821,6 +855,7 @@
             if (T.view) placeAll();
             // clip's asides don't count as the table's talk
             if (o2.aside) return true;
+            T.talkFree = max(T.talkFree, now + dur + TALK_GAP);
             T.lastSay = now;
             T.quietSince = now + dur;
             T.said = (T.said || 0) + 1;
@@ -849,8 +884,8 @@
             let at = 0;
             ex.forEach((b, k) => {
                 const d = min(5200, 1700 + b.text.length * 55);
-                setTimeout(() => { if (T.alive) T.say(seatOf[b.key], b.key, b.text, { force: true, dur: d }); }, at);
-                at += d - 300;
+                T.banterT.push(setTimeout(() => { if (T.alive) T.say(seatOf[b.key], b.key, b.text, { force: true, dur: d }); }, at));
+                at += d + TALK_GAP;
             });
             T.quietSince = performance.now() + at + 2000;
             return true;
@@ -859,7 +894,7 @@
         let rs = (Date.now() ^ 0x5bd1e995) >>> 0;
         T.rnd = () => { rs = (rs + 0x6D2B79F5) >>> 0; let t = rs; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
         T.talker = C ? C.makeTalk(T.rnd) : null;
-        T.clearTalk = function () { for (const k in T.bubbles) T.bubbles[k].el.remove(); T.bubbles = {}; for (const k in T.calls) T.calls[k].el.remove(); T.calls = {}; };
+        T.clearTalk = function () { for (const k in T.bubbles) T.bubbles[k].el.remove(); T.bubbles = {}; for (const k in T.calls) T.calls[k].el.remove(); T.calls = {}; T.talkQ.length = 0; T.talkFree = 0; T.banterT.forEach(clearTimeout); T.banterT.length = 0; };
         // ---- the news line
         const feed = [];
         T.news = function (text, ms) {

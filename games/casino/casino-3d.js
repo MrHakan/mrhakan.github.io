@@ -1720,6 +1720,29 @@ export function createStage(canvasEl, opts) {
     }
     const camPos = new THREE.Vector3(), camLook = new THREE.Vector3();
     const _shotP = new THREE.Vector3();
+    // the part of the picture's height the panel covers, at the bottom (the hud says)
+    let reserveB = 0;
+    const _fitU = new THREE.Vector3(), _fitF = new THREE.Vector3(), _fitV = new THREE.Vector3(), _fitH = new THREE.Vector3();
+    // a close-up's picture fitted above the panel: how far it has to widen (s, the
+    // tangent of the half-angle shrinks by it) and how far up its middle moves (o, a
+    // part of the picture's height) so that the top of the head and the near edge of
+    // the cards are both in the part the panel does not cover
+    function fitShot(pos, look, zoom, ch, cards) {
+        const tanV = Math.tan((cam.fov * (1 - 0.13 * zoom)) * PI / 360);
+        const f = _fitF.copy(look).sub(pos).normalize();
+        const u = _fitU.set(0, 1, 0).addScaledVector(f, -f.y).normalize();
+        const t = p => { const v = _fitV.copy(p).sub(pos); return v.dot(u) / max(0.05, v.dot(f)) / tanV; };
+        const head = _fitH.set(look.x, 1.5, look.z);
+        if (ch) { (ch.headBone || ch.body.head).getWorldPosition(head); head.y += 0.22; }
+        const tH = t(head);
+        // the near edge of the cards: in from them toward the camera, a card's length
+        const near = _fitV.set(pos.x - cards.x, 0, pos.z - cards.z).normalize().multiplyScalar(0.08).add(cards);
+        const tC = t(near);
+        const room = 1 - reserveB - 0.04 - 0.03;
+        const s = clamp(room / max(0.01, 0.5 * (tH - tC)), 0.45, 1);
+        const o = clamp(reserveB + 0.04 - 0.5 - 0.5 * s * tC, 0, 0.35);
+        return { s, o };
+    }
     function updateCamera(dt) {
         const b = cameraBase();
         let look = b.look.clone();
@@ -1727,7 +1750,7 @@ export function createStage(canvasEl, opts) {
         // closes in a little (the fov), eased, so a move is watched, not glimpsed
         const shot = blackjack ? null : cam.shot;
         const on = !shot && cam.focus !== null && seatPos[cam.focus] && cam.focus !== me;
-        let zoomTo = on ? 1 : 0;
+        let zoomTo = on ? 1 : 0, fitTo = null;
         const pos = b.pos.clone();
         if (shot && shot.board) {
             // in over the felt and down at it, where the card is coming
@@ -1738,12 +1761,24 @@ export function createStage(canvasEl, opts) {
                 zoomTo = aspect < 0.8 ? 1.2 : 2.1;
             }
         } else if (shot && seatPos[shot.seat] && shot.seat !== me) {
-            // a close-up: in across the table to the face
+            // a close-up: in across the table to the face; at a showdown a little wider
+            // and lower, the face and the two cards in front of it both in the picture
             const s = seatPos[shot.seat];
-            look.set(s.x, 1.08, s.z);
-            pos.lerp(look, aspect < 0.8 ? 0.36 : 0.55);
-            pos.y = max(pos.y, 1.4);
-            zoomTo = aspect < 0.8 ? 1.6 : 2.8;
+            const a = shot.cards ? anchorPos('seat' + shot.seat + '.hole') : null;
+            const c = a ? anchorPos('board') : null;
+            if (a && c) {
+                // from over the middle of the table, facing them: the face, and the cards
+                // turning over in front of it (a wide picture is a short one: aim lower)
+                look.set(s.x, 1.12, s.z).lerp(a.p, aspect < 0.8 ? 0.7 : aspect > 1.9 ? 0.62 : 0.45);
+                pos.set(c.p.x - (s.x - c.p.x) * 0.1, 1.3, c.p.z - (s.z - c.p.z) * 0.1);
+                zoomTo = aspect < 0.8 ? 0.85 : aspect > 1.9 ? 1.1 : 1.5;
+                fitTo = fitShot(pos, look, zoomTo, people[shot.seat], a.p);
+            } else {
+                look.set(s.x, 1.08, s.z);
+                pos.lerp(look, aspect < 0.8 ? 0.36 : 0.55);
+                pos.y = max(pos.y, 1.4);
+                zoomTo = aspect < 0.8 ? 1.6 : 2.8;
+            }
         } else if (on) {
             const s = seatPos[cam.focus];
             const head = new THREE.Vector3(s.x, 1.0, s.z);
@@ -1752,8 +1787,19 @@ export function createStage(canvasEl, opts) {
         if (!blackjack && cam.fov) {
             const z0 = cam.zoom || 0;
             cam.zoom = z0 + (zoomTo - z0) * min(1, dt * (shot ? 2.8 : 1.6));
-            const fov = cam.fov * (1 - 0.13 * cam.zoom);
-            if (abs(fov - camera.fov) > 0.01) { camera.fov = fov; camera.updateProjectionMatrix(); }
+            // (eased the same way: the widening and the lift for the panel)
+            const kf = min(1, dt * (shot ? 2.8 : 1.6)), fs = cam.fitS || 1, fo = cam.fitO || 0;
+            cam.fitS = fs + ((fitTo ? fitTo.s : 1) - fs) * kf;
+            cam.fitO = fo + ((fitTo ? fitTo.o : 0) - fo) * kf;
+            if (!fitTo && cam.fitS > 0.999 && cam.fitO < 0.001) { cam.fitS = 1; cam.fitO = 0; }
+            let fov = cam.fov * (1 - 0.13 * cam.zoom);
+            if (cam.fitS < 1) fov = 2 * Math.atan(Math.tan(fov * PI / 360) / cam.fitS) * 180 / PI;
+            if (abs(fov - camera.fov) > 0.01 || abs(cam.fitO - (cam.offO || 0)) > 0.0005) {
+                camera.fov = fov;
+                if (cam.fitO > 0) camera.setViewOffset(aspect, 1, 0, cam.fitO, aspect, 1); else camera.clearViewOffset();
+                cam.offO = cam.fitO;
+                camera.updateProjectionMatrix();
+            }
         }
         // the drag: yaw and pitch round the camera
         const dir = look.clone().sub(pos);
@@ -1844,6 +1890,9 @@ export function createStage(canvasEl, opts) {
         const sweepTo = model.sweepTo || null;
         // the board, when the game asks for it ({gap, dur} in seconds): each card on its own, slowly
         const reveal = game === 'poker' && model.reveal && model.reveal.dur > 0 ? model.reveal : null;
+        // a showdown's hands ({at, dur, gap} in seconds): turned over slowly
+        const flip = game === 'poker' && model.flip && model.flip.dur > 0 ? model.flip : null;
+        let flipAt = flip ? flip.at : 0;
         for (const [id] of cards) if (!want.has(id)) dropCard(id, sweepTo);
         for (const [id, w] of want) {
             let c = cards.get(id);
@@ -1856,7 +1905,9 @@ export function createStage(canvasEl, opts) {
             if (w.code >= 0 && c.code !== w.code) kit.face(c.obj, w.code);
             // the player's own cards stand up a little toward the camera
             if (w.anchor === 'seat' + me + '.hole' && up) to.q.multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -0.5)), to.p.y += 0.02;
-            const changed = fresh || c.code !== w.code || c.anchor !== w.anchor || c.k !== w.k || c.n !== w.n;
+            // (a board card's place does not depend on how many are out: a turn dealt while
+            // the flop is still in the air on a slow stage must not snap it down)
+            const changed = fresh || c.code !== w.code || c.anchor !== w.anchor || c.k !== w.k || (c.n !== w.n && w.anchor !== 'board');
             if (changed) {
                 if (w.anchor === 'dealer') c.obj.scale.set(1.58, 1, 1.58);
                 if (fresh && reveal && w.anchor === 'board' && up) {
@@ -1865,6 +1916,12 @@ export function createStage(canvasEl, opts) {
                     if (onCard) setTimeout(() => onCard('deal'), boardAt * 1000);
                     boardAt += reveal.gap;
                 } else if (fresh) { moveCard(c, to, up, delay, 0.42, 0.1); delay += 0.11; if (onCard) setTimeout(() => onCard('deal'), (delay - 0.11) * 1000); }
+                else if (c.code !== w.code && flip && up && /\.hole$/.test(w.anchor)) {
+                    // a showdown: the hand turns over slowly, one card and then the other
+                    moveCard(c, to, up, flipAt, flip.dur, 0.16);
+                    if (onCard) setTimeout(() => onCard('flip'), flipAt * 1000);
+                    flipAt += flip.gap;
+                }
                 else if (c.code !== w.code) { moveCard(c, to, up, delay * 0.5, 0.4, 0.07); if (onCard) onCard('flip'); }
                 else moveCard(c, to, up, 0, 0.3, 0.02);
             }
@@ -1947,6 +2004,13 @@ export function createStage(canvasEl, opts) {
         // board0..board4: the board's card spots
         const b = /^board(\d)$/.exec(name);
         if (b) { const t = cardTarget('board', +b[1], 5); return t ? project(t.p) : null; }
+        // a showdown close-up: the seat's name (and the hand it shows) on its chest,
+        // off the cards it is turning over and off its face
+        const pl = /^seat(\d+)\.plate$/.exec(name);
+        if (pl && cam.shot && cam.shot.cards && cam.shot.seat === +pl[1]) {
+            const ch = people[+pl[1]], a = anchorPos('seat' + pl[1] + '.hole');
+            if (ch && a) { const p = new THREE.Vector3(); (ch.headBone || ch.body.head).getWorldPosition(p); return project(p.lerp(a.p, 0.45)); }
+        }
         if (/^seat\d+\.head$/.test(name)) {
             const i = +name.slice(4, name.indexOf('.'));
             const ch = people[i];
@@ -2144,6 +2208,7 @@ export function createStage(canvasEl, opts) {
         focus(seat) { cam.focus = seat; },
         // a close-up over the focus: {seat}, {board}, or null to give the camera back
         shot(s) { cam.shot = s && (s.board || s.seat !== undefined) ? s : null; },
+        reserve(f) { reserveB = clamp(+f || 0, 0, 0.6); },
         nerves(seat, sec) { const ch = people[seat]; if (ch) ch.nerves(sec); },
         // the coach: {on, x, y, h} in parts of the picture (his feet, his height), {hop}
         helper(o) { return opts.models !== false && clip.set(o); },

@@ -2,8 +2,8 @@
 // poker 98 — no-limit texas hold'em, with no page in it
 //
 // Two to six seats. Two cards each, five on the board, four betting
-// rounds. Blinds, side pots, split pots, all-ins, the showdown order and
-// mucking, and the no-limit raise rules: a raise is at least the size of
+// rounds. Blinds, side pots, split pots, all-ins, the showdown order (every
+// hand still in is shown), and the no-limit raise rules: a raise is at least the size of
 // the last full raise, and an all-in for less than that does not reopen
 // the betting for a seat that has already acted.
 //
@@ -513,22 +513,13 @@
         const first = h.lastAgg >= 0 && live(h, h.lastAgg) ? h.lastAgg : nextFrom(st, h.button, j => live(h, j));
         const order = [];
         for (let k = 0, j = first; k < n; k++, j = (j + 1) % n) if (live(h, j)) order.push(j);
-        const shownBest = ps.map(() => -1);
+        // every hand still in is turned over, in that order: nobody mucks at this table,
+        // everyone sees what they were up against
         for (const j of order) {
-            let show = h.shown[j];
-            ps.forEach((p, pi) => {
-                if (!p.elig.includes(j)) return;
-                if (h.best[j] >= shownBest[pi]) show = true;
-            });
-            if (show) {
-                ps.forEach((p, pi) => { if (p.elig.includes(j)) shownBest[pi] = Math.max(shownBest[pi], h.best[j]); });
-                h.shown[j] = true;
-                ev(st, { e: 'show', s: j, cards: h.hole[j].slice(), hand: handName(h.best[j]), cat: categoryOf(h.best[j]) });
-            } else {
-                h.mucked[j] = true;
-                ev(st, { e: 'muck', s: j });
-            }
+            h.shown[j] = true;
+            ev(st, { e: 'show', s: j, cards: h.hole[j].slice(), hand: handName(h.best[j]), cat: categoryOf(h.best[j]) });
         }
+
         // pay, the odd chip to the first winner after the button
         h.results = [];
         const won = new Array(n).fill(0);
