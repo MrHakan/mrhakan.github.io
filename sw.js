@@ -298,6 +298,8 @@ self.addEventListener('fetch', (event) => {
     // back to its local count. Music can be tens of megabytes per track; stream it
     // rather than consuming the offline desktop's quota.
     if (url.origin !== self.location.origin || /\.(mp3|mp4|webm|ogg|wav)$/i.test(url.pathname)) return;
+    // finding other people needs the network anyway, so there is no offline copy to keep
+    if (url.pathname === '/js/vendor/peerjs.min.js') return;
 
     const cached = () => caches.match(req).then(async hit => {
         if (hit) return hit;

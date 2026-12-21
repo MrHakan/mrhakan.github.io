@@ -115,8 +115,8 @@ async function context(opts) {
     await ctx.route('**/*', route => {
         const u = route.request().url();
         if (/komarev\.com/.test(u)) return route.abort();
-        if (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
         if (/peerjs/.test(u)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: FAKE_PEERJS });
+        if (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
         return route.abort();
     });
     await ctx.addInitScript(relays => {

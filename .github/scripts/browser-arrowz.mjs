@@ -42,6 +42,7 @@ async function context(viewport) {
         const u = r.request().url();
         return u.startsWith(BASE) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort();
     });
+    await ctx.route('**/vendor/peerjs.min.js', r => r.abort());   // no public broker in a test
     await ctx.addInitScript(() => {
         try { sessionStorage.setItem('welcomed', '1'); sessionStorage.setItem('booted', '1'); localStorage.setItem('sound-enabled', 'false'); } catch (_) { /* blocked storage */ }
     });
@@ -331,6 +332,7 @@ try {
     if (process.env.ARROWZ_PREVIEW) {
         const ctx = await browser.newContext({ viewport: { width: 1300, height: 860 }, deviceScaleFactor: 1 });
         await ctx.route('**/*', r => r.request().url().startsWith(BASE) || r.request().url().startsWith('data:') ? r.continue() : r.abort());
+        await ctx.route('**/vendor/peerjs.min.js', r => r.abort());   // no public broker in a test
         await ctx.addInitScript(() => { try { sessionStorage.setItem('welcomed', '1'); sessionStorage.setItem('booted', '1'); localStorage.setItem('sound-enabled', 'false'); localStorage.removeItem('mrhakan98-arrowz-save'); localStorage.setItem('mrhakan98-arrowz-prefs', '{"level":"hard","best":3}'); } catch (e) { } });
         const p = await ctx.newPage();
         await p.goto(BASE + '/', { waitUntil: 'load' });

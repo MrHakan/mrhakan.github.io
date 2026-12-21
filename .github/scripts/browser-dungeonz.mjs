@@ -109,8 +109,8 @@ async function context(opts) {
         const u = route.request().url();
         // the visitor counters: nothing of ours, and nothing a test should touch
         if (/komarev\.com|waust\.at|whos\.amung\.us/.test(u)) return route.abort();
-        if (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
         if (/peerjs/.test(u)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: FAKE_PEERJS });
+        if (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
         return route.abort();
     });
     await ctx.addInitScript(relays => {

@@ -32,6 +32,7 @@ const W = '.battleship-window[id^="app-win"]';
 async function desktop(viewport) {
     const ctx = await browser.newContext({ viewport, hasTouch: viewport.width < 600, isMobile: viewport.width < 600 });
     await ctx.route('**/*', r => r.request().url().startsWith(BASE) || r.request().url().startsWith('data:') ? r.continue() : r.abort());
+    await ctx.route('**/vendor/peerjs.min.js', r => r.abort());   // no public broker in a test
     await ctx.addInitScript(() => { try { sessionStorage.setItem('welcomed', '1'); sessionStorage.setItem('booted', '1'); localStorage.setItem('sound-enabled', 'false'); } catch (_) {} });
     const p = await ctx.newPage(); p.errors = []; p.on('pageerror', e => p.errors.push(e.message));
     await p.goto(BASE + '/', { waitUntil: 'load' });
@@ -128,6 +129,7 @@ const endShown = (p, v, ms) => p.waitForSelector(`${W} .bs-online-end[data-verdi
 async function online() {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     await ctx.route('**/*', r => r.request().url().startsWith(BASE) || r.request().url().startsWith('data:') || r.request().url().startsWith('blob:') ? r.continue() : r.abort());
+    await ctx.route('**/vendor/peerjs.min.js', r => r.abort());   // no public broker in a test
     await ctx.addInitScript(() => { try { sessionStorage.setItem('welcomed', '1'); sessionStorage.setItem('booted', '1'); localStorage.setItem('sound-enabled', 'false'); } catch (_) {} });
     const { host, guest } = await lobby(ctx);
     await host.evaluate(() => { localStorage.removeItem('mrhakan98-battleship-stats'); localStorage.removeItem('mrhakan98-battleship-save'); });

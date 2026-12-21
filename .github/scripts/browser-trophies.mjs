@@ -60,6 +60,7 @@ async function context(options = {}, { sw = false, welcomed = true } = {}) {
         const u = route.request().url();
         return u.startsWith(BASE) && !/komarev\.com|waust\.at/.test(u) ? route.continue() : route.abort();
     });
+    await ctx.route('**/vendor/peerjs.min.js', r => r.abort());   // no public broker in a test
     if (welcomed) await ctx.addInitScript(() => {
         try { sessionStorage.setItem('welcomed', '1'); sessionStorage.setItem('booted', '1'); } catch (e) { }
     });

@@ -37,6 +37,7 @@ const browser = await chromium.launch(process.env.PW_CHROMIUM ? { executablePath
 async function context(opts) {
     const ctx = await browser.newContext(Object.assign({ viewport: { width: 1280, height: 860 } }, opts || {}));
     await ctx.route('**/*', r => { const u = r.request().url(); return u.startsWith(BASE) || u.startsWith('data:') || u.startsWith('blob:') ? r.continue() : r.abort(); });
+    await ctx.route('**/vendor/peerjs.min.js', r => r.abort());   // no public broker in a test
     await ctx.addInitScript(() => { try { sessionStorage.setItem('welcomed', '1'); sessionStorage.setItem('booted', '1'); localStorage.setItem('sound-enabled', 'false'); } catch (_) { } });
     return ctx;
 }

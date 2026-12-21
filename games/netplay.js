@@ -51,11 +51,8 @@
     })();
     const fromRoot = path => (!NP.BASE || /^([a-z][a-z0-9+.-]*:|\/)/i.test(path) ? path : NP.BASE + path);
     const PEER_PREFIX = 'mrh98-';   // namespaces our codes on the shared public broker
-    // in order: if one cdn is down or blocked, the other one gets a go
-    const PEERJS_CDNS = [
-        'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
-        'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'
-    ];
+    // our own copy: a cdn's script would run with everything this page can do
+    const PEERJS = 'js/vendor/peerjs.min.js';
     // Only STUN, which tells a browser its public address and is all that two
     // agreeable routers need. There is no free TURN left to put here: the
     // servers built into peerjs are gone from dns and Open Relay now resolves
@@ -297,8 +294,8 @@
         }
 
         t.open = function () {
-            return loadScript(PEERJS_CDNS[0]).catch(() => loadScript(PEERJS_CDNS[1])).catch(() => {
-                throw new Error('could not reach the peerjs cdn — try the public relays');
+            return loadScript(PEERJS).catch(() => {
+                throw new Error('could not load peerjs — try the public relays');
             }).then(() => new Promise((resolve, reject) => {
                 if (!window.Peer) return reject(new Error('peerjs did not load'));
                 t.h.status && t.h.status(isHost ? 'opening the lobby...' : 'looking for the lobby...');
