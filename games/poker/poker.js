@@ -289,7 +289,7 @@
         const land = (n - 1) * REVEAL.gap + fly;
         const end = sweep + land + REVEAL.settle;
         const now = performance.now();
-        g.reveal = { t0: now, last: now, from: max(0, h.board.length - n), seats, per, sweep, fly, end, step: -1, dealt: false };
+        g.reveal = { t0: now, last: now, shotAt: now, from: max(0, h.board.length - n), seats, per, sweep, fly, end, step: -1, dealt: false };
         g.hold = { s: -1, until: max(g.hold ? g.hold.until : 0, now + end / ff) };
         seats.forEach(s => T.v('nerves', s, (sweep + land) / 1000 / ff));
         // the title under the faces, gone before the cards come down
@@ -298,41 +298,37 @@
     function stepReveal(g, now) {
         const r = g.reveal;
         if (!r) return;
-        // while the picture stands still (minimised, a hidden tab, a phone held upright, or
-        // the ticks themselves stopped for a while) so does a solo reveal: its clock moves on
-        // with the time that went by. an online host's table can't wait for one player's
-        // window: there the reveal runs on, and is not kept for cards that can't be seen land
+        // while the picture stands still (minimised, a hidden tab, a phone held upright) so
+        // does a solo reveal: its clocks move on with the time that went by. an online
+        // host's table can't wait for one player's window: there the reveal runs on, and
+        // is not kept for cards that can't be seen land
         const gone = now - r.last;
         r.last = now;
         const still = T.hidden || T.upright || document.hidden;
-        if (!g.online && (still || gone > 1000)) {
-            const lost = still ? gone : gone - 50;
-            r.t0 += lost;
-            if (g.hold && g.hold.s === -1) g.hold.until += lost;
-            if (still) return;
-        }
+        if (still && !g.online) { r.t0 += gone; r.shotAt += gone; return; }
         if (!g.st || !g.st.hand) { endReveal(g); render(); return; }
-        const el = (now - r.t0) * ff;
-        if (el < r.sweep) {
-            const i = min(r.seats.length - 1, floor(el / r.per));
-            if (i !== r.step) { r.step = i; T.v('shot', { seat: r.seats[i] }); }
-            return;
+        // the faces: each one gets its own time on screen from when it was shown, however
+        // late the tick (a busy machine), so none is skipped
+        if (r.step < r.seats.length && !still) {
+            if (r.step >= 0 && now - r.shotAt < r.per / ff) return;
+            r.step++;
+            if (r.step < r.seats.length) { r.shotAt = now; T.v('shot', { seat: r.seats[r.step] }); return; }
         }
         if (!r.dealt) {
-            // late (a slow tick): the cards still get their whole time to come down
+            // the cards get their whole time to come down from here
             r.dealt = true;
             r.t0 = now - r.sweep / ff;
-            if (g.hold && g.hold.s === -1) g.hold.until = max(g.hold.until, now + (r.end - r.sweep) / ff);
             T.v('shot', { board: true });
             render();
             return;
         }
+        const el = (now - r.t0) * ff;
         if (el < r.end) return;
         // a slow machine draws the cards slower than the clock runs (a stage frame counts
-        // 50 ms at most): the betting waits for the last one to land, up to six times as
-        // long (a software-gl runner draws a few frames a second)
+        // 50 ms at most): the betting waits a little for the last one to land, at most as
+        // long again (a software-gl runner drawing a few frames a second is not waited for)
         const v = T.view, flying = v && v.cardsOnTable ? v.cardsOnTable().some(c => c.moving && /^board/.test(c.id)) : false;
-        if (flying && el < r.end * 6 && !still) return;
+        if (flying && el < r.end * 2 && !still) return;
         endReveal(g);
         render();
     }
