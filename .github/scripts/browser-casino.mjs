@@ -277,6 +277,82 @@ try {
         await p.waitForSelector(W + ' .cz-dlg', { timeout: 10000 });
         await p.screenshot({ path: SHOTS + '/cz-poker-over.png' });
         await p.evaluate(e => { window[e].ff(1); window[e].auto(false); }, E);
+        // the board the slow way, as on Poker Night: the camera goes round whoever is still in
+        // (they sweat), then the flop comes down a card at a time, and nobody's turn shows
+        // until the last one has landed. the stage's shot and nerves calls are recorded as
+        // they are made (no sampling of short states); the preflop runs at x4, the flop at x2
+        const in3d = await p.evaluate(e => window[e].stage().stats().mode, E) === '3d';
+        const rv = await p.evaluate(([e, w]) => new Promise(res => {
+            const E = window[e], v = E.stage(), t0 = performance.now();
+            const boardOn = () => v.cardsOnTable().filter(c => /^board/.test(c.id));
+            const seen = { shots: [], nerves: [], expect: null, early: '', title: '', boardAtShots: [], lands: [], flopAt: 0 };
+            const shot0 = v.shot, nerves0 = v.nerves;
+            let lands0 = 0, streetN = 0, slowed = false;
+            // the flop's calls, from the first one on (nerves come straight with the street event)
+            const onFlop = () => {
+                const g = E.game(), st = g && g.st, h = st && st.hand;
+                if (seen.done || !h || h.street !== 1) return false;
+                if (!seen.expect) {
+                    // who should sweat: everyone dealt in, not folded, not me, from my left
+                    seen.expect = [];
+                    for (let k = 1; k <= st.seats.length; k++) { const j = (g.me + k) % st.seats.length; if (j !== g.me && h.dealt[j] && !h.folded[j] && !h.mucked[j]) seen.expect.push(j); }
+                    lands0 = v.landings ? v.landings().length : 0;
+                    streetN = st.log.filter(x => x.e === 'street').pop().n;
+                    seen.flopAt = performance.now();
+                }
+                return true;
+            };
+            v.shot = function (o) {
+                if (onFlop()) { seen.shots.push(o ? (o.board ? 'board' : 'seat' + o.seat) : '-'); if (o && !o.board) seen.boardAtShots.push(boardOn().length); }
+                return shot0.apply(this, arguments);
+            };
+            v.nerves = function (s) { if (onFlop()) seen.nerves.push(s); return nerves0.apply(this, arguments); };
+            // the title, caught as it is put up (a short state a busy runner's frames can miss)
+            const hud = document.querySelector(w + ' .cz-hud');
+            const titles = new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.classList && n.classList.contains('cz-title') && seen.expect && !seen.done) seen.title = n.textContent; });
+            titles.observe(hud, { childList: true });
+            const undo = () => { v.shot = shot0; v.nerves = nerves0; titles.disconnect(); };
+            E.startSolo({ mode: 'cash', opps: 4, seed: 4, quiet: true }); E.auto(true); E.ff(4);
+            const look = () => {
+                const g = E.game(), st = g && g.st, h = st && st.hand;
+                if (performance.now() - t0 > 90000) { seen.timeout = true; undo(); return res(seen); }
+                if (!h) return requestAnimationFrame(look);
+                if (!slowed && h.stage === 'deal' && h.street === 0) { slowed = true; E.ff(2); }
+                if (seen.expect && !seen.done) {
+                    if (g.reveal) {
+                        if (E.legal()) seen.early = 'my buttons';
+                        const lit = document.querySelector(w + ' .cz-plate.cz-turn');
+                        if (lit) seen.early = 'turn: ' + lit.textContent;
+                        if (st.log.some(x => x.n > streetN && x.e === 'act')) seen.early = 'someone acted';
+                    } else {
+                        seen.done = true;
+                        seen.ms = Math.round(performance.now() - seen.flopAt);
+                        seen.lands = v.landings ? v.landings().slice(lands0) : [];
+                        if (v.landings) { const tick = () => { window.__flopLands = v.landings().slice(lands0); if (window.__flopLands.length < 3 && ++n < 600) setTimeout(tick, 100); }; let n = 0; tick(); }
+                        const b = boardOn();
+                        seen.board = b.length; seen.flying = b.filter(c => c.moving).length;
+                    }
+                }
+                // after it: the betting goes on (someone acts on the flop, or the hand is over)
+                if (seen.done && (st.log.some(x => x.n > streetN && (x.e === 'act' || x.e === 'win')) || h.street > 1)) { seen.after = true; undo(); return res(seen); }
+                requestAnimationFrame(look);
+            };
+            look();
+        }), [E, W]);
+        const seatShots = rv.shots.filter(s => /^seat/.test(s)).map(s => +s.slice(4));
+        const sameSeats = JSON.stringify(seatShots) === JSON.stringify(rv.expect || null) && JSON.stringify(rv.nerves.slice().sort()) === JSON.stringify((rv.expect || []).slice().sort());
+        expect(!rv.timeout && rv.after && rv.expect && rv.expect.length >= 2 && !rv.early && /flop/i.test(rv.title) && rv.board === 3,
+            'the flop held back under a title, no turn or move until all three are down, then the betting goes on', JSON.stringify(rv).slice(0, 300));
+        expect(sameSeats && rv.shots[rv.shots.length - 1] === '-' && rv.shots[rv.shots.length - 2] === 'board' && rv.boardAtShots.every(n => n === 0),
+            'the camera on each one still in, in turn from my left, each sweating, with the flop not yet out; then the felt', JSON.stringify(rv.shots) + ' expect ' + JSON.stringify(rv.expect) + ' nerves ' + JSON.stringify(rv.nerves));
+        if (in3d) {
+            // on the stage's own clock (a software-gl runner draws slower than the wall clock runs)
+            const lands = await p.waitForFunction(n => { const l = window.__flopLands; return l && l.length >= 3 ? l : null; }, null, { timeout: 30000 }).then(h => h.jsonValue(), () => null)
+                || await p.evaluate(() => window.__flopLands || []);
+            const apart = lands.length >= 3 && lands.slice(0, 3).every((x, i) => i === 0 || x - lands[i - 1] > 0.08);
+            expect(apart, 'three cards land one by one (stage clock)', JSON.stringify(lands));
+        }
+        await p.evaluate(e => { window[e].ff(1); window[e].auto(false); }, E);
         // frame times, on a fresh hand
         await p.evaluate(e => { window[e].startSolo({ mode: 'cash', opps: 4, seed: 9, quiet: true }); }, E);
         // thirty frames, not a fixed 4 s: after a reload the models load and compile first

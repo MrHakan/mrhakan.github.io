@@ -103,13 +103,19 @@
                 if (!c) {
                     const d = anchor(game === 'poker' ? 'deck' : 'shoe');
                     c = { code: w.code, x: d.x, y: d.y, from: { x: d.x, y: d.y }, t0: clock + delay, w };
-                    delay += 0.09;
+                    // the board, when the game asks for it: one card at a time, slowly
+                    delay += m.reveal && w.a === 'board' ? m.reveal.gap : 0.09;
                     cards.set(id, c);
                     if (onSound) onSound('deal');
                 } else if (c.code !== w.code && onSound) onSound('flip');
-                c.from = { x: c.x, y: c.y };
-                c.to = to; c.code = w.code; c.w = w;
-                if (!c.t0 || c.t0 < clock) c.t0 = clock;
+                // a card that stays where it is, as it is, does not start over
+                // (it would read as moving after every sync)
+                if (!c.to || c.to.x !== to.x || c.to.y !== to.y || c.code !== w.code) {
+                    c.from = { x: c.x, y: c.y };
+                    c.to = to;
+                    if (!c.t0 || c.t0 < clock) c.t0 = clock;
+                }
+                c.code = w.code; c.w = w;
             }
             if (m.focus !== undefined) focus = m.focus;
             model = Object.assign({}, m, { cards: m.cards || {}, chips: m.chips || {} });
@@ -330,10 +336,13 @@
             },
             mood(who, m, dur) { const p = find(who); if (p) { p.mood = m; p.moodUntil = clock + (dur || 2.5); } },
             tell(who) { this.play(who, 'beads', 1.6); },
-            look() { }, focus(s) { focus = s; }, dealerBusy() { }, nudge() { },
+            look() { }, focus(s) { focus = s; }, dealerBusy() { }, nudge() { }, shot() { }, nerves() { },
             highlight(names) { highlights = (names || []).slice(); },
             rules(lines) { if (Array.isArray(lines)) opts.rules = lines.slice(); },
             where(name) {
+                // board0..board4: the board's card spots
+                const b = /^board(\d)$/.exec(name);
+                if (b) { const c = cardXY('board', +b[1], 5); return c ? { x: c.x, y: c.y, on: true } : null; }
                 const a = anchor(name);
                 return a ? { x: a.x, y: name.endsWith('.head') ? a.y - 34 * scale() : a.y, on: true } : null;
             },

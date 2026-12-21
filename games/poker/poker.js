@@ -218,10 +218,13 @@
         const g = G;
         if (!T || !T.alive || !g || !g.st) return;
         const now = performance.now();
+        stepReveal(g, now);
         if (g.hold && now >= g.hold.until) { g.hold = null; render(); }
         if (!g.host) { guestTick(g, now); return; }
         if (g.online) callBack(g);
         if (g.paused || g.st.over || (T.dlgOpen && !g.online)) return;
+        // the table waits for the board to be down (endReveal sets the next wait)
+        if (g.reveal) return;
         idleTalk(g, now);
         if (g.lesson && lessonHolds(g)) return;
         if (now < g.waitUntil) return;
@@ -266,9 +269,83 @@
         // the next one starts thinking once the last move has been seen
         g.waitUntil = max(now, g.hold ? g.hold.until : 0) + w / ff;
     }
+    // the board, the way it goes on TV: before the cards come, the camera goes round
+    // whoever is still in and lets them sweat; then each card is laid down on its own,
+    // slowly, and only then does the betting start. a hold with no seat (s -1) keeps
+    // the turn and the buttons back meanwhile. not on a test clock, nor in a lesson
+    const REVEAL = { look: 720, lookOne: 560, gap: 760, fly: 1000, flyOne: 1150, settle: 450 };
+    function startReveal(g, e) {
+        const st = g.st, h = st.hand;
+        const n = e.cards ? e.cards.length : 0;
+        if (!h || !n || g.lesson || PACE.hold / ff < 50) return;
+        const seats = [];
+        for (let k = 1; k <= st.seats.length; k++) {
+            const j = (g.me + k) % st.seats.length;
+            if (j !== g.me && h.dealt[j] && !h.folded[j] && !h.mucked[j]) seats.push(j);
+        }
+        const per = n > 1 ? REVEAL.look : REVEAL.lookOne;
+        const sweep = seats.length * per;
+        const fly = n > 1 ? REVEAL.fly : REVEAL.flyOne;
+        const land = (n - 1) * REVEAL.gap + fly;
+        const end = sweep + land + REVEAL.settle;
+        const now = performance.now();
+        g.reveal = { t0: now, last: now, shotAt: now, from: max(0, h.board.length - n), seats, per, sweep, fly, end, step: -1, dealt: false };
+        g.hold = { s: -1, until: max(g.hold ? g.hold.until : 0, now + end / ff) };
+        seats.forEach(s => T.v('nerves', s, (sweep + land) / 1000 / ff));
+        // the title under the faces, gone before the cards come down
+        T.title(e.street === 1 ? 'the flop' : e.street === 2 ? 'the turn' : 'the river', max(900, sweep) / ff);
+    }
+    function stepReveal(g, now) {
+        const r = g.reveal;
+        if (!r) return;
+        // while the picture stands still (minimised, a hidden tab, a phone held upright) so
+        // does a solo reveal: its clocks move on with the time that went by. an online
+        // host's table can't wait for one player's window: there the reveal runs on, and
+        // is not kept for cards that can't be seen land
+        const gone = now - r.last;
+        r.last = now;
+        const still = T.hidden || T.upright || document.hidden;
+        if (still && !g.online) { r.t0 += gone; r.shotAt += gone; return; }
+        if (!g.st || !g.st.hand) { endReveal(g); render(); return; }
+        // the faces: each one gets its own time on screen from when it was shown, however
+        // late the tick (a busy machine), so none is skipped
+        if (r.step < r.seats.length && !still) {
+            if (r.step >= 0 && now - r.shotAt < r.per / ff) return;
+            r.step++;
+            if (r.step < r.seats.length) { r.shotAt = now; T.v('shot', { seat: r.seats[r.step] }); return; }
+        }
+        if (!r.dealt) {
+            // the cards get their whole time to come down from here
+            r.dealt = true;
+            r.t0 = now - r.sweep / ff;
+            T.v('shot', { board: true });
+            render();
+            return;
+        }
+        const el = (now - r.t0) * ff;
+        if (el < r.end) return;
+        // a slow machine draws the cards slower than the clock runs (a stage frame counts
+        // 50 ms at most): the betting waits a little for the last one to land, at most as
+        // long again (a software-gl runner drawing a few frames a second is not waited for)
+        const v = T.view, flying = v && v.cardsOnTable ? v.cardsOnTable().some(c => c.moving && /^board/.test(c.id)) : false;
+        if (flying && el < r.end * 2 && !still) return;
+        endReveal(g);
+        render();
+    }
+    // the reveal is over, or called off (a new hand, the clock changed, the table left):
+    // its hold goes, the camera comes back, the table plays on after a normal wait
+    function endReveal(g) {
+        if (!g.reveal) return;
+        g.reveal = null;
+        if (g.hold && g.hold.s === -1) g.hold = null;
+        if (T) T.v('shot', null);
+        if (g.host && g.st) setWait(g);
+    }
+    // the board as far as the table has seen it
+    const shownBoard = (g, h) => (g.reveal && !g.reveal.dealt ? h.board.slice(0, g.reveal.from) : h.board);
     // the moment after a move: the camera is still on whoever made it and
     // nobody's turn is shown yet (the player's buttons come after it too)
-    const held = g => !!(g && g.hold && performance.now() < g.hold.until);
+    const held = g => !!(g && (g.reveal || (g.hold && performance.now() < g.hold.until)));
     const myMove = g => (g && g.st && !held(g) ? S.legal(g.st, g.me) : null);
     function callBack(g) {
         const now = performance.now();
@@ -327,6 +404,7 @@
         switch (e.e) {
             case 'hand': {
                 g.tags = {};
+                endReveal(g);
                 g.startStacks = st.seats.map(p => p.stack);
                 if (h) h.startStack && h.startStack.forEach((v, i) => { g.startStacks[i] = v; });
                 if (!quick) K.sfx.shuffle();
@@ -372,6 +450,7 @@
                 break;
             }
             case 'street':
+                startReveal(g, e);
                 if (!quick && T.rnd() < 0.25) {
                     const d = st.seats.findIndex((p, i) => p.char === 'dot98' && h && h.dealt[i] && !h.folded[i]);
                     if (d >= 0) say(d, 'think', { odds: C.fakeOdds(T.rnd) });
@@ -494,7 +573,7 @@
         const g = G;
         if (!g || !g.st) return false;
         const L = S.legal(g.st, g.me);
-        if (!L) return false;
+        if (!L || g.reveal) return false;
         if (g.lesson) {
             const step = LESSON.steps[g.lesson.i];
             if (!step || !step.wait || !step.wait.includes(a.t === 'allin' ? 'raise' : a.t)) { T.news('the lesson wants: ' + (step && step.waitText || 'the next button') + '.'); return false; }
@@ -538,22 +617,25 @@
                 const mine = j === g.me;
                 cards['seat' + j + '.hole'] = h.hole[j].map(c => (mine || h.shown[j] ? c : -1));
             });
-            if (h.board.length) { cards.board = h.board.slice(); order.push('board'); }
+            const board = shownBoard(g, h);
+            if (board.length) { cards.board = board.slice(); order.push('board'); }
             const inBets = h.bet.reduce((a, b) => a + b, 0);
             const pot = S.totalPot(h) - inBets;
             if (pot > 0 && !['paid'].includes(h.stage)) chips.pot = pot;
             h.bet.forEach((b, j) => { if (b > 0 && h.stage !== 'paid') chips['seat' + j + '.bet'] = b; });
         }
         st.seats.forEach((p, j) => { if (!p.out && p.stack > 0) chips['seat' + j + '.stack'] = p.stack; });
-        const hold = held(g) ? g.hold.s : -1;
-        const turn = h && h.stage === 'bet' && hold < 0 ? h.turn : -1;
+        const holding = held(g);
+        const hold = holding && g.hold ? g.hold.s : -1;
+        const turn = h && h.stage === 'bet' && !holding ? h.turn : -1;
         const focus = hold >= 0 ? hold : turn;
-        return { seats, me: g.me, cards, chips, dealOrder: order, button: h ? h.button : st.button, turn, focus: focus >= 0 && focus !== g.me ? focus : null, sweepTo: 'deck' };
+        const reveal = g.reveal && g.reveal.dealt ? { gap: REVEAL.gap / 1000 / ff, dur: g.reveal.fly / 1000 / ff } : null;
+        return { seats, me: g.me, cards, chips, dealOrder: order, button: h ? h.button : st.button, turn, focus: focus >= 0 && focus !== g.me ? focus : null, sweepTo: 'deck', reveal };
     }
     function render() {
         const g = G;
         if (!T) return;
-        if (!g || !g.st) { T.setPlates([]); T.panel.innerHTML = ''; return; }
+        if (!g || !g.st) { T.setPlates([]); T.setPot(''); T.panel.innerHTML = ''; return; }
         const st = g.st, h = st.hand;
         T.me = g.me;
         T.v('sync', stageModel(g));
@@ -581,6 +663,7 @@
         }));
         renderPanel(g);
         renderLesson(g);
+        T.setPot(h && h.stage !== 'done' && h.stage !== 'paid' && S.totalPot(h) > 0 ? 'pot ' + S.totalPot(h) : '');
         T.bar.textContent = barText(g);
         const coachBtn = T.tools.querySelector('[data-a="coach"]');
         if (coachBtn) coachBtn.classList.toggle('cz-on', !!prefs().coach);
@@ -605,12 +688,14 @@
         if (h && h.stage !== 'done') {
             const pot = S.totalPot(h);
             status = 'pot <b>' + pot + '</b>';
-            if (mine && h.board.length >= 3) status += ' \u00b7 you have <b>' + esc(S.handName(S.evaluate(mine.concat(h.board)))) + '</b>';
-            else if (mine && h.street === 0) status += ' \u00b7 you hold ' + esc(S.label(mine[0]) + ' ' + S.label(mine[1]));
+            // the hand is named once the cards are down, not while they fly
+            const board = g.reveal ? h.board.slice(0, g.reveal.from) : h.board;
+            if (mine && board.length >= 3) status += ' \u00b7 you have <b>' + esc(S.handName(S.evaluate(mine.concat(board)))) + '</b>';
+            else if (mine && board.length < 3) status += ' \u00b7 you hold ' + esc(S.label(mine[0]) + ' ' + S.label(mine[1]));
             if (h.folded[g.me]) status += ' \u00b7 you folded';
             if (L) status += ' \u00b7 <b>your move</b>' + (L.call ? ', ' + L.call + ' to call' : '');
-            else if (held(g) && g.hold.s !== g.me) status += ' \u00b7 ' + esc(nameOf(st, g.hold.s) + ' ' + (g.tags[g.hold.s] || ''));
-            else if (h.stage === 'bet' && h.turn >= 0 && h.turn !== g.me) status += ' \u00b7 waiting on ' + esc(nameOf(st, h.turn));
+            else if (held(g) && g.hold && g.hold.s >= 0 && g.hold.s !== g.me) status += ' \u00b7 ' + esc(nameOf(st, g.hold.s) + ' ' + (g.tags[g.hold.s] || ''));
+            else if (h.stage === 'bet' && h.turn >= 0 && h.turn !== g.me && !g.reveal) status += ' \u00b7 waiting on ' + esc(nameOf(st, h.turn));
         } else status = st.over ? 'the table is closed.' : me.sitout || me.stack === 0 ? 'you are out of chips.' : 'next hand coming...';
         if (g.pending) status += ' \u00b7 sending...';
         if (g.netDown) status += ' \u00b7 the line is down, waiting...';
@@ -1016,7 +1101,7 @@
             if (bots.length && !g.lesson) T.line(bots[0], charOf(g.st, bots[0]), 'leave', null, { force: true });
         }
         G = null;
-        if (T) { T.v('sync', { seats: [null, 'reed', 'dot98', 'patron', 'crazyjoe'], me: 0, cards: {}, chips: {}, turn: -1 }); T.setPlates([]); T.panel.innerHTML = ''; T.panel._html = ''; }
+        if (T) { T.v('shot', null); T.v('sync', { seats: [null, 'reed', 'dot98', 'patron', 'crazyjoe'], me: 0, cards: {}, chips: {}, turn: -1 }); T.setPlates([]); T.setPot(''); T.panel.innerHTML = ''; T.panel._html = ''; }
     }
 
     // ===============================================================
@@ -1070,7 +1155,7 @@
         lessonStep: () => (G && G.lesson ? G.lesson.i : -1),
         act: a => doAct(a),
         legal: () => myMove(G),
-        ff: n => { ff = max(1, n | 0); if (G) { G.waitUntil = 0; G.hold = null; } },
+        ff: n => { ff = max(1, n | 0); if (G) { const was = !!G.reveal; endReveal(G); G.waitUntil = 0; G.hold = null; if (was) render(); } },
         auto: on => { if (G) { G.auto = !!on; G.waitUntil = 0; } },
         stats,
         prefs,
