@@ -1333,7 +1333,7 @@ const WEB = (function () {
         restoreTextSize();
         ready = true;
         // wait for the boot screen to be out of the way before an app
-        // shoves itself in front of it
+        // shoves itself in front of it, however long somebody leaves it there
         const boot = document.getElementById('boot-screen');
         const go = () => openFromUrl();
         if (!boot || boot.classList.contains('booted')) setTimeout(go, 60);
@@ -1342,7 +1342,6 @@ const WEB = (function () {
                 const b = document.getElementById('boot-screen');
                 if (!b || b.classList.contains('booted')) { clearInterval(t); setTimeout(go, 260); }
             }, 200);
-            setTimeout(() => clearInterval(t), 30000);
         }
     });
 
