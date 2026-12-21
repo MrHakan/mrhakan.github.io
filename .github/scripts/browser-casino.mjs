@@ -305,7 +305,18 @@ try {
                 return true;
             };
             v.shot = function (o) {
-                if (onFlop()) { seen.shots.push(o ? (o.board ? 'board' : 'seat' + o.seat) : '-'); if (o && !o.board) seen.boardAtShots.push(boardOn().length); }
+                if (onFlop()) {
+                    seen.shots.push(o ? (o.board ? 'board' : 'seat' + o.seat) : '-');
+                    if (o && !o.board) seen.boardAtShots.push(boardOn().length);
+                    // at release, not a later frame: the turn would count as a flop card too
+                    if (!o) {
+                        seen.done = true;
+                        seen.ms = Math.round(performance.now() - seen.flopAt);
+                        seen.lands = v.landings ? v.landings().filter(x => x > lands0) : [];
+                        const b = boardOn();
+                        seen.board = b.length; seen.flying = b.filter(c => c.moving).length;
+                    }
+                }
                 return shot0.apply(this, arguments);
             };
             v.nerves = function (s) { if (onFlop()) seen.nerves.push(s); return nerves0.apply(this, arguments); };
@@ -321,19 +332,10 @@ try {
                 if (!h) return requestAnimationFrame(look);
                 if (!slowed && h.stage === 'deal' && h.street === 0) { slowed = true; E.ff(2); }
                 if (seen.expect && !seen.done) {
-                    if (g.reveal) {
-                        if (E.legal()) seen.early = 'my buttons';
-                        const lit = document.querySelector(w + ' .cz-plate.cz-turn');
-                        if (lit) seen.early = 'turn: ' + lit.textContent;
-                        if (st.log.some(x => x.n > streetN && x.e === 'act')) seen.early = 'someone acted';
-                    } else {
-                        seen.done = true;
-                        seen.ms = Math.round(performance.now() - seen.flopAt);
-                        seen.lands = v.landings ? v.landings().filter(x => x > lands0) : [];
-                        if (v.landings) { const tick = () => { window.__flopLands = v.landings().filter(x => x > lands0); if (window.__flopLands.length < 3 && ++n < 600) setTimeout(tick, 100); }; let n = 0; tick(); }
-                        const b = boardOn();
-                        seen.board = b.length; seen.flying = b.filter(c => c.moving).length;
-                    }
+                    if (E.legal()) seen.early = 'my buttons';
+                    const lit = document.querySelector(w + ' .cz-plate.cz-turn');
+                    if (lit) seen.early = 'turn: ' + lit.textContent;
+                    if (st.log.some(x => x.n > streetN && x.e === 'act')) seen.early = 'someone acted';
                 }
                 // after it: the betting goes on (someone acts on the flop, or the hand is over)
                 if (seen.done && (st.log.some(x => x.n > streetN && (x.e === 'act' || x.e === 'win')) || h.street > 1)) { seen.after = true; undo(); return res(seen); }
@@ -343,15 +345,14 @@ try {
         }), [E, W]);
         const seatShots = rv.shots.filter(s => /^seat/.test(s)).map(s => +s.slice(4));
         const sameSeats = JSON.stringify(seatShots) === JSON.stringify(rv.expect || null) && JSON.stringify(rv.nerves.slice().sort()) === JSON.stringify((rv.expect || []).slice().sort());
-        expect(!rv.timeout && rv.after && rv.expect && rv.expect.length >= 2 && !rv.early && /flop/i.test(rv.title) && rv.board === 3,
+        expect(!rv.timeout && rv.after && rv.expect && rv.expect.length >= 2 && !rv.early && /flop/i.test(rv.title) && rv.board === 3 && rv.flying === 0,
             'the flop held back under a title, no turn or move until all three are down, then the betting goes on', JSON.stringify(rv).slice(0, 300));
         expect(sameSeats && rv.shots[rv.shots.length - 1] === '-' && rv.shots[rv.shots.length - 2] === 'board' && rv.boardAtShots.every(n => n === 0),
             'the camera on each one still in, in turn from my left, each sweating, with the flop not yet out; then the felt', JSON.stringify(rv.shots) + ' expect ' + JSON.stringify(rv.expect) + ' nerves ' + JSON.stringify(rv.nerves));
         if (in3d) {
             // on the stage's own clock (a software-gl runner draws slower than the wall clock runs)
-            const lands = await p.waitForFunction(n => { const l = window.__flopLands; return l && l.length >= 3 ? l : null; }, null, { timeout: 30000 }).then(h => h.jsonValue(), () => null)
-                || await p.evaluate(() => window.__flopLands || []);
-            const apart = lands.length >= 3 && lands.slice(0, 3).every((x, i) => i === 0 || x - lands[i - 1] > 0.08);
+            const lands = rv.lands;
+            const apart = lands.length === 3 && lands.every((x, i) => i === 0 || x - lands[i - 1] > 0.08);
             expect(apart, 'three cards land one by one (stage clock)', JSON.stringify(lands));
         }
         // the showdown, the slow way: every hand still in is turned over, one seat at a

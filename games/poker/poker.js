@@ -335,11 +335,14 @@
         }
         const el = (now - r.t0) * ff;
         if (el < r.end) return;
-        // a slow machine draws the cards slower than the clock runs (a stage frame counts
-        // 50 ms at most): the betting waits a little for the last one to land, at most as
-        // long again (a software-gl runner drawing a few frames a second is not waited for)
-        const v = T.view, flying = v && v.cardsOnTable ? v.cardsOnTable().some(c => c.moving && /^board/.test(c.id)) : false;
-        if (flying && el < r.end * 2 && !still) return;
+        // a frame counts at most 50 ms. wait for the last card, however slow the
+        // picture, but not forever if it stops. count visible time, not the test clock.
+        const v = T.view;
+        if (!still && v && v.cardsOnTable && v.cardsOnTable().some(c => c.moving && /^board/.test(c.id))) {
+            const progress = v.clock ? v.clock() : v.stats().frames;
+            if (progress !== r.progress) { r.progress = progress; r.movedAt = now - r.t0; }
+            if (now - r.t0 - r.movedAt < 4000) return;
+        }
         endReveal(g);
         render();
     }
