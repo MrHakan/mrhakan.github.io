@@ -168,13 +168,18 @@ section('somebody who leaves the boot screen up for a while');
 {
     const p = await ctx.newPage();
     p.on('pageerror', e => errors.push('boot wait: ' + e.message));
-    await p.clock.install();
+    // The link used to be dropped after 30 seconds. Waits that long are over in
+    // a twentieth of the time here; playwright's own clock loses timers when it
+    // jumps ahead.
+    await p.addInitScript(() => {
+        const wait = window.setTimeout;
+        window.setTimeout = (fn, ms, ...rest) => wait(fn, ms >= 20000 && ms <= 60000 ? ms / 20 : ms, ...rest);
+    });
     await p.goto(BASE + '/?app=colophon', { waitUntil: 'load' });
-    await p.clock.runFor(3000);
-    await p.clock.fastForward(60000);
+    await p.waitForSelector('#boot-prompt.visible', { timeout: 15000 });
+    await p.waitForTimeout(3000);
     expect(await p.locator('.app-window').count() === 0, 'nothing opens behind the boot screen');
     await p.click('#boot-screen');
-    await p.clock.runFor(2000);
     await p.waitForSelector('.doc-tools', { timeout: 15000 }).catch(() => { });
     expect((await titles(p)).some(t => /colophon/.test(t)), 'a minute later the link still opens its page', (await titles(p)).join(', '));
     await p.waitForFunction(() => tracks.length > 0 && document.querySelector('#effects-container canvas'), null, { timeout: 15000 }).catch(() => { });
