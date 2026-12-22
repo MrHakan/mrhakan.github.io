@@ -60,11 +60,20 @@ Date.now = () => clock;
 const verifyCalls = [];
 // api.github.com answers with whatever the gist section below sets
 const github = { calls: [], answer: () => { throw Error('github is not set up'); } };
+// the site's two lists of games, off this disk; a test can take the site down
+const pages = { calls: 0, up: true, extra: [] };
 // tokens of the form "pass:<hostname>:<action>" pass, anything else fails
 globalThis.fetch = async (url, init) => {
     if (String(url).startsWith('https://api.github.com/')) {
         github.calls.push({ url: String(url), headers: { ...init.headers } });
         return github.answer(init.headers);
+    }
+    const list = /^https:\/\/mrhakan\.github\.io\/data\/(playground|desktop-games)\.json$/.exec(url);
+    if (list) {
+        pages.calls++;
+        if (!pages.up) return new Response('nope', { status: 500 });
+        const games = JSON.parse(readFileSync(new URL(`../../../data/${list[1]}.json`, import.meta.url), 'utf8'));
+        return Response.json(list[1] === 'playground' ? games.concat(pages.extra) : games);
     }
     if (!String(url).startsWith('https://challenges.cloudflare.com/turnstile/v0/siteverify')) throw Error('unexpected fetch ' + url);
     const form = new URLSearchParams(init.body);
@@ -458,6 +467,87 @@ section('the shoutbox gist, through the edge cache');
     github.answer = gh(500, { message: 'oops' });
     const res = await worker.fetch(new Request('https://site-board.mrhakan.workers.dev' + path, { headers: { Origin: SITE } }), empty);
     expect(res.status === 503 && (await res.json()).error === 'unavailable', 'with no copy yet and GitHub down it is a 503', res.status);
+}
+
+// ===================================================================
+section('the play counter');
+// ===================================================================
+{
+    env.ADMIN_TOKEN = 'admin-token-for-tests';   // taken away above
+    const play = (game, what, o) => call('POST', '/plays', { body: { game, what }, ...o });
+    const admin = { headers: { Authorization: 'Bearer admin-token-for-tests' }, origin: null };
+    const rows = async (days = 30) => (await call('GET', '/plays?days=' + days, admin)).json.plays;
+
+    pages.up = false;
+    let r = await play('poker', 'open');
+    expect(r.status === 400 && pages.calls === 2, 'with the lists out of reach a game it cannot check is not counted', JSON.stringify([r.status, pages.calls]));
+    r = await play('minesweeper', 'open');
+    expect(r.status === 200 && pages.calls === 2, 'one from the menu is, without asking for them', r.status);
+    pages.up = true;
+    clock += 61000;
+
+    for (let i = 0; i < 3; i++) r = await play('poker', 'open');
+    expect(r.status === 200 && pages.calls === 4, 'a minute later it asks again, and once is enough', JSON.stringify([r.status, pages.calls]));
+    await play('poker', 'long');
+    await play('magnet-salvage', 'open');
+    await play('netplay', 'relay');
+    const day = new Date(clock).toISOString().slice(0, 10);
+    const got = await rows();
+    expect(JSON.stringify(got[0]) === JSON.stringify({ day, game: 'poker', what: 'open', n: 3 }) && got.length === 5,
+        'three opens are one row that says three', JSON.stringify(got));
+
+    // every name the page can send is one the Worker takes
+    const html = readFileSync(new URL('../../../index.html', import.meta.url), 'utf8');
+    const from = html.indexOf('start-flyout-columns');
+    const flyout = html.slice(from, html.indexOf('has-sub', from));
+    const menu = [...flyout.matchAll(/startMenuAction\('([^']+)'\)/g)].map(m => m[1]);
+    const refused = [];
+    for (const g of menu) if ((await play(g, 'open')).status !== 200) refused.push(g);
+    expect(menu.length > 40 && !refused.length, 'every game in the start menu can be counted (' + menu.length + ')', refused.join(', '));
+
+    pages.extra = [{ name: 'tomorrow', url: '/games/tomorrow/' }];
+    r = await play('tomorrow', 'open');
+    expect(r.status === 400, 'a drop from an hour ago is not known yet', r.status);
+    clock += 3600000;
+    r = await play('tomorrow', 'open');
+    expect(r.status === 200, 'and is once the list is read again, with no deploy', r.status);
+
+    for (const [game, what] of [['nope', 'open'], ['poker', 'closed'], ['poker', 'relay'], ['poker', ['open']], ['poker', 'constructor'], [7, 'open'], [undefined, 'open'], ['poker', undefined]]) {
+        r = await play(game, what);
+        expect(r.status === 400, 'refused: ' + JSON.stringify([game, what]), r.status);
+    }
+    for (const origin of ['http://127.0.0.1:8099', null]) {
+        r = await play('poker', 'open', { origin });
+        expect(r.status === 403, 'nothing is counted from ' + (origin || 'no page at all'), r.status);
+    }
+
+    r = await call('GET', '/plays');
+    expect(r.status === 401 && !r.json.plays, 'the numbers are for the admin token', r.status);
+    r = await call('GET', '/plays', { headers: { Authorization: 'Bearer nope' } });
+    expect(r.status === 401, 'and not for a wrong one', r.status);
+    for (const d of ['0', '-1', '1.5', '401', 'x']) {
+        r = await call('GET', '/plays?days=' + d, admin);
+        expect(r.status === 400, 'days=' + d + ' is refused', r.status);
+    }
+    r = await call('DELETE', '/plays/1', admin);
+    expect(r.status === 404, 'there is no single play to delete', r.status);
+
+    const asked = [];
+    env.PLAYS_RATE = { limit: async o => { asked.push(o); return { success: asked.length < 2 }; } };
+    r = await play('poker', 'open', { ip: '198.51.100.9' });
+    const second = await play('poker', 'open', { ip: '198.51.100.9' });
+    delete env.PLAYS_RATE;
+    expect(r.status === 200 && second.status === 429 && asked[0].key === '198.51.100.9', 'one address cannot count all day', JSON.stringify([r.status, second.status]));
+    const table = env.DB.db.prepare('SELECT * FROM plays').all();
+    expect(Object.keys(table[0]).join() === 'day,game,what,n' && !JSON.stringify(table).includes('198.51'), 'and the address is not in the table');
+
+    const total = table.length;
+    clock += 86400000;
+    await play('poker', 'open');
+    expect((await rows(1)).length === 1 && (await rows(2)).length === total + 1, 'days=1 is today', JSON.stringify([(await rows(1)).length, (await rows(2)).length, total]));
+    await worker.scheduled({ scheduledTime: clock + 399 * 86400000 }, env);
+    const left = env.DB.db.prepare('SELECT day FROM plays').all();
+    expect(left.length === 1 && left[0].day === new Date(clock).toISOString().slice(0, 10), 'the cron keeps 400 days', JSON.stringify(left));
 }
 
 console.log(`\n${checks - failures}/${checks} checks passed`);

@@ -13,5 +13,6 @@
             "database_id": "43fec8b1-6255-4f7b-9c5b-128439d137a8"
         }
     ],
+    "ratelimits": [{ "name": "PLAYS_RATE", "namespace_id": "9801", "simple": { "limit": 30, "period": 60 } }],
     "triggers": { "crons": ["17 * * * *"] }
 }

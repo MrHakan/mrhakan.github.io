@@ -864,6 +864,20 @@ function showWelcomePopup() {
     }, 1400);
 }
 
+// ---------- the play counter ----------
+// A game was opened, or held somebody for two minutes, or a multiplayer join
+// went one way or the other: one more on today's number for it, on the board
+// Worker (server/board/). No id, no cookie, and the address is not kept. Not
+// for browsers that ask not to be tracked, or ones run by a script.
+function countPlay(game, what) {
+    const n = navigator;
+    if (location.hostname !== 'mrhakan.github.io' || n.webdriver || n.globalPrivacyControl || n.doNotTrack === '1') return;
+    fetch(BOARD_API + '/plays', {
+        method: 'POST', keepalive: true, credentials: 'omit',
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ game, what })
+    }).catch(() => { });
+}
+
 // ---------- time played, per window ----------
 // Counted while the tab is in front, so a game left open behind another tab
 // overnight is not eight hours of dungeonz. Seconds by window title, which is
@@ -876,7 +890,12 @@ function bankPlaytime(pause) {
     try { const v = JSON.parse(localStorage.getItem(PLAYTIME_KEY) || '{}'); if (v && typeof v === 'object' && !Array.isArray(v)) t = v; } catch (e) { }
     const now = Date.now();
     playClock.forEach((c, win) => {
-        if (c.since) t[c.title] = (+t[c.title] || 0) + Math.round(Math.min(now - c.since, 216e5) / 1000);
+        if (c.since) {
+            const s = Math.round(Math.min(now - c.since, 216e5) / 1000), was = c.total || 0;
+            t[c.title] = (+t[c.title] || 0) + s;
+            c.total = was + s;
+            if (was < 120 && c.total >= 120 && window.WEB && WEB.isGame(win._route)) countPlay(win._route, 'long');
+        }
         c.since = pause ? 0 : now;
         if (!win.isConnected) playClock.delete(win);
     });

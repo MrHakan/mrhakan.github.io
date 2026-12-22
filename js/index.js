@@ -3044,8 +3044,10 @@ function renderPlaygroundCatalog(more) {
 }
 
 document.addEventListener('click', event => {
-    const at = event.target.closest?.('[data-playground-app], [data-playground-tag], .big-grid a');
+    const at = event.target.closest?.('[data-playground-app], [data-playground-tag], .big-grid a, #playground-grid a');
     if (!at) return;
+    // these open in a tab of their own, so this click is all there is to count
+    if (at.matches('#playground-grid a')) { countPlay(at.pathname.split('/').at(-2), 'open'); return; }
     if (at.dataset.playgroundTag) {
         const tag = at.dataset.playgroundTag, search = document.getElementById('playground-search');
         if (search) search.value = tag;

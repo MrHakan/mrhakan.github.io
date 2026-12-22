@@ -1012,7 +1012,7 @@
                 const again = setInterval(() => relays.send('*', env), 1500);
                 const giveUp = setTimeout(() => {
                     clearInterval(again);
-                    reject(new Error('nobody answered that code — check it, and ask them to keep the lobby open'));
+                    reject(Object.assign(new Error('nobody answered that code — check it, and ask them to keep the lobby open'), { nobody: true }));
                 }, ANSWER_MS);
                 onHeard = () => { clearInterval(again); clearTimeout(giveUp); resolve(); };
             });
@@ -1888,7 +1888,16 @@
         if (code.length < 4) return Promise.reject(new Error('that code looks wrong'));
         const spec = NP.TRANSPORTS[mode] || NP.TRANSPORTS.auto;
         const t = spec.make(code, false);
-        return opening(t, onStatus).then(() => {
+        // the site keeps a daily number of how joins go (js/fun.js). A party that
+        // reconnects by itself in the background is not somebody joining a game.
+        const count = how => {
+            if (spec === NP.TRANSPORTS.auto && !(options && options.background) && typeof countPlay === 'function') countPlay('netplay', how);
+        };
+        return opening(t, onStatus).catch(err => {
+            if (err.message !== NP.OFFLINE) count(err.nobody ? 'nobody' : 'failed');
+            throw err;
+        }).then(() => {
+            count(t.kind === 'bus' ? 'relay' : 'direct');
             const s = new Session(t, false, code, options);
             s.id = t.id || s.id;
             s.me.id = s.id;

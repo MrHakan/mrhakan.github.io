@@ -34,3 +34,12 @@ CREATE TABLE IF NOT EXISTS gists (
     etag TEXT NOT NULL DEFAULT '',
     next INTEGER NOT NULL
 ) WITHOUT ROWID;
+
+-- The play counter: how many times a day, never who or when.
+CREATE TABLE IF NOT EXISTS plays (
+    day TEXT NOT NULL,
+    game TEXT NOT NULL,
+    what TEXT NOT NULL,
+    n INTEGER NOT NULL,
+    PRIMARY KEY (day, game, what)
+) WITHOUT ROWID;

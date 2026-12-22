@@ -78,7 +78,7 @@
             "typed.js self-hosted for the terminal tagline",
             "material symbols icon font, subsetted to only the 48 glyphs used (6.7kb)",
             "animation is the web animations api behind a 4kb wrapper — motion.dev's api, not motion.dev's 139kb",
-            "guestbook + shoutbox are the comment threads of two public gists — signing is a comment, nothing is committed",
+            "the guestbook lives on a small cloudflare worker of my own, the shoutbox is the comment thread of a public gist",
             "hit counter via komarev's ghpvc badge, the same one on my github profile readme",
             "a service worker keeps the whole desktop working offline",
             "jokerz 98 is ~165kb of vanilla js, lazy-loaded only when you open it",
@@ -90,7 +90,7 @@
             "hosted free on github pages, deployed by github actions",
             "audio visualiser + error remix built on the web audio api",
             "every window, game and effect is plain dom + canvas",
-            "no analytics, no cookie banner, no ads. two counters: komarev's hit badge, an image, and whos.amung.us for who is online. that one brings ad trackers with it, so it runs in a sandboxed frame that can see nothing of this site, and they cannot read or set cookies there either",
+            "no ads, no cookie banner, no analytics company. komarev's hit badge is an image, and my own server counts who is online and which games get played: one number a day per game, whether it was opened and whether it held somebody for two minutes, never who. browsers that ask not to be tracked are left out",
             "installable as an app — there is a web manifest and everything"
         ]
     },
