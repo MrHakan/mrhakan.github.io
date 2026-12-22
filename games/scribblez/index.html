@@ -853,7 +853,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
     });
 
     // ------------------------------------------------------------ buttons and dialogs
-    document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
+    document.querySelectorAll('button[data-tool]').forEach(b => b.addEventListener('click', () => setTool(b.dataset.tool)));
     document.querySelectorAll('[data-type]').forEach(b => b.addEventListener('click', () => setType(+b.dataset.type)));
     $('undo').addEventListener('click', undo);
     $('redo').addEventListener('click', redo);
@@ -934,7 +934,7 @@ html[data-embedded] main{max-width:none;border:0;box-shadow:none}
     window.addEventListener('pagehide', saveNow);
 
     function syncButtons() {
-        document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
+        document.querySelectorAll('button[data-tool]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tool === tool)));
         document.querySelectorAll('[data-type]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.type === lineType)));
         $('undo').disabled = !editor.undoStack.length;
         $('redo').disabled = !editor.redoStack.length;

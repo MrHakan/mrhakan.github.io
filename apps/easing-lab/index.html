@@ -25,7 +25,7 @@ svg{display:block;width:100%;background:#12213b;border:2px inset #bbb;touch-acti
 <label class="field">Y1 <output id="oy1" for="y1"></output><input id="y1" type="range" min="-.5" max="1.5" step=".01" value=".1"></label>
 <label class="field">X2 <output id="ox2" for="x2"></output><input id="x2" type="range" min="0" max="1" step=".01" value=".25"></label>
 <label class="field">Y2 <output id="oy2" for="y2"></output><input id="y2" type="range" min="-.5" max="1.5" step=".01" value="1"></label></div></div>
-<div class="track" aria-label="Animation preview"><div class="dot" id="dot" aria-hidden="true">→</div></div>
+<div class="track" role="img" aria-label="Animation preview"><div class="dot" id="dot" aria-hidden="true">→</div></div>
 <div class="actions"><button type="button" class="btn" id="play">▶ PLAY</button><button type="button" class="btn" data-preset="ease">EASE</button><button type="button" class="btn" data-preset="smooth">SMOOTH</button><button type="button" class="btn" data-preset="spring">SPRING</button><button type="button" class="btn" data-preset="linear">LINEAR</button><button type="button" class="btn" id="copy">COPY CSS</button></div>
 <pre class="code" id="code" tabindex="0" aria-label="Generated CSS"></pre></section><div class="status" id="status" aria-live="polite">Edit the curve or choose a preset.</div>
 <p class="help">The horizontal axis is elapsed time; the vertical axis is animation progress. The preview uses CSS animation timing. With reduced motion enabled, only the static curve and code are shown.</p>

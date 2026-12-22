@@ -23,11 +23,11 @@
 .btn,select{background:#c0c0c0;border:2px solid;border-color:#fff #555 #555 #fff;color:#111;font:700 12px Tahoma,sans-serif;padding:9px 12px;min-height:40px;cursor:pointer}.btn:active{border-color:#555 #fff #fff #555}.btn:disabled{opacity:.55;cursor:default}.btn.primary{background:#d3e9f0}select{width:100%;background:#fff;margin-bottom:12px;cursor:pointer}
 button:focus-visible,a:focus-visible,select:focus-visible{outline:3px solid #ffbd2f;outline-offset:3px}
 .pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,48px);justify-content:center;gap:6px;margin:10px auto}.pad .up{grid-column:2}.pad .left{grid-column:1;grid-row:2}.pad .down{grid-column:2;grid-row:2}.pad .right{grid-column:3;grid-row:2}.pad button{font-size:19px;touch-action:manipulation}
-#status{background:#fff;border:2px inset #ddd;min-height:48px;padding:10px;font-size:12px;line-height:1.5}.help{font-size:12px;line-height:1.65;color:#435363}.help p{margin:6px 0}.footer{border-top:1px solid white;padding:8px 12px;display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#435363}
+#status{background:#fff;border:2px inset #ddd;min-height:48px;padding:10px;font-size:12px;line-height:1.5}.help{font-size:12px;line-height:1.65;color:#435363}.help p{margin:6px 0}.footer{border-top:1px solid white;padding:8px 12px;display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#333}
 @media(max-width:700px){body{padding:8px;display:block}.content{grid-template-columns:1fr;padding:0 8px 8px;gap:8px}.panel{padding:10px}.titlebar h1{font-size:15px}.board{max-width:420px}.tile{font-size:clamp(13px,5vw,27px)}.tile.player:after{font-size:clamp(15px,5vw,28px)}.pad{grid-template-columns:repeat(3,64px)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style></head><body>
-<main class="window"><header class="titlebar"><h1>📦 Crate Shift 98</h1><a href="../../" aria-label="Back to Playground" class="close">✕ Close</a></header>
+<main class="window"><header class="titlebar"><h1>📦 Crate Shift 98</h1><a href="../../" aria-label="Back to Playground" class="close">✕ Playground</a></header>
 <nav class="menu" aria-label="Window menu"><span>Game</span><span>Warehouse</span><span>Help</span></nav>
 <div class="content"><section class="panel" aria-label="Warehouse puzzle">
 <div class="hud"><span class="badge" id="levelTag">Warehouse 1/8</span><span class="badge" id="moves">Moves: 0</span><span class="badge" id="pushes">Pushes: 0</span><span class="badge" id="goals">Goals: 0/0</span></div>
@@ -97,7 +97,7 @@ function message(text){el('status').textContent=text;}
 function render(){
  const board=el('board');board.style.setProperty('--cols',stage.w);const frag=document.createDocumentFragment();
  for(let i=0;i<stage.w*stage.h;i++){
-  const t=document.createElement('div');t.className='tile';
+  const t=document.createElement('div');t.className='tile';t.setAttribute('role','img');
   const wall=stage.walls.has(i),goal=stage.goals.has(i),crate=boxes.has(i),worker=player===i;
   if(wall)t.classList.add('wall');if(goal)t.classList.add('goal');if(crate)t.classList.add('crate');if(crate&&goal)t.classList.add('on-goal');if(worker)t.classList.add('player');
   if(hintDir&&i===nextPos(player,hintDir))t.classList.add('hint');

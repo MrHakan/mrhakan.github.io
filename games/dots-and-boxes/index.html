@@ -26,7 +26,7 @@ footer{border-top:1px solid #999;padding:10px 12px;display:flex;justify-content:
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style></head>
 <body><main class="window">
-<header class="titlebar"><h1>🟦 Dots &amp; Boxes 98</h1><a class="close" href="../../" aria-label="Back to Playground">✕ Close</a></header>
+<header class="titlebar"><h1>🟦 Dots &amp; Boxes 98</h1><a class="close" href="../../" aria-label="Back to Playground">✕ Playground</a></header>
 <nav class="menu" aria-label="Window menu"><span>Game</span>　<span>Players</span>　<span>Strategy</span>　<span>Help</span></nav>
 <div class="layout"><section class="panel" aria-labelledby="board-title">
 <h2 id="board-title">The grid</h2>
@@ -64,7 +64,7 @@ function saveRecord(){if(mode!=='ai')return;const r=loadRecord(),a=score(1),b=sc
 function render(){const board=$('board');board.replaceChildren();board.style.gridTemplateColumns='repeat('+(2*n+1)+',minmax(0,1fr))';board.style.gridTemplateRows='repeat('+(2*n+1)+',minmax(0,1fr))';
 for(let row=0;row<=2*n;row++)for(let col=0;col<=2*n;col++){
 let el;if(row%2===0&&col%2===0){el=document.createElement('span');el.className='dot';el.setAttribute('aria-hidden','true')}
-else if(row%2===1&&col%2===1){const own=owners[(row-1)/2+':'+(col-1)/2];el=document.createElement('span');el.className='box-cell'+(own?' p'+own:'');el.textContent=own?(own===1?'P':'C'):'';el.setAttribute('aria-label',own?'Box owned by player '+own:'Unclaimed box')}
+else if(row%2===1&&col%2===1){const own=owners[(row-1)/2+':'+(col-1)/2];el=document.createElement('span');el.className='box-cell'+(own?' p'+own:'');el.textContent=own?(own===1?'P':'C'):'';el.setAttribute('role','img');el.setAttribute('aria-label',own?'Box owned by player '+own:'Unclaimed box')}
 else{const kind=row%2===0?'h':'v',r=kind==='h'?row/2:(row-1)/2,c=kind==='h'?(col-1)/2:col/2,id=edgeId(kind,r,c),who=edges[id];
 el=document.createElement('button');el.type='button';el.className='edge '+kind+(who?' drawn'+(who===2?' ai':''):'');el.disabled=!!who||finished||busy||(mode==='ai'&&turn===2);el.setAttribute('aria-label',(kind==='h'?'Horizontal':'Vertical')+' line at row '+(r+1)+', column '+(c+1)+(who?', drawn by player '+who:', available'));el.addEventListener('click',()=>humanMove(id))}
 board.appendChild(el)}

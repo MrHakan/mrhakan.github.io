@@ -36,7 +36,7 @@ footer{border-top:1px solid #999;padding:9px 12px;font-size:11px;display:flex;ju
 </style>
 </head>
 <body><main class="window">
-<header class="titlebar"><h1>✂️ Clip Studio 98</h1><a class="close" href="../../" aria-label="Back to Playground">✕ Close</a></header>
+<header class="titlebar"><h1>✂️ Clip Studio 98</h1><a class="close" href="../../" aria-label="Back to Playground">✕ Playground</a></header>
 <nav class="menu" aria-label="Window menu"><span>File</span>　<span>Edit</span>　<span>Shape</span>　<span>Help</span></nav>
 <div class="layout">
 <section class="panel" aria-labelledby="editorTitle">
@@ -93,7 +93,7 @@ const editor=$('editor');editor.replaceChildren();
 for(let n=0;n<=10;n++){const line=document.createElementNS(NS,'line');line.setAttribute('x1',n*50);line.setAttribute('y1',0);line.setAttribute('x2',n*50);line.setAttribute('y2',300);line.setAttribute('stroke','#d6e3ed');line.setAttribute('stroke-width','1');editor.appendChild(line)}
 for(let n=0;n<=10;n++){const line=document.createElementNS(NS,'line');line.setAttribute('x1',0);line.setAttribute('y1',n*30);line.setAttribute('x2',500);line.setAttribute('y2',n*30);line.setAttribute('stroke','#d6e3ed');line.setAttribute('stroke-width','1');editor.appendChild(line)}
 const poly=document.createElementNS(NS,'polygon');poly.setAttribute('points',points.map(p=>p[0]*5+','+p[1]*3).join(' '));poly.setAttribute('fill',$('colorA').value);poly.setAttribute('fill-opacity','.28');poly.setAttribute('stroke','#184d74');poly.setAttribute('stroke-width','3');poly.setAttribute('pointer-events','none');editor.appendChild(poly);
-points.forEach((p,i)=>{const circle=document.createElementNS(NS,'circle');circle.setAttribute('cx',p[0]*5);circle.setAttribute('cy',p[1]*3);circle.setAttribute('r',i===selected?'9':'7');circle.setAttribute('fill',i===selected?'#e7a13a':'#1767a0');circle.setAttribute('stroke','#fff');circle.setAttribute('stroke-width','2');circle.setAttribute('data-index',i);circle.setAttribute('role','button');circle.setAttribute('aria-label','Vertex '+(i+1)+', '+p[0]+' percent horizontal, '+p[1]+' percent vertical');circle.style.cursor='grab';editor.appendChild(circle)});
+points.forEach((p,i)=>{const circle=document.createElementNS(NS,'circle');circle.setAttribute('cx',p[0]*5);circle.setAttribute('cy',p[1]*3);const finger=matchMedia('(pointer: coarse)').matches;circle.setAttribute('r',(i===selected?9:7)+(finger?11:0));if(finger)circle.setAttribute('fill-opacity','.7');circle.setAttribute('fill',i===selected?'#e7a13a':'#1767a0');circle.setAttribute('stroke','#fff');circle.setAttribute('stroke-width','2');circle.setAttribute('data-index',i);circle.setAttribute('role','button');circle.setAttribute('aria-label','Vertex '+(i+1)+', '+p[0]+' percent horizontal, '+p[1]+' percent vertical');circle.style.cursor='grab';editor.appendChild(circle)});
 const chooser=$('point'),old=chooser.value;chooser.replaceChildren();points.forEach((p,i)=>{const opt=document.createElement('option');opt.value=i;opt.textContent='Point '+(i+1);chooser.appendChild(opt)});chooser.value=String(selected);
 $('x').value=points[selected][0];$('y').value=points[selected][1];$('vertices').textContent=points.length+' vertices';$('selected').textContent='Point '+(selected+1);
 $('remove').disabled=points.length<=3;$('add').disabled=points.length>=20;$('undo').disabled=!history.length;
