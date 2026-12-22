@@ -44,6 +44,8 @@ export const CONTENT = [
 
 const CONFIG = `module.exports = {
     content: ${JSON.stringify(CONTENT)},
+    // these two are icon sizes in style.css, not padding
+    blocklist: ['px-32', 'px-48'],
     darkMode: 'class',
     theme: {
         extend: {

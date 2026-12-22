@@ -382,6 +382,22 @@
                 <button type="button" class="news-btn bevel-out font-header" onclick="startMenuAction('changelog')">the whole changelog</button>
               </div>
             </section>
+            <section class="big-games bevel-out" aria-labelledby="big-title" hidden>
+              <div class="news-bar bg-gradient-to-r from-[#000080] to-[#1084d0]">
+                <h2 id="big-title" class="font-header">play_something.exe</h2>
+              </div>
+              <div class="big-grid">
+                <a class="bevel-out font-header" href="/games/poker/" data-app="poker"><img src="src/games/poker.webp" alt="" width="400" height="210" loading="lazy" decoding="async">poker 98</a>
+                <a class="bevel-out font-header" href="/games/wizardz/" data-app="wizardz"><img src="src/games/wizardz.webp" alt="" width="400" height="210" loading="lazy" decoding="async">wizardz 98</a>
+                <a class="bevel-out font-header" href="/games/troll-problem/" data-app="trollproblem"><img src="src/games/trollproblem.webp" alt="" width="400" height="210" loading="lazy" decoding="async">troll problem</a>
+                <a class="bevel-out font-header" href="/games/dungeonz/" data-app="dungeonz"><img src="src/games/dungeonz.webp" alt="" width="400" height="210" loading="lazy" decoding="async">dungeonz 98</a>
+                <a class="bevel-out font-header" href="/games/rift-rumble/" data-app="brawlz"><img src="src/games/brawlz.webp" alt="" width="400" height="210" loading="lazy" decoding="async">brawlz 98</a>
+                <a class="bevel-out font-header" href="/bridge3d/" data-app="bridge3d"><img src="src/games/bridge3d.webp" alt="" width="400" height="210" loading="lazy" decoding="async">bridge3d</a>
+              </div>
+              <div class="news-foot">
+                <button type="button" class="news-btn bevel-out font-header" onclick="showSection('playground')">all the games</button>
+              </div>
+            </section>
           </div>
 
 
@@ -424,7 +440,7 @@
             <div class="flex flex-col sm:flex-row sm:items-end gap-3 mb-4 border-b-2 border-black pb-3">
               <div class="flex-1">
                 <h2 class="text-3xl font-bold text-black font-header">games_and_apps.exe</h2>
-                <p class="text-black font-pixel text-xs mt-1">daily browser drops — games in /games, apps in /apps. click one to launch it.</p>
+                <p class="text-black font-pixel text-xs mt-1">the big games first, then the daily drops. click one to launch it, or a tag for more like it.</p>
               </div>
               <div id="playground-count" aria-live="polite" class="text-black font-pixel text-xs bg-[#ffffe1] border border-gray-500 px-2 py-1">loading...</div>
             </div>
@@ -445,6 +461,10 @@
             </div>
             <div id="playground-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
               <div class="text-center col-span-full py-8 text-xs text-black font-pixel">loading daily drops...</div>
+            </div>
+            <div class="mt-3 text-center">
+              <button id="playground-more" type="button" onclick="renderPlaygroundCatalog(true)" hidden
+                class="bg-retro-gray bevel-out px-4 py-2 text-black font-header font-bold">show more</button>
             </div>
             <div class="mt-5 flex justify-between items-center gap-2">
               <span class="text-[10px] text-gray-600 font-pixel">catalog: data/playground.json</span>

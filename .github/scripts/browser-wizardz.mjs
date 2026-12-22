@@ -244,7 +244,7 @@ try {
     {
         const ctx = await context({ viewport: { width: 1280, height: 860 } });
         const p = await open(ctx);
-        const startBytes = await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /wizardz/.test(r.name)).length);
+        const startBytes = await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /games\/wizardz\//.test(r.name)).length);
         expect(startBytes === 0, 'nothing of the game comes down until somebody opens it');
         await p.evaluate(() => openWizardz());
         await p.waitForFunction(() => !!window.startWizardz, null, { timeout: 30000 });

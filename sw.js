@@ -233,6 +233,7 @@ const PRECACHE_LATER = [
     '/data/posts.json',
     '/data/projects.json',
     '/data/playground.json',
+    '/data/desktop-games.json',
     '/src/alagar-720.webp',
     '/src/icons/icon-512.png',
     '/src/icons/maskable-192.png',

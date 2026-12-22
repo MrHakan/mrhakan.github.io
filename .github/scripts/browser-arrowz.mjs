@@ -186,20 +186,19 @@ try {
         ok(end.ach.includes('arrowz_headshot') === (end.v.tally[0].head > 0), 'arrowz_headshot exactly when one of my arrows found a head (' + end.v.tally[0].head + ')');
         await p.screenshot({ path: path.join(SHOTS, 'arrowz-end-1280.png') });
 
-        // close mid-match, open again, continue
+        // close with my arrow still in the air, open again, continue. The match is
+        // read in the same breath as the close and the continue: the bot shoots on
+        // a timer, and an arrow in between is not a match that came back wrong.
         await p.click(W + ' .bw-panel [data-act=again]');
         await p.evaluate(() => ARROWZ_ENGINE.fast(6));
         await myShot(p, false);
-        await p.waitForFunction(() => !ARROWZ_ENGINE.busy() && ARROWZ_ENGINE.vis().v === ARROWZ_ENGINE.state().v, null, { timeout: 10000 });
-        await p.waitForTimeout(200);
-        const mid = await p.evaluate(() => JSON.stringify(ARROWZ_ENGINE.state()));
-        await closeWin(p);
+        const mid = await p.evaluate(sel => { const s = JSON.stringify(ARROWZ_ENGINE.state()); closeAppWindow(document.querySelector(sel).id); return s; }, W);
+        await p.waitForFunction(() => !document.querySelector('.arrowz-window[id^="app-win"]'), null, { timeout: 3000 });
         await p.evaluate(() => startMenuAction('arrowz'));
         ok(await menuShown(p), 'closing mid-match and opening again shows the menu');
         ok(await p.locator(W + ' [data-act=continue]').count() === 1, 'which offers to continue');
-        await p.click(W + ' [data-act=continue]');
-        const back = await p.evaluate(() => JSON.stringify(ARROWZ_ENGINE.state()));
-        ok(JSON.parse(back).shots === JSON.parse(mid).shots && JSON.parse(back).ts === JSON.parse(mid).ts, 'continue brings back the same match, hills and arrows');
+        const back = await p.locator(W + ' [data-act=continue]').evaluate(b => { b.click(); return JSON.stringify(ARROWZ_ENGINE.state()); });
+        ok(back === mid, 'continue brings back the same match, hills and arrows', back === mid ? '' : { before: mid.slice(0, 300), after: back.slice(0, 300) });
         await p.screenshot({ path: path.join(SHOTS, 'arrowz-1280.png') });
         const fits = await p.evaluate(sel => { const r = document.querySelector(sel).getBoundingClientRect(); return { r: r.right, b: r.bottom, sw: document.documentElement.scrollWidth, iw: innerWidth, ih: innerHeight }; }, W);
         ok(fits.r <= fits.iw && fits.b <= fits.ih && fits.sw <= fits.iw, 'the window fits a 1280x800 screen', fits);

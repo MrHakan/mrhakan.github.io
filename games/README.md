@@ -877,7 +877,8 @@ A game whose lobby lives on its own page sets `page: '<folder>/'` and `scripts: 
 `bridge3d/`): `NP.inviteLink()` and `NP.byId()` still know it, while the desktop's own lobby
 window skips it in its game pickers.
 
-A game that opens on the desktop also needs a page at `games/<folder>/`: add it to `GAMES` in
+A game that opens on the desktop also needs a line in `data/desktop-games.json`, which puts it in
+the playground, and a page at `games/<folder>/`: add it to `GAMES` in
 `.github/scripts/game-pages.mjs` and run that. `check-web.mjs` fails until it is there.
 
 An online game also needs a join page, `join/<id>/index.html` with a 1200 x 630 `preview.jpg`.

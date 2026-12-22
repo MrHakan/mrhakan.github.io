@@ -189,6 +189,8 @@ section('the playground');
     await p.evaluate(() => showSection('playground'));
     await p.waitForFunction(() => document.querySelectorAll('#playground-grid .pg-icon svg').length > 20, null, { timeout: 15000 });
     await p.waitForFunction(() => { const u = document.querySelector('#playground-grid .pg-icon use'); try { return u.getBBox().width > 0; } catch (e) { return false; } }, null, { timeout: 15000 });
+    // every card, not only the first 24
+    await p.evaluate(() => { const more = document.getElementById('playground-more'); while (!more.hidden) more.click(); });
     const pg = await iconsIn(p, '#playground-grid');
     expect(pg.n > 100, 'every playground card has a pixel icon', pg.n + ' cards');
     expect(!pg.missing.length && pg.unknown === 0, 'each one named in the data and found in the sprite', pg.missing.join(' ') + ' unknown ' + pg.unknown);
