@@ -1100,6 +1100,15 @@ section('the play counter');
     expect(bodies.length === 7 && bodies.every(k => k === 'game,what'), 'and all that is ever sent is the game and what happened', bodies.join(' | '));
     await v.c.close();
 
+    // a click that gets in before the page has looked at its own address
+    const quick = await visit(() => {
+        Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false });
+        document.addEventListener('DOMContentLoaded', () => setTimeout(() => startMenuAction('snake')));
+    });
+    await quick.p.waitForTimeout(600);
+    expect(quick.board.plays.join(', ') === 'snake open', 'a game opened the moment the page is up opens once', quick.board.plays.join(', '));
+    await quick.c.close();
+
     for (const [who, init] of [
         ['a script', () => { }],
         ['do not track', () => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); Object.defineProperty(Navigator.prototype, 'doNotTrack', { get: () => '1' }); }],

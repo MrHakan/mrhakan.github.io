@@ -1347,7 +1347,9 @@ const WEB = (function () {
         // wait for the boot screen to be out of the way before an app
         // shoves itself in front of it, however long somebody leaves it there
         const boot = document.getElementById('boot-screen');
-        const go = () => openFromUrl();
+        // a click that beats this timer has put its own app in the address
+        const came = location.search;
+        const go = () => { if (location.search === came) openFromUrl(); };
         if (!boot || boot.classList.contains('booted')) setTimeout(go, 60);
         else {
             const t = setInterval(() => {
