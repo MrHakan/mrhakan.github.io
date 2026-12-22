@@ -247,6 +247,14 @@ input paths before writing. It is not a generator for the game itself or a
 replacement for browser checks. The external daily publisher should run the
 preflight before committing; its implementation is not part of this repo.
 
+### Touch screens
+
+`stage-pages.mjs` links `css/touch.css` from every page under `/games/` and
+`/apps/` in the deployed copy, so a drop needs nothing for it: fields are 16px
+on a phone (an iPhone zooms the page into smaller ones) and the way back is at
+least 24px. A local server shows the files without it. A field meant to be
+bigger than 16px needs `!important` on its own `font-size`.
+
 ### Share cards
 
 A Playground link pasted into a chat shows `src/og/<games|apps>-<slug>.jpg`:
