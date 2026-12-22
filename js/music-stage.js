@@ -32,12 +32,13 @@
         world_incursion: ['incursion', 'INCURSION / THE LAST SUNRISE', '#3f7cff', '#ffb46a', '#e9f1ff']
     };
     const modes = new Set(Object.values(presets).map(p => p[0]));
+    const REST_AFTER = 8;       // seconds without a hand on anything
     let canvas, ctx, container, track, profile, raf = 0;
-    let width = 0, height = 0, lastTime = 0, phase = 0;
+    let width = 0, height = 0, lastTime = 0, clock = 0;
     let low = 0, high = 0, targetLow = 0, targetHigh = 0, hasSamples = false;
-    let bands = [], playing = false, concert = false;
-    let audio, hud, status, button, exitButton, previousFocus;
-    let reveals = [], pageTitle = '', songTitle = '';
+    let playing = false, concert = false, still = 0, rest = 0;
+    let audio, hud, status, button, map, previousFocus;
+    let reveals = [], pageTitle = '', songTitle = '', acts = [];
 
     function profileFor(song) {
         const p = presets[song.effect] || presets.notepad_typing;
@@ -132,9 +133,9 @@
         if (!playing || !motionOn() || document.hidden) cancelReveal();
         nameTab();
         if (!playing) low = high = targetLow = targetHigh = 0;
-        updateStatus();
+        updateStatus(); wake();
+        lastTime = 0; clock = audio && audio.currentTime || 0;
         if (ctx) draw();
-        lastTime = 0;
         if (animateOn()) raf = requestAnimationFrame(tick);
     }
     function resize() {
@@ -154,63 +155,113 @@
         if (!ctx || !profile || !width) return;
         ctx.clearRect(0, 0, width, height);
         ctx.fillStyle = '#080b14'; ctx.fillRect(0, 0, width, height);
-        // Cover the canvas with an artboard, then frame its focal point. The
-        // portrait crop keeps the set above the mobile player, without stretching.
-        const portrait = width <= 700;
-        const scale = portrait ? Math.max(width / 1100, height / 1400)
-            : Math.max(width / 1440, height / 1000);
-        const x = portrait ? width * 0.60 - 1000 * scale : (width - 1440 * scale) / 2;
-        const y = portrait ? height * 0.23 - 330 * scale : (height - 900 * scale) / 2;
-        ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
-        if (window.MusicScenes) window.MusicScenes.render(ctx, {
-            mode: profile.mode, time: phase * profile.speed,
-            // the song's own clock, for sets choreographed to a moment in the track
-            at: audio ? audio.currentTime || 0 : 0, duration: audio && audio.duration || 0,
-            low, high, colors: profile.colors
-        });
-        ctx.restore();
-        if (portrait) {
-            const bottom = y + 900 * scale;
-            const fade = ctx.createLinearGradient(0, bottom - 120, 0, bottom);
-            fade.addColorStop(0, 'rgba(8,11,20,0)'); fade.addColorStop(1, '#080b14');
-            ctx.fillStyle = fade; ctx.fillRect(0, bottom - 120, width, height);
+        // Cover the canvas with a 1440 x 900 artboard. A tall screen frames the
+        // set's focal point between the title and the player; a wide one moves the
+        // picture out from under the title, and back to the middle when it rests.
+        const live = window.MusicScenes && window.MusicLive, portrait = width <= 700, focus = live ? live.focus(profile.mode) : 720;
+        const scale = portrait ? Math.max(width / 1100, height * 0.52 / 900) : Math.max(width / 1440, height / 1000);
+        const spare = width - 1440 * scale, aside = concert ? 90 * scale * (1 - rest) : 0;
+        const x = portrait ? width / 2 - focus * scale
+            : aside + (spare < 0 ? Math.max(spare, Math.min(0, width / 2 - focus * scale)) : spare / 2);
+        const y = portrait ? height * 0.15 : (height - 900 * scale) / 2;
+        if (live) {
+            // before the first play, and for anybody who asked for no motion, the
+            // set stands at its best moment instead of its first
+            const moving = motionOn() && (playing || clock > 0);
+            ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+            live.render(ctx, {
+                id: track.id, mode: profile.mode, colors: profile.colors, speed: profile.speed,
+                low, high, live: hasSamples && playing, still: !moving,
+                at: moving ? clock : live.poster(track.id, profile.mode), duration: audio && audio.duration || 0
+            });
+            ctx.restore();
         }
-        // A quiet read area for the concert typography. The art keeps its own
-        // lighting, floor, particles and choreography rather than a shared rig.
-        const shade = ctx.createLinearGradient(0, 0, width, 0);
-        shade.addColorStop(0, 'rgba(5,7,14,0.78)');
-        shade.addColorStop(portrait ? 0.7 : 0.48, 'rgba(5,7,14,0.22)');
+        if (portrait) {
+            // the picture hangs between the title and the player, without a hard edge
+            const bottom = y + 900 * scale, fade = ctx.createLinearGradient(0, y - 1, 0, bottom);
+            fade.addColorStop(0, '#080b14'); fade.addColorStop(0.2, 'rgba(8,11,20,0)');
+            fade.addColorStop(0.8, 'rgba(8,11,20,0)'); fade.addColorStop(1, '#080b14');
+            ctx.fillStyle = fade; ctx.fillRect(0, 0, width, height);
+        }
+        // a quiet read area for the title, which leaves with it
+        const shade = ctx.createLinearGradient(0, 0, portrait ? 0 : width, portrait ? height * 0.5 : 0);
+        shade.addColorStop(0, `rgba(5,7,14,${0.78 - 0.6 * rest})`);
+        shade.addColorStop(portrait ? 0.7 : 0.48, `rgba(5,7,14,${0.24 - 0.22 * rest})`);
         shade.addColorStop(1, 'rgba(5,7,14,0)');
         ctx.fillStyle = shade; ctx.fillRect(0, 0, width, height);
         const vignette = ctx.createLinearGradient(0, height * 0.68, 0, height);
         vignette.addColorStop(0, 'rgba(5,7,14,0)'); vignette.addColorStop(1, 'rgba(5,7,14,0.62)');
         ctx.fillStyle = vignette; ctx.fillRect(0, 0, width, height);
         container.style.setProperty('--stage-energy', String(low));
+        follow();
     }
     function tick(now) {
         raf = 0;
         if (!animateOn()) return;
-        const fps = window.FX && FX.slow() ? 20 : 30;
-        if (!lastTime || now - lastTime >= 1000 / fps) {
+        // the room itself runs at full rate; behind the desktop half of it is plenty
+        const fps = window.FX && FX.slow() ? 20 : concert ? 60 : 30;
+        if (!lastTime || now - lastTime >= 1000 / fps - 3) {
             const dt = lastTime ? Math.min(0.08, (now - lastTime) / 1000) : 1 / 30;
-            phase += dt;
-            low += (targetLow - low) * 0.18;
-            high += (targetHigh - high) * 0.12;
+            // currentTime can stand still for a few frames and then jump. This runs
+            // through the steps, and gives in when the two really disagree.
+            const real = audio.currentTime || 0, guess = clock + dt * (audio.playbackRate || 1);
+            clock = !lastTime || Math.abs(guess - real) > 0.12 ? real : guess + (real - guess) * 0.08;
+            low += (targetLow - low) * (1 - Math.exp(-dt * 12));
+            high += (targetHigh - high) * (1 - Math.exp(-dt * 6));
+            still += dt;
+            if (still > REST_AFTER && concert && !document.body.classList.contains('concert-setlist')) document.body.classList.add('concert-rest');
+            rest += ((document.body.classList.contains('concert-rest') ? 1 : 0) - rest) * (1 - Math.exp(-dt * 2.5));
             lastTime = now;
             draw();
         }
         raf = requestAnimationFrame(tick);
     }
+    // any hand on anything brings the title, the player and the buttons back
+    function wake() {
+        still = 0;
+        document.body.classList.remove('concert-rest');
+        if (!playing || !concert) rest = 0;
+    }
     function audioFrame(samples) {
         if (!track || !playing || !samples || !samples.length) return;
-        let bass = 0, treble = 0;
         const split = Math.max(1, Math.floor(samples.length * 0.025));
-        bands = Array.from(samples, value => value / 255);
-        for (let i = 0; i < split; i++) bass += bands[i];
-        for (let i = split; i < bands.length; i++) treble += bands[i];
+        let bass = 0, treble = 0;
+        for (let i = 0; i < split; i++) bass += samples[i] / 255;
+        for (let i = split; i < samples.length; i++) treble += samples[i] / 255;
         targetLow = bass / split;
-        targetHigh = treble / Math.max(1, bands.length - split);
+        targetHigh = treble / Math.max(1, samples.length - split);
         if (!hasSamples) { hasSamples = true; updateStatus(); }
+    }
+    // The song as a row of blocks, one for each act, as tall as it is loud. They
+    // fill as it plays, and a click starts that part.
+    function chart() {
+        if (!map || !track) return;
+        const cue = window.MusicCues && window.MusicCues[track.id];
+        const end = cue && Math.max(audio.duration || 0, cue.b[cue.b.length - 1]);
+        acts = cue ? cue.s.map((act, i) => {
+            const el = document.createElement('button'), to = cue.s[i + 1] ? cue.s[i + 1][0] : end;
+            const name = `${Math.floor(act[0] / 60)}:${String(Math.floor(act[0] % 60)).padStart(2, '0')}`;
+            el.type = 'button'; el.title = name; el.setAttribute('aria-label', 'jump to ' + name);
+            el.style.setProperty('flex-grow', String(to - act[0])); el.style.setProperty('--loud', String(act[1]));
+            el.addEventListener('click', () => { audio.currentTime = act[0]; });
+            return { el, from: act[0], to, done: -1 };
+        }) : [];
+        map.replaceChildren(...acts.map(act => act.el));
+        follow();
+    }
+    function follow() {
+        if (concert) for (const act of acts) {
+            const done = Math.max(0, Math.min(1, (clock - act.from) / (act.to - act.from)));
+            if (done === act.done || (Math.abs(done - act.done) < 0.004 && done > 0 && done < 1)) continue;
+            act.done = done; act.el.style.setProperty('--done', done.toFixed(3));
+        }
+    }
+    // The artwork is not worth holding up the desktop for, so it follows the
+    // first paint and draws itself in when it gets here.
+    function fetchSet() {
+        if (window.MusicScenes && window.MusicLive && window.MusicCues) return chart();
+        if (window.LAZY) Promise.all(['cues', 'live', 'scenes'].map(name => window.LAZY.load(`js/music-${name}.js`, { low: true })))
+            .then(() => { chart(); draw(); }, () => { });
     }
     function mount(target, song) {
         cancel(); cancelReveal();
@@ -224,7 +275,7 @@
         canvas.setAttribute('aria-hidden', 'true');
         container.replaceChildren(canvas);
         ctx = canvas.getContext('2d');
-        hasSamples = false; bands = []; low = high = targetLow = targetHigh = 0; phase = 0;
+        hasSamples = false; low = high = targetLow = targetHigh = clock = 0; acts = [];
         const root = document.documentElement;
         root.style.setProperty('--stage-primary', profile.colors[0]);
         root.style.setProperty('--stage-accent', profile.colors[1]);
@@ -244,10 +295,7 @@
         hud.querySelector('.music-stage-number').textContent = `SET ${String(song.id).padStart(2, '0')} / 26`;
         hud.dataset.scene = profile.mode;
         container.dataset.scene = profile.mode;
-        resize(); sync(); reveal();
-        // the artwork is not worth holding up the desktop for, so it follows
-        // the first paint and draws itself in when it gets here
-        if (!window.MusicScenes && window.LAZY) window.LAZY.load('js/music-scenes.js', { low: true }).then(draw, () => { });
+        resize(); sync(); reveal(); fetchSet();
     }
     function toggleConcert(force) {
         const next = typeof force === 'boolean' ? force : !concert;
@@ -265,8 +313,13 @@
         }
         if (concert) {
             previousFocus = document.activeElement;
-            exitButton.focus();
-        } else if (previousFocus && previousFocus.isConnected) previousFocus.focus();
+            // the room, not its exit: the space bar belongs to the song in here
+            hud.focus();
+        } else {
+            if (document.fullscreenElement) document.exitFullscreen();
+            if (previousFocus && previousFocus.isConnected) previousFocus.focus();
+        }
+        document.body.classList.remove('concert-rest'); rest = 0;
         resize(); sync();
         if (concert) {
             reveal();
@@ -277,37 +330,60 @@
     function toggleSetlist(force) {
         const next = typeof force === 'boolean' ? force : !document.body.classList.contains('concert-setlist');
         document.body.classList.toggle('concert-setlist', next);
+        wake();
         const control = document.getElementById('winamp-setlist');
         if (control) {
             control.setAttribute('aria-expanded', String(next));
             control.textContent = next ? 'close setlist ↓' : 'setlist / 26 tracks ↑';
         }
     }
+    function fullscreen() {
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (document.fullscreenEnabled) document.documentElement.requestFullscreen().catch(() => { });
+    }
+    const keys = {
+        Escape: () => toggleConcert(false),
+        ' ': () => playing ? pauseTrack() : playTrack(),
+        ArrowLeft: () => { audio.currentTime = Math.max(0, audio.currentTime - 10); },
+        ArrowRight: () => { audio.currentTime = Math.min(audio.duration || 0, audio.currentTime + 10); },
+        n: () => nextTrack(), p: () => prevTrack(), f: fullscreen
+    };
     function init() {
         audio = document.getElementById('audio-player');
         button = document.getElementById('winamp-concert');
         if (!audio || !button) return;
         hud = document.createElement('section');
         hud.className = 'music-stage-hud'; hud.hidden = true;
-        hud.setAttribute('aria-label', 'concert stage');
-        hud.innerHTML = '<div class="music-stage-curtain" aria-hidden="true"></div><div class="music-stage-top"><span class="music-stage-brand">MRHAKAN <b>LIVE</b><small class="music-stage-number"></small></span><button class="music-stage-exit" type="button">back to desktop <span>ESC ↗</span></button></div>' +
-            '<div class="music-stage-copy"><p class="music-stage-label"></p><p class="music-stage-artist"></p><h1 class="music-stage-title"></h1><p class="music-stage-description"></p><p class="music-stage-status"></p></div>' +
-            '<div class="music-stage-bottom"><span>NO TICKETS. JUST GOOD FREQUENCIES.</span><span>STEREO / 98 FM</span></div>';
+        hud.setAttribute('aria-label', 'concert stage'); hud.tabIndex = -1;
+        hud.innerHTML = '<div class="music-stage-curtain" aria-hidden="true"></div><div class="music-stage-top"><span class="music-stage-brand">MRHAKAN <b>LIVE</b><small class="music-stage-number"></small></span><button class="music-stage-exit music-stage-full" type="button">full screen <span>F</span></button><button class="music-stage-exit" type="button">back to desktop <span>ESC ↗</span></button></div>' +
+            '<div class="music-stage-copy"><p class="music-stage-label"></p><p class="music-stage-artist"></p><h1 class="music-stage-title"></h1><p class="music-stage-description"></p><p class="music-stage-status"></p><p class="music-stage-keys">space plays &nbsp; ← → ten seconds &nbsp; n p next, previous</p></div>' +
+            '<div class="music-stage-map" role="group" aria-label="parts of the song"></div>';
         document.body.appendChild(hud);
         status = hud.querySelector('.music-stage-status');
-        exitButton = hud.querySelector('.music-stage-exit');
-        exitButton.addEventListener('click', () => toggleConcert(false));
+        map = hud.querySelector('.music-stage-map');
+        hud.querySelector('.music-stage-exit:last-child').addEventListener('click', () => toggleConcert(false));
+        const full = hud.querySelector('.music-stage-full');
+        full.hidden = !document.fullscreenEnabled;
+        full.addEventListener('click', fullscreen);
         // on its way before the click, so the entrance is ready when the stage is
         const warm = () => { if (window.LAZY) window.LAZY.load('js/vendor/motion.js').catch(() => { }); };
         button.addEventListener('pointerenter', warm, { once: true });
         button.addEventListener('focus', warm, { once: true });
         ['play', 'pause', 'ended', 'emptied', 'seeked'].forEach(event => audio.addEventListener(event, sync));
+        audio.addEventListener('loadedmetadata', chart);
         document.addEventListener('visibilitychange', sync);
+        ['pointerdown', 'focusin'].forEach(event => document.addEventListener(event, wake));
+        // a cursor lying still also reports in when something moves under it
+        document.addEventListener('pointermove', event => { if (event.movementX || event.movementY) wake(); }, { passive: true });
         window.addEventListener('resize', resize);
         document.addEventListener('keydown', event => {
-            if (concert && event.key === 'Escape') {
-                event.preventDefault(); event.stopPropagation(); toggleConcert(false);
-            }
+            if (!concert) return;
+            wake();
+            const key = event.key.length === 1 ? event.key.toLowerCase() : event.key, own = event.target && event.target.tagName;
+            if (!keys[key] || event.ctrlKey || event.metaKey || event.altKey) return;
+            // a field keeps its letters, and a button its space bar
+            if (key !== 'Escape' && (/^(INPUT|TEXTAREA|SELECT)$/.test(own) || (key === ' ' && own === 'BUTTON'))) return;
+            event.preventDefault(); event.stopPropagation(); keys[key]();
         }, true);
         // Covers both the OS preference and Display Properties while playing.
         new MutationObserver(sync).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });

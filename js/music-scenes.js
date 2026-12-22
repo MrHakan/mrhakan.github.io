@@ -5,7 +5,8 @@
     const TAU = Math.PI * 2;
     // t is the set's own clock (it rests while paused or hidden); at and dur are
     // the song's position and length in seconds, for sets choreographed to the track.
-    let g, t, at, dur, bass, air, a, b, c;
+    // beats counts the song's own beats, period is the length of one in seconds.
+    let g, t, at, dur, bass, air, a, b, c, beats, period;
     // Per-scene memo for artwork that is expensive to build and never changes:
     // key it by scene name, e.g. cache.incursion.
     const cache = {};
@@ -414,7 +415,7 @@
         },
         candy() {
             const ink = '#391343', milk = '#fff9ed', cx = 964;
-            const beat = (at + .008) * 164.75 / 60, step = Math.PI * beat;
+            const beat = beats, step = Math.PI * beat;
             const sway = Math.sin(step + .6), hop = (1 - Math.cos(step * 2)) * 9 + bass * 12;
             g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
             g.lineJoin = g.lineCap = 'round';
@@ -999,7 +1000,7 @@
                 const y = 580 + row * row * 6.6, bottom = 580 + (row + 1) ** 2 * 6.6;
                 const w = 54 + (y - 580) * .53, next = 54 + (bottom - 580) * .53;
                 for (let k = -Math.ceil(965 / w); k < 475 / w; k++) {
-                    const pulse = .5 + .5 * Math.cos(Math.hypot(row, k) * 1.8 - t * 4.8);
+                    const pulse = .5 + .5 * Math.cos(Math.hypot(row, k) * 1.8 - beats * Math.PI);
                     const color = (k + row) % 2 ? a : b;
                     path([[965 + k * w, y], [965 + (k + 1) * w, y], [965 + (k + 1) * next, bottom], [965 + k * next, bottom]],
                         rgba(color, .13 + pulse * (.24 + bass * .48)), '#100c21', 4);
@@ -1133,7 +1134,7 @@
         },
         circuit() {
             const black = '#060e1b', steel = '#476880', white = '#e4fbff', rust = '#872d21';
-            const beat = (at + .041) * 123.4 / 60, cycle = beat * Math.PI / 4;
+            const beat = beats, cycle = beat * Math.PI / 4;
             const clamp = Math.min(1, Math.max(0, .56 - .84 * Math.cos(cycle)));
             g.beginPath(); g.rect(0,0,1440,900); g.clip(); g.lineJoin = 'round';
             function alloy(x, y, w, h, colors) {
@@ -1574,7 +1575,7 @@
                     g.lineWidth = 9; g.strokeStyle = ink; g.strokeText(word, 0, 23, 190); g.fillStyle = '#ffffff'; g.fillText(word, 0, 23, 190);
                 });
             }
-            const odd = Math.floor(at / 2) % 2;
+            const odd = Math.floor(beats / 4) % 2;
             sfx(1160, 300, .14, odd ? 'BANG!' : 'BLAM!', .52 + .55 * bass, odd ? yellow : '#ffffff');
             sfx(1252, 790, -.1, odd ? 'BLAM!' : 'BANG!', .3 + .5 * bass * bass, odd ? '#ffffff' : yellow);
             // Speech bubble and the yellow narration box, a new joke every eight seconds.
@@ -1644,7 +1645,7 @@
             };
             const house = layer('smiley', 1440, 900, arena);
             if (house) g.drawImage(house, 0, 0); else arena();
-            const beat = (at + 0.12) * 176.5 / 60;
+            const beat = beats;
             for (const side of [-1, 1]) for (let i = 0; i < 3; i++) {
                 const x = 985 + side * (114 + i * 135), y = 75 - i * 10;
                 const aim = x + side * (Math.sin(t * 1.6 + i) * 145 + 271 - 342 * i), color = i === 1 ? '#ff8bd4' : '#b9cbff';
@@ -1822,7 +1823,7 @@
             }
             const plate = layer('evolution', 1440, 900, land);
             if (plate) g.drawImage(plate, 0, 0); else land();
-            const beat = at * 2.2;
+            const beat = beats;
             g.save(); g.globalCompositeOperation = 'lighter';
             glow(1010, 590, 260 + bass * 120, c, .12 + bass * .3);
             // Smoke from the island, and city windows that answer the kick.
@@ -1851,7 +1852,7 @@
                 if (noise(i + Math.floor(t * 3)) < air * .25) glow(x, y1, 16, b, .7);
             }
             g.restore();
-            const here = Math.floor(at / 2.6) % 2 === 0;
+            const here = Math.floor(beats / 4) % 2 === 0;
             for (const [word, y, size, lit] of [['RIGHT HERE', 140, 92, here], ['RIGHT NOW', 852, 76, !here]]) {
                 text(word, 1010, y, size, rgba(lit ? c : b, lit ? .38 + bass * .5 : .16), 'Impact', 'center');
                 g.strokeStyle = rgba(b, lit ? .5 : .18); g.lineWidth = 1.5; g.strokeText(word, 1010, y);
@@ -1877,7 +1878,7 @@
                 const kx = x + Math.sin(ang) * l1, ky = y + Math.cos(ang) * l1;
                 line([[x, y], [kx, ky], [kx + Math.sin(ang - bend) * l2, ky + Math.cos(ang - bend) * l2]], col, w);
             };
-            const step = t * 4.2;
+            const step = beats * Math.PI / 2;
             // 01: a lobe-finned fish leaps out of the shallows and back in.
             const jump = (t * .45) % 1;
             if (jump < .62) {
@@ -1969,7 +1970,7 @@
         },
         line() {
             g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
-            const beat = (at + .32) * 132.91 / 60, step = Math.floor(beat), u = beat - step;
+            const beat = beats, step = Math.floor(beat), u = beat - step;
             const swing = Math.cos(beat * Math.PI), lift = Math.sin(u * Math.PI);
             const blue = '#45f2ff', pink = '#ff46bd';
             const night = () => {
@@ -2417,7 +2418,7 @@
             text('a room that almost remembers you', 972, 791, 25, rgba(c, 0.82), 'Georgia', 'center');
         },
         metal() {
-            const pit = '#090910', beat = (at - 0.23) * 98.1 / 60;
+            const pit = '#090910', beat = beats;
             const hit = Math.max(0, Math.cos(beat * TAU)) ** 5, blast = Math.max(0, (bass - 0.55) / 0.45);
             g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
             const rig = () => {
@@ -2818,7 +2819,7 @@
             g.restore();
         },
         hypercam() {
-            const beat = (at + .27) * 123 / 60, loop = (beat + 24) % 32;
+            const beat = beats, loop = (beat + 24) % 32;
             const navy = '#0a2058', white = '#ffffff';
             g.beginPath(); g.rect(0, 0, 1440, 900); g.clip();
             const desktop = () => {
@@ -3042,7 +3043,7 @@
             // Persona 5, a normal battle on the Shibuya crossing: Joker tears at his mask,
             // Arsène looms behind him in chains and the command menu waits for an order.
             const RED = '#e60012', INK = '#0a0709', WHITE = '#f7f4f0', RIM = '#ff2a3c';
-            const beatLen = 60 / 126, beats = Math.max(0, at) / beatLen, beat = Math.floor(beats), phase = beats - beat;
+            const beatLen = period, beat = Math.floor(beats), phase = beats - beat;
             const kick = Math.max(0, 1 - phase * 3);
             const clamp = v => Math.min(1, Math.max(0, v));
             const ease = v => 1 - Math.pow(1 - clamp(v), 3);
@@ -4840,7 +4841,7 @@
         retro() {
             // Leningrad television, 1976. A golden studio, wrought-iron gates, and
             // Eduard Khil in the brown double-breasted suit, all grin and eyebrows.
-            const beat = 60 / 98, ink = '#2a1608', suit = '#6e4426', suitDark = '#43260f', suitLight = '#a06a3c';
+            const ink = '#2a1608', suit = '#6e4426', suitDark = '#43260f', suitLight = '#a06a3c';
             const mustard = '#d9a21e', cream = '#f3e6c4', skin = '#f2b88e', skinShade = '#c47e5e', hairC = '#5b381e';
             function box(x, y, w, h, r, fill, stroke, weight = 2) {
                 g.beginPath(); g.roundRect(x, y, w, h, r);
@@ -4926,7 +4927,7 @@
             g.save(); g.globalCompositeOperation = 'lighter';
             for (let i = 0; i < 8; i++) {
                 const x = 470 + i * 130, aim = 1010 + Math.sin(t * .6 + i * 1.7) * 220;
-                const p = .5 + .5 * Math.sin(at / beat * Math.PI + i);
+                const p = .5 + .5 * Math.sin(beats * Math.PI + i);
                 const cone = g.createLinearGradient(x, 90, aim, 700);
                 cone.addColorStop(0, rgba('#fff0b0', .07 + .12 * bass * p)); cone.addColorStop(1, rgba('#fff0b0', 0));
                 path([[x - 10, 92], [x + 10, 92], [aim + 120, 700], [aim - 120, 700]], cone);
@@ -4937,15 +4938,15 @@
             // Three poses per arm, blended over the beat: open arms, a wave, a hand on the heart.
             const smooth = u => u * u * (3 - 2 * u);
             function pose(sets, offset) {
-                const k = at / (beat * 4) + offset, i = Math.floor(k), f = smooth(Math.min(1, (k - i) / .35));
+                const k = beats / 4 + offset, i = Math.floor(k), f = smooth(Math.min(1, (k - i) / .35));
                 const p = sets[(i % 3 + 3) % 3], from = sets[((i - 1) % 3 + 3) % 3];
                 // The new pose arrives early in each bar, then holds.
                 return p.map((v, j) => [from[j][0] + (v[0] - from[j][0]) * f, from[j][1] + (v[1] - from[j][1]) * f]);
             }
             const leftArm = pose([[[-196, 150], [-282, 80]], [[-188, 70], [-214, -96]], [[-150, 196], [-120, 300]]], 0);
             const rightArm = pose([[[196, 150], [282, 80]], [[176, 196], [40, 150]], [[208, 104], [262, -48]]], 1);
-            const sway = Math.sin(at / beat * Math.PI / 2), bob = Math.abs(Math.sin(at / beat * Math.PI));
-            const tilt = .1 * Math.sin(at / beat * Math.PI / 2 + .6) + .04 * Math.sin(t * 1.3);
+            const sway = Math.sin(beats * Math.PI / 2), bob = Math.abs(Math.sin(beats * Math.PI));
+            const tilt = .1 * Math.sin(beats * Math.PI / 2 + .6) + .04 * Math.sin(t * 1.3);
             function sleeve(points) {
                 g.lineCap = 'round'; g.lineJoin = 'round';
                 line(points, ink, 58); line(points, suit, 50);
@@ -5004,7 +5005,7 @@
                     curve(skin, [-66, -150], [-70, -70, -60, -34, -30, -10], [-14, 2, 14, 2, 30, -10], [60, -34, 70, -70, 66, -150], [0, -200]);
                     curve('#ffd9b244', [-60, -140], [-62, -70, -46, -40, -24, -22], [-40, -80]);
                     for (const s of [-1, 1]) ellipse(s * 38, -76, 16, 10, '#ff8f7a55');
-                    const sing = .5 + .5 * Math.sin(at / beat * Math.PI * 2), open = 8 + 10 * sing * (.4 + .6 * air) + 6 * bass;
+                    const sing = .5 + .5 * Math.sin(beats * Math.PI * 2), open = 8 + 10 * sing * (.4 + .6 * air) + 6 * bass;
                     // Grin: a wide crescent of teeth that opens into a round "lo".
                     curve(ink, [-38, -62], [-20, -64 + open * .2, 20, -64 + open * .2, 38, -62], [28, -58 + open * 1.6, -28, -58 + open * 1.6, -38, -62]);
                     curve('#fffaf0', [-32, -61], [-16, -62, 16, -62, 32, -61], [20, -54, -20, -54, -32, -61]);
@@ -5017,7 +5018,7 @@
                     curve(skinShade, [-4, -132], [-14, -94], [-10, -86, 0, -84], [10, -86, 14, -94], [4, -132]);
                     ellipse(-4, -96, 4, 6, '#ffd6b0');
                     // Smiling eyes and those famously busy eyebrows.
-                    const lift = 6 * air + 4 * Math.max(0, Math.sin(at / beat * Math.PI + 1.2));
+                    const lift = 6 * air + 4 * Math.max(0, Math.sin(beats * Math.PI + 1.2));
                     for (const s of [-1, 1]) {
                         g.beginPath(); g.arc(s * 28, -122, 13, 1.15 * Math.PI, 1.85 * Math.PI);
                         g.strokeStyle = ink; g.lineWidth = 4; g.stroke();
@@ -5065,7 +5066,7 @@
         karaoke() {
             // Karaoke Kan in Kamurocho, a little after midnight: Kiryu, the ballad and
             // everything he has left.
-            const ink = '#0d0912', neon = '#ff2440', cyan = '#58dcff', beat = 0.8;
+            const ink = '#0d0912', neon = '#ff2440', cyan = '#58dcff', beat = period;
             function curve(fill, start, ...segments) {
                 g.beginPath(); g.moveTo(...start);
                 for (const v of segments) {
@@ -5235,7 +5236,7 @@
                 const back = layer('karaoke-video', 440, 258, video);
                 if (back) g.drawImage(back, -220, -129); else transformed(-220, -129, 0, 1, video);
                 rect(-220, -129, 440, 258, '#0a061866');
-                const song = Math.floor(at / (beat * 8)), fill = at / (beat * 8) % 1;
+                const song = Math.floor(beats / 8), fill = beats / 8 % 1;
                 box(-206, -118, 74, 22, 4, '#ffffffd9'); text('曲 4416', -169, -102, 13, '#2a1840', 'Arial', 'center');
                 g.lineJoin = 'round'; g.font = '700 46px Arial'; g.textAlign = 'left';
                 g.lineWidth = 8; g.strokeStyle = '#1a0a2e'; g.strokeText('ばかみたい', -196, -50);
@@ -5248,13 +5249,13 @@
                 rect(-206, lane - 16, 412, 32, '#00000066');
                 ellipse(-176, lane, 14, 14, null, '#ffffff', 3);
                 for (let i = 0; i < 8; i++) {
-                    const k = Math.floor(at / beat) + i, x = -176 + (k * beat - at) / beat * 52;
+                    const k = Math.floor(beats) + i, x = -176 + (k - beats) * 52;
                     if (x > 200) continue;
                     const tone = k % 4 === 0 ? '#ff3b6b' : k % 2 ? '#45d3ff' : '#ffd23f';
                     ellipse(x, lane, 11, 11, tone, '#ffffff', 2.5);
                     text(k % 4 === 0 ? '●' : '♪', x, lane + 5, 12, '#ffffff', 'Arial', 'center');
                 }
-                const hit = 1 - at % beat / beat;
+                const hit = 1 - beats % 1;
                 ellipse(-176, lane, 14 + 10 * hit * hit, 14 + 10 * hit * hit, null, rgba('#ffffff', hit * .8), 2);
                 // Two lyric lines without the words: each block wipes from white to pink.
                 for (let row = 0; row < 2; row++) {
@@ -5282,7 +5283,7 @@
             flare(816, 400, 300, 80, cyan, .12 + .15 * bass);
             g.restore();
             // Kiryu. Grey suit, open red shirt, slicked-back hair, eyes shut, one fist up for the chorus.
-            const sway = Math.sin(t * TAU / (beat * 4)), push = Math.max(0, Math.sin(at * Math.PI / beat)) * bass;
+            const sway = Math.sin(beats * TAU / 8), push = Math.max(0, Math.sin(beats * Math.PI)) * bass;
             transformed(1150 + 10 * sway, 352 - 8 * bass, .035 * sway, 1, () => {
                 const skin = '#d99a74', shade = '#8f5440', hair = '#21150f', hairLit = '#6a4630';
                 const suit = '#9a9ca3', suitDark = '#5d5f68', red = '#8e1426', redDark = '#4e0a15';
@@ -5561,7 +5562,7 @@
             if (front) g.drawImage(front, 0, 0); else organ();
             g.save(); g.globalCompositeOperation = 'lighter';
             // God rays fall from the rose; each chord swells them.
-            const chord = Math.floor(at / 1.9), hit = Math.exp(-(at % 1.9) * 2.2);
+            const chord = Math.floor(beats / 4), hit = Math.exp(-(beats % 4) * period * 2.2);
             glow(1020, 196, 200 + bass * 80, a, .35 + bass * .35);
             glow(1020, 430, 460, a, .12 + bass * .16);
             for (let i = 0; i < 7; i++) {
@@ -6678,6 +6679,7 @@
         render(context, state) {
             g = context; t = state.time; bass = state.low; air = state.high; [a, b, c] = state.colors;
             at = Number(state.at) || 0; dur = Number(state.duration) || 0;
+            period = state.period || 0.5; beats = Number.isFinite(state.beat) ? state.beat : at / period;
             g.save(); (scenes[state.mode] || scenes.space)(); g.restore();
         }
     };
