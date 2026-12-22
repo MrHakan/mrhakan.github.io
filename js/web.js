@@ -132,6 +132,7 @@ const WEB = (function () {
 
     function played(c) {
         if (!isGame(c)) return;
+        if (typeof countPlay === 'function') countPlay(c, 'open');
         const k = 'mrhakan98-games-recent';
         let r = [];
         try { r = JSON.parse(localStorage.getItem(k)).filter(x => x !== c); } catch (e) { }
@@ -1358,7 +1359,7 @@ const WEB = (function () {
 
     return {
         open, openFromUrl, forGame, replaceWindow, pendingRoute, withRoute, routeDirectCalls,
-        urlFor, isRoute, resolve, slugs, enhance, prose, markLinks,
+        urlFor, isRoute, isGame, resolve, slugs, enhance, prose, markLinks,
         paintAddress, parseTyped, favourites, toggleFavourite, isFavourite,
         toggleFavouritesMenu, renderFavourites, routeLabel, nearestHeading,
         history: history_, clearHistory, toggleHistoryMenu, togglePanel, hidePanel,

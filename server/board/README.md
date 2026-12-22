@@ -1,7 +1,7 @@
 # site-board
 
-The guestbook, the shoutbox's history and the taskbar's "online" count, as
-one small Cloudflare Worker with a D1 database. Free tier only: Workers, D1,
+The guestbook, the shoutbox's history, the taskbar's "online" count and the
+play counter, as one small Cloudflare Worker with a D1 database. Free tier only: Workers, D1,
 Turnstile.
 
 The shoutbox went back to its gist: a shout is a GitHub comment on it (see
@@ -35,6 +35,8 @@ A request without an Origin (curl) is served, without CORS headers.
     POST   /guestbook  {name, website, message, turnstile}   201 {entry}
     POST   /presence   {sid}                     {online}
     GET    /presence                             {online}
+    POST   /plays      {game, what}              {ok}  from the site's own address only
+    GET    /plays?days=30                        {plays: [{day, game, what, n}]}  admin token, max 400
     DELETE /shouts/:id, /guestbook/:id           Authorization: Bearer <admin token>
 
 An entry is `{id, name, message, timestamp, website?}`; imported gist
@@ -64,7 +66,36 @@ distinct hashes seen in the last 90 s. No IP, no cookie. The page side is
 lives in localStorage and is reused while it is fresh (under 90 s since the
 last ping), so a reload or a second tab in the same browser is one visitor.
 
-An hourly cron (`17 * * * *`) deletes old receipts and heartbeats.
+An hourly cron (`17 * * * *`) deletes old receipts and heartbeats, and play
+counts older than 400 days.
+
+## The play counter
+
+    node server/board/plays.mjs        # the last 30 days, as a table
+    node server/board/plays.mjs 7
+
+One number per UTC day, game and event in the `plays` table:
+
+- `open`: a game from the start menu's games list was opened, or a playground
+  drop was launched. Drops open in their own tab, so that click is all there is.
+- `long`: its window was open for two minutes with the tab in front. Not known
+  for playground drops.
+- `direct`, `relay`, `nobody`, `failed`, all under `netplay`: how a guest's
+  join went in auto mode. `relay` is the public Nostr relays, `nobody` a code
+  no host answered (often a closed lobby), `failed` no way through at all.
+
+There is no time of day, id or address in a row, so two events cannot be tied
+to one visitor, and "opened" is opens, not people. The address is only the key
+of the `PLAYS_RATE` limiter (30 a minute). The page side is `countPlay()` in
+`js/fun.js`: it sends nothing for Do Not Track, Global Privacy Control, scripted
+browsers, or any address but the real one. Somebody opening `/games/<name>/`
+straight from a search or a link is not counted.
+
+The Worker takes a name only if it is in `data/playground.json` or
+`data/desktop-games.json`, read from the live site once an hour, or in `MENU` in
+`src/index.js`. A new menu game that is in none of them fails
+`test/worker.mjs`. The numbers can be pushed up by anybody who fakes the Origin
+header, so read them as a trend, not as proof.
 
 ## The shoutbox gist
 

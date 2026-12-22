@@ -17,7 +17,7 @@
 //   board.mode = 'down';            // the Worker stops answering (aborted)
 //   board.next(403, { error: 'turnstile' });   // the next POST gets this
 //   board.gist                      // the shoutbox gist's comments, as cached
-//   board.requests / board.posts / board.presence / board.scripts
+//   board.requests / board.posts / board.presence / board.plays / board.scripts
 // ===================================================================
 import '../../js/guestbook.js';
 import { readFileSync } from 'node:fs';
@@ -103,7 +103,7 @@ export async function mockBoard(target, opts = {}) {
         online: opts.online ?? 6,
         entries: { shouts: (source.shouts || []).map(e => ({ ...e })), guestbook: (source.guestbook || []).map(e => ({ ...e })) },
         gist: (opts.gist || SAMPLE_GIST).map(c => ({ ...c })),
-        requests: [], posts: [], presence: [], scripts: [],
+        requests: [], posts: [], presence: [], plays: [], scripts: [],
         canned: [], receipts: [], tabs: new Map(), spent: new Set(),
         next(status, body) { this.canned.push({ status, body }); }
     };
@@ -141,7 +141,7 @@ export async function mockBoard(target, opts = {}) {
             if (gist[1] !== SHOUT_GIST) return reply({ error: 'gist' }, 404);
             return reply(board.gist, 200, { 'X-Cache': 'hit' });
         }
-        const m = /^\/(shouts|guestbook|presence)$/.exec(url.pathname);
+        const m = /^\/(shouts|guestbook|presence|plays)$/.exec(url.pathname);
         if (!m) return reply({ error: 'not_found' }, 404);
         const kind = m[1];
         if (!['GET', 'POST'].includes(req.method())) return reply({ error: 'method' }, 405, { Allow: 'GET, POST' });
@@ -156,6 +156,13 @@ export async function mockBoard(target, opts = {}) {
             }
             for (const [sid, t] of board.tabs) if (t <= now - TTL) board.tabs.delete(sid);
             return reply({ online: board.online + board.tabs.size });
+        }
+        // counted from the site itself only, and read with the admin token
+        if (kind === 'plays') {
+            if (!body) return reply({ error: 'unauthorized' }, 401);
+            if (origin !== SITE) return reply({ error: 'origin' }, 403);
+            board.plays.push(body.game + ' ' + body.what);
+            return reply({ ok: true });
         }
         if (!body) return reply({ entries: board.entries[kind].slice(0, LIMIT[kind].page) });
 

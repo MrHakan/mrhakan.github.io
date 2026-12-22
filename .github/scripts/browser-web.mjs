@@ -1029,6 +1029,91 @@ const real = errors.filter(e => !/ERR_|Failed to load resource|net::/.test(e));
 expect(!real.length, 'no javascript errors anywhere in the run',
     real.slice(0, 6).join('\n        '));
 
+// ===================================================================
+section('the play counter');
+// ===================================================================
+// It only counts on the real address, so this serves these files as that
+// address, and says it is not a script. Nothing here reaches the real board.
+{
+    const SITE = 'https://mrhakan.github.io';
+    const visit = async (init, at = '/') => {
+        const c = await browser.newContext({ viewport: { width: 1180, height: 880 }, serviceWorkers: 'block' });
+        await c.addInitScript(() => { sessionStorage.setItem('welcomed', '1'); sessionStorage.setItem('booted', '1'); localStorage.setItem('sound-enabled', 'false'); });
+        await c.addInitScript(init);
+        await c.route('**/*', route => {
+            const u = new URL(route.request().url());
+            if (u.origin === BASE) return route.continue();
+            if (u.origin !== SITE) return route.abort();
+            const file = path.join(process.cwd(), decodeURIComponent(u.pathname), u.pathname.endsWith('/') ? 'index.html' : '');
+            return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404, body: '' });
+        });
+        const board = await mockBoard(c);
+        const p = await c.newPage();
+        await p.goto((init === LOCAL_COPY ? BASE : SITE) + at, { waitUntil: 'load' });
+        await p.waitForFunction(() => window.WEB && typeof countPlay === 'function');
+        return { c, p, board, sent: async n => { for (let i = 0; i < 40 && board.plays.length < n; i++) await p.waitForTimeout(50); return board.plays.join(', '); } };
+    };
+    const PERSON = () => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); };
+    const LOCAL_COPY = () => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); };
+    const open = p => p.evaluate(() => startMenuAction('snake'));
+
+    const v = await visit(PERSON);
+    await open(v.p);
+    expect(await v.sent(1) === 'snake open', 'opening a game counts once', v.board.plays.join(', '));
+    await v.p.evaluate(() => startMenuAction('colophon'));
+    const later = ms => v.p.evaluate(ms => { const now = Date.now; Date.now = () => now() + ms; bankPlaytime(); }, ms);
+    await later(100000);
+    expect(await v.sent(2) === 'snake open', 'a page is not a game, and 100 seconds are not two minutes', v.board.plays.join(', '));
+    await later(30000);
+    await later(600000);
+    expect(await v.sent(3) === 'snake open, snake long', 'two minutes count once, however long it goes on', v.board.plays.join(', '));
+
+    await v.p.evaluate(() => showSection('playground'));
+    const drop = v.p.locator('#playground-grid a[target]').first();
+    await drop.waitFor();
+    const slug = (await drop.getAttribute('href')).split('/').at(-2);
+    const [tab] = await Promise.all([v.c.waitForEvent('page'), drop.click()]);
+    await tab.close();
+    expect((await v.sent(3)).endsWith(', ' + slug + ' open') && v.board.plays.length === 3, 'a playground drop counts when it is launched', v.board.plays.join(', '));
+
+    // how a join went, off a transport that goes the way it is told
+    v.board.plays.length = 0;
+    const joins = await v.p.evaluate(async () => {
+        await LAZY.load('games/netplay.js');
+        const real = Netplay.TRANSPORTS.auto.make, out = [];
+        const go = async (kind, err, opts) => {
+            Netplay.TRANSPORTS.auto.make = () => ({ kind, id: 'me', h: {}, open: () => err ? Promise.reject(err) : Promise.resolve(), send() { }, close() { } });
+            await Netplay.join('auto', 'ABCDE', undefined, opts).then(s => { out.push('in'); s.leave(); }, e => out.push(e.message));
+        };
+        await go('peer');
+        await go('bus');
+        await go('auto', new Error('no way through'));
+        await go('auto', Object.assign(new Error('nobody'), { nobody: true }));
+        await go('auto', new Error(Netplay.OFFLINE));
+        await go('peer', null, { background: true });
+        Netplay.TRANSPORTS.auto.make = real;
+        return out;
+    }).catch(e => [e.message]);
+    expect(await v.sent(4) === 'netplay direct, netplay relay, netplay failed, netplay nobody' && joins.length === 6,
+        'a join counts as direct, relay, failed or nobody; offline and background ones do not', JSON.stringify([v.board.plays, joins]));
+    const bodies = v.board.requests.filter(r => r.path === '/plays' && r.body).map(r => Object.keys(r.body).join());
+    expect(bodies.length === 7 && bodies.every(k => k === 'game,what'), 'and all that is ever sent is the game and what happened', bodies.join(' | '));
+    await v.c.close();
+
+    for (const [who, init] of [
+        ['a script', () => { }],
+        ['do not track', () => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); Object.defineProperty(Navigator.prototype, 'doNotTrack', { get: () => '1' }); }],
+        ['global privacy control', () => { Object.defineProperty(Navigator.prototype, 'webdriver', { get: () => false }); Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true }); }],
+        ['a local copy', LOCAL_COPY]
+    ]) {
+        const q = await visit(init);
+        await open(q.p);
+        await q.p.waitForTimeout(400);
+        expect(!q.board.requests.some(r => r.path === '/plays'), who + ' is not counted', q.board.plays.join(', '));
+        await q.c.close();
+    }
+}
+
 await browser.close();
 // close() on its own waits for keep-alive sockets that nothing is going to
 // close, so the run sat there for ten minutes after passing everything —

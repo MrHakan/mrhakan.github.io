@@ -10,7 +10,9 @@
 // (the same file the forms use) and a per-IP rate limit. The IP itself is
 // never stored: only a hash of it with a secret salt and the day number.
 // Presence stores a hash of a random per-tab id and when it was last seen.
-// No cookies anywhere. See README.md for the API and the chores.
+// The play counter (/plays) keeps one number per day, game and event, and
+// nothing about who. No cookies anywhere. See README.md for the API and the
+// chores.
 // ===================================================================
 import '../../../js/guestbook.js';
 
@@ -140,6 +142,58 @@ async function presence(db, body, reply) {
     return reply(result.results[0]);
 }
 
+// The play counter. A row is a day, a game, an event and a number: there is no
+// time of day, address or id in it, so two events can never be tied together.
+// open: the game was opened. long: it was played for two minutes. The rest are
+// one multiplayer join each, by how it went (games/netplay.js).
+const EVENTS = { open: 1, long: 1, direct: 2, relay: 2, nobody: 2, failed: 2 };
+const PLAY_DAYS = 400;
+const dayBefore = (time, days) => new Date(time - days * DAY).toISOString().slice(0, 10);
+// in the games menu but in neither list below; test/worker.mjs compares them
+const MENU = 'wizardzbot ageoftrollbot messenger netplay solitaire minesweeper snake pong quiz trophies'.split(' ');
+// Only names the site knows get a row, so nobody can fill the table with made
+// up ones. The lists come from the site, because a new game lands there daily.
+let known = new Set(), knownUntil = 0;
+async function isGame(name) {
+    if (MENU.includes(name)) return true;
+    const time = Date.now();
+    if (time >= knownUntil) {
+        knownUntil = time + 60000;
+        const lists = await Promise.all(['playground', 'desktop-games'].map(async list => {
+            const res = await fetch(`${SITE}/data/${list}.json`, { signal: AbortSignal.timeout(5000) });
+            if (!res.ok) throw Error(list + '.json ' + res.status);
+            return res.json();
+        })).catch(() => null);
+        if (lists) {
+            known = new Set(lists.flat().map(g => g.app || String(g.url).split('/').at(-2)));
+            knownUntil = time + 3600000;
+        }
+    }
+    return known.has(name);
+}
+async function play(req, env, { game, what }, reply) {
+    // the address is only the limiter's key, in memory for a minute
+    const ip = req.headers.get('CF-Connecting-IP') || '';
+    if (env.PLAYS_RATE && !(await env.PLAYS_RATE.limit({ key: ip })).success) return reply({ error: 'rate' }, 429);
+    const kind = typeof what === 'string' && Object.hasOwn(EVENTS, what) && EVENTS[what];
+    if (!kind || typeof game !== 'string' || (kind === 2 && game !== 'netplay') || !await isGame(game)) return reply({ error: 'fields' }, 400);
+    await env.DB.prepare(`INSERT INTO plays (day, game, what, n) VALUES (?, ?, ?, 1)
+        ON CONFLICT(day, game, what) DO UPDATE SET n = n + 1`).bind(dayBefore(Date.now(), 0), game, what).run();
+    return reply({ ok: true });
+}
+async function plays(db, params, reply) {
+    const days = Number(params.get('days') ?? 30);
+    if (!Number.isInteger(days) || days < 1 || days > PLAY_DAYS) return reply({ error: 'days' }, 400);
+    const { results } = await db.prepare('SELECT day, game, what, n FROM plays WHERE day > ? ORDER BY day DESC, n DESC')
+        .bind(dayBefore(Date.now(), days)).all();
+    return reply({ plays: results });
+}
+
+// comparing digests keeps the comparison time independent of the token
+async function isAdmin(req, env) {
+    return !!env.ADMIN_TOKEN && await hash(req.headers.get('Authorization') || '') === await hash('Bearer ' + env.ADMIN_TOKEN);
+}
+
 // The shoutbox wall. GitHub allows 60 unauthenticated calls an hour per IP,
 // and every visitor used to spend one of their own; here one call a minute
 // serves everybody. 60 s is GitHub's own Cache-Control on the thread, so a
@@ -196,8 +250,8 @@ export default {
         }
         const { pathname, searchParams, origin: self } = new URL(req.url);
         const gist = /^\/shouts\/gist\/([0-9a-f]{5,64})$/.exec(pathname);
-        const route = gist ? [, 'gist'] : /^\/(shouts|guestbook|presence)(?:\/([1-9]\d{0,15}))?$/.exec(pathname);
-        if (!route || (route[2] && route[1] === 'presence')) return reply({ error: 'not_found' }, 404);
+        const route = gist ? [, 'gist'] : /^\/(shouts|guestbook|presence|plays)(?:\/([1-9]\d{0,15}))?$/.exec(pathname);
+        if (!route || (route[2] && !LIMIT[route[1]])) return reply({ error: 'not_found' }, 404);
         const [, board, id] = route;
         const methods = id ? ['DELETE'] : board === 'shouts' || gist ? ['GET'] : ['GET', 'POST'];
         if (req.method === 'OPTIONS') {
@@ -216,17 +270,18 @@ export default {
                     : reply({ error: 'unavailable' }, 503);
             }
             if (id) {
-                // comparing digests keeps the comparison time independent of the token
-                const auth = req.headers.get('Authorization') || '';
-                if (!env.ADMIN_TOKEN || await hash(auth) !== await hash('Bearer ' + env.ADMIN_TOKEN)) {
-                    return reply({ error: 'unauthorized' }, 401);
-                }
+                if (!await isAdmin(req, env)) return reply({ error: 'unauthorized' }, 401);
                 const deleted = await env.DB.prepare('DELETE FROM entries WHERE board = ? AND id = ? RETURNING id')
                     .bind(board, Number(id)).first();
                 return deleted ? reply(deleted) : reply({ error: 'not_found' }, 404);
             }
             const body = req.method === 'POST' ? await readBody(req) : null;
             if (req.method === 'POST' && !body) return reply({ error: 'json' }, 400);
+            if (board === 'plays') {
+                // counted from the site alone (a local copy is me testing), read by me alone
+                if (body) return origin === SITE ? await play(req, env, body, reply) : reply({ error: 'origin' }, 403);
+                return await isAdmin(req, env) ? await plays(env.DB, searchParams, reply) : reply({ error: 'unauthorized' }, 401);
+            }
             if (board === 'presence') return await presence(env.DB, body, reply);
             if (body) return await post(req, env, board, body, reply);
             return await list(env.DB, board, searchParams, reply);
@@ -238,7 +293,8 @@ export default {
     async scheduled(event, env) {
         await env.DB.batch([
             env.DB.prepare('DELETE FROM receipts WHERE expires <= ?').bind(event.scheduledTime),
-            env.DB.prepare('DELETE FROM presence WHERE seen <= ?').bind(event.scheduledTime - TTL)
+            env.DB.prepare('DELETE FROM presence WHERE seen <= ?').bind(event.scheduledTime - TTL),
+            env.DB.prepare('DELETE FROM plays WHERE day <= ?').bind(dayBefore(event.scheduledTime, PLAY_DAYS))
         ]);
     }
 };
