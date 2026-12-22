@@ -401,7 +401,8 @@
         };
         // ---- the picture
         const q = new URLSearchParams({ game: o.game });
-        try { if (new URLSearchParams(location.search).get('gl') === '0') q.set('gl', '0'); } catch (e) { }
+        // ?gl=0 asks for the flat picture. opening a game rewrites the address, so read the one the page came with
+        try { if (new URL(performance.getEntriesByType('navigation')[0].name).searchParams.get('gl') === '0') q.set('gl', '0'); } catch (e) { }
         if (o.flat) q.set('gl', '0');
         T.frame.src = 'games/casino/lounge.html?' + q.toString();
         const pending = [];

@@ -61,7 +61,9 @@ function watch(p, label) {
     p.on('frameattached', () => { });
 }
 async function context(opts, name) {
-    const ctx = await browser.newContext(opts);
+    // software gl pays for every pixel: half the resolution took a third off the 21 section on slow cores.
+    // the scene, the models and the page's layout are the same, and the phones below keep their own scale
+    const ctx = await browser.newContext({ deviceScaleFactor: GPU.length ? 1 : 0.5, ...opts });
     await ctx.route('**/*', route => {
         const u = route.request().url();
         if (u.startsWith(BASE) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
@@ -80,10 +82,10 @@ async function context(opts, name) {
     return ctx;
 }
 const ACH = () => { window.__ach = []; const o = window.unlockAchievement; window.unlockAchievement = (id, opts) => { window.__ach.push(id); return o ? o(id, opts) : null; }; };
-async function open(ctx, label) {
+async function open(ctx, label, query) {
     const p = await ctx.newPage();
     watch(p, label || 'page');
-    await p.goto(BASE + '/', { waitUntil: 'load' });
+    await p.goto(BASE + '/' + (query || ''), { waitUntil: 'load' });
     await p.waitForFunction(() => typeof startMenuAction === 'function');
     await p.evaluate(() => document.getElementById('boot-screen')?.remove());
     await p.evaluate(ACH);
@@ -583,7 +585,9 @@ try {
             section(id + ': two tabs at one table');
             const G = GAMES[id], { E, W } = G;
             const ctx = await context({ viewport: { width: 1100, height: 820 } }, 'ana');
-            const host = await open(ctx, id + '-host');
+            // two lounges in software gl at once were most of this section's time. the host plays on
+            // the flat picture, the guest in 3d, from a seat the solo tables never look from
+            const host = await open(ctx, id + '-host', '?gl=0');
             const guest = await ctx.newPage();
             watch(guest, id + '-guest');
             await guest.addInitScript(() => { const k = 'mrhakan98-netplay-profile'; const mine = sessionStorage.getItem('__cz_prof'); const v = mine || JSON.stringify({ id: 'bob' + Math.random().toString(36).slice(2, 8), name: 'bob', avatar: null }); sessionStorage.setItem('__cz_prof', v); const g = Storage.prototype.getItem; Storage.prototype.getItem = function (key) { return this === localStorage && key === k ? sessionStorage.getItem('__cz_prof') : g.call(this, key); }; const s = Storage.prototype.setItem; Storage.prototype.setItem = function (key, val) { if (this === localStorage && key === k) return sessionStorage.setItem('__cz_prof', val); return s.call(this, key, val); }; });
@@ -613,6 +617,9 @@ try {
             await Promise.all([host, guest].map(p => p.waitForFunction(e => window[e] && window[e].state(), E, { timeout: LOAD_MS })));
             const seats = p => p.evaluate(e => { const s = window[e].state(), g = window[e].game(); return s.seats.map(x => (x.bot ? 'bot:' : '') + x.name).join(',') + ' me=' + g.me + ' host=' + !!g.host; }, E);
             const [hs, gs] = [await seats(host), await seats(guest)];
+            const drawn = p => p.evaluate(e => { const v = window[e].stage(); return v ? v.stats().mode : ''; }, E);
+            await Promise.all([host, guest].map(p => pictureUp(p, E)));
+            expect(await drawn(host) === '2d', '?gl=0 gives the host the flat picture', await drawn(host) + ', the guest ' + await drawn(guest));
             expect(hs.split(' me=')[0] === gs.split(' me=')[0] && /ana/.test(hs) && /bob/.test(hs) && /bot:/.test(hs) && /host=true/.test(hs) && /host=false/.test(gs), 'one table on both: two people and the regulars', hs + ' | ' + gs);
             await Promise.all([host, guest].map(p => p.evaluate(e => window[e].ff(e === 'POKER_ENGINE' ? 8 : 4), E)));
             // real moves on both
