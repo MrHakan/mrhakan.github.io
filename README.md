@@ -324,6 +324,7 @@ exits non-zero if anything drifted.
 | `browser-arcade.mjs` | the thirty new windows played rather than opened: eight games of tic-tac-toe it expects to lose, tiles merged in 2048, the pet's clock wound back nine hours |
 | `browser-playground.mjs` | standalone playground pages and their browser behaviour (separate from the standard `test:browser` script) |
 | `browser-waveshaper.mjs` | Waveshaper played in a browser with its input and timing flow (separate from the standard `test:browser` script) |
+| `browser-firefox.mjs` | the desktop, a window, a shared link and every desktop game opened once in Firefox; `BROWSER=chromium` runs the same pass in Chromium (separate from the standard `test:browser` script) |
 | `browser-web.mjs` | deep links open the right document, the address bar in every form a person writes one, back and forward, favorites surviving a reload, quoting, find-in-document, the layout and tap targets on a 412px phone, the fullscreen that works without the API, and /now and /uses resolving — it brings its own server for that last part |
 | `browser-echoes.mjs` | a character is rolled, a voyage is walked, a fight is won |
 | `browser-netplay.mjs` | two strangers into a duel with nothing picked: an invite link through the boot screen, direct when there is a route, the relays when there is not, a blocked cdn, a wrong code, and a direct link dying mid-duel. Runs on no outside server |

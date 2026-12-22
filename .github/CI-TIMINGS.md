@@ -72,6 +72,22 @@ worlds. Projected from the same medians, not yet measured:
 `max-parallel: 4`, so one workflow uses at most five runners: one Node and four
 browser. The critical path goes from ~24-26 minutes to ~19.
 
+## 2026-12-22: a cheaper picture for poker & 21, and Firefox
+
+Means over the last six green PR runs, setup included: arena 18.8 min, desktop 18.6,
+worlds 19.0, casino 23.6. The casino script alone took 17 minutes on the Intel runners and
+26-28 on the AMD EPYC 7763 ones, against the 30-minute job timeout. A software-rendered
+lounge pays for every pixel, so:
+
+- its desktop contexts render at half scale. The scene, the models, the camera and every
+  check are the same. The 21 section went from 181 s to 125 s on a Mac's slow cores;
+- in the two-tab sections the host plays on the flat picture (`?gl=0`) and the guest in 3d,
+  so one lounge is drawn at a time instead of two. The solo sections still cover 3d for both games.
+
+Hearts moves from worlds to casino, which has the room now. `browser-firefox.mjs` joins
+worlds, in the playwright image the iphone run already pulls. The lanes stay at four.
+Measured times for this layout are in the pull request that made it.
+
 ## Review before every PR
 
 1. Inspect current main failures before interpreting timing data.
@@ -86,7 +102,7 @@ browser. The critical path goes from ~24-26 minutes to ~19.
 5. Keep a few balanced groups, not one job per script. Rebalance only when the
    measured critical path warrants it; do not rewrite unrelated workflows.
 6. Run `node .github/scripts/check-workflow-timeouts.mjs`: every Node command and
-   all 24 browser scripts must still be scheduled exactly once. The guard is
+   every browser script must still be scheduled exactly once. The guard is
    format-aware for this repo; use YAML/action validation as well.
 7. Record actual post-change CI times in the PR before claiming a speedup. Require
    all four test jobs at the exact head SHA; do not accept only one matrix lane.

@@ -568,7 +568,7 @@ jobs:
               if: matrix.group == 'arena'
               run: node .github/scripts/browser-spider.mjs
             - name: Play hearts against bots and online
-              if: matrix.group == 'worlds'
+              if: matrix.group == 'casino'
               run: node .github/scripts/browser-hearts.mjs
             - name: Ski slopez 98
               if: matrix.group == 'worlds'
@@ -619,6 +619,16 @@ jobs:
                   docker run --rm --network host --ipc host --user "$(id -u):$(id -g)" -e HOME=/tmp \
                       -v "$PWD:/site" -w /site -e BROWSER=webkit -e SITE_URL=http://localhost:8106/index.html \
                       mcr.microsoft.com/playwright:v1.49.1-noble node .github/scripts/browser-mobile.mjs
+
+            # the desktop and every game on it opened once in firefox, from the image the
+            # iphone run just pulled: firefox is in it, so nothing more is downloaded
+            - name: Open the desktop and every game in firefox
+              if: matrix.group == 'worlds'
+              timeout-minutes: 6
+              run: |
+                  mkdir -p .ci-shots
+                  docker run --rm --ipc host --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD:/site" -w /site \
+                      mcr.microsoft.com/playwright:v1.49.1-noble node .github/scripts/browser-firefox.mjs
 
             - name: Keep the screenshots
               if: always()
