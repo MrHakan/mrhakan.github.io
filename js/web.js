@@ -119,8 +119,19 @@ const WEB = (function () {
 
     // start > games lists the last five games opened, however they were opened
     // (js/games-finder.js draws it). A game is whatever that flyout holds.
+    const isGame = c => !!document.querySelector(`.start-flyout-columns [onclick="startMenuAction('${c}')"]`);
+
+    // Somebody sent to a game, or invited into one, came for that. The boot
+    // screen and the welcome box are for people who come in by the front door.
+    function forGame() {
+        const query = new URLSearchParams(location.search);
+        if (/[a-z0-9]{4}/i.test(query.get('lobby') || query.get('party') || '')) return true;
+        const c = resolve(query.get('app'));
+        return !!c && isGame(c);
+    }
+
     function played(c) {
-        if (!document.querySelector(`.start-flyout-columns [onclick="startMenuAction('${c}')"]`)) return;
+        if (!isGame(c)) return;
         const k = 'mrhakan98-games-recent';
         let r = [];
         try { r = JSON.parse(localStorage.getItem(k)).filter(x => x !== c); } catch (e) { }
@@ -1346,7 +1357,7 @@ const WEB = (function () {
     });
 
     return {
-        open, openFromUrl, replaceWindow, pendingRoute, withRoute, routeDirectCalls,
+        open, openFromUrl, forGame, replaceWindow, pendingRoute, withRoute, routeDirectCalls,
         urlFor, isRoute, resolve, slugs, enhance, prose, markLinks,
         paintAddress, parseTyped, favourites, toggleFavourite, isFavourite,
         toggleFavouritesMenu, renderFavourites, routeLabel, nearestHeading,

@@ -259,6 +259,7 @@ tag; a page that already names another og:image keeps it.
 node .github/scripts/og-cards.mjs              # pages without a card (--missing)
 node .github/scripts/og-cards.mjs --page /games/euclid-duel/
 node .github/scripts/og-cards.mjs --all        # redraw every card and the fallback
+node .github/scripts/game-pages.mjs            # the page of every game that only lives on the desktop
 ```
 
 A new drop does not need one to deploy. `stage-pages.mjs` gives a page with no

@@ -102,7 +102,7 @@ export function targets(mode, page) {
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
     '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
-function serve(req, res) {
+export function serve(req, res) {
     try {
         const url = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
         const file = url.endsWith('/') ? url + 'index.html' : url;
@@ -157,7 +157,7 @@ async function screenshot(browser, base, item) {
 const generic = { name: 'Playground 98', icon: 'computer', type: 'games + apps', card: FALLBACK,
     description: 'Games and tools from my desktop. No installation disks required.' };
 
-async function frame(page) {
+export async function frame(page) {
     const sprite = fs.readFileSync(path.join(ROOT, 'src/icons/icons.svg'), 'utf8');
     await page.setContent(`<!doctype html><style>
         * { box-sizing:border-box }
@@ -194,7 +194,7 @@ async function frame(page) {
         <footer><div class="sunken">mrhakan.github.io / playground</div><div class="sunken"></div></footer></main>`);
 }
 
-async function render(page, item, shot) {
+export async function render(page, item, shot) {
     await page.evaluate(async ({ name, icon, type, description, image }) => {
         const $ = selector => document.querySelector(selector);
         $('strong').textContent = name.toLowerCase();

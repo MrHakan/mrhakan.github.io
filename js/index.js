@@ -90,7 +90,7 @@ function whenOnScreen(el, fn) {
 function initBootScreen() {
     const boot = document.getElementById('boot-screen');
     if (!boot) return;
-    if (sessionStorage.getItem('booted')) {
+    if (sessionStorage.getItem('booted') || (window.WEB && WEB.forGame())) {
         boot.remove();
         return;
     }
