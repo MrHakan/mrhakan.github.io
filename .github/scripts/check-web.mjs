@@ -507,7 +507,9 @@ expect(routed >= 8, 'the sitemap lists the documents now that they have urls', r
 // A page nobody links to and no search engine is told about might as well not
 // exist, and one shipped that way for three months. A page that only redirects
 // to the desktop names that address as its canonical, and stays out.
-const drops = new Set(JSON.parse(read('data/playground.json')).map(item => item.url));
+const desktopGames = JSON.parse(read('data/desktop-games.json'));
+const listed = [...JSON.parse(read('data/playground.json')), ...desktopGames];
+const drops = new Set(listed.map(item => item.url));
 const lost = { sitemap: [], canonical: [], menu: [] };
 for (const kind of ['games', 'apps']) for (const dir of fs.readdirSync(kind)) {
     const file = `${kind}/${dir}/index.html`;
@@ -517,7 +519,7 @@ for (const kind of ['games', 'apps']) for (const dir of fs.readdirSync(kind)) {
     const redirect = canonical.startsWith('https://mrhakan.github.io/?app=');
     if (!redirect && canonical !== url) lost.canonical.push(file);
     if (sitemap.includes(`<loc>${url}</loc>`) === redirect) lost.sitemap.push(file);
-    if (!drops.has(`/${kind}/${dir}/`) && !html.includes(`startMenuAction('${dir.replace(/-/g, '')}')`)) lost.menu.push(file);
+    if (!drops.has(`/${kind}/${dir}/`)) lost.menu.push(file);
 }
 // the pages for the games that only live on the desktop
 const own = new Map(gamePages.GAMES.map(g => [g.dir, g]));
@@ -530,7 +532,14 @@ const pictureless = gamePages.GAMES.filter(g => !fs.existsSync(gamePages.cardOf(
 expect(!pictureless.length, 'with a picture that exists', pictureless.join(', '));
 expect(!lost.canonical.length, 'every game and app page names its own address', lost.canonical.join(', '));
 expect(!lost.sitemap.length, 'the sitemap has every one of them, and no redirects', lost.sitemap.join(', '));
-expect(!lost.menu.length, 'and each is in the playground or the games menu', lost.menu.join(', '));
+expect(!lost.menu.length, 'and each is in the playground, from playground.json or desktop-games.json', lost.menu.join(', '));
+expect(drops.size === listed.length, 'none of them twice', listed.map(i => i.url).filter((u, i, all) => all.indexOf(u) !== i).join(', '));
+const thin = desktopGames.filter(g => !(g.name && g.type === 'game' && g.app && g.description && g.icon && g.tags?.length > 1 && /^\d{4}-\d\d-\d\d$/.test(g.date))
+    || !html.includes(`startMenuAction('${g.app}')`)).map(g => g.name || g.url);
+expect(!thin.length, 'the desktop games say what they are and open from the games menu', thin.join(', '));
+const big = [...read('js/index.js').match(/const BIG_GAMES = \[([^\]]*)\]/)[1].matchAll(/'(\w+)'/g)].map(m => m[1]);
+const lostBig = big.filter(app => !listed.some(i => i.app === app) || !fs.existsSync(`src/games/${app}.webp`));
+expect(big.length > 5 && !lostBig.length, 'every big game is listed and has its picture', lostBig.join(', '));
 
 const extras = read('js/extras.js');
 expect(/siteTextIndex/.test(extras), 'find: reads the writing, not just the file names');

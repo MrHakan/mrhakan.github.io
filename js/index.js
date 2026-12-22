@@ -2921,13 +2921,24 @@ function stopSpartaRemix() {
 // ===== daily games & apps catalog =====
 let playgroundCatalog = [];
 let playgroundFilter = 'all';
+let playgroundShown = 0;
+const PLAYGROUND_STEP = 24;
+// the big games come first, in this order, each with a picture in src/games/
+const BIG_GAMES = ['poker', 'wizardz', 'trollproblem', 'dungeonz', 'brawlz', 'bridge3d',
+    'jokerz', 'okey', 'tankz', 'ageoftroll', 'echoes', 'becomeuser'];
 
 async function fetchPlaygroundCatalog() {
+    const read = async url => {
+        const res = await fetch(url, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(url + ' http ' + res.status);
+        const list = await res.json();
+        return Array.isArray(list) ? list : [];
+    };
     try {
-        const res = await fetch('data/playground.json', { cache: 'no-cache' });
-        if (!res.ok) throw new Error('catalog http ' + res.status);
-        const data = await res.json();
-        playgroundCatalog = Array.isArray(data) ? data : [];
+        // the daily drops, and the games that live on the desktop. The drops
+        // still show if the second list does not load.
+        const lists = await Promise.all([read('data/playground.json'), read('data/desktop-games.json').catch(() => [])]);
+        playgroundCatalog = lists.flat();
         renderPlaygroundCatalog();
     } catch (err) {
         console.error('games & apps catalog:', err);
@@ -2952,12 +2963,17 @@ function playgroundEscape(value) {
     })[c]);
 }
 
+function bigRank(item) {
+    const at = BIG_GAMES.indexOf(item.app);
+    return at < 0 ? BIG_GAMES.length : at;
+}
+
 function getVisiblePlaygroundItems() {
     const query = (document.getElementById('playground-search')?.value || '').trim().toLowerCase();
     return playgroundCatalog
         .filter(item => playgroundFilter === 'all' || item.type === playgroundFilter)
         .filter(item => !query || [item.name, item.description, item.type, ...(item.tags || [])].join(' ').toLowerCase().includes(query))
-        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')) || String(a.name).localeCompare(String(b.name)));
+        .sort((a, b) => bigRank(a) - bigRank(b) || String(b.date || '').localeCompare(String(a.date || '')) || String(a.name).localeCompare(String(b.name)));
 }
 
 function launchRandomPlayground() {
@@ -2971,16 +2987,26 @@ function launchRandomPlayground() {
     window.open(item.url, '_blank', 'noopener,noreferrer');
 }
 
-function renderPlaygroundCatalog() {
+// a new filter or search starts from the top; more adds the next cards under the ones there
+function renderPlaygroundCatalog(more) {
     const grid = document.getElementById('playground-grid');
     if (!grid) return;
     const visible = getVisiblePlaygroundItems();
+    const from = more === true ? playgroundShown : 0;
+    playgroundShown = Math.min(visible.length, from + PLAYGROUND_STEP);
 
     const count = document.getElementById('playground-count');
     if (count) {
         const games = playgroundCatalog.filter(x => x.type === 'game').length;
         const apps = playgroundCatalog.filter(x => x.type === 'app').length;
-        count.textContent = visible.length + ' shown · ' + games + ' games · ' + apps + ' apps';
+        count.textContent = playgroundShown + ' of ' + visible.length + ' shown · ' + games + ' games · ' + apps + ' apps';
+    }
+
+    const moreButton = document.getElementById('playground-more');
+    if (moreButton) {
+        const left = visible.length - playgroundShown;
+        moreButton.hidden = !left;
+        moreButton.textContent = 'show ' + Math.min(left, PLAYGROUND_STEP) + ' more';
     }
 
     if (!visible.length) {
@@ -2988,16 +3014,17 @@ function renderPlaygroundCatalog() {
         return;
     }
 
-    grid.innerHTML = visible.map(item => {
+    const cards = visible.slice(from, playgroundShown).map(item => {
         const kind = item.type === 'game' ? 'GAME' : 'APP';
         const tags = (item.tags || []).slice(0, 3).map(t =>
-            '<span class="bg-black text-[#0df259] px-1 py-[2px] text-[9px] font-pixel">' + playgroundEscape(t) + '</span>'
+            '<button type="button" class="pg-tag font-pixel" data-playground-tag="' + playgroundEscape(t) + '">' + playgroundEscape(t) + '</button>'
         ).join('');
         const launchClass = 'mt-3 text-center bg-retro-gray bevel-out active:translate-y-[1px] px-3 py-2 text-black font-header font-bold text-sm';
         const launch = item.app && appActions()[item.app]
             ? '<button type="button" data-playground-app="' + playgroundEscape(item.app) + '" class="' + launchClass + '">launch game ▸</button>'
             : '<a href="' + playgroundEscape(item.url) + '" target="_blank" rel="noopener" class="' + launchClass + '">launch ' + (item.type === 'game' ? 'game' : 'app') + ' ↗</a>';
         return '<article class="bg-[#f0f0f0] border-2 border-black shadow-[3px_3px_0_#808080] p-3 flex flex-col min-h-[190px]">' +
+            (bigRank(item) < BIG_GAMES.length ? '<img class="pg-pic" src="src/games/' + item.app + '.webp" alt="" width="400" height="210" loading="lazy" decoding="async">' : '') +
             '<div class="flex items-start gap-2">' +
               '<div class="pg-icon">' + icon(item.icon, { size: 32, fallback: item.type === 'game' ? 'gamepad' : 'toolbox' }) + '</div>' +
               '<div class="min-w-0 flex-1"><div class="flex items-center gap-2 flex-wrap">' +
@@ -3010,7 +3037,26 @@ function renderPlaygroundCatalog() {
             launch +
           '</article>';
     }).join('');
-    grid.querySelectorAll('[data-playground-app]').forEach(button => {
-        button.addEventListener('click', () => startMenuAction(button.dataset.playgroundApp));
-    });
+    if (from) grid.insertAdjacentHTML('beforeend', cards);
+    else grid.innerHTML = cards;
+    // the button that was pressed may be gone, so carry on from the first new card
+    if (from) grid.children[from]?.querySelector('[data-playground-app], a')?.focus();
 }
+
+document.addEventListener('click', event => {
+    const at = event.target.closest?.('[data-playground-app], [data-playground-tag], .big-grid a');
+    if (!at) return;
+    if (at.dataset.playgroundTag) {
+        const tag = at.dataset.playgroundTag, search = document.getElementById('playground-search');
+        if (search) search.value = tag;
+        setPlaygroundFilter('all');
+        document.querySelector('#playground-grid [data-playground-tag="' + CSS.escape(tag) + '"]')?.focus();
+        return;
+    }
+    // a picture on the home page is a link to the game's page; a plain click opens it here
+    if (at.matches('a')) {
+        if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+    }
+    startMenuAction(at.dataset.playgroundApp || at.dataset.app);
+});

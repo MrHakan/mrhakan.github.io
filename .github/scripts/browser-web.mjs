@@ -218,7 +218,18 @@ section('a window that loads when it is opened');
     expect(await p.locator('#github-repos > div.bg-white').count() > 0, 'and is there as soon as it does');
     await p.evaluate(() => showSection('playground'));
     await p.waitForSelector('#playground-grid article', { timeout: 15000 }).catch(() => { });
-    expect(await p.locator('#playground-grid article').count() > 0, 'same for the playground');
+    const cards = p.locator('#playground-grid article');
+    expect(await cards.count() === 24, 'the playground opens with 24 cards', await cards.count() + ' cards');
+    expect(await cards.first().locator('[data-playground-app="poker"]').count() === 1, 'the big games are the first of them');
+    expect(await p.evaluate(() => { const acts = appActions(); return playgroundCatalog.filter(i => i.app && !acts[i.app]).map(i => i.app).join(' '); }) === '', 'every desktop game listed there opens something');
+    await p.click('#playground-more');
+    expect(await cards.count() === 48, 'show more adds 24 under them', await cards.count() + ' cards');
+    expect(await p.evaluate(() => [...document.querySelectorAll('#playground-grid article')].indexOf(document.activeElement.closest('article'))) === 24, 'and the keyboard carries on from the first new one');
+    await p.locator('[data-playground-tag="cards"]').first().click();
+    expect(await p.inputValue('#playground-search') === 'cards' && await cards.count() > 3 && await cards.count() < 25, 'a tag shows what else has it', await cards.count() + ' cards');
+    await p.evaluate(() => showSection('home'));
+    await p.click('.big-grid a[data-app="poker"]');
+    expect(await p.waitForSelector('.app-window', { timeout: 20000 }).then(() => true, () => false) && new URL(p.url()).pathname === '/', 'a picture on the home page opens the game right there');
     await p.close();
 }
 

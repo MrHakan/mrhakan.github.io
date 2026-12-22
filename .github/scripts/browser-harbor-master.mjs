@@ -138,6 +138,7 @@ try {
   await home.evaluate(() => document.getElementById('boot-screen')?.remove());
   await home.evaluate(() => showSection('playground'));
   await home.locator('[data-playground-filter="game"]').click();
+  await home.locator('#playground-search').fill('harbor master');
   const launch = home.locator('[data-playground-app="harbormaster"]');
   await launch.waitFor();
   const tabs = desk.pages().length;
