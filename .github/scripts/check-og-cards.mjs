@@ -104,6 +104,10 @@ for (const item of pages()) {
 
 bytes += cardRule('fallback', FALLBACK) || 0;
 referenced.add(FALLBACK);
+const home = headTags(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')).find(t => t.key === 'og:image')?.content;
+if (home !== SITE + '/src/og/home.jpg') fail('index.html: og:image is not src/og/home.jpg');
+bytes += cardRule('the desktop', 'src/og/home.jpg') || 0;
+referenced.add('src/og/home.jpg');
 for (const name of fs.existsSync(path.join(ROOT, 'src/og')) ? fs.readdirSync(path.join(ROOT, 'src/og')) : []) {
     if (!referenced.has('src/og/' + name)) warnings.push(`src/og/${name}: no page names it`);
 }
