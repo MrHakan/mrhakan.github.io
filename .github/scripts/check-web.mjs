@@ -14,6 +14,7 @@
 // ===================================================================
 import fs from 'fs';
 import path from 'path';
+import * as gamePages from './game-pages.mjs';
 
 const ROOT = process.cwd();
 const read = p => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -518,6 +519,15 @@ for (const kind of ['games', 'apps']) for (const dir of fs.readdirSync(kind)) {
     if (sitemap.includes(`<loc>${url}</loc>`) === redirect) lost.sitemap.push(file);
     if (!drops.has(`/${kind}/${dir}/`) && !html.includes(`startMenuAction('${dir.replace(/-/g, '')}')`)) lost.menu.push(file);
 }
+// the pages for the games that only live on the desktop
+const own = new Map(gamePages.GAMES.map(g => [g.dir, g]));
+const stale = gamePages.GAMES.filter(g => !fs.existsSync(gamePages.fileOf(g)) || read(gamePages.fileOf(g)) !== gamePages.pageFor(g));
+expect(!stale.length, 'the game pages are what game-pages.mjs writes', stale.map(gamePages.fileOf).join(', ') + ': run node .github/scripts/game-pages.mjs');
+const pageless = fs.readdirSync('games', { withFileTypes: true }).filter(d => d.isDirectory() && !own.has(d.name)
+    && !gamePages.PARTS.includes(d.name) && !fs.existsSync(`games/${d.name}/index.html`)).map(d => d.name);
+expect(!pageless.length, 'and every game folder has a page', pageless.join(', '));
+const pictureless = gamePages.GAMES.filter(g => !fs.existsSync(gamePages.cardOf(g))).map(g => g.dir);
+expect(!pictureless.length, 'with a picture that exists', pictureless.join(', '));
 expect(!lost.canonical.length, 'every game and app page names its own address', lost.canonical.join(', '));
 expect(!lost.sitemap.length, 'the sitemap has every one of them, and no redirects', lost.sitemap.join(', '));
 expect(!lost.menu.length, 'and each is in the playground or the games menu', lost.menu.join(', '));
