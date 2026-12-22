@@ -7,7 +7,7 @@
  * train, on a plane, or on a dial-up connection that dropped mid-download.
  */
 
-const CACHE = 'mrhakan98-v72';
+const CACHE = 'mrhakan98-v73';
 
 // what it takes to boot the desktop with the cable out. The install waits for these.
 const PRECACHE = [
@@ -21,6 +21,8 @@ const PRECACHE = [
     '/js/index.js',
     '/js/music-stage.js',
     '/js/music-scenes.js',
+    '/js/music-cues.js',
+    '/js/music-live.js',
     '/js/games-finder.js',
     '/js/guestbook.js',
     '/js/touch.js',

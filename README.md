@@ -94,11 +94,13 @@ js/                   everything the pages load
   programs.js           minesweeper, paint and the task manager (on demand)
   charts.js             the task manager's performance graphs (on demand)
   fx.js                 the motion layer, and the reduced-motion promise
-  music-stage.js        per-track concert scenes, live audio lighting and
-                        the immersive music room
-  music-scenes.js       26 canvas sets, each with its own choreography
-                        (some keyed to the song clock); follows the first
-                        paint rather than holding it up
+  music-stage.js        concert mode: the title, the song map, the shared
+                        clock, and the stage behind the desktop
+  music-scenes.js       26 canvas sets, each with its own choreography;
+                        follows the first paint rather than holding it up
+  music-live.js         runs a set from its song: the beat, a camera with a
+                        shot for every part, and the change between parts
+  music-cues.js         the beats and parts measured from every track
   vendor/motion.js      Motion 14.1.0 (MIT), locally served reveal timelines,
                         loaded the first time concert mode opens
   touch.js              the site on a phone: device detection, the
