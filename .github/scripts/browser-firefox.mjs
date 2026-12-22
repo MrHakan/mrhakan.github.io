@@ -61,13 +61,15 @@ try {
     await p.evaluate(() => startMenuAction('calc'));
     const calc = await opened(p, had);
     expect(!!calc, 'a window opens');
+    // a window grows into place as it opens: measured halfway, the drag looks short by what was left of that
+    await p.evaluate(id => Promise.all(document.getElementById(id).getAnimations().map(a => a.finished.catch(() => { }))), calc);
     const bar = p.locator('#' + calc + ' .app-window-title'), from = await bar.boundingBox();
     await p.mouse.move(from.x + 10, from.y + 6);
     await p.mouse.down();
     await p.mouse.move(from.x + 90, from.y + 66, { steps: 6 });
     await p.mouse.up();
     const to = await bar.boundingBox();
-    expect(Math.abs(to.x - from.x - 80) < 12 && Math.abs(to.y - from.y - 60) < 12, 'and moves with the mouse', Math.round(to.x - from.x) + ', ' + Math.round(to.y - from.y));
+    expect(Math.abs(to.x - from.x - 80) < 2 && Math.abs(to.y - from.y - 60) < 2, 'and moves with the mouse', (to.x - from.x).toFixed(1) + ', ' + (to.y - from.y).toFixed(1) + ' for 80, 60');
     await p.click('#' + calc + ' [aria-label="close"]');
     expect(await p.waitForFunction(id => !document.getElementById(id), calc, { timeout: 5000 }).then(() => true, () => false), 'and closes with its button');
     await p.screenshot({ path: SHOTS + '/firefox-desktop.png' });
