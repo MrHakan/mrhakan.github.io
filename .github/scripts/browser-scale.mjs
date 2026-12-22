@@ -517,7 +517,7 @@ function pickAppItem(list) {
         await popup.close();
     }
 
-    await p.locator('.news-foot .news-btn').click();
+    await p.locator('#news-panel .news-foot .news-btn').click();
     await p.waitForFunction(() => [...document.querySelectorAll('.app-window-title')].some(t => /changelog/i.test(t.textContent)));
     expect(true, 'the whole changelog is one more click');
     await ctx.close();
@@ -559,6 +559,7 @@ for (const [name, handler] of [['missing', r => r.fulfill({ status: 404, body: '
     const p = await open(ctx);
     await p.waitForTimeout(300);
     expect(await p.evaluate(() => document.getElementById('news-panel').hidden), 'a ' + name + ' file leaves the panel hidden, not empty');
+    expect(await p.locator('.big-games').isVisible(), 'and the games are still there');
     await ctx.close();
 }
 

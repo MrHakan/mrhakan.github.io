@@ -370,7 +370,19 @@
                 </div>
               </div>
             </div>
-            <section class="big-games bevel-out" aria-labelledby="big-title">
+            <!-- what is new. js/pages.js fills it from data/news.json, and adding a
+                 line to that file is all a new thing takes. -->
+            <section id="news-panel" class="news-panel bevel-out" aria-labelledby="news-title" hidden>
+              <div class="news-bar bg-gradient-to-r from-[#000080] to-[#1084d0]">
+                <h2 id="news-title" class="font-header">whats_new.txt</h2>
+                <span class="font-pixel">fresh off the shithole</span>
+              </div>
+              <ul id="news-list" class="news-list bevel-in"></ul>
+              <div class="news-foot">
+                <button type="button" class="news-btn bevel-out font-header" onclick="startMenuAction('changelog')">the whole changelog</button>
+              </div>
+            </section>
+            <section class="big-games bevel-out" aria-labelledby="big-title" hidden>
               <div class="news-bar bg-gradient-to-r from-[#000080] to-[#1084d0]">
                 <h2 id="big-title" class="font-header">play_something.exe</h2>
               </div>
@@ -384,18 +396,6 @@
               </div>
               <div class="news-foot">
                 <button type="button" class="news-btn bevel-out font-header" onclick="showSection('playground')">all the games</button>
-              </div>
-            </section>
-            <!-- what is new. js/pages.js fills it from data/news.json, and adding a
-                 line to that file is all a new thing takes. -->
-            <section id="news-panel" class="news-panel bevel-out" aria-labelledby="news-title" hidden>
-              <div class="news-bar bg-gradient-to-r from-[#000080] to-[#1084d0]">
-                <h2 id="news-title" class="font-header">whats_new.txt</h2>
-                <span class="font-pixel">fresh off the shithole</span>
-              </div>
-              <ul id="news-list" class="news-list bevel-in"></ul>
-              <div class="news-foot">
-                <button type="button" class="news-btn bevel-out font-header" onclick="startMenuAction('changelog')">the whole changelog</button>
               </div>
             </section>
           </div>

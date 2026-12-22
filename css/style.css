@@ -8092,7 +8092,13 @@ p.tagline { display: grid; line-height: 1.15; }
 .big-grid a { padding: 4px 4px 6px; background: #c0c0c0; color: #000; font-size: 14px; font-weight: 700; text-align: center; }
 .big-grid a:hover { background: #d4d4d4; }
 .big-grid img { display: block; width: 100%; height: auto; margin-bottom: 4px; }
-@media (max-width: 640px) { .big-grid { grid-template-columns: repeat(2, 1fr); } }
+/* the news is two screens tall on a phone, so there the games go above it */
+@media (max-width: 640px) {
+    .big-grid { grid-template-columns: repeat(2, 1fr); }
+    #section-home > :has(> .big-games), #section-home:has(> .big-games) { display: flex; flex-direction: column; }
+    .big-games { order: 1; }
+    .news-panel { order: 2; }
+}
 
 /* ===== cool links: buttons with backgrounds of their own on a night sky ===== */
 .cl-sky { padding: 14px; border: 2px solid; border-color: #808080 #fff #fff #808080; background: radial-gradient(#fff 1px, transparent 1.5px) 0 0 / 46px 46px, radial-gradient(#ffe066 1px, transparent 1.5px) 23px 19px / 61px 53px, linear-gradient(#0b0b3b, #2a0a4a); }

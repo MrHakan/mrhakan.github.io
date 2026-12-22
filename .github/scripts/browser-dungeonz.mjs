@@ -174,7 +174,7 @@ try {
     {
         const ctx = await context({ viewport: { width: 1280, height: 860 } });
         const p = await open(ctx);
-        const before = await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /dungeonz|games\/ps1\//.test(r.name)).length);
+        const before = await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /games\/(dungeonz|ps1)\//.test(r.name)).length);
         expect(before === 0, 'nothing of the game comes down until somebody opens it');
         // the address opens it
         await p.goto(BASE + '/?app=dungeonz', { waitUntil: 'load' });

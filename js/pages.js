@@ -444,6 +444,8 @@ async function initNews() {
         });
         panel.hidden = false;
     } catch (e) { /* no news, and the home page was fine without it */ }
+    // the games sit under the news, so they wait for it rather than get pushed down
+    finally { document.querySelector('.big-games')?.removeAttribute('hidden'); }
 }
 
 // ---------- boot ----------
