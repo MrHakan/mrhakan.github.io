@@ -849,7 +849,7 @@ function noteTrackPlayed(i) {
 
 // ---------- welcome popup ----------
 function showWelcomePopup() {
-    if (sessionStorage.getItem('welcomed')) return;
+    if (sessionStorage.getItem('welcomed') || (window.WEB && WEB.forGame())) return;
     sessionStorage.setItem('welcomed', '1');
     setTimeout(() => {
         const n = document.getElementById('visitor-count')?.textContent || '???';

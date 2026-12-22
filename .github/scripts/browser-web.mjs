@@ -142,6 +142,27 @@ section('a url opens a document');
 }
 
 // ===================================================================
+section('somebody sent to a game');
+// ===================================================================
+{
+    // a first visit: nothing in session storage says they have been here
+    const fresh = await browser.newContext({ viewport: { width: 1180, height: 880 } });
+    await fresh.route('**/*', route => /^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(route.request().url()) ? route.continue() : route.abort());
+    const p = await fresh.newPage();
+    p.on('pageerror', e => errors.push('game link: ' + e.message));
+    await p.goto(PAGES + '/games/jokerz/', { waitUntil: 'load' });
+    expect(await p.locator('h1').textContent() === 'jokerz 98', 'the game has a page of its own');
+    expect(await p.evaluate(() => document.querySelector('img').naturalWidth) === 1200, 'with its picture');
+    await p.click('.play');
+    expect(await p.waitForSelector('.app-window .jk-btn', { timeout: 20000 }).then(() => true, () => false), 'play opens it with nothing to press first');
+    await p.waitForTimeout(2000);
+    expect(await p.locator('#boot-screen, .retro-dialog-overlay').count() === 0, 'and neither the boot screen nor the welcome box gets in front');
+    await p.goto(PAGES + '/', { waitUntil: 'load' });
+    expect(await p.locator('#boot-screen').count() === 1, 'the front door still boots');
+    await fresh.close();
+}
+
+// ===================================================================
 section('somebody who leaves the boot screen up for a while');
 // ===================================================================
 {

@@ -109,7 +109,7 @@ await ctx.route('**/*', route => {
 await ctx.addInitScript(relays => {
     try {
         sessionStorage.setItem('welcomed', '1');
-        // an invite gets the boot screen, because that is part of what it has to survive
+        // an invite skips the boot screen without being told it has been seen
         if (!location.search.includes('lobby=')) sessionStorage.setItem('booted', '1');
         localStorage.setItem('mrhakan98-netplay-relays', relays);
         localStorage.setItem('sound-enabled', 'false');
@@ -216,12 +216,9 @@ try {
         const link = await host.evaluate(c => Netplay.inviteLink(c, Netplay.current.gameId), code);
         expect(/\/join\/[a-z0-9]+\/\?lobby=/.test(link), 'the copied link goes by the game\'s own join page', link);
         await guest.goto(link, { waitUntil: 'load' });
-        await guest.waitForSelector('#boot-prompt.visible', { timeout: 15000 });
-        expect(!/\/join\//.test(guest.url()), 'which hands it straight on to the desktop', guest.url());
-        expect(await guest.locator('.np-body').count() === 0, 'the lobby waits for the boot screen, rather than opening behind it');
-        await guest.keyboard.press('Enter');
         await guest.waitForSelector('.np-code', { timeout: 30000 });
-        expect(true, 'opening the link gets you into the lobby, without anything else having loaded the multiplayer code');
+        expect(!/\/join\//.test(guest.url()), 'which hands it straight on to the desktop', guest.url());
+        expect(await guest.locator('#boot-screen').count() === 0, 'opening the link gets you into the lobby with no boot screen and nothing to press');
         expect((await guest.textContent('.np-code')).trim() === code, 'the same lobby the host is in');
         expect(!/lobby=/.test(guest.url()), 'and the address is cleaned up, so a reload does not try to rejoin', guest.url());
         expect(await kind(guest) === 'peer' && await kind(host) === 'peer', 'it went direct', await kind(guest) + '/' + await kind(host));
@@ -248,8 +245,6 @@ try {
         const guest = await ctx.newPage();
         guest.on('pageerror', e => errors.push(e.message));
         await guest.goto(BASE + '/?lobby=' + code, { waitUntil: 'load' });
-        await guest.waitForSelector('#boot-prompt.visible', { timeout: 15000 });
-        await guest.keyboard.press('Enter');
         await guest.waitForSelector('.np-code', { timeout: 30000 });
         expect((await guest.textContent('.np-code')).trim() === code, 'a bare ?lobby= still gets you into the lobby');
         await guest.close();
