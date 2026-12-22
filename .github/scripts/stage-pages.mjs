@@ -15,12 +15,14 @@
 // leaves them out of the archive itself.
 //
 // A Playground page with no og:image yet is staged with the generic share
-// card (see og-cards.mjs); the file in the repo is not touched.
+// card (see og-cards.mjs), and every standalone page with the touch rules (see
+// touch.mjs); the files in the repo are not touched.
 // ===================================================================
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { isPage, withTouch } from './touch.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = process.argv[2];
@@ -68,7 +70,7 @@ if (out === ROOT || !out.startsWith(ROOT + path.sep)) { console.error('stage ins
 // A new Playground drop can ship before og-cards.yml has drawn its share card.
 // Its staged copy (never the repo file) names the generic card meanwhile. None
 // of this may stop a deploy: on any trouble the page is copied as it is.
-let playground = new Set(), withCard = null, fallbacks = 0;
+let playground = new Set(), withCard = null, fallbacks = 0, touched = 0;
 try {
     const og = await import('./og-cards.mjs');
     playground = new Set(og.pages().map(item => item.file));
@@ -78,12 +80,19 @@ fs.rmSync(out, { recursive: true, force: true });
 for (const f of kept) {
     const from = path.join(ROOT, f), to = path.join(out, f);
     fs.mkdirSync(path.dirname(to), { recursive: true });
-    if (withCard && playground.has(f)) {
-        try {
-            const html = fs.readFileSync(from, 'utf8'), staged = withCard(html);
-            if (staged !== html) { fs.writeFileSync(to, staged); fallbacks++; continue; }
-        } catch (e) { console.log('share card fallback skipped for ' + f + ': ' + e.message); }
+    if (isPage(f)) {
+        const html = fs.readFileSync(from, 'utf8');
+        let staged = withTouch(html);
+        if (staged !== html) touched++;
+        if (withCard && playground.has(f)) {
+            try {
+                const carded = withCard(staged);
+                if (carded !== staged) { staged = carded; fallbacks++; }
+            } catch (e) { console.log('share card fallback skipped for ' + f + ': ' + e.message); }
+        }
+        if (staged !== html) { fs.writeFileSync(to, staged); continue; }
     }
     fs.copyFileSync(from, to);
 }
+console.log('touch rules on ' + touched + ' pages');
 console.log('staged ' + kept.length + ' files, ' + mb(size(kept)) + ' into ' + path.relative(ROOT, out) + '; left out ' + left.length + ' files, ' + mb(size(left)) + (fallbacks ? '; the fallback share card went to ' + fallbacks + ' page' + (fallbacks === 1 ? '' : 's') : ''));

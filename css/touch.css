@@ -1,0 +1,23 @@
+/* For the standalone pages under /games/ and /apps/ on a touch screen.
+   stage-pages.mjs links it from every one of them when the site is deployed,
+   so a new drop has it without knowing about it. */
+@media (pointer: coarse) {
+    /* an iPhone zooms the page into a field under 16px, and leaves it there.
+       A page that wants a bigger one says !important in its own rule. */
+    :where(input:not([type=checkbox], [type=radio], [type=range], [type=color], [type=file], [type=button], [type=submit]), select, textarea) {
+        font-size: 16px !important;
+    }
+
+    /* the way back, and controls a browser draws smaller than a fingertip.
+       :where() weighs nothing, so whatever the page says itself wins. */
+    :where(a[href="../../"]:not([hidden])) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    :where(a[href="../../"], select, input[type=range], input[type=color], input[type=checkbox], input[type=radio]) {
+        min-width: 24px;
+        min-height: 24px;
+    }
+}

@@ -36,7 +36,7 @@ select{max-width:100%;min-width:150px}.field{display:flex;align-items:center;fle
 #status{padding:11px;background:#fff;border:2px inset #ddd;min-height:65px;line-height:1.6;margin:12px 0}
 .instructions{padding-left:18px;margin:8px 0}.instructions li{font-size:12px;line-height:1.65;margin-bottom:5px}
 .note{font-size:12px;line-height:1.65;color:#425261}.kbd{font:11px Consolas,monospace;padding:2px 5px;background:#fff;border:1px solid #aaa}
-.footer{padding:8px 12px;border-top:1px solid #999;color:#485565;font-size:11px}
+.footer{padding:8px 12px;border-top:1px solid #999;color:#333;font-size:11px}
 @media(max-width:730px){body{padding:8px}.layout{grid-template-columns:1fr;padding:0 8px 8px}.panel{padding:10px}.board{gap:3px;margin:10px auto}.titlebar h1{font-size:16px}.cell.bulb::after{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 </style>
@@ -153,7 +153,7 @@ for(let i=0;i<36;i++){
 const ch=p.grid[i];
 if(ch!=='.'){
 const s=a.clueState[i]||'';
-pieces.push('<div class="wall '+s+'" aria-label="'+(ch==='#'?'Wall':'Wall, '+ch+' bulbs required')+'">'+(ch==='#'?'':ch)+'</div>');
+pieces.push('<div class="wall '+s+'" role="img" aria-label="'+(ch==='#'?'Wall':'Wall, '+ch+' bulbs required')+'">'+(ch==='#'?'':ch)+'</div>');
 }else{
 const state=marks[i]===1?'bulb':marks[i]===2?'mark':'';
 const light=a.lit[i]?'lit':'';

@@ -21,7 +21,7 @@
             <section class="rr-panel" aria-label="Match setup">
                 <h2>Settle it in the arena.</h2><span class="rr-label">Game mode</span>
                 <div class="rr-modes">${[1, 2].map(n => `<button type="button" class="rr-mode" data-mode="${n}" aria-pressed="${mode === n}"><b>${n}v${n}</b><small>${n === 1 ? 'Duel' : 'Team battle'}</small></button>`).join('')}</div>
-                <label class="rr-label" for="rr-arena">Battleground</label><select id="rr-arena" class="rr-select">${D.arenasFor(mode).map(a => `<option value="${a.id}" ${a.id === arena ? 'selected' : ''}>${a.name}</option>`).join('')}</select>
+                <label class="rr-label" for="rr-arena">Battleground</label><select id="rr-arena" class="rr-select" aria-label="Battleground">${D.arenasFor(mode).map(a => `<option value="${a.id}" ${a.id === arena ? 'selected' : ''}>${a.name}</option>`).join('')}</select>
                 <div class="rr-match-rules"><span>◆ ◆ ◆ <b>3 stocks</b></span><span>◷ <b>3 minutes</b></span></div>
                 <button type="button" class="rr-primary" data-act="solo">BRAWL! <small>Play against bots</small></button>
                 <button type="button" class="rr-secondary" data-act="online">Play with friends <span>1–4 players</span></button>
