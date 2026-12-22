@@ -179,6 +179,9 @@
         if (vw >= 768) winRef.win.style.top = (vh0 < 900 ? 8 : 30) + 'px';
         const prev = winRef.win._cleanup;
         winRef.win._cleanup = () => {
+            // settle() saves once an arrow has landed; one still in the air counts
+            // too, except the last of a match, which has not been scored yet
+            if (G && G.mode === 'solo' && G.s.phase !== 'over') saveSolo();
             leaveOnline();
             stopTimers();
             if (raf) cancelAnimationFrame(raf);
