@@ -93,8 +93,8 @@ async function context(options = {}) {
     ctx.on('page',p=>p.on('pageerror',error=>errors.push(error.stack || error.message)));
     await ctx.route('**/*',route=>{
         const url=route.request().url();
-        if (/^https?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
         if (/peerjs/.test(url)) return route.fulfill({status:200,contentType:'text/javascript',body:FAKE_PEERJS});
+        if (/^https?:\/\/(127\.0\.0\.1|localhost)[:/]/.test(url) || url.startsWith('data:') || url.startsWith('blob:')) return route.continue();
         return route.abort();
     });
     return ctx;

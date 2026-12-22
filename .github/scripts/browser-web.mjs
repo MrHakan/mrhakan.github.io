@@ -142,6 +142,26 @@ section('a url opens a document');
 }
 
 // ===================================================================
+section('somebody who leaves the boot screen up for a while');
+// ===================================================================
+{
+    const p = await ctx.newPage();
+    p.on('pageerror', e => errors.push('boot wait: ' + e.message));
+    await p.clock.install();
+    await p.goto(BASE + '/?app=colophon', { waitUntil: 'load' });
+    await p.clock.runFor(3000);
+    await p.clock.fastForward(60000);
+    expect(await p.locator('.app-window').count() === 0, 'nothing opens behind the boot screen');
+    await p.click('#boot-screen');
+    await p.clock.runFor(2000);
+    await p.waitForSelector('.doc-tools', { timeout: 15000 }).catch(() => { });
+    expect((await titles(p)).some(t => /colophon/.test(t)), 'a minute later the link still opens its page', (await titles(p)).join(', '));
+    await p.waitForFunction(() => tracks.length > 0 && document.querySelector('#effects-container canvas'), null, { timeout: 15000 }).catch(() => { });
+    expect(await p.title() === "mrhakan's shithole", 'and the tab still has the site\'s name on it, not a song\'s', await p.title());
+    await p.close();
+}
+
+// ===================================================================
 section('a window that loads when it is opened');
 // ===================================================================
 {

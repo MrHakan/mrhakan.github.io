@@ -1,6 +1,6 @@
 {
   "user": "MrHakan",
-  "total": 742,
+  "total": 729,
   "updated": "seed",
   "repos": [
     {
@@ -61,16 +61,6 @@
         "tag": "android-v0.5.0",
         "url": "https://github.com/MrHakan/chart-symbols/releases/tag/android-v0.5.0",
         "published": "2026-09-18T17:27:10Z"
-      }
-    },
-    {
-      "name": "ERP-Account-Switcher",
-      "downloads": 13,
-      "releases": 7,
-      "latest": {
-        "tag": "v2.1.2",
-        "url": "https://github.com/MrHakan/ERP-Account-Switcher/releases/tag/v2.1.2",
-        "published": "2026-09-19T10:51:32Z"
       }
     },
     {

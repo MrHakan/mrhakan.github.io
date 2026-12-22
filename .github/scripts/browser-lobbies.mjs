@@ -100,8 +100,8 @@ async function browserOf(name) {
     await ctx.route('**/*', route => {
         const u = route.request().url();
         if (u.startsWith(BASE + '/bridge3d/')) return route.fulfill({ status: 200, contentType: 'text/html', body: BRIDGE3D_STUB });
-        if (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
         if (/peerjs/.test(u)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: NO_PEERJS });
+        if (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
         // komarev.com, waust.at and every other stranger's server
         return route.abort();
     });

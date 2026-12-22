@@ -99,11 +99,11 @@ await new Promise(r => setTimeout(r, 500));
 const browser = await chromium.launch(Object.assign({ args: ['--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--mute-audio', '--disable-audio-output'] }, process.env.PW_CHROMIUM ? { executablePath: process.env.PW_CHROMIUM } : {}));
 const ctx = await browser.newContext({ viewport: { width: 1180, height: 900 } });
 await honestMouse(ctx);
-let cdnBlocked = false;
+let peerjsBlocked = false;
 await ctx.route('**/*', route => {
     const u = route.request().url();
+    if (/peerjs/.test(u)) return peerjsBlocked ? route.abort() : route.fulfill({ status: 200, contentType: 'text/javascript', body: FAKE_PEERJS });
     if (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
-    if (/peerjs/.test(u) && !cdnBlocked) return route.fulfill({ status: 200, contentType: 'text/javascript', body: FAKE_PEERJS });
     return route.abort();
 });
 await ctx.addInitScript(relays => {
@@ -292,10 +292,10 @@ try {
     }
 
     // ===================================================================
-    section('the peerjs cdn blocked');
+    section('peerjs blocked');
     // ===================================================================
     {
-        cdnBlocked = true;
+        peerjsBlocked = true;
         const host = await open();
         const code = await hostOn(host);
         expect(true, 'a lobby still opens');
@@ -305,7 +305,7 @@ try {
         expect(await kind(guest) === 'bus', 'and a friend still gets into it', await kind(guest));
         await host.close();
         await guest.close();
-        cdnBlocked = false;
+        peerjsBlocked = false;
     }
 
     // ===================================================================

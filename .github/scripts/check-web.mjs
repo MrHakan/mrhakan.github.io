@@ -503,6 +503,25 @@ expect(routed >= 8, 'the sitemap lists the documents now that they have urls', r
 ['devlog', 'now', 'uses', 'colophon'].forEach(slug =>
     expect(sitemap.includes('?app=' + slug), '  including ?app=' + slug));
 
+// A page nobody links to and no search engine is told about might as well not
+// exist, and one shipped that way for three months. A page that only redirects
+// to the desktop names that address as its canonical, and stays out.
+const drops = new Set(JSON.parse(read('data/playground.json')).map(item => item.url));
+const lost = { sitemap: [], canonical: [], menu: [] };
+for (const kind of ['games', 'apps']) for (const dir of fs.readdirSync(kind)) {
+    const file = `${kind}/${dir}/index.html`;
+    if (!fs.existsSync(file)) continue;
+    const page = read(file), url = `https://mrhakan.github.io/${kind}/${dir}/`;
+    const canonical = (page.match(/<link\b[^>]*rel="canonical"[^>]*href="([^"]+)"/) || [])[1] || '';
+    const redirect = canonical.startsWith('https://mrhakan.github.io/?app=');
+    if (!redirect && canonical !== url) lost.canonical.push(file);
+    if (sitemap.includes(`<loc>${url}</loc>`) === redirect) lost.sitemap.push(file);
+    if (!drops.has(`/${kind}/${dir}/`) && !html.includes(`startMenuAction('${dir.replace(/-/g, '')}')`)) lost.menu.push(file);
+}
+expect(!lost.canonical.length, 'every game and app page names its own address', lost.canonical.join(', '));
+expect(!lost.sitemap.length, 'the sitemap has every one of them, and no redirects', lost.sitemap.join(', '));
+expect(!lost.menu.length, 'and each is in the playground or the games menu', lost.menu.join(', '));
+
 const extras = read('js/extras.js');
 expect(/siteTextIndex/.test(extras), 'find: reads the writing, not just the file names');
 expect(/findSnippet/.test(extras), 'and shows the line it matched');

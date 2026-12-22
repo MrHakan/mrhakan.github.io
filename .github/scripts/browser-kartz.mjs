@@ -55,6 +55,7 @@ async function context(opts, name) {
         if (u.startsWith(BASE) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
         return route.abort();
     });
+    await ctx.route('**/vendor/peerjs.min.js', r => r.abort());   // no public broker in a test
     await ctx.addInitScript(who => {
         try {
             sessionStorage.setItem('welcomed', '1');

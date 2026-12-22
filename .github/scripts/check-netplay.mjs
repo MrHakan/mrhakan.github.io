@@ -12,6 +12,7 @@
 // page, and `npm run relays` asks the real relays what they think today.
 // ===================================================================
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,7 +32,7 @@ function world(options = {}) {
         policy: options.policy || (() => true),   // (url, event, n) -> true, or the reason it was refused
         deliver: options.deliver || null,         // (send, url, event, n) -> how an accepted event reaches subscribers
         unreachable: new Set(options.unreachable || []),
-        peers: new Map(), peerMode: options.peerMode || 'works', cdnDown: !!options.cdnDown, conns: []
+        peers: new Map(), peerMode: options.peerMode || 'works', peerjsDown: !!options.peerjsDown, conns: []
     };
 
     class FakeSocket {
@@ -129,7 +130,7 @@ function world(options = {}) {
         head: { appendChild(s) {
             (net.scripts = net.scripts || []).push(s.src);
             setTimeout(() => {
-                if (net.cdnDown) { s.onerror && s.onerror(); return; }
+                if (net.peerjsDown) { s.onerror && s.onerror(); return; }
                 win.Peer = FakePeer;
                 s.onload && s.onload();
             }, 1);
@@ -527,8 +528,16 @@ await test('a host nobody can see over p2p is still found by knocking', async ()
     assert.equal(guest.kind, 'bus');
     host.close(); guest.close();
 });
-await test('the peerjs cdn being blocked, or the broker being down, is no reason to fail', async () => {
-    for (const opts of [{ cdnDown: true }, { peerMode: 'brokerdown' }]) {
+await test('peerjs is our own copy of 1.5.4, and no script comes from anywhere else', async () => {
+    const file = fs.readFileSync('js/vendor/peerjs.min.js');
+    assert.equal(createHash('sha256').update(file).digest('hex'), 'ad5d8870d1e389914f9cba8d35be313c4327c69ee0a221e482e9bf7621136fe5');
+    const { net, host, guest } = await pair({ scriptSrc: 'https://mrhakan.github.io/games/netplay.js', fetch: () => Promise.resolve({ json: () => ({}) }), location: { origin: 'https://mrhakan.github.io', pathname: '/bridge3d/', search: '' } });
+    await host.open();
+    assert.deepEqual(net.scripts, ['https://mrhakan.github.io/js/vendor/peerjs.min.js'], 'from the site root, wherever the page is');
+    host.close(); guest.close();
+});
+await test('peerjs being blocked, or the broker being down, is no reason to fail', async () => {
+    for (const opts of [{ peerjsDown: true }, { peerMode: 'brokerdown' }]) {
         const { host, guest } = await pair(opts);
         await host.open();
         const stop = audible(host);

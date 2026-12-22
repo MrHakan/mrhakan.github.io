@@ -122,8 +122,8 @@ async function context(opts, name, seed) {
     const ctx = await browser.newContext(opts);
     await ctx.route('**/*', route => {
         const u = route.request().url();
-        if (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
         if (/peerjs/.test(u)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: FAKE_PEERJS });
+        if (/^https?:\/\/(localhost|127\.0\.0\.1)[:/]/.test(u) || u.startsWith('data:') || u.startsWith('blob:')) return route.continue();
         // komarev.com, waust.at, whos.amung.us and every other stranger's server
         return route.abort();
     });

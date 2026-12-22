@@ -37,7 +37,7 @@
     let low = 0, high = 0, targetLow = 0, targetHigh = 0, hasSamples = false;
     let bands = [], playing = false, concert = false;
     let audio, hud, status, button, exitButton, previousFocus;
-    let reveals = [];
+    let reveals = [], pageTitle = '', songTitle = '';
 
     function profileFor(song) {
         const p = presets[song.effect] || presets.notepad_typing;
@@ -118,11 +118,19 @@
             : (audio && audio.currentTime > 0 ? 'PAUSED / LIGHTS ON HOLD' : 'READY / PRESS PLAY');
         hud.classList.toggle('music-is-playing', playing);
     }
+    // The tab carries the song only while it plays. Naming it as soon as a track
+    // was loaded put a song in bookmarks and search results nobody had started.
+    function nameTab() {
+        if (playing && track) {
+            if (document.title !== songTitle) pageTitle = document.title;
+            document.title = songTitle = `▶ ${track.artist} - ${track.title} | mrhakan's shithole`;
+        } else if (songTitle && document.title === songTitle) document.title = pageTitle;
+    }
     function sync() {
         cancel();
         playing = !!(audio && !audio.paused && !audio.ended);
         if (!playing || !motionOn() || document.hidden) cancelReveal();
-        if (track) document.title = `${playing ? '▶' : '♪'} ${track.artist} - ${track.title} | mrhakan's shithole`;
+        nameTab();
         if (!playing) low = high = targetLow = targetHigh = 0;
         updateStatus();
         if (ctx) draw();
