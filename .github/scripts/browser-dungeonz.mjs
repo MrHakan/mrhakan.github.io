@@ -180,7 +180,7 @@ try {
         await p.goto(BASE + '/?app=dungeonz', { waitUntil: 'load' });
         await p.waitForSelector('#dz-solo', { timeout: 30000 });
         const files = await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /games\/(dungeonz|ps1)\/|wizardz-(data|sigil)/.test(r.name)).map(r => r.name.split('/').pop()));
-        expect(files.length === 10, '/?app=dungeonz opens it, and its nine scripts and a stylesheet come down', files.join(', '));
+        expect(files.length === 11, '/?app=dungeonz opens it, and its ten scripts and a stylesheet come down', files.join(', '));
         expect(await p.evaluate(() => !document.querySelector('script[src*="wizardz.js"]')), 'it borrows the wizardz sigils, not the wizardz game');
         await p.waitForTimeout(300);
         await p.screenshot({ path: SHOTS + '/dz-menu.png' });

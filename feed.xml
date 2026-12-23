@@ -8,6 +8,20 @@
     <atom:link href="https://mrhakan.github.io/feed.xml" rel="self" type="application/rss+xml" />
 
     <item>
+      <title>v11.2 — wizardz 98, the big update</title>
+      <link>https://mrhakan.github.io/?app=wizardz</link>
+      <guid isPermaLink="false">mrhakan-v11.2</guid>
+      <pubDate>Wed, 23 Dec 2026 21:00:00 +0300</pubDate>
+      <description><![CDATA[
+        Wizardz 98 got the same overhaul. The wizards lean, kick back and
+        flinch, the arenas have lamps and weather, the HUD is readable and
+        every map has its own music. There is a fifth map, minesweeper, where
+        nothing is taller than you are, and four combos: hit somebody frozen
+        with fire and it hurts more.
+      ]]></description>
+    </item>
+
+    <item>
       <title>v11.1 — dungeonz 98, the big update</title>
       <link>https://mrhakan.github.io/?app=dungeonz</link>
       <guid isPermaLink="false">mrhakan-v11.1</guid>

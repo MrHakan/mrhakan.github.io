@@ -186,6 +186,18 @@
         if (attacker && attacker.team === w.team && src.from !== target) return 0;
         let dmg = amount;
         if (attacker && src.from !== target) dmg *= dealtBy(attacker);
+        // a spell on top of what another one left: see REACTIONS
+        if (attacker && attacker !== w && src.spell && !src.dot) {
+            const n = D.reactionOf(D.byId(src.spell).el, w.st);
+            if (n >= 0) {
+                const re = D.REACTIONS[n];
+                dmg *= re.mul;
+                re.on.forEach(k => { delete w.st[k]; });
+                if (re.ink) w.ink = max(0, w.ink - re.ink);
+                if (re.status) addStatus(w, re.status.k, re.status.dur);
+                emit(s, 'react', target, n, attacker.i);
+            }
+        }
         if (has(w, 'mark')) dmg *= 1.3;
         if (has(w, 'stoneskin')) dmg *= 0.67;
         if (w.stance) dmg *= A.stance.hurt;
@@ -1549,6 +1561,7 @@
             }
         }
         if ((style.els || []).includes(sp.el)) v += 7;
+        if (sp.dmg && D.reactionOf(sp.el, foe.st) >= 0) v += 9;
         // do not spend the last drop on something small
         const cost = sp.cost || 0;
         if (cost > w.ink - 6 && (sp.dmg || 0) < 18) v -= 8;
@@ -1854,7 +1867,7 @@
     }
 
     window.WZ_SIM = {
-        newMatch, step, command, setInput, sanitizeInput, blankInput,
+        newMatch, step, command, hurt, setInput, sanitizeInput, blankInput,
         snapshot, applySnapshot,
         useMap, heightAt, camera, muzzle, aimPoint, forward, clearLine, moveWizard, inBox, onAltarNow,
         canInscribe, inscribeCosts, has, canAct, canWalk,

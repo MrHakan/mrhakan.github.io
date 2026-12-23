@@ -69,6 +69,37 @@ function aimAt(s, i, j, height = 1) {
 const fire = (s, i, aim) => { s.wiz[i].fireCd = 0; return S.command(s, i, { c: 'fire', y: aim.y, p: aim.p }); };
 
 // ===================================================================
+section('one spell on top of another');
+// ===================================================================
+{
+    const hitWith = (id, st) => {
+        const s = fresh();
+        faceOff(s, 8);
+        const b = s.wiz[1];
+        b.safe = 0; b.ward = 0; b.ink = 50;
+        if (st) b.st[st] = { t: 3 };
+        s.ev.length = 0;
+        const was = b.hp;
+        S.hurt(s, 1, 10, { from: 0, spell: id });
+        return { lost: was - b.hp, b, ev: s.ev.filter(e => e[0] === 'react') };
+    };
+    const first = el => SPELLS.find(sp => sp.el === el && sp.dmg).id;
+    D.REACTIONS.forEach((re, n) => re.on.forEach(k => {
+        const plain = hitWith(first(re.el)), both = hitWith(first(re.el), k);
+        expect(both.ev.length === 1 && both.ev[0][2] === n && !plain.ev.length, re.name + ': ' + re.el + ' on ' + k + ' sets it off, once', JSON.stringify(both.ev));
+        expect(both.lost > plain.lost && !both.b.st[k], re.name + ': it lands harder, and ' + k + ' is used up', plain.lost.toFixed(1) + ' to ' + both.lost.toFixed(1));
+        if (re.ink) expect(both.b.ink === 50 - re.ink, re.name + ': and knocks the ink out of them');
+        if (re.status) expect(!!both.b.st[re.status.k], re.name + ': and leaves them with ' + re.status.k);
+    }));
+    const s = fresh();
+    faceOff(s, 8);
+    s.wiz[1].safe = 0; s.wiz[1].st.freeze = { t: 3 };
+    s.ev.length = 0;
+    S.hurt(s, 1, 1, { from: 0, dot: true, spell: first('fire') });
+    expect(!s.ev.some(e => e[0] === 'react') && !!s.wiz[1].st.freeze, 'a burn ticking over does not set one off');
+}
+
+// ===================================================================
 section('the wizard faces where you look');
 // ===================================================================
 {
@@ -810,9 +841,12 @@ section('the maps');
     expect(S.heightAt(0, 0) === 0 && S.heightAt(26, 8) === 3, 'the recycle bin is a bowl, with the altar at the bottom');
     S.useMap('wire');
     expect(S.heightAt(0, 0) === 2.5 && S.heightAt(12, 0) === 0, 'and the long wire has the altar up on a causeway');
+    S.useMap('mines');
+    expect(S.LAYOUT.boxes.every(b => b[5] === 'flag' || b[4] < 1.6), 'and minesweeper has nothing you cannot see over, bar the flags');
+    expect(feel.mines.clear > feel.temple.clear, 'so you can see more of it than of the temple', pct(feel.mines.clear) + ' against ' + pct(feel.temple.clear));
     S.useMap('temple');
     const np = read('games/netplay.js');
-    const fromLobby = [...np.matchAll(/\['(temple|bin|defrag|wire)', '([^']+)'\]/g)].map(x => x[1] + ':' + x[2]);
+    const fromLobby = [...np.matchAll(/\['(temple|bin|defrag|wire|mines)', '([^']+)'\]/g)].map(x => x[1] + ':' + x[2]);
     expect(D.MAPS.every(m => fromLobby.includes(m.id + ':' + m.name)), 'the lobby lists the maps there are, by the names they have', fromLobby.join(', '));
 }
 
@@ -1278,7 +1312,7 @@ section('wired into the site');
 // ===================================================================
 {
     const index = read('index.html');
-    const scripts = ['games/wizardz/wizardz-data.js', 'games/wizardz/wizardz-sigil.js', 'games/ps1/ps1-world.js', 'games/wizardz/wizardz-sim.js', 'games/ps1/ps1-gl.js', 'games/wizardz/wizardz-gl.js', 'games/wizardz/wizardz.js'];
+    const scripts = ['games/wizardz/wizardz-data.js', 'games/wizardz/wizardz-sigil.js', 'games/ps1/ps1-world.js', 'games/wizardz/wizardz-sim.js', 'games/ps1/ps1-gl.js', 'games/ps1/ps1-audio.js', 'games/wizardz/wizardz-gl.js', 'games/wizardz/wizardz-audio.js', 'games/wizardz/wizardz.js'];
     const sw = read('sw.js');
     const later = (sw.match(/PRECACHE_LATER = \[([\s\S]*?)\]/) || [])[1] || '';
     const first = (sw.match(/PRECACHE = \[([\s\S]*?)\]/) || [])[1] || '';
@@ -1294,7 +1328,7 @@ section('wired into the site');
     expect(/const onRelays = g =>/.test(ui) && !/const slow\s*=/.test(ui), 'and asks each time rather than once');
     expect(/net:down/.test(ui) && /net:up/.test(ui), 'it freezes when the line goes quiet, and carries on when it comes back');
     expect(!/holdTrack/.test(ui), 'and it has not started playing music at anyone');
-    const css = read('css/style.css');
+    const css = read('css/style.css') + read('games/wizardz/wizardz.css');
     const used = [...new Set([...ui.matchAll(/class="([^"$]*)"/g)].flatMap(m => m[1].split(/\s+/)))].filter(c => c.startsWith('wz-'));
     const unstyled = used.filter(c => !new RegExp('\\.' + c + '[\\s,:{.\\[>]').test(css));
     expect(!unstyled.length, 'every class it invents has a style', unstyled.join(', '));

@@ -249,7 +249,8 @@ try {
         await p.evaluate(() => openWizardz());
         await p.waitForFunction(() => !!window.startWizardz, null, { timeout: 30000 });
         const files = await p.evaluate(() => performance.getEntriesByType('resource').filter(r => /games\/wizardz\//.test(r.name)).map(r => r.name.split('/').pop()));
-        expect(files.length === 5, 'then all five files do', files.join(', '));
+        const parts = ['wizardz-data.js', 'wizardz-sigil.js', 'wizardz-sim.js', 'wizardz-gl.js', 'wizardz-audio.js', 'wizardz.js'];
+        expect(parts.every(f => files.filter(q => q === f).length === 1), 'then all six scripts do, once each', files.join(', '));
         await p.waitForSelector('#wz-solo', { timeout: 8000 });
         await p.evaluate(() => new Promise(resolve => requestAnimationFrame(resolve)));
         await p.screenshot({ path: SHOTS + '/wz-menu.png' });
@@ -1545,10 +1546,12 @@ try {
         const up = await state(p, g => {
             const st = g.stage.getBoundingClientRect();
             const across = 2 * Math.atan(Math.tan(g.fovNow / 2) * g.aspect);
-            return { scale: +(st.width / g.hud.width).toFixed(2), across: Math.round(across * 180 / Math.PI), aspect: +g.aspect.toFixed(2), padLeft: g.padLeft, cx: g.hud.width / 2 };
+            // hudW is what it is laid out in. The canvas itself has as many pixels as the screen
+            return { scale: +(st.width / g.hudW).toFixed(2), sharp: +(g.hud.width / st.width).toFixed(2), across: Math.round(across * 180 / Math.PI), aspect: +g.aspect.toFixed(2), padLeft: g.padLeft, cx: g.hudW / 2 };
         });
         // it was 0.6: seven pixel writing for hp, ink and the loaded spell
         expect(up.scale >= 0.8, 'the hud is drawn near its real size on an upright phone', JSON.stringify(up));
+        expect(up.sharp >= 1.9, 'and as sharply as the phone can', JSON.stringify(up));
         // vertical fov 1.4 at this shape saw 47 degrees across, most of it your own back
         expect(up.aspect < 0.6 && up.across >= 58, 'and the lens is wider, so you see past yourself', JSON.stringify(up));
         expect(typeof up.padLeft === 'number' && up.padLeft < up.cx + 56, 'it knows the thumb buttons are where the spell box was, and moves it', JSON.stringify(up));
