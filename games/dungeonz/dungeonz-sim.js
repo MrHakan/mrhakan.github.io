@@ -1023,6 +1023,14 @@
         let dx = gx - m.x, dz = gz - m.z;
         const l = hypot(dx, dz) || 1;
         dx /= l; dz /= l;
+        // it was leaning on something: along the side of it for a moment, then the route again
+        if (m.free > 0) {
+            m.free -= DT;
+            for (const a of [1.4, -1.4, 2.1, -2.1, 2.8]) {
+                const c = cos(a * m.side), sn = sin(a * m.side), ox = dx * c - dz * sn, oz = dx * sn + dz * c;
+                if (W.at(m.x + ox * 0.6, m.z + oz * 0.6) < 0.3) { dx = ox; dz = oz; break; }
+            }
+        }
         if (l > 0.1) m.yaw = atan2(dx, -dz);
         m.vx = dx * speed; m.vz = dz * speed;
     }
@@ -1108,8 +1116,14 @@
             if (abs(m.kz) < 0.05) m.kz = 0;
             const nx = m.x + m.vx * DT, nz = m.z + m.vz * DT;
             const ok = (x, z) => W.at(x, z) < 0.3 && !gateAt(s, x, z, m.r * 0.6) && !wallAt(s, x, z, m.r);
+            const px = m.x, pz = m.z, want = hypot(m.vx, m.vz) * DT;
             if (ok(nx, m.z)) m.x = nx;
             if (ok(m.x, nz)) m.z = nz;
+            // up against a pillar the next cell of the route can be on its far side
+            if (want > 0.005 && hypot(m.x - px, m.z - pz) < want * 0.2) {
+                m.jam = (m.jam || 0) + DT;
+                if (m.jam > 0.4) { m.jam = 0; m.free = 0.6; m.side = -(m.side || 1); }
+            } else m.jam = 0;
             // an ice wall in the way gets hit instead
             const w = wallAt(s, m.x + m.vx * 0.3, m.z + m.vz * 0.3, m.r + 0.2);
             if (w) {
@@ -1784,7 +1798,8 @@
         b.chase = max(0, (b.chase || 0) - DT);
         const T = b.target;
         // ---- where to stand ----
-        let gx, gz, urgent = false, local = false;
+        let gx, gz, urgent = false, local = false, hunt = null;
+        b.idle = T ? 0 : (b.idle || 0) + DT;
         const dz = danger(s, h.x, h.z, b.react);
         const downed = s.heroes.find(o => o.down && o !== h && hypot(o.x - h.x, o.z - h.z) < 30);
         if (dz) {
@@ -1806,7 +1821,9 @@
             b.strafeT -= DT;
             if (b.strafeT <= 0) { b.strafeT = 1 + brnd(b) * 2; b.strafe = brnd(b) < 0.5 ? -1 : 1; }
             const ux = (T.x - h.x) / d, uz = (T.z - h.z) / d;
-            const back = d < want ? -1 : d > want + 4 ? 1 : 0;
+            let back = d < want ? -1 : d > want + 4 ? 1 : 0;
+            // give ground, but not three rooms of it: nobody comes back there to pick you up
+            if (back < 0 && h.z < s.dun.rooms[s.frontier].z0 - 25) back = 0;
             gx = h.x + ux * back * 3 + -uz * b.strafe * 2; gz = h.z + uz * back * 3 + ux * b.strafe * 2;
             local = true;
             if (b.chase > 0) { gx = T.x; gz = T.z; local = false; }
@@ -1816,6 +1833,16 @@
         } else {
             const g = goalFor(s, h);
             gx = g.x; gz = g.z;
+            // nothing in sight and the door still shut: go and look for whatever is left
+            if (b.idle > 2) {
+                let bd = 1e9;
+                for (const o of s.minions) {
+                    if (o.state !== 1 || o.room !== s.frontier) continue;
+                    const d = hypot(o.x - h.x, o.z - h.z);
+                    if (d < bd) { bd = d; hunt = o; }
+                }
+                if (hunt) { gx = hunt.x; gz = hunt.z; }
+            }
         }
         // ---- getting there ----
         let mvx = 0, mvz = 0;
@@ -1826,6 +1853,7 @@
             if (urgent || local) step = { x: gx, z: gz };
             else if (downed && gx === downed.x && gz === downed.z) step = W.nextStep(h.x, h.z, gx, gz, heroField(s, downed.i));
             else if (b.chase > 0 && T && !T.boss) step = W.nextStep(h.x, h.z, gx, gz, heroFieldAt(s, b, T));
+            else if (hunt) step = W.nextStep(h.x, h.z, gx, gz, heroFieldAt(s, b, hunt));
             else step = W.nextStep(h.x, h.z, gx, gz);
             mvx = step.x - h.x; mvz = step.z - h.z;
             const l = hypot(mvx, mvz) || 1;
@@ -1837,8 +1865,22 @@
                     if (groundUnder(s, h.x + dx * 0.9, h.z + dz * 0.9) <= h.y + HERO.step && !wallAt(s, h.x + dx * 0.9, h.z + dz * 0.9, HERO.radius)) { mvx = dx; mvz = dz; break; }
                 }
             }
+            // walking and not getting anywhere: the route is cell to cell, and up against a pillar
+            // the next cell can be on the other side of it. Step off to a side that is clear
+            b.stuckT = (b.stuckT || 0) + DT;
+            if (b.stuckT >= 0.7) {
+                if (b.stuckAt && hypot(h.x - b.stuckAt.x, h.z - b.stuckAt.z) < 0.3) { b.free = 0.5; b.side = -(b.side || 1); }
+                b.stuckAt = { x: h.x, z: h.z }; b.stuckT = 0;
+            }
+            if (b.free > 0) {
+                b.free -= DT;
+                for (const a of [1.3, -1.3, 2, -2, 2.8]) {
+                    const c = cos(a * b.side), sn = sin(a * b.side), dx = mvx * c - mvz * sn, dz = mvx * sn + mvz * c;
+                    if (groundUnder(s, h.x + dx * 0.9, h.z + dz * 0.9) <= h.y + HERO.step && !wallAt(s, h.x + dx * 0.9, h.z + dz * 0.9, HERO.radius)) { mvx = dx; mvz = dz; break; }
+                }
+            }
             // a door that is shut: wait by it rather than walking into it
-            if (gateAt(s, h.x + mvx * 1.2, h.z + mvz * 1.2, HERO.radius)) { mvx = 0; mvz = 0; }
+            if (gateAt(s, h.x + mvx * 1.2, h.z + mvz * 1.2, HERO.radius)) { mvx = 0; mvz = 0; b.stuckAt = null; b.free = 0; }
         }
         // ---- which way to face: at what we shoot, or where we go ----
         let yaw = h.yaw;

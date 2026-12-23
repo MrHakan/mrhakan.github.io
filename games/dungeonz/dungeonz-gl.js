@@ -766,7 +766,7 @@
                 R.draw(M.floppy, M4.trs(rm.cx, 1.95 + sin(view.t * 2) * 0.12, rm.cz, view.t * 0.9));
             });
             // ice walls
-            for (const w of s.walls) R.draw(M.ice, M4.trs(w.x, 0, w.z, -w.ang + PI, 0, 0, w.hw * 2, 1.8, 1));
+            for (const w of s.walls) R.draw(M.ice, M4.trs(w.x, 0, w.z, -w.ang + PI, 0, 0, w.hw * 2, 1.15, 1));   // low enough to see the fight over
             // minions
             for (const m of view.minions) {
                 const parts = M.minion[m.kind];

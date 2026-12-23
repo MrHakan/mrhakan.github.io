@@ -14,6 +14,13 @@
   ],
   "items": [
     {
+      "id": "mrhakan-v11.1",
+      "url": "https://mrhakan.github.io/?app=dungeonz",
+      "title": "v11.1 — dungeonz 98, the big update",
+      "content_text": "Dungeonz 98 got an overhaul. The rooms have lamps and clutter, minions and bosses walk and swing, the HUD is readable and every dungeon has its own music. Each section ends with a named captain, some rooms are an ambush, and there are two new minions and three new passive cards. Freeze something, then hit it with fire or storm for a combo.",
+      "date_published": "2026-12-23T09:00:00.000Z"
+    },
+    {
       "id": "mrhakan-v11.0",
       "url": "https://mrhakan.github.io/?app=poker",
       "title": "v11.0 — poker and 21 in the ferry lounge",

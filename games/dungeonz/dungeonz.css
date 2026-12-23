@@ -78,9 +78,18 @@
 .dz-score-bar { display: block; height: 6px; margin-top: 3px; background: #0d0620; }
 .dz-score-bar b { display: block; height: 100%; background: #e4485f; }
 .dz-score-dmg { text-align: right; font-weight: bold; font-variant-numeric: tabular-nums; }
-.dz-end-go { display: flex; gap: 6px; }
+.dz-end-go { display: flex; gap: 6px; position: sticky; bottom: -8px; padding: 6px 0 8px; background: #c0c0c0; }
 .wz-dialog .dz-end-go .wz-btn { flex: 1; margin-top: 0; }
 
+/* a phone on its side: everybody on one screen, and the way out always there */
+@media (max-height: 460px) {
+    .dz-end-line { display: none; }
+    .wz-dialog.dz-end .dz-end-facts { margin-bottom: 4px; }
+    .dz-end-facts span { padding: 1px 2px; }
+    .dz-end-facts b { font-size: 14px; }
+    .dz-score li { padding: 1px 5px; }
+    .dz-score canvas { width: 24px; height: 28px; }
+}
 @media (max-width: 520px) {
     .dz-dungeon { display: grid; grid-template-columns: 96px 1fr; column-gap: 8px; }
     .dz-dungeon-view { grid-row: 1 / span 5; align-self: start; }

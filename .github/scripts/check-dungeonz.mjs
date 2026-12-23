@@ -302,6 +302,67 @@ function RUN() { return D.RUN; }
     expect(s.minions.length === n0 + D.MINIONS.trojan.spill.n && !s.cleared[horse.room], 'a trojan has something in it, and the room is not clear until that is dead', (s.minions.length - n0) + ' came out');
 }
 
+{
+    // a bot gets away from anywhere a hero can stand. The route goes from cell to cell, and up
+    // against a pillar the next one can be on its far side: one leaned on it for half an hour
+    // while the other three were dead, and nobody could finish the run
+    let tried = 0, hidden = 0; const left = [], leaning = [];
+    for (const d of D.DUNGEONS) for (const seed of [3, 1016, 111866]) {
+        const s = fresh(d.id, seed), W = s.dun.world, h = s.heroes[0], to = 6;
+        s.minions.forEach(m => { m.state = 2; m.hp = 0; });
+        if (s.shrine) s.shrine.done = true;
+        s.phase = 'live'; s.frontier = to;
+        for (let i = 0; i < to; i++) { s.cleared[i] = s.entered[i] = 1; if (s.dun.rooms[i].gate >= 0) s.gateOpen[s.dun.rooms[i].gate] = 1; }
+        s.heroes.forEach((o, i) => { if (i) { o.out = true; o.hp = 0; } });
+        const spots = [];
+        for (const rm of s.dun.rooms.slice(1, 4)) for (let x = rm.x0 + 1; x < rm.x1 - 1; x += 0.25) for (let z = rm.z0 + 1; z < rm.z1 - 1; z += 0.5) {
+            // the ground is flat under all of a hero, as the sim asks it, and the map calls it blocked
+            const r = D.RUN.hero.radius * 0.7, clear = [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([a, b]) => W.at(x + a, z + b) < 0.2);
+            if (clear && !W.passable[W.navCell(x, z)]) spots.push([x, z]);
+        }
+        for (let n = 0; n < spots.length; n += 3) {
+            const [x, z] = spots[n], brain = S.newBrain(seed + n, { pick: 'random' });
+            Object.assign(h, { x, z, y: 0, vx: 0, vz: 0, vy: 0, hp: h.maxHp, down: false, out: false });
+            let far = 0;
+            for (let t = 0; t < S.HZ * 6 && far < 4; t++) { S.think(s, 0, brain); S.step(s); s.ev.length = 0; far = Math.max(far, Math.hypot(h.x - x, h.z - z)); }
+            // and so does a minion: a spooler that never came round its pillar kept the door shut
+            const m = Object.assign(s.minions[0], { kind: 'spooler', state: 1, hp: 1e6, maxHp: 1e6, r: 0.62, x, z, kx: 0, kz: 0, cd: 0, act: 0, stunT: 0, slowT: 0, slow: 0, tgt: null, think: 0, routeT: 0, jam: 0, free: 0, field: null });
+            // with somebody to go to straight through whatever it is leaning on
+            const side = [[1, 0], [-1, 0], [0, 1], [0, -1]].find(([a, b]) => W.at(x + a * 0.9, z + b * 0.9) > 1.3);
+            const far2 = side && [7, 6, 5, 4].find(q => W.passable[W.navCell(x + side[0] * q, z + side[1] * q)] && !W.clearLine(x, 1.2, z, x + side[0] * q, 1.2, z + side[1] * q));
+            const hx = far2 ? x + side[0] * far2 : 0, hz = far2 ? z + side[1] * far2 : 0;
+            let went = far2 ? 0 : 9, saw = false;
+            if (far2) hidden++;
+            for (let t = 0; t < S.HZ * 8 && !saw && went < 1.5; t++) {
+                Object.assign(h, { x: hx, z: hz, y: 0, vx: 0, vz: 0, hp: h.maxHp, down: false, out: false });
+                S.step(s); s.ev.length = 0; saw = m.act > 0; went = Math.max(went, Math.hypot(m.x - x, m.z - z));
+            }
+            if (!saw && went < 1.5) leaning.push(d.id + '#' + seed + ' ' + x + ',' + z + ' got ' + went.toFixed(1) + 'm');
+            Object.assign(m, { state: 2, hp: 0 }); s.proj.length = 0;
+            tried++;
+            if (far < 4) left.push(d.id + '#' + seed + ' ' + x + ',' + z + ' got ' + far.toFixed(1) + 'm');
+        }
+    }
+    expect(tried > 60 && !left.length, 'a bot walks away from every pillar it can lean on', tried + ' spots' + (left.length ? ', stuck at ' + left.length + ': ' + left.slice(0, 5).join('; ') : ''));
+    // the one that did it: its route went on through the pillar, dead ahead, so it never slid off
+    {
+        const s = fresh('bsod', 1000), m = s.minions.find(q => q.id === 128);
+        s.minions.forEach(q => { if (q !== m) { q.state = 2; q.hp = 0; } });
+        s.shrine.done = true; s.phase = 'live'; s.frontier = 2;
+        for (const i of [0, 1]) { s.cleared[i] = s.entered[i] = 1; if (s.dun.rooms[i].gate >= 0) s.gateOpen[s.dun.rooms[i].gate] = 1; }
+        s.entered[2] = 1;
+        Object.assign(m, { kind: 'spooler', state: 1, hp: 1e6, maxHp: 1e6, x: 2.5, z: 61.75 });
+        let went = 0, shot = false;
+        for (let t = 0; t < S.HZ * 8 && !shot; t++) {
+            s.heroes.forEach((h, i) => Object.assign(h, { x: -1.4 - i * 1.9, z: 61.62, y: 0, vx: 0, vz: 0, hp: h.maxHp, down: false, out: false }));
+            S.step(s); s.ev.length = 0; went = Math.max(went, Math.hypot(m.x - 2.5, m.z - 61.75)); shot = m.act > 0;
+        }
+        hidden++;
+        if (!shot) leaning.push('bsod#1000 2.5,61.75 got ' + went.toFixed(1) + 'm');
+    }
+    expect(hidden > 40 && !leaning.length, 'and a minion comes round one to get at somebody', hidden + ' spots' + (leaning.length ? ', stuck at ' + leaning.length + ': ' + leaning.slice(0, 5).join('; ') : ''));
+}
+
 // ===================================================================
 section('the wire');
 // ===================================================================
@@ -338,7 +399,8 @@ section('the wire');
     expect(awakeH === awakeG, 'and which minions are awake, without being sent the sleeping ones', host.minions.filter(m => m.state === 1).length + ' awake');
     expect(host.frontier === guest.frontier && Array.from(host.gateOpen).join() === Array.from(guest.gateOpen).join(), 'and which gates are open');
     // a wipe on the host rebuilds the rooms on the guest from the seed too
-    host.heroes.forEach(h => S.hurtHero(host, h, 1e6, 0));
+    // (nobody with a restore point left, or it is not a wipe)
+    host.heroes.forEach(h => { h.pas.restore = 0; h.safe = 0; S.hurtHero(host, h, 1e6, 0); });
     for (let t = 0; t < S.HZ * 4; t++) S.step(host);
     S2.applySnapshot(guest, JSON.parse(JSON.stringify(S.snapshot(host, null, [], true))));
     const sameAfter = host.minions.filter(m => m.state === 0).length > 0 && host.minions.filter(m => m.state === 0).map(m => m.id + m.kind + m.x.toFixed(1)).join() === guest.minions.filter(m => m.state === 0).map(m => m.id + m.kind + m.x.toFixed(1)).join();

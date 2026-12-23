@@ -1359,7 +1359,7 @@
             }
         }
         // ---- you ----
-        const by = H - (g.touch ? 122 : 68);
+        const by = H - (g.touch && small ? 122 : 68);   // a phone held up has its thumbs down there
         const slots = 4, sz = small ? 34 : 40, gap = 6, sx = W / 2 - (slots * sz + (slots - 1) * gap) / 2, hpw = slots * sz + (slots - 1) * gap;
         for (let k = 0; k < slots; k++) {
             const x = sx + k * (sz + gap), y = by, sk = me.skills[k];
@@ -1405,7 +1405,8 @@
         if (g.hintT > 0) {
             g.hintT -= dt;
             const col = g.hint.kind === 'bad' ? '#ffb08a' : g.hint.kind === 'cast' ? '#0df259' : g.hint.kind === 'pick' ? '#6fe8ff' : '#f0ebff';
-            text(c, g.hint.text, W / 2, by - 14, col, 11, 'center');
+            // over the button that asks for the mouse, when it is there
+            text(c, g.hint.text, W / 2, by - (document.getElementById('dz-click') ? 40 : 14), col, 11, 'center');
         }
         if (g.bannerT > 0) {
             g.bannerT -= dt;
