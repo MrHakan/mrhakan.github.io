@@ -255,6 +255,11 @@ section('the budget');
     const styleBytes = gz('css/style.css') + gz('css/tailwind.css');
     expect(styleBytes <= BUDGET.styles, 'its stylesheets fit in ' + kb(BUDGET.styles) + ' (' + kb(styleBytes) + ')');
 
+    // an image that is not lazy holds up the load event, and offline support, the online
+    // counter and most of the browser tests wait for that
+    const waits = [...html.matchAll(/<img\b[^>]*>/g)].map(m => m[0]).filter(t => /\bsrc="https?:/.test(t) && !/\bloading="lazy"/.test(t));
+    expect(!waits.length, 'and it does not wait for a picture from another server', waits.join(', '));
+
     // the images in the markup, before anything has been clicked
     const images = [...html.matchAll(/<img\b[^>]*\bsrc="([^"]+)"/g)].map(m => m[1]).filter(s => !/^https?:/.test(s));
     expect(images.length > 0, 'and the desktop has images to check');
