@@ -7,7 +7,7 @@
  * train, on a plane, or on a dial-up connection that dropped mid-download.
  */
 
-const CACHE = 'mrhakan98-v74';
+const CACHE = 'mrhakan98-v75';
 
 // what it takes to boot the desktop with the cable out. The install waits for these.
 const PRECACHE = [
@@ -204,6 +204,7 @@ const PRECACHE_LATER = [
     '/games/dungeonz/dungeonz-data.js',
     '/games/dungeonz/dungeonz-sim.js',
     '/games/dungeonz/dungeonz-gl.js',
+    '/games/dungeonz/dungeonz-audio.js',
     '/games/dungeonz/dungeonz.js',
     '/games/dungeonz/dungeonz.css',
     '/games/trailz/trailz-data.js',

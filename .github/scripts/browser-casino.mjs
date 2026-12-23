@@ -181,11 +181,13 @@ try {
         }
         // every move called out over the mover's plate, and the next turn held back while it is up
         await p.evaluate(w => {
-            const P = window.__pace = { calls: [], lit: [] };
+            const P = window.__pace = { calls: [], lit: [], plates: [] };
             const hud = document.querySelector(w + ' .cz-hud');
             new MutationObserver(ms => { for (const m of ms) for (const n of m.addedNodes) if (n.classList && n.classList.contains('cz-call')) P.calls.push({ t: performance.now(), text: n.textContent, lit: !!hud.querySelector('.cz-plate.cz-turn') }); }).observe(hud, { childList: true });
-            let was = false;
-            const look = () => { const on = !!hud.querySelector('.cz-plate.cz-turn'); if (on && !was) P.lit.push(performance.now()); was = on; if (hud.isConnected) requestAnimationFrame(look); };
+            let was = null;
+            // whose plate is lit, and how big it is at that moment
+            const size = el => { const r = el.getBoundingClientRect(), s = document.querySelector(w + ' .cz-stage').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), sw: Math.round(s.width), text: el.textContent.trim().slice(0, 30) }; };
+            const look = () => { const on = hud.querySelector('.cz-plate.cz-turn'); if (on && !was) P.lit.push(performance.now()); if (on && on !== was) P.plates.push(size(on)); was = on; if (hud.isConnected) requestAnimationFrame(look); };
             look();
         }, W);
         const did = { fold: 0, check: 0, call: 0, raise: 0, keys: 0 };
@@ -220,10 +222,10 @@ try {
         expect(talk > 0, 'the table talks back', talk);
         // whose turn it is lights their name plate: still a plate, not a sheet over the table
         // (a second .cz-turn rule once stretched it across the whole picture)
-        await p.evaluate(e => window[e].auto(true), E);
-        const lit = await p.waitForSelector(W + ' .cz-plate.cz-turn', { timeout: 20000 }).then(h => h.evaluate((el, w) => { const r = el.getBoundingClientRect(), s = document.querySelector(w + ' .cz-stage').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), sw: Math.round(s.width), text: el.textContent.trim().slice(0, 30) }; }, W), () => null);
-        await p.evaluate(e => window[e].auto(false), E);
-        expect(lit && lit.w < lit.sw * .3 && lit.h < 60, 'the one to act has a lit name plate, plate sized', JSON.stringify(lit));
+        // measured as they lit up in the hands above. Waiting for one more here was a race: on a
+        // software-gl runner the next can be half a minute away
+        const plates = await p.evaluate(() => window.__pace.plates), odd = plates.filter(q => !(q.w > 20 && q.w < q.sw * .3 && q.h > 10 && q.h < 60));
+        expect(plates.length >= 2 && !odd.length, 'the one to act has a lit name plate, plate sized', plates.length + ' lit, ' + (odd.length ? odd.length + ' wrong: ' + JSON.stringify(odd.slice(0, 3)) : JSON.stringify(plates[0])));
         // the rules: the example hands are five small cards side by side, not a squashed strip
         await press(p, W + ' [data-a="rules"]');
         const ex = await p.waitForSelector(W + ' .cz-over .cz-tbl .cz-card', { timeout: 10000 }).then(() => p.evaluate(w => [...document.querySelectorAll(w + ' .cz-over .cz-tbl tr')].filter(tr => tr.querySelector('.cz-card')).map(tr => { const r = [...tr.querySelectorAll('.cz-card')].map(c => c.getBoundingClientRect()); return { n: r.length, w: Math.min(...r.map(x => x.width)), h: Math.min(...r.map(x => x.height)), apart: r.slice(1).every((x, i) => x.left >= r[i].right - 0.5) }; }), W), () => []);
@@ -232,14 +234,14 @@ try {
         await press(p, W + ' .cz-over [data-a="dlgclose"]');
         // the coach button brings clip to the corner: his tip in a balloon on my move, then he goes
         await press(p, W + ' [data-a="coach"]');
-        const tipped = await p.waitForFunction(([e, w]) => window[e].legal() && document.querySelector(w + ' .cz-bubble.cz-tip em'), [E, W], { timeout: 30000 }).then(() => true, () => false);
+        const tipped = await p.waitForFunction(([e, w]) => window[e].legal() && document.querySelector(w + ' .cz-bubble.cz-tip em'), [E, W], { timeout: 60000 }).then(() => true, () => false);
         const clip = await p.evaluate(([e, w]) => { const v = window[e].stage(); return { mode: v.mode, helper: v.stats().helper, img: !!document.querySelector(w + ' .cz-clip[style*="block"]'), tip: (document.querySelector(w + ' .cz-bubble.cz-tip') || {}).textContent }; }, [E, W]);
         expect(tipped && (clip.mode === '3d' ? clip.helper && clip.helper.on && !clip.helper.failed : clip.img), 'coach on: clip stands in the corner with a tip for my move', JSON.stringify(clip).slice(0, 200));
         await p.screenshot({ path: SHOTS + '/cz-poker-clip.png' });
         await press(p, W + ' [data-a="coach"]');
         await p.waitForFunction(w => !document.querySelector(w + ' .cz-bubble.cz-tip.cz-show'), W, { timeout: 5000 }).catch(() => { });
         // a reload, and the same table
-        await p.waitForFunction(e => { const s = window[e].state(); return s && s.hand && s.hand.stage === 'bet'; }, E, { timeout: 20000 });
+        await p.waitForFunction(e => { const s = window[e].state(); return s && s.hand && s.hand.stage === 'bet'; }, E, { timeout: 60000 });
         const before = await p.evaluate(e => { const s = window[e].state(); return JSON.stringify([s.handNo, s.seats.map(x => x.stack)]); }, E);
         await p.evaluate(e => window[e].ff(1), E);
         await p.waitForTimeout(300);
@@ -678,8 +680,14 @@ try {
             const reseated = await guest.waitForFunction(([e, i]) => window[e] && window[e].game() && window[e].state() && window[e].game().me === i, [E, gseat], { timeout: LOAD_MS }).then(() => true, () => false);
             expect(back && reseated, 'and gets the same seat back on coming back', 'host sees the seat back: ' + back + ', guest reseated: ' + reseated);
             if (!(back && reseated)) { await ctx.close(); continue; }
-            await host.waitForTimeout(600);
-            const same = await Promise.all([host, guest].map(p => p.evaluate(e => { const s = window[e].state(); return JSON.stringify([s.seats.map(x => x.stack), s.handNo || s.round]); }, E)));
+            // the regulars go on betting, and the guest hears of it a moment later: one look at
+            // each can fall between the two. They have to agree within a few seconds, not at once
+            let same = [];
+            for (let k = 0; k < 40; k++) {
+                await host.waitForTimeout(k ? 250 : 600);
+                same = await Promise.all([host, guest].map(p => p.evaluate(e => { const s = window[e].state(); return JSON.stringify([s.seats.map(x => x.stack), s.handNo || s.round]); }, E)));
+                if (same[0] === same[1]) break;
+            }
             expect(same[0] === same[1], 'both screens show the same stacks', same.join(' | '));
             await ctx.close();
         }

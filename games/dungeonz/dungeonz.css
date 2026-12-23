@@ -1,6 +1,8 @@
 /* dungeonz 98: what wizardz's styles do not already cover. Loaded with the game,
    not with the desktop, so it costs the first visit nothing. */
 .dz-body { background: #07040f; }
+/* the hud is drawn at the screen's own resolution: smooth, unlike the dungeon under it */
+.dz-stage .wz-hud { image-rendering: auto; }
 .dz-title { color: #ff6b2b; text-shadow: 2px 2px 0 #3a1408; }
 .dz-meta { font-size: 11px; color: #9a8ec4; }
 
@@ -15,6 +17,8 @@
 .dz-dungeon-name { font-weight: bold; font-size: 13px; }
 .dz-dungeon-blurb { color: #b8acd8; font-size: 11px; line-height: 1.35; }
 .dz-dungeon-best { color: #ffcf3a; font-size: 11px; }
+.dz-dungeon-view { display: block; width: 100%; height: auto; aspect-ratio: 2; background: #0d0620; image-rendering: pixelated; }
+.dz-dungeon-boss { color: #ff9a8a; font-size: 11px; }
 .dz-tier { font-size: 11px; font-weight: bold; }
 .dz-tier-easy { color: #7ee06a; }
 .dz-tier-normal { color: #ffe14d; }
@@ -46,6 +50,7 @@
 .dz-card-name { font-weight: bold; font-size: 12px; text-align: center; }
 .dz-card-sub { font-size: 11px; color: #ffe14d; }
 .dz-card-blurb { font-size: 11px; color: #c8bcea; text-align: center; }
+.dz-card-tip { display: block; margin-top: 3px; font-weight: normal; color: #6fe8ff; }
 
 /* thumbs: four skills in an arc round fire, and ink */
 .dz-t-skill { width: 50px; height: 50px; background: rgba(123, 47, 247, .55); color: #fff; }
@@ -57,7 +62,40 @@
 .dz-stage .wz-t-jump { right: 4px; bottom: 96px; width: 46px; height: 46px; }
 .dz-stage .wz-t-dash { right: 158px; bottom: 64px; width: 46px; height: 46px; }
 
+/* how it went, a line each */
+.wz-dialog.dz-end { width: min(440px, 94%); }
+.dz-end-line { font-size: 13px; }
+.dz-end-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin-bottom: 8px; text-align: center; font-size: 11px; color: #333; }
+.dz-end-facts span { padding: 4px 2px; background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080; }
+.dz-end-facts b { display: block; font-size: 17px; line-height: 1.1; color: #000080; font-variant-numeric: tabular-nums; }
+.dz-score { list-style: none; margin: 0 0 8px; padding: 2px; background: #1b1030; color: #e8e2ff; border: 2px solid; border-color: #808080 #fff #fff #808080; }
+.dz-score li { display: grid; grid-template-columns: 36px 1.1fr 1fr 44px; gap: 8px; align-items: center; padding: 3px 5px; font-size: 12px; }
+.dz-score li.me { background: #3a1a48; }
+.dz-score canvas { display: block; width: 36px; height: 42px; image-rendering: pixelated; }
+.dz-score-name { min-width: 0; font-weight: bold; overflow-wrap: anywhere; }
+.dz-score-name i { display: block; font-style: normal; font-weight: normal; font-size: 11px; color: #ffcf3a; }
+.dz-score-nums { font-size: 11px; color: #c8bcea; }
+.dz-score-bar { display: block; height: 6px; margin-top: 3px; background: #0d0620; }
+.dz-score-bar b { display: block; height: 100%; background: #e4485f; }
+.dz-score-dmg { text-align: right; font-weight: bold; font-variant-numeric: tabular-nums; }
+.dz-end-go { display: flex; gap: 6px; position: sticky; bottom: -8px; padding: 6px 0 8px; background: #c0c0c0; }
+.wz-dialog .dz-end-go .wz-btn { flex: 1; margin-top: 0; }
+
+/* a phone on its side: everybody on one screen, and the way out always there */
+@media (max-height: 460px) {
+    .dz-end-line { display: none; }
+    .wz-dialog.dz-end .dz-end-facts { margin-bottom: 4px; }
+    .dz-end-facts span { padding: 1px 2px; }
+    .dz-end-facts b { font-size: 14px; }
+    .dz-score li { padding: 1px 5px; }
+    .dz-score canvas { width: 24px; height: 28px; }
+}
 @media (max-width: 520px) {
+    .dz-dungeon { display: grid; grid-template-columns: 96px 1fr; column-gap: 8px; }
+    .dz-dungeon-view { grid-row: 1 / span 5; align-self: start; }
+    .dz-score li { grid-template-columns: 30px 1fr 44px; }
+    .dz-score canvas { width: 30px; height: 35px; }
+    .dz-score-nums { grid-column: 2 / span 2; grid-row: 2; }
     .dz-cards-row { flex-direction: column; }
     .dz-card { flex-direction: row; text-align: left; align-items: center; gap: 6px; }
     .dz-card-name, .dz-card-blurb { text-align: left; }

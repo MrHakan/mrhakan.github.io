@@ -159,6 +159,14 @@
     ],
     "changelog": [
         {
+            "version": "11.1",
+            "date": "2026-12-23",
+            "changes": [
+                "dungeonz 98 overhauled: rooms with lamps and clutter, minions and bosses that move their arms, a sharper hud, music for each dungeon, and an end screen with a line for every wizard",
+                "and more to fight in it: a named captain at the end of every section, ambushes, two new minions, ice combos and three new passive cards"
+            ]
+        },
+        {
             "version": "11.0",
             "date": "2026-12-20",
             "changes": [
