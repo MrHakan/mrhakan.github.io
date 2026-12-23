@@ -278,8 +278,9 @@
             hpMul: 1, dmgMul: 1, grow: 0.6, elite: 0, bossDmg: 1.25,
             boss: 'clippy',
             theme: {
-                floor: ['floor', 'floor2'], wall: 'brick', cliff: 'brick', gate: 'low',
-                fog: [0.08, 0.1, 0.09], near: 8, far: 30,
+                floor: ['binFloor', 'floor'], wall: 'binWall', trim: 'low', rug: [0.5, 0.62, 0.4],
+                lamp: [1, 0.62, 0.28], accent: [0.5, 1, 0.35], rise: 0.12,
+                fog: [0.08, 0.11, 0.08], near: 14, far: 42,
                 light: [0.95, 1.05, 0.95], skyMid: [0.1, 0.13, 0.11], skyTop: [0.05, 0.07, 0.06], skyHigh: [0.02, 0.03, 0.03]
             }
         },
@@ -292,9 +293,10 @@
             hpMul: 1, dmgMul: 1.1, grow: 0.66, elite: 0.08, bossDmg: 2.1,
             boss: 'trollking',
             theme: {
-                floor: ['chip', 'floor2'], wall: 'slab', cliff: 'slab', gate: 'low',
-                fog: [0.06, 0.05, 0.12], near: 7, far: 27,
-                light: [0.9, 0.9, 1.15], skyMid: [0.08, 0.06, 0.16], skyTop: [0.04, 0.03, 0.1], skyHigh: [0.02, 0.01, 0.05]
+                floor: ['regFloor', 'floor2'], wall: 'regWall', trim: 'gold', rug: [0.72, 0.16, 0.34],
+                lamp: [1, 0.72, 0.36], accent: [0.72, 0.42, 1], rise: 0.08,
+                fog: [0.08, 0.05, 0.15], near: 13, far: 40,
+                light: [0.95, 0.9, 1.15], skyMid: [0.08, 0.06, 0.16], skyTop: [0.04, 0.03, 0.1], skyHigh: [0.02, 0.01, 0.05]
             }
         },
         {
@@ -306,9 +308,10 @@
             hpMul: 1.05, dmgMul: 1.2, grow: 1, elite: 0.14, bossDmg: 2.25,
             boss: 'bsod',
             theme: {
-                floor: ['disk', 'floor'], wall: 'low', cliff: 'low', gate: 'slab',
-                fog: [0.0, 0.08, 0.32], near: 7, far: 25,
-                light: [0.85, 0.95, 1.25], skyMid: [0.0, 0.1, 0.4], skyTop: [0.0, 0.06, 0.3], skyHigh: [0.0, 0.03, 0.2]
+                floor: ['hexFloor', 'low'], wall: 'hexWall', trim: 'metal', rug: [0.2, 0.5, 1],
+                lamp: [0.45, 0.8, 1], accent: [1, 0.25, 0.3], rise: 0.5,
+                fog: [0.02, 0.06, 0.26], near: 13, far: 40,
+                light: [0.9, 0.98, 1.25], skyMid: [0.0, 0.1, 0.4], skyTop: [0.0, 0.06, 0.3], skyHigh: [0.0, 0.03, 0.2]
             }
         }
     ];

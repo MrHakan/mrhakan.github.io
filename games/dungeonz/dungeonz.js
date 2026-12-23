@@ -171,7 +171,7 @@
             acc: 0, snapAcc: 0, inputAcc: 0, netDown: 0, paused: false, pauseWhy: null, speed: 1,
             pending: [], seq: 0, ack: 0, inAck: 0, outbox: [], history: [], snapTick: -1,
             ears: {}, humanSeats: [],
-            fx: [], floats: [], beams: [], rings: [], bolts: [], feed: [],
+            fx: [], floats: [], beams: [], rings: [], bolts: [], feed: [], bits: [], anim: new Map(), bossAnim: null,
             shake: 0, vignette: 0, hitMark: 0, errX: 0, errZ: 0,
             hint: null, hintT: 0, banner: null, bannerT: 0,
             walkA: [0, 0, 0, 0], fall: [0, 0, 0, 0], raise: [0, 0, 0, 0], rv: [], fireAt: [0, 0, 0, 0],
@@ -773,6 +773,27 @@
             g.fx.push({ x, y, z, vx: cos(a) * cos(b) * v, vy: sin(b) * v + (opts.up || 0), vz: sin(a) * cos(b) * v, t: life * (0.6 + Math.random() * 0.5), life, size: size * (0.7 + Math.random() * 0.6), tile: opts.tile === undefined ? P.TILE.star : opts.tile, col, grav: opts.grav === undefined ? 6 : opts.grav, rot: a });
         }
     }
+    // the pieces something comes apart into. Only to look at
+    function shatter(g, kind, x, y, z, n, size, speed) {
+        for (let i = 0; i < n; i++) {
+            if (g.bits.length > 110) g.bits.shift();
+            const a = Math.random() * 6.28, v = speed * (0.4 + Math.random() * 0.8);
+            g.bits.push({ kind, x: x + cos(a) * 0.2, y: y * (0.4 + Math.random() * 0.8), z: z + sin(a) * 0.2, vx: cos(a) * v, vy: 2.5 + Math.random() * 4, vz: sin(a) * v, a: a, spin: (Math.random() - 0.5) * 16, size: size * (0.6 + Math.random() * 0.8), t: 1.1 + Math.random() * 0.7 });
+        }
+    }
+    function stepBits(g, dt) {
+        const W = g.s.dun.world;
+        g.bits = g.bits.filter(q => {
+            q.t -= dt;
+            if (q.t <= 0) return false;
+            q.vy -= 15 * dt;
+            const nx = q.x + q.vx * dt, nz = q.z + q.vz * dt;
+            if (W.at(nx, nz) > q.y) { q.vx *= -0.4; q.vz *= -0.4; } else { q.x = nx; q.z = nz; }
+            q.y += q.vy * dt; q.a += q.spin * dt;
+            if (q.y < q.size / 2) { q.y = q.size / 2; q.vy *= -0.35; q.vx *= 0.6; q.vz *= 0.6; q.spin *= 0.5; }
+            return true;
+        });
+    }
     function addFloat(g, x, y, z, text, color) {
         if (g.floats.length > 40) g.floats.shift();
         g.floats.push({ x: x + (Math.random() - 0.5) * 0.6, y, z, text, color, t: 1 });
@@ -808,6 +829,7 @@
             case 'die': {
                 const m = s.byId.get(e[1]);
                 burst(g, e[2], 0.8, e[3], 14, m && m.elite ? [1, 0.85, 0.3] : [0.7, 1, 0.5], 4, 0.22, 0.6, { tile: P.TILE.smoke, grav: 2 });
+                if (m) shatter(g, m.kind, e[2], D.MINIONS[m.kind].h, e[3], m.elite ? 14 : m.kind === 'swarm' ? 5 : 9, m.kind === 'brute' ? 0.34 : m.kind === 'swarm' ? 0.13 : 0.2, 3.2);
                 SFX.die();
                 break;
             }
@@ -863,7 +885,7 @@
             }
             case 'phase': { const B = D.BOSSES[s.dun.def.boss]; const p = B.phases[e[1]]; if (p) { banner(g, 'phase ' + (e[1] + 1), '#ff6b6b', 1.6); say(g, B.name + ': ' + p.line, 'bad', 4); } break; }
             case 'summon': say(g, 'it called for help', 'bad', 1.6); break;
-            case 'bdie': SFX.win(); break;
+            case 'bdie': SFX.win(); g.shake = 0.8; if (s.boss) { shatter(g, 'boss', s.boss.x, 4, s.boss.z, 60, 0.42, 7); burst(g, s.boss.x, 2.5, s.boss.z, 60, [1, 0.8, 0.3], 9, 0.4, 1.2, { grav: 3 }); } break;
             case 'wipe': banner(g, 'wiped. back to the shrine', '#ff6b6b', 3); say(g, e[2] + ' continue' + (e[2] === 1 ? '' : 's') + ' left', 'bad', 3); break;
             case 'pick': break;
             case 'sub': { const h = s.heroes[e[1]]; if (h) say(g, e[2] ? h.name + ' left. a bot has their seat' : h.name + ' is back', 'bot', 2.4); break; }
@@ -925,13 +947,23 @@
             } else if (m.px !== undefined) { x = lerp(m.px, m.x, alpha); z = lerp(m.pz, m.z, alpha); }
             if (abs(z - me.z) > 48) continue;
             const M = D.MINIONS[m.kind];
-            const moving = hypot(m.vx || 0, m.vz || 0) > 0.3;
-            const bob = m.kind === 'popup' || m.kind === 'healer' ? 0.3 + sin(s.t * 3 + m.id) * 0.15 : moving ? abs(sin(s.t * 10 + m.id)) * 0.12 : 0;
-            const wind = m.act ? sin(s.t * 30) * 0.08 : 0;
+            const speed = m.stunT > 0 ? 0 : hypot(m.vx || 0, m.vz || 0);
+            let v = g.anim.get(m.id);
+            if (!v) g.anim.set(m.id, v = { id: m.id, walk: m.id, go: 0, wind: 0, strike: 0, fuse: 0, t: 0, was: 0 });
+            const act = M.melee || M.slam || M.fuse || M.ranged;
+            v.go = lerp(v.go, min(1, speed / 1.5), min(1, dt * 10));
+            v.walk += dt * min(16, 5 + speed * 2.2) * (speed > 0.2 ? 1 : 0);
+            v.wind = m.act === 1 ? min(1, v.wind + dt / ((act && act.windup) || 0.5)) : max(0, v.wind - dt * 9);
+            v.fuse = m.act === 2 ? min(1, v.fuse + dt / ((act && act.windup) || 0.8)) : 0;
+            if (v.was === 1 && !m.act) v.strike = 1;
+            v.was = m.act;
+            v.strike = max(0, v.strike - dt * 4.5);
+            const floats = m.kind === 'popup' || m.kind === 'healer';
             out.push({
-                kind: m.kind, x, y: bob, z, yaw: m.yaw + wind, lean: m.act === 1 ? -0.25 : m.stunT > 0 ? 0.3 : 0,
-                roll: moving && m.kind !== 'popup' ? sin(s.t * 10 + m.id) * 0.1 : 0,
+                kind: m.kind, x, y: floats ? 0.3 + sin(s.t * 3 + m.id) * 0.15 : 0, z, yaw: m.yaw, v,
+                lean: m.stunT > 0 ? 0.3 : m.hitT > 0 ? -0.14 : v.strike * 0.12, roll: m.stunT > 0 ? sin(s.t * 14 + m.id) * 0.12 : 0,
                 scale: m.elite ? D.ELITE.size : 1, r: m.r, elite: m.elite,
+                tint: m.slowT > 0 ? [0.6, 0.85, 1.35] : m.elite ? [1.25, 1.05, 0.6] : null, glow: m.elite ? [0.9, 0.65, 0.15] : null,
                 flash: m.hitT > 0 ? 0.7 : m.act === 2 ? (floor(s.t * 12) % 2 ? 0.8 : 0) : 0, m
             });
         }
@@ -945,7 +977,18 @@
             const k = 1 - Math.pow(0.002, dt);
             b.x = lerp(b.x, b.tx, k); b.z = lerp(b.z, b.tz, k); b.yaw += angleDiff(b.tyaw, b.yaw) * k;
         }
-        return { x: b.x, y: sin(s.t * 1.5) * 0.15 + (B.look === 'bsod' ? 0.4 : 0), z: b.z, yaw: b.yaw, look: B.look, r: b.r, flash: b.hitT > 0 ? 0.5 : 0, safe: b.safe > 0, lean: b.atk ? -0.12 : 0 };
+        const v = g.bossAnim || (g.bossAnim = { t: 0, walk: 0, go: 0, atk: null, u: 0, hit: 0, phase: 0, x: b.x, z: b.z });
+        const name = g.isHost ? b.atk : S.ATTACK_NAMES[(b.atkN || 0) - 1];
+        const atk = name ? (name === 'bigslam' ? 'slam' : name.replace(/\d+$/, '')) : null;
+        const speed = dt > 0 ? min(8, hypot(b.x - v.x, b.z - v.z) / dt) : 0;
+        v.x = b.x; v.z = b.z;
+        v.t = s.t; v.phase = b.phase;
+        v.go = lerp(v.go, min(1, speed / 2), min(1, dt * 6));
+        v.walk += dt * 5 * v.go;
+        if (atk) { if (atk !== v.atk) v.u = 0; v.atk = atk; v.u = min(1, v.u + dt / 0.55); }
+        else { if (v.atk) v.hit = 1; v.atk = null; v.u = 0; }
+        v.hit = max(0, v.hit - dt * 3);
+        return { x: b.x, y: B.look === 'troll' ? 0 : sin(s.t * 1.5) * 0.12 + 0.12, z: b.z, yaw: b.yaw, look: B.look, r: b.r, flash: b.hitT > 0 ? 0.32 : 0, safe: b.safe > 0, lean: 0, v };
     }
     function render(g, dt) {
         const s = g.s, R = g.R, me = myHero(g);
@@ -990,8 +1033,9 @@
             return true;
         });
         if (!g.isHost && s.eproj) for (const p of s.eproj) { p.x += p.vx * dt; p.z += p.vz * dt; }
+        stepBits(g, dt);
         const glow = b => drawGlow(g, b, dt, heroes, minions, boss, alpha);
-        R.frame({ dun: s.dun, s, cam: camV, fov: g.fovNow, tint, heroes, minions, boss, t: s.t + 100, glow });
+        R.frame({ dun: s.dun, s, cam: camV, fov: g.fovNow, tint, heroes, minions, boss, bits: g.bits, t: s.t + 100, dt, glow });
         drawHud(g, dt, heroes, minions, boss);
         renderKnob(g);
     }
@@ -1026,16 +1070,6 @@
         }
         // decoys: a shadow of whoever cast it
         for (const d of s.decoys) { b.sprite(d.x, 1.2, d.z, 1.1, T.smoke, [0.45, 0.2, 0.7], s.t); b.disc(d.x, 0.06, d.z, d.taunt || 10, T.ring, [0.3, 0.15, 0.45], -s.t * 0.3); }
-        // shrines and torches
-        s.dun.rooms.forEach(rm => {
-            if (abs(rm.cz - s.heroes[g.me].z) > 46) return;
-            if (rm.kind === 'shrine') {
-                const live = s.shrine && s.shrine.room === rm.i && !s.shrine.done;
-                b.disc(rm.cx, 0.05, rm.cz, 4.5, T.ring, live ? [0.3, 1, 1] : [0.1, 0.35, 0.4], s.t * 0.4);
-                b.sprite(rm.cx, 2.4 + sin(s.t * 2) * 0.2, rm.cz, 0.7, T.sigil, [0.4, 1, 1], s.t);
-            }
-            for (const [x, z] of [[rm.x0 + 0.3, rm.cz], [rm.x1 - 0.3, rm.cz]]) b.sprite(x, 2.6 + sin(s.t * 9 + x) * 0.05, z, 0.42, T.flare, [1, 0.6, 0.25], 0);
-        });
         // a downed hero has a ring that fills as somebody picks them up
         for (const hv of heroes) {
             const h = hv.h;
@@ -1045,18 +1079,28 @@
             b.sprite(hv.x, 2.4 + sin(s.t * 4) * 0.2, hv.z, 0.35, T.star, [1, 0.3, 0.3], s.t);
         }
         // the shields people are wearing
-        for (const hv of heroes) if (hv.h.shield > 0 && !hv.hidden) b.sprite(hv.x, hv.y + 1, hv.z, 1.2, T.halo, [0.45, 0.6, 1], s.t);
+        // a ring at the feet and motes going round: a halo round the body was a halo round your own camera
+        for (const hv of heroes) if (hv.h.shield > 0 && !hv.h.out) {
+            b.disc(hv.x, hv.y + 0.07, hv.z, 0.95, T.ring, [0.3, 0.45, 0.9], s.t * 2);
+            for (let k = 0; k < 5; k++) { const a = s.t * 2.4 + k / 5 * PI * 2; b.sprite(hv.x + sin(a) * 0.75, hv.y + 0.5 + sin(s.t * 3 + k) * 0.25, hv.z + cos(a) * 0.75, 0.13, T.shard, [0.5, 0.7, 1], 0); }
+        }
         // what flies: the host has the real ones, a guest its cosmetic ones and the enemy's
+        const shot = (p, col, sz) => {
+            const l = hypot(p.vx, p.vz) || 1, tx = p.x - p.vx / l * sz * 4.5, tz = p.z - p.vz / l * sz * 4.5;
+            b.disc(p.x, 0.06, p.z, sz * 2.6, T.glow, col.map(v => v * 0.28), 0);
+            b.streak(p.x, p.y, p.z, tx, p.y, tz, sz * 0.55, T.beam, col);
+            b.sprite(p.x, p.y, p.z, sz * 1.35, T.glow, col, 0);
+            b.sprite(p.x, p.y, p.z, sz * 0.6, T.glow, [1, 1, 1], 0);
+        };
+        const BIG = [1, 0.25, 0.55], ORB = [1, 0.3, 0.2], BOLT = [0.25, 1, 0.45];
         if (g.isHost) {
             for (const p of s.proj) {
-                const col = p.side === 1 ? (p.kind === 'bossorb' ? [1, 0.25, 0.55] : [1, 0.3, 0.2]) : p.kind === 'bolt' ? [0.25, 1, 0.45] : elCol(p.kind === 'missile' ? 'magicmissile' : p.kind);
-                const sz = p.side === 1 ? (p.kind === 'bossorb' ? 0.55 : 0.42) : p.kind === 'bolt' ? 0.22 : 0.45;
-                b.sprite(p.x, p.y, p.z, sz, T.glow, col, 0);
-                b.streak(p.x, p.y, p.z, p.x - p.vx * 0.04, p.y, p.z - p.vz * 0.04, sz * 0.5, T.beam, col);
+                if (p.side === 1) shot(p, p.kind === 'bossorb' ? BIG : ORB, p.kind === 'bossorb' ? 0.5 : 0.38);
+                else shot(p, p.kind === 'bolt' ? BOLT : elCol(p.kind === 'missile' ? 'magicmissile' : p.kind), p.kind === 'bolt' ? 0.2 : 0.42);
             }
         } else {
-            for (const p of g.bolts) { const col = p.kind === 'bolt' ? [0.25, 1, 0.45] : elCol(p.kind); b.sprite(p.x, p.y, p.z, p.kind === 'bolt' ? 0.22 : 0.42, T.glow, col, 0); }
-            for (const p of s.eproj || []) { const col = p.big ? [1, 0.25, 0.55] : [1, 0.3, 0.2]; b.sprite(p.x, p.y, p.z, p.big ? 0.55 : 0.42, T.glow, col, 0); }
+            for (const p of g.bolts) shot(p, p.kind === 'bolt' ? BOLT : elCol(p.kind), p.kind === 'bolt' ? 0.2 : 0.4);
+            for (const p of s.eproj || []) shot(p, p.big ? BIG : ORB, p.big ? 0.5 : 0.38);
         }
         // a healer's beam, a popup about to fire, a brute winding up
         for (const m of minions) if (m.m.act === 1 && m.kind === 'popup') b.sprite(m.x + sin(m.yaw) * 0.7, 1.1, m.z - cos(m.yaw) * 0.7, 0.35, T.glow, [1, 0.3, 0.2], 0);
