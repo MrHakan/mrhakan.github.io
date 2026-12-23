@@ -678,8 +678,14 @@ try {
             const reseated = await guest.waitForFunction(([e, i]) => window[e] && window[e].game() && window[e].state() && window[e].game().me === i, [E, gseat], { timeout: LOAD_MS }).then(() => true, () => false);
             expect(back && reseated, 'and gets the same seat back on coming back', 'host sees the seat back: ' + back + ', guest reseated: ' + reseated);
             if (!(back && reseated)) { await ctx.close(); continue; }
-            await host.waitForTimeout(600);
-            const same = await Promise.all([host, guest].map(p => p.evaluate(e => { const s = window[e].state(); return JSON.stringify([s.seats.map(x => x.stack), s.handNo || s.round]); }, E)));
+            // the regulars go on betting, and the guest hears of it a moment later: one look at
+            // each can fall between the two. They have to agree within a few seconds, not at once
+            let same = [];
+            for (let k = 0; k < 40; k++) {
+                await host.waitForTimeout(k ? 250 : 600);
+                same = await Promise.all([host, guest].map(p => p.evaluate(e => { const s = window[e].state(); return JSON.stringify([s.seats.map(x => x.stack), s.handNo || s.round]); }, E)));
+                if (same[0] === same[1]) break;
+            }
             expect(same[0] === same[1], 'both screens show the same stacks', same.join(' | '));
             await ctx.close();
         }
