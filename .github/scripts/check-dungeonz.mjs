@@ -534,7 +534,7 @@ section('wired into the site');
     const sw = read('sw.js');
     const later = (sw.match(/PRECACHE_LATER = \[([\s\S]*?)\]/) || [])[1] || '';
     const np = read('games/netplay.js');
-    const files = ['games/dungeonz/dungeonz-data.js', 'games/dungeonz/dungeonz-sim.js', 'games/dungeonz/dungeonz-gl.js', 'games/dungeonz/dungeonz-audio.js', 'games/dungeonz/dungeonz.js', 'games/ps1/ps1-world.js', 'games/ps1/ps1-gl.js'];
+    const files = ['games/dungeonz/dungeonz-data.js', 'games/dungeonz/dungeonz-sim.js', 'games/dungeonz/dungeonz-gl.js', 'games/dungeonz/dungeonz-audio.js', 'games/dungeonz/dungeonz.js', 'games/ps1/ps1-world.js', 'games/ps1/ps1-gl.js', 'games/ps1/ps1-audio.js'];
     for (const f of files) {
         expect(fs.existsSync(path.join(ROOT, f)) && !index.includes(f), f + ' exists, and is not in the first load');
         expect(later.includes("'/" + f + "'"), 'and the service worker keeps it for later');

@@ -1,0 +1,49 @@
+/* wizardz 98: what css/style.css does not have. It comes with the game, not with the
+   desktop, so nobody who only came to read the guestbook pays for it */
+
+/* drawn at the size of the screen now, so there is nothing to keep blocky */
+.wz-stage .wz-hud { image-rendering: auto; }
+
+/* a look at the map */
+.wz-mapcard { display: grid; grid-template-columns: 176px 1fr; gap: 10px; align-items: center; }
+.wz-mapcard canvas { display: block; width: 176px; height: 99px; background: #0d0620; border: 2px solid; border-color: #808080 #fff #fff #808080; image-rendering: pixelated; }
+
+/* how it went, a line each */
+.wz-dialog.wz-end { width: min(440px, 94%); max-height: calc(100% - 12px); overflow-y: auto; }
+.wz-dialog .wz-end-line { margin-bottom: 4px; }
+.wz-end-facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; margin: 6px 0 8px; text-align: center; font-size: 11px; color: #333; }
+.wz-end-facts span { padding: 4px 2px; background: #fff; border: 2px solid; border-color: #808080 #fff #fff #808080; }
+.wz-end-facts b { display: block; font-size: 17px; line-height: 1.1; color: #000080; font-variant-numeric: tabular-nums; }
+.wz-tally { list-style: none; margin: 0 0 4px; padding: 2px; background: #1b1030; color: #e8e2ff; border: 2px solid; border-color: #808080 #fff #fff #808080; }
+.wz-tally li { display: grid; grid-template-columns: 36px 1.2fr 1fr 40px; gap: 8px; align-items: center; padding: 3px 5px; font-size: 12px; border-left: 3px solid #0df259; }
+.wz-tally li.theirs { border-left-color: #e4485f; }
+.wz-tally li.me { background: #3a1a48; }
+.wz-tally canvas { display: block; width: 36px; height: 42px; image-rendering: pixelated; }
+.wz-tally-name { min-width: 0; font-weight: bold; overflow-wrap: anywhere; }
+.wz-tally-name i { display: block; font-style: normal; font-weight: normal; font-size: 11px; color: #ffcf3a; }
+.wz-tally-nums { font-size: 11px; color: #c8bcea; }
+.wz-tally-bar { display: block; height: 6px; margin-top: 3px; background: #0d0620; }
+.wz-tally-bar b { display: block; height: 100%; background: #0df259; }
+.wz-tally li.theirs .wz-tally-bar b { background: #e4485f; }
+.wz-tally-dmg { text-align: right; font-weight: bold; font-variant-numeric: tabular-nums; }
+.wz-end-go { display: flex; gap: 6px; position: sticky; bottom: -8px; padding: 6px 0 8px; background: #c0c0c0; }
+.wz-dialog .wz-end-go .wz-btn { flex: 1; margin-top: 0; }
+
+/* four a side: everybody on one page */
+.wz-tally:has(li:nth-child(5)) canvas { width: 24px; height: 28px; }
+.wz-tally:has(li:nth-child(5)) li { padding: 1px 5px; }
+
+/* a phone on its side */
+@media (max-height: 460px) {
+    .wz-dialog .wz-end-line { display: none; }
+    .wz-dialog .wz-end-line + .wz-end-line { display: block; margin-bottom: 2px; }
+    .wz-end-facts { margin: 2px 0 4px; }
+    .wz-end-facts span { padding: 1px 2px; }
+    .wz-end-facts b { font-size: 14px; }
+    .wz-tally li { padding: 1px 5px; }
+    .wz-tally canvas { width: 24px; height: 28px; }
+}
+@media (max-width: 520px) {
+    .wz-mapcard { grid-template-columns: 128px 1fr; }
+    .wz-mapcard canvas { width: 128px; height: 72px; }
+}

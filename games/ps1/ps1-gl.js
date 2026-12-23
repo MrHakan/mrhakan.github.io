@@ -471,45 +471,66 @@ void main() {
         const dark = c => [c[0] * 0.55, c[1] * 0.55, c[2] * 0.55];
         const parts = {};
 
-        // ---- the robe ----
-        const body = new Builder();
-        const hem = av.robe === 'layered' ? 0.52 : av.robe === 'ragged' ? 0.46 : 0.44;
-        body.frustum(0, hem, 0.92, 0.24, 7, TILE.cloth, dark(robe), robe, { sz: 0.82 });
+        // ---- the robe: a skirt that swings from the waist, and what is above it ----
+        // the skirt is measured down from the waist and the rest up from it, because the
+        // waist is where a wizard bends
+        const skirt = new Builder(), body = new Builder(), cape = new Builder();
+        const hem = av.robe === 'layered' ? 0.52 : av.robe === 'ragged' ? 0.46 : 0.44, waist = 0.27;
+        const mid = c => [c[0] * 0.8, c[1] * 0.8, c[2] * 0.8], oval = { sz: 0.82 };
+        skirt.frustum(-0.5, hem, 0, waist, 7, TILE.cloth, dark(robe), mid(robe), oval);
+        body.frustum(-0.02, waist, 0.3, 0.27, 7, TILE.cloth, mid(robe), robe, oval);
+        body.frustum(0.3, 0.27, 0.43, 0.15, 7, TILE.cloth, robe, robe, oval);
+        // a belt with a buckle, and the book, which nobody has read either
+        body.frustum(-0.04, waist + 0.02, 0.05, waist + 0.018, 7, TILE.white, dark(trim), trim, oval);
+        body.box(-0.06, -0.05, 0.2, 0.06, 0.06, 0.27, TILE.white, [0.95, 0.88, 0.6]);
+        body.box(0.27, -0.17, -0.1, 0.38, 0.05, 0.08, TILE.cloth, dark(trim), { bottom: true });
+        body.box(0.275, -0.15, -0.085, 0.375, 0.03, 0.09, TILE.white, [0.92, 0.9, 0.8], { bottom: true });
+        // a diamond on the back, since the back is what its owner looks at all match
+        if (av.robe !== 'cloak') body.quad([0, 0.06, -0.232], [-0.1, 0.18, -0.236], [0, 0.3, -0.236], [0.1, 0.18, -0.236], TILE.white, trim);
         if (av.robe === 'trim' || av.robe === 'cloak') {
-            body.frustum(0, hem + 0.015, 0.1, hem * 0.9 + 0.015, 7, TILE.white, trim, trim, { sz: 0.82 });
-            body.box(-0.05, 0.05, 0.31, 0.05, 0.9, 0.38, TILE.white, trim);
+            skirt.frustum(-0.5, hem + 0.015, -0.4, hem * 0.92 + 0.015, 7, TILE.white, trim, trim, oval);
+            skirt.quad([-0.05, -0.42, 0.36], [0.05, -0.42, 0.36], [0.05, 0, 0.235], [-0.05, 0, 0.235], TILE.white, trim);
+            body.quad([-0.05, 0.04, 0.236], [0.05, 0.04, 0.236], [0.05, 0.4, 0.236], [-0.05, 0.4, 0.236], TILE.white, trim);
         }
         if (av.robe === 'patched') {
-            body.box(-0.26, 0.36, 0.28, -0.06, 0.56, 0.38, TILE.cloth, trim);
-            body.box(0.08, 0.14, 0.3, 0.3, 0.34, 0.42, TILE.cloth, trim);
+            skirt.box(-0.26, -0.24, 0.18, -0.06, -0.04, 0.3, TILE.cloth, trim);
+            skirt.box(0.08, -0.42, 0.24, 0.3, -0.22, 0.36, TILE.cloth, trim);
+            body.box(0.04, 0.12, 0.16, 0.2, 0.27, 0.24, TILE.cloth, trim);
         }
-        if (av.robe === 'layered') body.frustum(0.3, hem * 0.86, 0.5, hem * 0.72, 7, TILE.cloth, trim, trim, { sz: 0.82 });
+        if (av.robe === 'layered') skirt.frustum(-0.26, hem * 0.8, 0, waist + 0.03, 7, TILE.cloth, trim, trim, oval);
         if (av.robe === 'ragged') {
             for (let i = 0; i < 6; i++) {
                 const a = i / 6 * PI * 2;
-                body.tri([sin(a) * hem, 0.12, cos(a) * hem * 0.82], [sin(a + 0.8) * hem, 0.12, cos(a + 0.8) * hem * 0.82], [sin(a + 0.4) * hem * 1.05, -0.08, cos(a + 0.4) * hem * 0.9], TILE.cloth, dark(robe));
+                skirt.tri([sin(a) * hem, -0.42, cos(a) * hem * 0.82], [sin(a + 0.8) * hem, -0.42, cos(a + 0.8) * hem * 0.82], [sin(a + 0.4) * hem * 1.05, -0.6, cos(a + 0.4) * hem * 0.9], TILE.cloth, dark(robe));
             }
         }
         if (av.robe === 'cloak') {
+            // hung from the shoulders, on a hinge of its own
             const cl = dark(robe);
-            body.quad([-0.34, 0.02, -0.46], [0.34, 0.02, -0.46], [0.22, 0.98, -0.2], [-0.22, 0.98, -0.2], TILE.cloth, dark(cl), dark(cl), cl, cl);
-            body.quad([0.34, 0.02, -0.46], [-0.34, 0.02, -0.46], [-0.22, 0.98, -0.2], [0.22, 0.98, -0.2], TILE.cloth, dark(cl), dark(cl), cl, cl);
+            cape.quad([-0.36, -0.92, -0.12], [0.36, -0.92, -0.12], [0.24, 0, 0], [-0.24, 0, 0], TILE.cloth, dark(cl), dark(cl), cl, cl);
+            cape.quad([0.36, -0.92, -0.12], [-0.36, -0.92, -0.12], [-0.24, 0, 0], [0.24, 0, 0], TILE.cloth, dark(cl), dark(cl), cl, cl);
         }
+        parts.skirt = skirt;
         parts.body = body;
+        parts.cape = cape;
 
         // ---- legs: a boot, because the robe hides the rest ----
         const leg = new Builder();
-        leg.box(-0.09, -0.34, -0.1, 0.09, 0, 0.14, TILE.cloth, [0.25, 0.2, 0.18]);
+        leg.box(-0.085, -0.3, -0.1, 0.085, 0.12, 0.08, TILE.cloth, [0.25, 0.2, 0.18]);
+        leg.box(-0.09, -0.34, -0.1, 0.09, -0.2, 0.17, TILE.cloth, [0.3, 0.24, 0.2]);
         parts.leg = leg;
 
-        // ---- arms ----
-        const arm = new Builder();
-        arm.box(-0.07, -0.46, -0.07, 0.07, 0, 0.07, TILE.cloth, robe);
-        arm.box(-0.055, -0.56, -0.055, 0.055, -0.46, 0.055, TILE.white, skin);
+        // ---- arms: a shoulder and an elbow, and a sleeve bought a size too big ----
+        const arm = new Builder(), fore = new Builder();
+        arm.box(-0.085, -0.27, -0.085, 0.085, 0.05, 0.085, TILE.cloth, robe);
+        fore.frustum(-0.24, 0.135, 0.03, 0.085, 6, TILE.cloth, dark(robe), robe);
+        fore.frustum(-0.25, 0.142, -0.2, 0.135, 6, TILE.white, trim, trim);
+        fore.box(-0.055, -0.33, -0.055, 0.055, -0.2, 0.055, TILE.white, skin, { bottom: true });
         parts.arm = arm;
+        parts.fore = fore;
 
         // ---- head ----
-        const head = new Builder();
+        const head = new Builder(), tip = new Builder();
         const faceTile = { angry: TILE.faceAngry, tired: TILE.faceTired, glowing: TILE.faceGlow, cyclops: TILE.faceCyclops }[av.eyes] || TILE.face;
         // a box, big head, on purpose: it reads at 240 lines, and it is funnier
         const hs = 0.2, hh = 0.42;
@@ -538,7 +559,11 @@ void main() {
         const hat = av.hat || 'pointy', hdark = dark(hatC);
         if (hat === 'pointy') {
             head.frustum(hh - 0.04, 0.4, hh + 0.02, 0.28, 8, TILE.cloth, hdark, hatC);
-            head.frustum(hh + 0.02, 0.28, hh + 0.72, 0.001, 8, TILE.cloth, hatC, hdark);
+            // the top half is on a hinge, and has opinions about going fast
+            head.frustum(hh + 0.02, 0.28, hh + 0.33, 0.17, 8, TILE.cloth, hatC, mid(hatC));
+            head.frustum(hh + 0.03, 0.287, hh + 0.1, 0.262, 8, TILE.white, dark(trim), trim);
+            tip.frustum(-0.02, 0.172, 0.24, 0.085, 8, TILE.cloth, mid(hatC), mid(hatC));
+            tip.frustum(0.24, 0.085, 0.46, 0.001, 8, TILE.cloth, mid(hatC), hdark, { oz: -0.03 });
         } else if (hat === 'wide') {
             head.frustum(hh - 0.03, 0.56, hh + 0.02, 0.27, 8, TILE.cloth, hdark, hatC);
             head.frustum(hh + 0.02, 0.26, hh + 0.36, 0.2, 8, TILE.cloth, hatC, hdark, { cap: true });
@@ -563,6 +588,7 @@ void main() {
             }
         }
         parts.head = head;
+        parts.tip = tip;
 
         // ---- the staff, held at the hand ----
         const staff = new Builder();
@@ -867,36 +893,52 @@ void main() {
             batchN = 0;
         }
 
-        // a wizard: boxes on hinges
-        const tmpA = new Float32Array(16);
+        // a wizard: boxes on hinges. Everything after `fall` is optional, 0..1 unless it says
+        //   raise  the casting arm is up          kneel  down on the floor, drawing
+        //   lean   -1..1, running back or forward  side  -1..1, running left or right
+        //   kick   a spell just left the staff     hurt  something just arrived
+        //   air    off the ground                  cheer the match is over and it was them
+        const tmpA = new Float32Array(16), tmpT = new Float32Array(16), tmpB = new Float32Array(16), tmpC = new Float32Array(16);
         function drawWizard(w, t) {
             const m = wizardMeshes(w.avatar);
-            const bob = w.walk ? abs(sin(w.walk * 2)) * 0.05 : sin(t * 2.2) * 0.012;
-            const kneel = w.kneel || 0;
-            const fall = w.fall || 0;
+            const walking = !!w.walk, step = w.walk || 0;
+            const kneel = w.kneel || 0, fall = w.fall || 0, sc = w.scale || 1, up = 1 - fall;
+            const lean = (w.lean || 0) * up, side = (w.side || 0) * up, kick = w.kick || 0, hurt = w.hurt || 0, air = (w.air || 0) * up, cheer = (w.cheer || 0) * up;
+            const raise = w.raise === undefined ? 0 : w.raise, aim = w.pitch || 0;
+            const hop = cheer ? abs(sin(t * 7)) * 0.16 * cheer : 0;
+            const bob = walking ? abs(sin(step * 2)) * 0.05 : sin(t * 2.2) * 0.012;
             const yaw = modelYaw(w.yaw);
-            const sc = w.scale || 1;
-            const root = M4.trs(w.x, w.y + (bob + 0.3 - kneel * 0.16) * sc, w.z, yaw, 0, fall * PI * 0.5, sc);
-            const part = (mesh, x, y, z, ya, pi, ro) => {
-                const local = M4.trs(x, y, z, ya, pi, ro);
-                M4.mul(root, local, tmpA);
-                draw(mesh, tmpA);
+            const root = M4.trs(w.x, w.y + (bob + hop + 0.3 - kneel * 0.16) * sc, w.z, yaw, 0, fall * PI * 0.5 + side * 0.07, sc);
+            const hang = (from, mesh, out, x, y, z, ya, pi, ro) => {
+                M4.mul(from, M4.trs(x, y, z, ya, pi, ro), out);
+                if (mesh && mesh.count) draw(mesh, out);
             };
-            const swing = w.walk ? sin(w.walk) * 0.65 : 0;
-            part(m.leg, -0.14, 0.02, swing * 0.26, 0, 0, 0);
-            part(m.leg, 0.14, 0.02, -swing * 0.26, 0, 0, 0);
-            draw(m.body, root);
-            const headPitch = -(w.pitch || 0) * 0.5;
-            part(m.head, 0, 0.9, 0, 0, headPitch, 0);
-            // the casting arm comes up with the aim, and the free one swings
-            const raise = w.raise === undefined ? 0 : w.raise;
-            const aimP = -PI * 0.5 * raise - (w.pitch || 0) * raise;
-            part(m.arm, -0.32, 0.84, 0, 0, -swing * 0.5 + (kneel ? -0.9 : 0), 0.1);
-            part(m.arm, 0.32, 0.84, 0, 0, aimP + swing * 0.5 * (1 - raise) + (kneel ? -1 : 0), -0.1);
-            // the staff stays in that hand
-            const hx = 0.34, hy = 0.84 - cos(aimP) * 0.5, hz = -sin(aimP) * 0.5;
-            const hold = raise > 0.3 ? aimP + PI * 0.5 * 1.0 + 0.2 : 0.15;
-            part(m.staff, hx, hy, hz, 0, hold, -0.05);
+            const swing = walking ? sin(step) : 0, tuck = air * 0.5;
+            // ---- legs, and the skirt over them ----
+            hang(root, m.leg, tmpA, -0.14, 0.02 + max(0, swing) * 0.05, swing * 0.17, 0, tuck - swing * 0.35, 0);
+            hang(root, m.leg, tmpA, 0.14, 0.02 + max(0, -swing) * 0.05, -swing * 0.17, 0, tuck * 0.4 + swing * 0.35, 0);
+            hang(root, m.skirt, tmpA, 0, 0.5, 0, 0, lean * 0.17 + (walking ? cos(step * 2) * 0.03 : 0) - kneel * 0.1, (walking ? cos(step) * 0.06 : sin(t * 1.7) * 0.012) + side * 0.12);
+            // ---- from the waist up: leans into a run, turns a shoulder to the aim ----
+            const twist = 0.24 * raise * (1 - kneel) + (walking ? swing * 0.07 : 0);
+            const bend = lean * 0.17 + kneel * 0.2 - hurt * 0.4 - kick * 0.1 - cheer * 0.1;
+            hang(root, m.body, tmpT, 0, 0.5, 0, twist, bend, hurt * 0.12);
+            hang(tmpT, m.cape, tmpA, 0, 0.41, -0.17, 0, max(0, lean) * 0.35 + air * 0.3 + (walking ? 0.12 + sin(step * 2) * 0.06 : sin(t * 1.5) * 0.03), 0);
+            // the head keeps looking where the wizard is, whatever the rest is doing
+            hang(tmpT, m.head, tmpB, 0, 0.4, 0, -twist, -aim * 0.5 - bend * 0.7 - hurt * 0.2, 0);
+            hang(tmpB, m.tip, tmpA, 0, 0.74, 0, 0, -0.22 - lean * 0.3 + hurt * 0.7 + kick * 0.3 - air * 0.2 + sin(t * 2.6) * 0.05 + (walking ? cos(step * 2) * 0.09 : 0), 0.1 - side * 0.25);
+            // ---- the free arm ----
+            const draws = kneel ? sin(t * 6) * 0.28 : 0;
+            hang(tmpT, m.arm, tmpB, 0.31, 0.33, 0, 0, swing * 0.5 - raise * 0.25 - kneel * 0.7 - tuck - cheer * 2.6, 0.16 + air * 0.5 + fall * 0.9 + cheer * 0.25);
+            hang(tmpB, m.fore, tmpA, 0, -0.26, 0, 0, -0.3 - (walking ? 0.35 : 0) - kneel * 0.5 - raise * 0.3 + cheer * 0.4, -0.1);
+            // ---- the casting arm comes up with the aim, and the staff goes with it ----
+            // a model faces +z, so its right hand, where the shots come out, is on the -x side
+            const high = (-PI * 0.5 - aim) * raise * (1 - kneel);
+            const u = high * (1 - cheer) + raise * 0.32 - swing * 0.5 * (1 - raise) - kneel * (0.9 + draws) - kick * 0.25 - cheer * 2.7, f = -0.32 - kick * 0.1 + cheer * 0.4;
+            hang(tmpT, m.arm, tmpB, -0.31, 0.33, 0, 0, u, -0.13 - kneel * cos(t * 6) * 0.24 - fall * 0.8);
+            hang(tmpB, m.fore, tmpC, 0, -0.26, 0, 0, f, 0.1);
+            // the staff is upright at rest, tips at whoever it is aimed at, and jabs when it fires
+            const tilt = 0.12 + raise * (0.42 - aim * 0.7) * (1 - kneel) + kick * 0.75 + kneel * 0.5 - cheer * 0.2;
+            hang(tmpC, m.staff, tmpA, 0, -0.28, 0.02, 0, tilt - u - f - bend, 0);
             if (m.fam && m.fam.count) {
                 const fx = w.x + cos(w.yaw + 0.7) * -0.9, fz = w.z + sin(w.yaw + 0.7) * -0.9;
                 const f = M4.trs(fx, w.y + 1.9 + sin(t * 3) * 0.14, fz, yaw + sin(t) * 0.5);

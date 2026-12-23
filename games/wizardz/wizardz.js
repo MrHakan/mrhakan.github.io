@@ -125,79 +125,21 @@
     const difficulty = () => { const d = preference(LS.diff, 'normal'); return D.BOT_DIFFICULTY[d] ? d : 'normal'; };
     function settings() {
         const s = readJson(LS.settings);
-        const out = { sens: 1, invert: false, assist: true };
+        const out = { sens: 1, invert: false, assist: true, music: true };
         if (s && typeof s === 'object') {
             if (typeof s.sens === 'number' && s.sens >= 0.2 && s.sens <= 3) out.sens = s.sens;
             out.invert = !!s.invert;
             if (s.assist === false) out.assist = false;
+            if (s.music === false) out.music = false;
         }
         return out;
     }
 
     // ===============================================================
-    // sound: synthesised, follows the site's mute button
+    // the noise is games/wizardz/wizardz-audio.js. Without it the game is only quieter
     // ===============================================================
-    let actx = null;
-    function audio() {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return null;
-        if (!actx) actx = new AC();
-        if (actx.state === 'suspended') actx.resume().catch(() => { });
-        return actx;
-    }
-    const soundOn = () => typeof soundEnabled === 'undefined' ? true : soundEnabled;
-    function tone(freq, dur, o) {
-        if (!soundOn()) return;
-        const ctx = audio();
-        if (!ctx) return;
-        o = o || {};
-        try {
-            const t0 = ctx.currentTime + (o.delay || 0);
-            const osc = ctx.createOscillator(), g = ctx.createGain();
-            osc.type = o.type || 'square';
-            osc.frequency.setValueAtTime(max(1, freq), t0);
-            if (o.slideTo) osc.frequency.exponentialRampToValueAtTime(max(1, o.slideTo), t0 + dur);
-            const peak = o.gain !== undefined ? o.gain : 0.05;
-            g.gain.setValueAtTime(0.0001, t0);
-            g.gain.exponentialRampToValueAtTime(peak, t0 + min(0.012, dur / 3));
-            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-            osc.connect(g); g.connect(ctx.destination);
-            osc.start(t0); osc.stop(t0 + dur + 0.02);
-        } catch (e) { }
-    }
-    function noise(dur, o) {
-        if (!soundOn()) return;
-        const ctx = audio();
-        if (!ctx) return;
-        o = o || {};
-        try {
-            const t0 = ctx.currentTime + (o.delay || 0);
-            const n = max(1, floor(ctx.sampleRate * dur));
-            const buf = ctx.createBuffer(1, n, ctx.sampleRate);
-            const d = buf.getChannelData(0);
-            for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
-            const src = ctx.createBufferSource(); src.buffer = buf;
-            const f = ctx.createBiquadFilter(); f.type = o.filter || 'lowpass';
-            f.frequency.value = o.freq || 900;
-            const g = ctx.createGain(); g.gain.value = o.gain === undefined ? 0.06 : o.gain;
-            src.connect(f); f.connect(g); g.connect(ctx.destination);
-            src.start(t0); src.stop(t0 + dur);
-        } catch (e) { }
-    }
-    const SFX = {
-        cast: el => tone(el === 'ice' ? 900 : 520, 0.14, { type: 'triangle', slideTo: 1200, gain: 0.045 }),
-        zap: () => tone(1400, 0.07, { type: 'square', slideTo: 500, gain: 0.018 }),
-        fire: () => { tone(660, 0.1, { type: 'sawtooth', slideTo: 180, gain: 0.03 }); noise(0.06, { freq: 2000, gain: 0.025 }); },
-        fizzle: () => tone(220, 0.16, { type: 'sawtooth', slideTo: 90, gain: 0.035 }),
-        hit: () => { noise(0.1, { freq: 1400, gain: 0.05 }); tone(180, 0.1, { type: 'square', slideTo: 70, gain: 0.04 }); },
-        hurt: () => { noise(0.14, { freq: 700, gain: 0.07 }); tone(120, 0.18, { type: 'sawtooth', slideTo: 60, gain: 0.05 }); },
-        boom: () => { noise(0.4, { freq: 500, gain: 0.1 }); tone(90, 0.3, { type: 'square', slideTo: 40, gain: 0.05 }); },
-        ward: () => tone(700, 0.2, { type: 'sine', slideTo: 980, gain: 0.04 }),
-        pick: () => { tone(660, 0.08, { type: 'square', gain: 0.03 }); tone(990, 0.1, { type: 'square', delay: 0.07, gain: 0.03 }); },
-        ko: () => { tone(300, 0.5, { type: 'sawtooth', slideTo: 60, gain: 0.06 }); noise(0.4, { freq: 500 }); },
-        win: () => [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.16, { type: 'square', delay: i * 0.11, gain: 0.05 })),
-        tick: () => tone(880, 0.06, { type: 'square', gain: 0.03 })
-    };
+    const SFX = (window.WZ_AUDIO && WZ_AUDIO.SFX) || new Proxy({}, { get: () => () => { } });
+    const MUSIC = (window.WZ_AUDIO && WZ_AUDIO.MUSIC) || { start() { }, stop() { }, level() { }, enable() { } };
 
     // ===============================================================
     // the match on this machine
@@ -258,6 +200,16 @@
         return { seats, mode };
     }
 
+    // What the page keeps for itself, worked out from what the rules say happened. It is the
+    // same on a guest's screen as on the host's, and none of it is ever sent to anybody.
+    function freshPage(g, n) {
+        const zero = () => new Array(n).fill(0);
+        g.kick = zero(); g.hurtA = zero(); g.airA = zero(); g.leanA = zero(); g.sideA = zero(); g.cheerA = zero();
+        g.hpLag = new Array(n).fill(A.maxHp);
+        g.tally = Array.from({ length: n }, () => ({ kos: 0, downs: 0, dmg: 0, casts: 0, altar: 0 }));
+        g.hurtFrom = []; g.killMark = 0; g.hitBig = 0; g.readyT = {}; g.cdWas = {};
+        g.fogSaid = false; g.beep = 0; g.fightT = 0; g.overT = 0; g.endAt = 0;
+    }
     function makeGame(session, opts) {
         opts = opts || {};
         const solo = !!opts.solo || !!(session && session.solo);
@@ -311,6 +263,7 @@
         if (isHost) {
             seats.forEach((p, i) => { if (p.bot) g.brains[i] = S.newBrain(p.def, difficulty(), (seed ^ (0x5bd1e995 + i * 7919)) >>> 0, p.loadout); });
         }
+        freshPage(g, n);
         if (!solo) s.guessing = !isHost;
         s.guessMe = me;
         s.wiz[me].loadout = g.loadout.slice();
@@ -594,6 +547,8 @@
         g.ears = {}; g.outbox = [];
         g.acc = 0;
         g.fx = []; g.floats = []; g.beams = []; g.rings = []; g.feed = [];
+        freshPage(g, next.wiz.length);
+        MUSIC.start(g.map, g.settings.music);
         // a seat somebody walked out of stays a bot until they come back
         const oldBrains = g.brains;
         g.brains = {};
@@ -1024,8 +979,9 @@
             if (!g.isHost) {
                 // a guess, so that a guest's staff answers before the round trip does
                 g.muzzle = 0.1;
+                g.kick[g.me] = sp ? 1 : 0.5;
                 me.fireT = 0.14;
-                sp ? SFX.fire() : SFX.zap();
+                sp ? SFX.fire(1, sp.el) : SFX.zap();
             }
         } else if (why === 'cooling') g.fireClock = 0.03;
     }
@@ -1055,6 +1011,11 @@
         }
         for (const i in g.brains) S.think(s, +i, g.brains[i]);
         S.step(s);
+        // who has been stood on the altar, for the end of it
+        if (s.phase === 'live' && (s.onAltar === 0 || s.onAltar === 1)) {
+            const al = S.LAYOUT.altar;
+            s.wiz.forEach((w, i) => { if (w.team === s.onAltar && !w.dead && D.octagon(w.x, w.z) <= al.r) g.tally[i].altar += DT; });
+        }
         if (g.stance && (!S.canAct(s.wiz[g.me]) || s.wiz[g.me].dead || s.phase !== 'live')) clearStance(g);
     }
     function loop(now) {
@@ -1089,6 +1050,8 @@
             comeBack(g);
         }
         if (!g.ended && g.s.phase === 'matchover') endMatch(g);
+        if (running) mood(g, dt);
+        MUSIC.enable(g.settings.music && !g.paused && !g.ended);
         render(g, g.paused ? 0 : dt);
 
         // how it is doing, measured
@@ -1103,6 +1066,26 @@
             g.lastMax = g.frameMax;
             g.frames = 0; g.fpsT = 0; g.frameMs = 0; g.frameMax = 0;
         }
+    }
+    // the things nobody sends an event for: the last seconds of the count, a spell that is
+    // back, the fog setting off, and how worried the music should be
+    function mood(g, dt) {
+        const s = g.s, me = s.wiz[g.me];
+        if (s.phase === 'countdown') { const n = Math.ceil(s.phaseT); if (n !== g.beep) { g.beep = n; if (n > 0) SFX.tick(); } }
+        if (s.phase !== 'live') { MUSIC.level(0); return; }
+        for (const id of g.loadout) {
+            const cd = me.cd[id] || 0;
+            if (!cd && g.cdWas[id] > 0 && !me.dead) { g.readyT[id] = 0.5; SFX.ready(); }
+            g.cdWas[id] = cd;
+            if (g.readyT[id] > 0) g.readyT[id] -= dt;
+        }
+        const closing = s.fog < A.fogStart;
+        if (closing && !g.fogSaid) { g.fogSaid = true; banner(g, 'the fog is closing', '#ffe14d', 2); SFX.fog(); }
+        const low = me.hp < 28 && !me.dead;
+        if (low) SFX.heart();
+        g.fightT = max(0, g.fightT - dt);
+        const last = max(s.altar[0], s.altar[1]) > A.ritual * 0.75, point = max(s.score[0], s.score[1]) >= s.koGoal - 1;
+        MUSIC.level(low || last ? 3 : closing || point || s.onAltar === 1 - g.myTeam ? 2 : g.fightT > 0 ? 1 : 0);
     }
     function stopLoop() {
         if (raf) cancelAnimationFrame(raf);
@@ -1128,6 +1111,8 @@
             });
         }
     }
+    // how loud something is from where you are stood
+    const ear = (g, x, z) => { const w = g.s.wiz[g.me]; return clamp(1.05 - hypot(x - w.x, z - w.z) / 36, 0, 1); };
     function onEvent(g, e) {
         const s = g.s, me = g.me;
         switch (e[0]) {
@@ -1136,14 +1121,17 @@
                 if (!sp) break;
                 burst(g, w.x, w.y + 1, w.z, 14, elGlow(sp.el), 4, 0.22, 0.5);
                 g.rings.push({ x: w.x, y: w.y + 0.06, z: w.z, r0: 0.5, r1: 2.2, t: 0.4, life: 0.4, col: elCol(sp.el), tile: GL.TILE.sigil });
-                if (e[1] === me) { SFX.cast(sp.el); } else if (e[1] !== me) tone(420, 0.1, { type: 'triangle', gain: 0.02 });
+                g.tally[e[1]].casts++;
+                if (e[1] === me) SFX.cast(sp.el); else SFX.theirs(ear(g, w.x, w.z));
                 break;
             }
             case 'fire': {
                 const w = s.wiz[e[1]], si = e[2];
                 if (e[1] === me) g.muzzle = 0.1;
+                // a guest's own staff has kicked already, when they clicked
+                if (g.isHost || e[1] !== me) g.kick[e[1]] = si === S.ZAP ? 0.5 : 1;
                 if (si === S.ZAP) { if (e[1] === me) SFX.zap(); }
-                else if (e[1] === me) SFX.fire();
+                else { const sp = D.SPELLS[si]; SFX.fire(e[1] === me ? 1 : ear(g, w.x, w.z) * 0.7, sp && sp.el); }
                 break;
             }
             case 'hit': {
@@ -1151,11 +1139,17 @@
                 const w = s.wiz[i];
                 const si = e[3], by = e[4];
                 const mineToo = i === me || by === me || (si === 254 && hypot(w.x - s.wiz[me].x, w.z - s.wiz[me].z) < 20);
+                if (g.tally[by] && by !== i) g.tally[by].dmg += amount;
                 const col = i === me ? '#ff6b6b' : si === S.ZAP ? '#0df259' : '#ffe14d';
                 if (mineToo) addFloat(g, w, 2.1, '-' + max(1, round(amount)), col);
                 if (si !== 254) {
-                    if (i === me) { g.vignette = min(1, g.vignette + 0.45); g.shake = min(0.5, g.shake + amount * 0.015); SFX.hurt(); }
-                    else if (by === me) { g.hitMark = 0.22; SFX.hit(); }
+                    g.hurtA[i] = min(1, g.hurtA[i] + 0.35 + amount * 0.03);
+                    if (i === me || by === me) g.fightT = 7;
+                    if (i === me) {
+                        g.vignette = min(1, g.vignette + 0.3 + amount * 0.02); g.shake = min(0.5, g.shake + amount * 0.015); SFX.hurt();
+                        const from = by >= 0 && by !== me && s.wiz[by];
+                        if (from) { g.hurtFrom = g.hurtFrom.filter(q => q.by !== by); g.hurtFrom.push({ by, x: from.x, z: from.z, t: 1.3 }); }
+                    } else if (by === me) { g.hitMark = 0.24; g.hitBig = amount >= 15 ? 1 : 0; SFX.hit(amount >= 15); }
                     burst(g, w.x, w.y + 1.1, w.z, 6, [1, 0.3, 0.3], 3, 0.16, 0.4);
                 }
                 break;
@@ -1167,7 +1161,8 @@
                 burst(g, x, y + 0.4, z, 26, col, r * 2.3, 0.34, 0.65, { tile: GL.TILE.smoke, grav: 2 });
                 burst(g, x, y + 0.4, z, 16, gl, r * 3, 0.2, 0.5);
                 const d = hypot(x - s.wiz[me].x, z - s.wiz[me].z);
-                if (d < 28) { SFX.boom(); g.shake = min(0.7, g.shake + (1 - d / 28) * 0.45); }
+                SFX.land(ear(g, x, z), el);
+                if (d < 28) { g.shake = min(0.7, g.shake + (1 - d / 28) * 0.45); }
                 break;
             }
             case 'zap': {
@@ -1179,19 +1174,20 @@
                 const [, x1, y1, z1, x2, y2, z2, el] = e;
                 g.beams.push({ x1, y1, z1, x2, y2, z2, t: 0.22, life: 0.22, w: 0.36, col: elCol(el), gl: elGlow(el) });
                 burst(g, x2, y2, z2, 12, elGlow(el), 5, 0.18, 0.4);
-                SFX.fire();
+                SFX.beam(ear(g, x1, z1));
                 break;
             }
             case 'line': {
                 const [, x1, y1, z1, x2, y2, z2, el] = e;
                 g.beams.push({ x1, y1, z1, x2, y2, z2, t: 0.5, life: 0.5, w: 0.06, col: elCol(el), gl: elCol(el), warn: true });
+                SFX.warn(ear(g, x2, z2));
                 break;
             }
             case 'nova': {
                 const w = s.wiz[e[1]];
                 g.rings.push({ x: w.x, y: w.y + 0.3, z: w.z, r0: 0.5, r1: e[2], t: 0.42, life: 0.42, col: elGlow(e[3]), tile: GL.TILE.halo });
                 burst(g, w.x, w.y + 0.9, w.z, 26, elCol(e[3]), e[2] * 2.3, 0.24, 0.55);
-                SFX.boom();
+                SFX.land(ear(g, w.x, w.z), e[3]);
                 break;
             }
             case 'buff': {
@@ -1205,12 +1201,13 @@
                 g.beams.push({ x1, y1: y1 + 1, z1, x2, y2: y2 + 1, z2, t: 0.25, life: 0.25, w: 0.5, col: [0.75, 0.55, 1], gl: [1, 0.85, 1] });
                 burst(g, x1, y1 + 1, z1, 14, [0.75, 0.55, 1], 3, 0.2, 0.45);
                 burst(g, x2, y2 + 1, z2, 14, [0.9, 0.8, 1], 3, 0.2, 0.45);
-                SFX.ward();
+                SFX.blink(ear(g, x2, z2));
                 break;
             }
             case 'dash': {
                 const w = s.wiz[e[1]];
                 burst(g, w.x, w.y + 0.3, w.z, 9, [0.8, 0.8, 0.8], 2.4, 0.26, 0.35, { tile: GL.TILE.smoke, grav: 0 });
+                SFX.dash(ear(g, w.x, w.z));
                 break;
             }
             case 'ink': {
@@ -1221,7 +1218,7 @@
             case 'mirror': {
                 const w = s.wiz[e[1]];
                 addFloat(g, w, 2.4, 'mirrored', '#e0b3ff');
-                SFX.ward();
+                SFX.mirror();
                 break;
             }
             case 'pick': {
@@ -1235,11 +1232,17 @@
                 break;
             }
             case 'ko': {
-                const vic = e[1];
-                SFX.ko();
-                const w = s.wiz[vic];
+                const vic = e[1], by = e[2];
+                const w = s.wiz[vic], side = w.team === g.myTeam ? [0.1, 0.95, 0.4] : [1, 0.3, 0.35];
+                g.tally[vic].downs++;
+                if (g.tally[by] && by !== vic) g.tally[by].kos++;
+                g.fightT = 7;
+                if (by === me && vic !== me) { g.killMark = 0.6; SFX.kill(); } else SFX.ko(vic === me ? 1 : ear(g, w.x, w.z));
                 burst(g, w.x, w.y + 1, w.z, 30, [1, 0.25, 0.3], 7, 0.26, 0.9);
-                const by = e[2];
+                burst(g, w.x, w.y + 0.9, w.z, 16, side, 5, 0.13, 1.2, { tile: GL.TILE.white, grav: 13, up: 4 });
+                g.rings.push({ x: w.x, y: S.heightAt(w.x, w.z) + 0.07, z: w.z, r0: 0.3, r1: 4, t: 0.6, life: 0.6, col: side, tile: GL.TILE.ring });
+                // what is left of them goes up, slowly, holding its hat
+                g.beams.push({ x1: w.x, y1: w.y, z1: w.z, x2: w.x, y2: w.y + 12, z2: w.z, t: 0.7, life: 0.7, w: 0.8, col: side, gl: [1, 1, 1] });
                 if (vic === me) banner(g, 'knocked out', '#ff6b6b', 2.2);
                 else if (by === me) banner(g, s.wiz[vic].name + ' is down', '#0df259', 1.8);
                 else if (g.mode === 1) banner(g, s.wiz[vic].name + ' is down', '#0df259', 1.8);
@@ -1253,9 +1256,18 @@
                 if (w) say(g, e[2] ? w.name + ' left. a bot took the seat' : w.name + ' is back', 'bot', 2.4);
                 break;
             }
-            case 'spawn': break;
+            case 'spawn': {
+                const w = s.wiz[e[1]], x = e[2] === undefined ? w.x : e[2], z = e[3] === undefined ? w.z : e[3], y = S.heightAt(x, z);
+                const col = w.team === g.myTeam ? [0.1, 0.9, 0.4] : [1, 0.35, 0.4];
+                g.hpLag[e[1]] = A.maxHp;
+                g.beams.push({ x1: x, y1: y, z1: z, x2: x, y2: y + 14, z2: z, t: 0.6, life: 0.6, w: 1.1, col, gl: [1, 1, 1] });
+                g.rings.push({ x, y: y + 0.06, z, r0: 2.4, r1: 0.4, t: 0.6, life: 0.6, col, tile: GL.TILE.sigil });
+                if (e[1] === me && s.t > 1) SFX.back();
+                break;
+            }
             case 'go': {
-                SFX.tick();
+                SFX.go();
+                banner(g, 'DUEL', '#ffe14d', 0.9);
                 if (g.solo) botLine(g, 'start');
                 break;
             }
@@ -1302,12 +1314,25 @@
                 x = rv.x; y = rv.y; z = rv.z;
             }
             const speed = hypot(w.mvx || 0, w.mvz || 0);
+            const stepWas = floor(g.walkA[i] / PI);
             g.walkA[i] += speed * dt * 1.5;
             const wantFall = w.dead ? 1 : 0;
             g.fall[i] = lerp(g.fall[i], wantFall, min(1, dt * 7));
             const yawNow = mine ? g.yaw : w.yaw;
             const wantRaise = w.aim || w.fireT > 0 || w.stance ? 1 : 0.25;
             g.raise[i] = lerp(g.raise[i], wantRaise, min(1, dt * 12));
+            // which way they are going, next to which way they are looking
+            const ground = S.heightAt(x, z), up = !w.dead && y - ground > 0.12, vx = w.mvx || 0, vz = w.mvz || 0, ease = min(1, dt * 9);
+            g.leanA[i] = lerp(g.leanA[i], clamp((vx * sin(yawNow) - vz * cos(yawNow)) / 6, -1, 1), ease);
+            g.sideA[i] = lerp(g.sideA[i], clamp((vx * cos(yawNow) + vz * sin(yawNow)) / 6, -1, 1), ease);
+            if (g.airA[i] > 0.6 && !up && !w.dead) burst(g, x, ground + 0.1, z, 5, [0.5, 0.48, 0.45], 1.6, 0.22, 0.3, { tile: GL.TILE.smoke, grav: 0 });
+            if (mine && up && g.airA[i] < 0.05 && dt > 0) SFX.jump();
+            g.airA[i] = lerp(g.airA[i], up ? 1 : 0, min(1, dt * (up ? 14 : 22)));
+            if (mine && !up && speed > 2 && floor(g.walkA[i] / PI) !== stepWas) SFX.step();
+            g.kick[i] = max(0, g.kick[i] - dt * 5.5);
+            g.hurtA[i] = max(0, g.hurtA[i] - dt * 4.5);
+            g.cheerA[i] = lerp(g.cheerA[i], s.phase === 'matchover' && s.over === w.team && !w.dead ? 1 : 0, min(1, dt * 6));
+            g.hpLag[i] = w.hp >= g.hpLag[i] ? w.hp : max(w.hp, g.hpLag[i] - dt * (12 + (g.hpLag[i] - w.hp) * 1.6));
             const pos = { x, y, z };
             const dist = hypot(x - s.wiz[g.me].x, z - s.wiz[g.me].z);
             let alphaOut;
@@ -1316,7 +1341,8 @@
             if (w.safe > 0 && floor(s.t * 10) % 2) alphaOut = 0.5;
             if (w.dead && g.fall[i] > 0.9 && w.respawn < 0.8) alphaOut = max(0, w.respawn);
             out.push({
-                x: pos.x, y: pos.y, z: pos.z, groundY: S.heightAt(pos.x, pos.z),
+                x: pos.x, y: pos.y, z: pos.z, groundY: ground,
+                lean: g.leanA[i], side: g.sideA[i], kick: g.kick[i], hurt: g.hurtA[i], air: g.airA[i], cheer: g.cheerA[i],
                 yaw: yawNow, pitch: mine ? g.pitch : w.pitch,
                 avatar: w.avatar,
                 walk: speed > 0.3 && !w.dead ? g.walkA[i] : 0,
@@ -1386,11 +1412,15 @@
         const wiz = buildWizards(g, dt, alpha);
         const mine = wiz[g.me];
         // the camera follows you, with your own yaw and pitch, which never wait for anything
-        const proxy = { x: mine.x, y: mine.y, z: mine.z, yaw: g.yaw, pitch: g.pitch, aim: (g.wantAim || g.touchAim) && !g.stance, lens: true, was: g.camLen, dt };
+        // and when it is over it goes round the front, to look at whoever won
+        const over = s.phase === 'matchover';
+        if (over && dt > 0) g.overT += dt;
+        const star = over && s.over >= 0 ? wiz.find(f => f.w && f.w.team === s.over && !f.w.dead && (s.over !== g.myTeam || !mine || mine.w.dead || f === mine)) || mine : mine;
+        const proxy = { x: star.x, y: star.y, z: star.z, yaw: over ? star.yaw + PI * 0.86 + g.overT * 0.12 : g.yaw, pitch: over ? -0.12 : g.pitch, aim: (g.wantAim || g.touchAim) && !g.stance, lens: true, was: g.camLen, dt };
         // the arm carries on from last frame, unless you went somewhere else entirely (a respawn, a blink)
-        if (g.camAt && hypot(mine.x - g.camAt.x, mine.z - g.camAt.z, mine.y - g.camAt.y) > 3) proxy.was = undefined;
+        if (g.camAt && hypot(star.x - g.camAt.x, star.z - g.camAt.z, star.y - g.camAt.y) > 3) proxy.was = undefined;
         const cam = S.camera(s, proxy);
-        g.camAt = { x: mine.x, y: mine.y, z: mine.z };
+        g.camAt = { x: star.x, y: star.y, z: star.z };
         g.camLen = cam.len; g.camT = cam.t; g.cam = cam;
         assistAim(g, dt, wiz, cam);
         g.shake = max(0, g.shake - dt * 1.4);
@@ -1458,9 +1488,19 @@
                     const x = e.rx === undefined ? e.x : e.rx, y = e.ry === undefined ? e.y : e.ry, z = e.rz === undefined ? e.z : e.rz;
                     const r = e.zap ? 0.28 : e.r;
                     b.sprite(x, y, z, r * 1.9, T.glow, col, 0);
-                    b.sprite(x, y, z, r * 1.1, e.zap ? T.flare : T.star, gl, s.t * 9);
-                    if (dt > 0 && g.fx.length < 380 && !e.zap && Math.random() < 0.65) {
-                        g.fx.push({ x, y, z, vx: (Math.random() - 0.5), vy: (Math.random() - 0.5), vz: (Math.random() - 0.5), t: 0.32, life: 0.32, size: r * 0.8, tile: T.smoke, col, grav: 0, rot: Math.random() * 6 });
+                    if (e.zap) { b.sprite(x, y, z, r * 1.1, T.flare, gl, s.t * 9); break; }
+                    // every element flies its own way
+                    const bx = e.px === undefined ? 0 : e.x - e.px, by = e.py === undefined ? 0 : e.y - e.py, bz = e.pz === undefined ? 0 : e.z - e.pz;
+                    b.streak(x - bx * 4, y - by * 4, z - bz * 4, x, y, z, r * 0.7, T.beam, [col[0] * 0.6, col[1] * 0.6, col[2] * 0.6]);
+                    if (e.el === 'fire') { b.sprite(x, y + r * 0.3, z, r * 1.5, GL.TILE.fire, col, sin(s.t * 14 + e.id) * 0.4); b.sprite(x, y, z, r * 0.8, GL.TILE.fire, gl, -sin(s.t * 17 + e.id) * 0.4); }
+                    else if (e.el === 'ice') { b.sprite(x, y, z, r * 1.4, T.shard, gl, s.t * 5); b.sprite(x, y, z, r * 0.9, T.star, col, -s.t * 7); }
+                    else if (e.el === 'storm') for (let k = 0; k < 3; k++) { const a = Math.random() * 6.28, q = r * 1.7; b.streak(x, y, z, x + cos(a) * q, y + (Math.random() - 0.5) * q * 2, z + sin(a) * q, 0.05, T.beam, gl); }
+                    else if (e.el === 'arcane') { b.sprite(x, y, z, r * 1.5, T.sigil, col, s.t * 6); b.sprite(x, y, z, r * 0.8, T.star, gl, -s.t * 9); }
+                    else if (e.el === 'shadow') { b.sprite(x, y, z, r * 1.6, T.halo, col, -s.t * 5); b.sprite(x, y, z, r * 0.7, T.flare, gl, s.t * 4); }
+                    else b.sprite(x, y, z, r * 1.1, T.star, gl, s.t * 9);
+                    if (dt > 0 && g.fx.length < 380 && Math.random() < 0.65) {
+                        const tile = e.el === 'ice' ? T.star : e.el === 'nature' ? GL.TILE.white : e.el === 'storm' ? T.flare : T.smoke;
+                        g.fx.push({ x, y, z, vx: (Math.random() - 0.5), vy: (Math.random() - 0.5) + (e.el === 'fire' ? 1 : 0), vz: (Math.random() - 0.5), t: 0.4, life: 0.4, size: r * (tile === GL.TILE.white ? 0.25 : 0.8), tile, col, grav: e.el === 'nature' ? 4 : 0, rot: Math.random() * 6 });
                     }
                     break;
                 }
@@ -1471,7 +1511,9 @@
                     b.disc(e.x, y + 0.02, e.z, e.r * 0.7, T.sigil, gl, -s.t * 0.8);
                     if (p.blocks) {
                         // a dome: three rings stacked
-                        for (let k = 0; k < 3; k++) b.sprite(e.x, y + e.r * (0.2 + k * 0.28), e.z, e.r * (1 - k * 0.18), T.halo, gl, s.t * (k + 1));
+                        // and thin from the inside, where it would be all you could see
+                        const q = clamp((hypot(e.x - g.cam.x, e.z - g.cam.z) - e.r) / 4, 0.14, 0.8), c3 = [gl[0] * q, gl[1] * q, gl[2] * q];
+                        for (let k = 0; k < 3; k++) b.sprite(e.x, y + e.r * (0.2 + k * 0.28), e.z, e.r * (1 - k * 0.18), T.halo, c3, s.t * (k + 1));
                     }
                     if (dt > 0 && g.fx.length < 380) {
                         const n = p.obscure ? 3 : 1;
@@ -1531,14 +1573,17 @@
             }
             if (q.ward > 0) {
                 const col = q.wardZap ? [1, 0.9, 0.3] : q.wardThorns ? [1, 0.5, 0.2] : [0.6, 0.85, 1];
-                b.sprite(w.x, w.y + 1, w.z, 1.25, T.halo, col, s.t * 2);
-                b.sprite(w.x, w.y + 1, w.z, 1.15, T.halo, [col[0] * 0.6, col[1] * 0.6, col[2] * 0.6], -s.t * 1.6);
+                // three plates going round, and a ring on the floor. Your own is not to be in your way
+                const k0 = w.i === g.me ? 0.16 : 0.5;
+                b.sprite(w.x, w.y + 1, w.z, 1.2, T.halo, [col[0] * k0, col[1] * k0, col[2] * k0], s.t * 2);
+                b.disc(w.x, w.groundY + 0.07, w.z, 1.05, T.ring, [col[0] * 0.7, col[1] * 0.7, col[2] * 0.7], s.t);
+                for (let n = 0; n < 3; n++) { const a = s.t * 2.4 + n * 2.09; b.sprite(w.x + cos(a) * 0.8, w.y + 1 + sin(a * 2) * 0.12, w.z + sin(a) * 0.8, 0.26, T.shard, col, 0); }
             }
             if (q.stance) {
                 // a wizard drawing has a bubble of slow time round them, and it shows
                 b.disc(w.x, w.groundY + 0.06, w.z, A.stance.slowR, T.ring, [0.05, 0.5, 0.25], s.t * 0.5);
                 b.disc(w.x, w.groundY + 0.07, w.z, 1.1, T.sigil, ZAPCOL, -s.t * 2);
-                b.sprite(w.x, w.y + 1.1, w.z, 1.5, T.halo, [0.1, 0.6, 0.3], s.t * 3);
+                if (w.i !== g.me) b.sprite(w.x, w.y + 1.1, w.z, 1.5, T.halo, [0.1, 0.6, 0.3], s.t * 3);
             }
             for (const k of Object.keys(q.st)) {
                 if (k === 'burn' && Math.random() < 0.7 && dt > 0) g.fx.push({ x: w.x + (Math.random() - 0.5) * 0.5, y: w.y + Math.random() * 1.6, z: w.z + (Math.random() - 0.5) * 0.5, vx: 0, vy: 2, vz: 0, t: 0.35, life: 0.35, size: 0.2, tile: T.glow, col: [1, 0.5, 0.15], grav: -1, rot: 0 });
@@ -1622,21 +1667,39 @@
         c.fillStyle = '#ffffff'; c.fillRect(x, y, w, 1); c.fillRect(x, y, 1, h);
         c.fillStyle = '#404040'; c.fillRect(x, y + h - 1, w, 1); c.fillRect(x + w - 1, y, 1, h);
     }
-    function bar(c, x, y, w, h, frac, col, back, right) {
-        c.fillStyle = '#000'; c.fillRect(x - 1, y - 1, w + 2, h + 2);
+    // lag: where the bar was a moment ago, so that a big hit looks like one
+    function bar(c, x, y, w, h, frac, col, back, right, lag) {
+        const at = v => max(0, min(1, v)) * w, put = (v, k) => { const n = at(v); c.fillStyle = k; c.fillRect(right ? x + w - n : x, y, n, h); return n; };
+        c.fillStyle = '#05030c'; c.fillRect(x - 1, y - 1, w + 2, h + 2);
         c.fillStyle = back; c.fillRect(x, y, w, h);
-        const fw = max(0, min(1, frac)) * w;
-        c.fillStyle = col;
-        c.fillRect(right ? x + w - fw : x, y, fw, h);
-        c.fillStyle = '#ffffff33'; c.fillRect(right ? x + w - fw : x, y, fw, 1);
+        if (lag > frac) put(lag, '#ffe9c0');
+        const n = put(frac, col);
+        if (h > 3) { c.fillStyle = 'rgba(255,255,255,0.28)'; c.fillRect(right ? x + w - n : x, y, n, max(1, h * 0.3)); }
     }
+    // nothing on the hud is written smaller than eleven real pixels, whatever the screen
+    let minSize = 0;
     function text(c, s, x, y, col, size, align, shadow) {
-        c.font = 'bold ' + (size || 11) + 'px "Courier New", monospace';
+        const px = max(size || 11, minSize);
+        c.font = 'bold ' + px + 'px Tahoma, Verdana, "DejaVu Sans", sans-serif';
         c.textAlign = align || 'left';
         c.textBaseline = 'alphabetic';
-        if (shadow !== false) { c.fillStyle = '#000'; c.fillText(s, x + 1, y + 1); }
+        if (shadow !== false) { c.strokeStyle = 'rgba(8,4,18,0.85)'; c.lineWidth = max(2, px * 0.24); c.lineJoin = 'round'; c.strokeText(s, x, y); }
         c.fillStyle = col || '#fff';
         c.fillText(s, x, y);
+    }
+    function plate(c, x, y, w, h, edge) {
+        c.fillStyle = 'rgba(10,6,24,0.62)'; c.fillRect(x, y, w, h);
+        c.strokeStyle = edge || 'rgba(150,120,210,0.4)'; c.lineWidth = 1; c.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    }
+    // a red edge to the screen, drawn once and stretched
+    let edgeCv = null;
+    function redEdge() {
+        if (edgeCv) return edgeCv;
+        edgeCv = document.createElement('canvas'); edgeCv.width = 128; edgeCv.height = 72;
+        const c = edgeCv.getContext('2d'), q = c.createRadialGradient(64, 36, 42, 64, 36, 78);
+        q.addColorStop(0, 'rgba(220,0,20,0)'); q.addColorStop(1, 'rgba(220,0,20,0.85)');
+        c.fillStyle = q; c.fillRect(0, 0, 128, 72);
+        return edgeCv;
     }
     function clock(sec) {
         sec = max(0, Math.ceil(sec));
@@ -1646,20 +1709,22 @@
         const c = g.hctx, W = hudW(g), H = g.hudH, s = g.s;
         const me = s.wiz[g.me], team = g.myTeam;
         const enemies = s.wiz.filter(q => q.team !== team), allies = s.wiz.filter(q => q.team === team && q !== me);
+        const dense = g.hud.width / W;
+        c.setTransform(dense, 0, 0, dense, 0, 0);
         c.clearRect(0, 0, W, H);
-        c.imageSmoothingEnabled = false;
+        c.imageSmoothingEnabled = true;
+        minSize = 11 / max(0.3, (g.stageW || W) / W);
         g.hintT = max(0, g.hintT - dt);
         g.bannerT = max(0, g.bannerT - dt);
         g.vignette = max(0, g.vignette - dt * 1.6);
         g.hitMark = max(0, g.hitMark - dt);
+        g.killMark = max(0, g.killMark - dt);
+        // over, and the paper says the rest
+        if (s.phase === 'matchover') { g.floats = []; return; }
 
         // ---- the screen itself ----
-        if (g.vignette > 0 || me.hp < 28) {
-            const low = me.hp < 28 && !me.dead ? (0.2 + 0.1 * sin(s.t * 6)) : 0;
-            const a = max(g.vignette * 0.55, low);
-            c.fillStyle = 'rgba(190,20,30,' + a + ')';
-            c.fillRect(0, 0, W, 14); c.fillRect(0, H - 14, W, 14); c.fillRect(0, 0, 14, H); c.fillRect(W - 14, 0, 14, H);
-        }
+        const low = me.hp < 28 && !me.dead ? 0.3 + 0.14 * sin(s.t * 7) : 0, red = max(g.vignette * 0.8, low);
+        if (red > 0.01) { c.globalAlpha = min(1, red); c.drawImage(redEdge(), 0, 0, W, H); c.globalAlpha = 1; }
         if (S.has(me, 'blind')) {
             c.fillStyle = 'rgba(126,224,106,0.28)'; c.fillRect(0, 0, W, H);
             c.fillStyle = 'rgba(126,224,106,0.55)';
@@ -1680,7 +1745,8 @@
             const p = g.R.project(f.x, f.y + (1.1 - f.t) * 0.9, f.z);
             if (p && p.d < 50) {
                 c.globalAlpha = min(1, f.t * 2);
-                text(c, f.text, p.x * W, p.y * H, f.color, 12, 'center');
+                const n = parseFloat(f.text) || 0, pop = 1 + max(0, f.t - 0.95) * 3;
+                text(c, f.text, p.x * W, p.y * H, f.color, (n <= -15 ? 16 : 12) * pop, 'center');
                 c.globalAlpha = 1;
             }
             keep.push(f);
@@ -1700,120 +1766,143 @@
             const p = g.R.project(f.x, f.y + 2.25, f.z);
             if (!p || p.d > (ally ? 60 : 36)) return;
             const bw = 44;
-            if (ally) text(c, q.name, p.x * W, p.y * H - 2, g.seen[q.i] ? '#7dffa8' : '#3f9f66', 8, 'center');
-            bar(c, p.x * W - bw / 2, p.y * H, bw, 3, q.hp / A.maxHp, ally ? '#0df259' : '#e4485f', ally ? '#0a3018' : '#3a0f18');
+            if (ally) text(c, q.name, p.x * W, p.y * H - 4, g.seen[q.i] ? '#7dffa8' : '#3f9f66', 8, 'center');
+            bar(c, p.x * W - bw / 2, p.y * H, bw, 4, q.hp / A.maxHp, ally ? '#0df259' : '#e4485f', ally ? '#0a3018' : '#3a0f18', false, g.hpLag[q.i] / A.maxHp);
             if (q.ward > 0) { c.fillStyle = '#bfe8ff'; c.fillRect(p.x * W - bw / 2, p.y * H - 2, min(1, q.ward / 40) * bw, 1); }
         });
 
         // ---- the top: who is winning ----
         const cx = W / 2;
-        bevelBox(c, cx - 98, 3, 196, 25, '#c0c0c0');
+        bevelBox(c, cx - 104, 3, 208, 28, '#c0c0c0');
         if (s.koGoal <= 3) {
             const pips = (t, x, dir) => {
                 for (let k = 0; k < s.koGoal; k++) {
-                    const px = x + dir * k * 11;
-                    c.fillStyle = '#404040'; c.fillRect(px, 8, 9, 9);
-                    c.fillStyle = k < s.score[t] ? (t === team ? '#0df259' : '#e4485f') : '#808080';
-                    c.fillRect(px + 1, 9, 7, 7);
+                    const px = x + dir * k * 14, on = k < s.score[t];
+                    c.fillStyle = '#404040'; c.fillRect(px, 8, 12, 11);
+                    c.fillStyle = on ? (t === team ? '#0df259' : '#e4485f') : '#8c8c8c';
+                    c.fillRect(px + 1, 9, 10, 9);
+                    if (on) { c.fillStyle = 'rgba(255,255,255,0.45)'; c.fillRect(px + 1, 9, 10, 3); }
                 }
             };
-            pips(team, cx - 92, 1);
-            pips(1 - team, cx + 83, -1);
+            pips(team, cx - 98, 1);
+            pips(1 - team, cx + 86, -1);
         } else {
-            text(c, s.score[team] + '/' + s.koGoal, cx - 92, 16, '#006020', 11, 'left', false);
-            text(c, s.score[1 - team] + '/' + s.koGoal, cx + 92, 16, '#a00020', 11, 'right', false);
+            text(c, s.score[team] + ' / ' + s.koGoal, cx - 97, 18, '#006020', 12, 'left', false);
+            text(c, s.score[1 - team] + ' / ' + s.koGoal, cx + 97, 18, '#a00020', 12, 'right', false);
         }
         const fogIn = A.fogAt - s.t;
         const timeLabel = s.phase === 'live' ? (fogIn > 0 ? clock(fogIn) : 'FOG') : '';
-        text(c, timeLabel, cx, 16, fogIn > 0 ? '#000' : '#a00000', 11, 'center', false);
+        text(c, timeLabel, cx, 18, fogIn > 15 ? '#000' : '#a00000', 14, 'center', false);
         // the ritual
         const rit = (t, x, dir) => {
-            const f = s.altar[t] / A.ritual;
-            c.fillStyle = '#404040'; c.fillRect(x, 20, dir * 86, 5);
-            c.fillStyle = t === team ? '#0df259' : '#e4485f';
-            c.fillRect(x, 21, dir * 86 * f, 3);
+            const f = min(1, s.altar[t] / A.ritual), hot = s.onAltar === t && sin(s.t * 9) > 0;
+            c.fillStyle = '#404040'; c.fillRect(dir > 0 ? x : x - 94, 22, 94, 6);
+            c.fillStyle = hot ? '#ffffff' : t === team ? '#0df259' : '#e4485f';
+            c.fillRect(dir > 0 ? x : x - 94 * f, 23, 94 * f, 4);
         };
-        rit(team, cx - 2, -1);
-        rit(1 - team, cx + 2, 1);
-        if (s.onAltar === team) text(c, g.mode > 1 ? 'your side is doing the ritual. hold the altar' : 'the ritual is going. hold the altar', cx, 40, '#0df259', 10, 'center');
-        else if (s.onAltar === 1 - team) text(c, (g.mode > 1 ? 'they are' : enemies[0].name + ' is') + ' doing the ritual! get them off', cx, 40, '#ff6b6b', 10, 'center');
-        else if (s.onAltar === 2) text(c, 'the altar is contested', cx, 40, '#ffe14d', 10, 'center');
-        else if (s.fog < A.fogStart) text(c, 'the fog is closing. get to the altar', cx, 40, '#ffe14d', 10, 'center');
+        rit(team, cx - 3, -1);
+        rit(1 - team, cx + 3, 1);
+        const news = s.phase !== 'live' ? null
+            : s.onAltar === team ? [g.mode > 1 ? 'your side is doing the ritual. hold the altar' : 'the ritual is going. hold the altar', '#0df259']
+                : s.onAltar === 1 - team ? [(g.mode > 1 ? 'they are' : enemies[0].name + ' is') + ' doing the ritual! get them off', '#ff8f8f']
+                    : s.onAltar === 2 ? ['the altar is contested', '#ffe14d']
+                        : s.fog < A.fogStart ? ['the fog is closing. get to the altar', '#ffe14d'] : null;
+        if (news) text(c, news[0], cx, 45, news[1], 11, 'center');
 
         // ---- them, top right ----
         if (enemies.length === 1) {
             const foe = enemies[0];
-            const fw = clamp(W - (cx + 98) - 16, 90, 150), fx = W - fw - 8;
-            text(c, foe.name, W - 8, 13, '#ff9aa8', 10, 'right');
-            bar(c, fx, 17, fw, 6, foe.hp / A.maxHp, '#e4485f', '#3a0f18', true);
-            if (foe.ward > 0) { c.fillStyle = '#bfe8ff'; const ww = min(1, foe.ward / 40) * fw; c.fillRect(fx + fw - ww, 17, ww, 2); }
-            statusRow(c, foe, W - 8, 34, -1);
+            const fw = clamp(W - (cx + 104) - 18, 90, 160), fx = W - fw - 8;
+            text(c, foe.name, W - 8, 14, '#ffb0ba', 12, 'right');
+            bar(c, fx, 19, fw, 8, foe.hp / A.maxHp, '#e4485f', '#3a0f18', true, g.hpLag[foe.i] / A.maxHp);
+            if (foe.ward > 0) { c.fillStyle = '#bfe8ff'; const ww = min(1, foe.ward / 40) * fw; c.fillRect(fx + fw - ww, 19, ww, 3); }
+            statusRow(c, foe, W - 8, 41, -1);
         } else {
             enemies.forEach((q, n) => {
-                const y = 11 + n * 14;
-                text(c, q.name.slice(0, 16), W - 8, y, q.dead ? '#806060' : '#ff9aa8', 8, 'right');
-                bar(c, W - 78, y + 2, 70, 3, q.hp / A.maxHp, '#e4485f', '#3a0f18', true);
+                const y = 12 + n * 17;
+                text(c, q.name.slice(0, 16), W - 8, y, q.dead ? '#a08080' : '#ffb0ba', 9, 'right');
+                bar(c, W - 88, y + 3, 80, 4, q.hp / A.maxHp, '#e4485f', '#3a0f18', true, g.hpLag[q.i] / A.maxHp);
             });
         }
         // ---- your side, top left ----
         allies.forEach((q, n) => {
-            const y = (g.touch ? 74 : 40) + n * 14;   // the menu button is up there on a phone
-            text(c, q.name.slice(0, 16), 6, y, q.dead ? '#608060' : '#7dffa8', 8);
-            bar(c, 6, y + 2, 70, 3, q.hp / A.maxHp, '#0df259', '#0a3018');
+            const y = (g.touch ? 78 : 44) + n * 17;   // the menu button is up there on a phone
+            text(c, q.name.slice(0, 16), 8, y, q.dead ? '#80a080' : '#7dffa8', 9);
+            bar(c, 8, y + 3, 80, 4, q.hp / A.maxHp, '#0df259', '#0a3018', false, g.hpLag[q.i] / A.maxHp);
         });
         // ---- who got whom ----
         g.feed = g.feed.filter(e => (e.t -= dt) > 0);
         g.feed.forEach((e, n) => {
             c.globalAlpha = min(1, e.t);
-            text(c, e.text, cx, 52 + n * 11, e.good ? '#7dffa8' : '#ff9aa8', 9, 'center');
+            text(c, e.text, cx, 60 + n * 13, e.good ? '#7dffa8' : '#ffb0ba', 10, 'center');
             c.globalAlpha = 1;
         });
 
         // ---- you, bottom left ----
-        const bx = 8, by = H - 34, bw2 = 150;
-        text(c, Math.ceil(me.hp) + ' hp', bx, by - 4, '#ffb0b8', 11);
-        bar(c, bx, by, bw2, 9, me.hp / A.maxHp, '#e4485f', '#3a0f18');
-        if (me.ward > 0) { c.fillStyle = '#bfe8ff'; c.fillRect(bx, by, min(1, me.ward / 40) * bw2, 3); }
-        bar(c, bx, by + 13, bw2, 7, me.ink / A.maxInk, '#4a7dff', '#101a3a');
-        text(c, floor(me.ink) + ' ink', bx + bw2 + 6, by + 20, '#9fbaff', 10);
-        statusRow(c, me, bx, by - 15, 1);
-        if (me.dashCd > 0) { c.fillStyle = '#fff'; c.fillRect(bx, by + 24, bw2 * (1 - me.dashCd / A.dash.cd), 1); }
+        const bx = 10, by = H - 37, bw2 = 166;
+        plate(c, 4, by - 5, bw2 + 12, 38);
+        bar(c, bx, by, bw2, 13, me.hp / A.maxHp, low && sin(s.t * 7) > 0 ? '#ff8090' : '#e4485f', '#3a0f18', false, g.hpLag[g.me] / A.maxHp);
+        if (me.ward > 0) { c.fillStyle = '#bfe8ff'; c.fillRect(bx, by, min(1, me.ward / 40) * bw2, 4); }
+        text(c, Math.ceil(me.hp) + ' hp', bx + 5, by + 10.5, '#fff', 10);
+        if (me.ward > 0) text(c, '+' + Math.ceil(me.ward), bx + bw2 - 5, by + 10.5, '#bfe8ff', 10, 'right');
+        bar(c, bx, by + 17, bw2, 11, me.ink / A.maxInk, '#4a7dff', '#101a3a');
+        text(c, floor(me.ink) + ' ink', bx + 5, by + 26, '#fff', 9);
+        // the dash, under it all: full is ready
+        const dash = me.dashCd > 0 ? 1 - me.dashCd / A.dash.cd : 1;
+        c.fillStyle = dash < 1 ? '#6a6080' : '#0df259'; c.fillRect(bx, by + 30, bw2 * dash, 1.5);
+        statusRow(c, me, bx - 6, by - 12, 1);
 
         // ---- the chamber, bottom middle ----
         // on a narrow phone the thumb buttons sit where this goes: it moves up over your hp
-        const underThumbs = g.padLeft !== null && g.padLeft !== undefined && cx + 56 > g.padLeft - 4;
-        const chX = underThumbs ? bx : cx - 56, chY = underThumbs ? by - 64 : H - 42;
-        bevelBox(c, chX, chY, 112, 36, '#000040');
+        const underThumbs = g.padLeft !== null && g.padLeft !== undefined && cx + 66 > g.padLeft - 4;
+        // and on a desk your eight are down here as well, so it makes room for them
+        const room = g.aspect < 1 || g.touch ? W : W - 8 * 32 + 3 - 6;
+        const chX = underThumbs ? 4 : min(cx - 66, room - 132 - 8), chY = underThumbs ? by - 68 : H - 43;
+        const chCol = me.chamber ? (D.EL[D.byId(me.chamber.s).el] || {}).color : '#0df259';
+        plate(c, chX, chY, 132, 39, chCol);
         if (me.chamber) {
             const sp = D.byId(me.chamber.s);
-            c.drawImage(sigilImage(sp.id, 28, (D.EL[sp.el] || {}).color), chX + 4, chY + 4, 28, 28);
-            text(c, sp.name, chX + 36, chY + 14, (D.EL[sp.el] || {}).color, 10);
-            for (let k = 0; k < me.chamber.n; k++) { c.fillStyle = '#fff'; c.fillRect(chX + 36 + k * 8, chY + 20, 6, 8); }
+            c.drawImage(sigilImage(sp.id, 96, chCol), chX + 4, chY + 4, 31, 31);
+            text(c, sp.name, chX + 40, chY + 15, chCol, 11);
+            const many = max(1, sp.charges || 1);
+            for (let k = 0; k < many; k++) { c.fillStyle = k < me.chamber.n ? '#fff' : 'rgba(255,255,255,0.2)'; c.fillRect(chX + 40 + k * min(10, 86 / many), chY + 22, min(8, 86 / many - 1.5), 10); }
         } else {
-            text(c, 'staff', chX + 8, chY + 15, '#0df259', 11);
-            text(c, g.touch ? 'tap ink to load' : 'E to load a spell', chX + 8, chY + 28, '#90b0a0', 9);
+            text(c, 'staff is empty', chX + 9, chY + 16, '#0df259', 11);
+            text(c, g.touch ? 'tap ink and draw' : 'E, then draw a spell', chX + 9, chY + 31, '#b8d0c4', 9);
         }
 
         // ---- your eight, bottom right ----
         const per = g.aspect < 1 ? 4 : 8;
-        const sz = g.aspect < 1 ? 26 : 26, gap = 2;
-        const stripW = per * (sz + gap);
-        const sx0 = W - stripW - 6, sy0 = g.aspect < 1 || g.touch ? max(46, 14 + enemies.length * 14) : H - sz - 6;
+        const sz = 29, gap = 3;
+        const stripW = per * (sz + gap) - gap;
+        const sx0 = W - stripW - 6, sy0 = g.aspect < 1 || g.touch ? max(50, 14 + enemies.length * 17) : H - sz - 8;
         g.loadout.forEach((id, i) => {
-            const sp = D.byId(id);
+            const sp = D.byId(id), col = (D.EL[sp.el] || {}).color;
             const row = floor(i / per), x = sx0 + (i % per) * (sz + gap), y = sy0 + row * (sz + gap);
-            const cool = me.cd[id] || 0;
+            const cool = me.cd[id] || 0, fresh = max(0, g.readyT[id] || 0) * 2;
             const poor = !!S.canInscribe(s, g.me, sp) && !cool;
-            c.fillStyle = g.guide === id ? '#3a2a60' : 'rgba(10,6,32,0.7)';
+            c.fillStyle = g.guide === id ? '#3a2a60' : 'rgba(10,6,32,0.72)';
             c.fillRect(x, y, sz, sz);
-            c.globalAlpha = cool ? 0.35 : poor ? 0.5 : 1;
-            c.drawImage(sigilImage(id, sz, (D.EL[sp.el] || {}).color), x + 1, y + 1, sz - 2, sz - 2);
+            c.fillStyle = col; c.globalAlpha = cool || poor ? 0.35 : 1; c.fillRect(x, y + sz - 2, sz, 2);
+            c.globalAlpha = cool ? 0.4 : poor ? 0.45 : 1;
+            c.drawImage(sigilImage(id, 96, col), x + 2, y + 1, sz - 4, sz - 4);
             c.globalAlpha = 1;
-            if (!g.touch) text(c, String(i + 1), x + 1, y + 9, '#bcaddc', 8);
-            if (cool) text(c, cool.toFixed(cool < 10 ? 1 : 0), x + sz / 2, y + sz / 2 + 3, '#ffe14d', 9, 'center');
-            if (g.guide === id) { c.strokeStyle = '#ffe14d'; c.strokeRect(x + 0.5, y + 0.5, sz - 1, sz - 1); }
+            // the shade comes off from the top as it comes back
+            if (cool) { const f = min(1, cool / (sp.cd || 1)); c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(x, y + sz * (1 - f), sz, sz * f); }
+            if (fresh > 0) { c.fillStyle = 'rgba(255,255,255,' + min(0.7, fresh * 0.7) + ')'; c.fillRect(x, y, sz, sz); }
+            if (!g.touch) text(c, String(i + 1), x + 2, y + 9, '#d8ccf4', 8);
+            if (cool) text(c, cool.toFixed(cool < 3 ? 1 : 0), x + sz / 2, y + sz / 2 + 4, '#ffe14d', 11, 'center');
+            if (g.guide === id) { c.strokeStyle = '#ffe14d'; c.lineWidth = 1.5; c.strokeRect(x + 0.5, y + 0.5, sz - 1, sz - 1); }
         });
         g.stripBox = { x: sx0, y: sy0, w: stripW, h: (sz + gap) * (per === 8 ? 1 : 2), per, sz, gap };
+
+        // ---- where that came from ----
+        g.hurtFrom = g.hurtFrom.filter(q => (q.t -= dt) > 0);
+        for (const q of g.hurtFrom) {
+            const a = atan2(q.x - me.x, -(q.z - me.z)) - g.yaw - PI / 2;
+            c.strokeStyle = 'rgba(255,60,70,' + min(0.9, q.t) + ')'; c.lineWidth = 6; c.lineCap = 'butt';
+            c.beginPath(); c.arc(cx, H / 2, 62, a - 0.32, a + 0.32); c.stroke();
+        }
 
         // ---- the crosshair ----
         if (!g.stance && !me.dead && s.phase === 'live') {
@@ -1825,9 +1914,14 @@
             c.fillRect(cx - gapC - 5, y, 5, 2); c.fillRect(cx + gapC + 1, y, 5, 2); c.fillRect(cx, y - gapC - 5, 2, 5); c.fillRect(cx, y + gapC + 1, 2, 5);
             c.fillStyle = col;
             c.fillRect(cx - gapC - 5, y - 1, 5, 1); c.fillRect(cx + gapC + 1, y - 1, 5, 1); c.fillRect(cx - 1, y - gapC - 5, 1, 5); c.fillRect(cx - 1, y + gapC + 1, 1, 5);
-            if (g.hitMark > 0) {
-                c.fillStyle = '#ffe14d';
-                for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) c.fillRect(cx + dx * 8, y + dy * 8, 3, 3);
+            if (g.hitMark > 0 || g.killMark > 0) {
+                const kill = g.killMark > 0, r0 = kill ? 7 + (0.6 - g.killMark) * 10 : 6, r1 = r0 + (kill ? 9 : g.hitBig ? 8 : 5);
+                for (const [lw, col2] of [[kill ? 5 : 4, 'rgba(8,4,18,0.8)'], [kill ? 3 : 2, kill ? '#ff4040' : g.hitBig ? '#ffe14d' : '#ffffff']]) {
+                    c.strokeStyle = col2; c.lineWidth = lw; c.lineCap = 'butt';
+                    c.beginPath();
+                    for (const [dx, dy] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { c.moveTo(cx + dx * r0, y + dy * r0); c.lineTo(cx + dx * r1, y + dy * r1); }
+                    c.stroke();
+                }
             }
         }
 
@@ -1851,7 +1945,7 @@
         }
         if (s.phase === 'countdown') {
             const n = Math.ceil(s.phaseT);
-            text(c, n > 0 ? String(n) : 'DUEL', cx, H / 2 - 20, '#ffe14d', 54, 'center');
+            text(c, n > 0 ? String(n) : 'DUEL', cx, H / 2 - 24, '#ffe14d', 46 + 22 * (n > 0 ? 1 - (n - s.phaseT) : 0), 'center');
             text(c, g.touch ? 'left thumb walks. right thumb looks. the ink button draws.' : 'wasd walks. mouse looks. E draws a sigil, click fires it.', cx, H / 2 + 10, '#fff', 12, 'center');
             text(c, g.mode + ' v ' + g.mode + ' on ' + D.mapById(g.map).name + '. first to ' + s.koGoal + ' knockouts, or hold the altar', cx, H / 2 + 26, '#ffe14d', 10, 'center');
         }
@@ -1865,15 +1959,20 @@
         if (g.showFps) text(c, round(g.lastFps || 0) + ' fps', 4, 12, '#0df259', 9);
     }
     function statusRow(c, w, x, y, dir) {
-        let n = 0;
+        const fs = max(9, minSize);
+        c.font = 'bold ' + fs + 'px Tahoma, Verdana, "DejaVu Sans", sans-serif';
+        let n = 0, px = x;
         for (const k of Object.keys(w.st)) {
             const d = D.STATUS[k];
             if (!d) continue;
-            const px = x + dir * n * 34 - (dir < 0 ? 32 : 0);
-            c.fillStyle = 'rgba(0,0,0,0.65)'; c.fillRect(px, y - 8, 32, 10);
-            text(c, d.short, px + 1, y, d.color, 8, 'left', false);
-            n++;
-            if (n >= 5) break;
+            c.font = 'bold ' + fs + 'px Tahoma, Verdana, "DejaVu Sans", sans-serif';
+            const label = d.short + (w.st[k].t > 0 ? ' ' + Math.ceil(w.st[k].t) : ''), bw = c.measureText(label).width + 8;
+            const at = dir < 0 ? px - bw : px;
+            c.fillStyle = 'rgba(10,6,24,0.75)'; c.fillRect(at, y - fs, bw, fs + 4);
+            c.fillStyle = d.color; c.fillRect(at, y - fs, 2, fs + 4);
+            text(c, label, at + 5, y, d.color, 9, 'left', false);
+            px += dir * (bw + 3);
+            if (++n >= 5) break;
         }
     }
     function drawStance(g, c, W, H) {
@@ -2010,8 +2109,10 @@
         g.cv.style.height = h + 'px';
         g.hudW = wantHudW(g, w);
         g.hudH = round(g.hudW / aspect);
-        g.hud.width = g.hudW;
-        g.hud.height = g.hudH;
+        // units are one thing and pixels another: it is drawn as sharp as the screen is
+        const sharp = min(1600, w * min(2, window.devicePixelRatio || 1)) / g.hudW;
+        g.hud.width = round(g.hudW * sharp);
+        g.hud.height = round(g.hudH * sharp);
         g.hud.style.width = w + 'px';
         g.hud.style.height = h + 'px';
         g.pen.y = min(g.pen.y, g.hudH);
@@ -2130,16 +2231,38 @@
         g.wantFire = false;
         if (isLocked(g) && document.exitPointerLock) document.exitPointerLock();
         const s = g.s;
+        MUSIC.stop();
+        // a moment to look at whoever won, before the paperwork
+        g.endAt = performance.now() + 1100;
+        hideOverlay();
+        setTimeout(() => { if (G === g && g.ended) renderEnd(g); }, 1120);
         if (s.over === g.myTeam) {
             SFX.win();
             if (typeof unlockAchievement === 'function') unlockAchievement('wizardz_win');
             if (g.solo) botLine(g, 'lose');
-        } else if (g.solo) botLine(g, 'win');
+        } else {
+            SFX.lose();
+            if (g.solo) botLine(g, 'win');
+        }
         renderEnd(g);
+    }
+    // everybody gets something to put on the wall
+    function honours(g) {
+        const T = g.tally, best = (key, least) => { let w = -1; T.forEach((t, i) => { if (t[key] > (w < 0 ? least : T[w][key])) w = i; }); return w; };
+        const out = T.map(() => ''), give = (i, what) => { if (i >= 0 && !out[i]) out[i] = what; };
+        give(best('altar', 5), 'lived on the altar');
+        give(best('kos', 0), 'closed the most windows');
+        give(best('dmg', 0), 'loudest staff');
+        give(best('casts', 3), 'used up the most ink');
+        give(best('downs', 1), 'tested the floor');
+        T.forEach((t, i) => { if (!out[i]) out[i] = t.downs ? 'was definitely there' : 'never touched the floor'; });
+        return out;
     }
     function renderEnd(g) {
         const s = g.s, o = g.overlay;
-        if (!o) return;
+        if (!o || performance.now() < g.endAt) return;
+        const T = g.tally, titles = honours(g), most = max(1, ...T.map(t => t.dmg)), mineT = T[g.me];
+        const order = s.wiz.map((w, i) => i).sort((a, b) => (s.wiz[a].team === g.myTeam ? 0 : 1) - (s.wiz[b].team === g.myTeam ? 0 : 1) || T[b].dmg - T[a].dmg);
         const won = s.over === g.myTeam;
         const duel = g.mode === 1;
         const how = {
@@ -2156,14 +2279,21 @@
         o.style.display = '';
         o.innerHTML = `<div class="wz-dialog wz-end">
             <div class="wz-dialog-title">${title}</div>
-            <p>${escapeHtml(how)}</p>
-            <p>${line}</p>
+            <p class="wz-end-line">${escapeHtml(how)}</p>
+            <p class="wz-end-line"><b>${line}</b></p>
+            <div class="wz-end-facts"><span><b>${clock(s.t)}</b>time</span><span><b>${mineT.kos}</b>knockouts</span><span><b>${round(mineT.dmg)}</b>damage</span><span><b>${mineT.casts}</b>sigils</span></div>
+            <ul class="wz-tally">${order.map(i => `<li class="${i === g.me ? 'me' : ''} ${s.wiz[i].team === g.myTeam ? 'ours' : 'theirs'}">
+                <canvas width="36" height="42" data-face="${i}"></canvas>
+                <span class="wz-tally-name">${escapeHtml(s.wiz[i].name)}<i>${titles[i]}</i></span>
+                <span class="wz-tally-nums">${T[i].kos} for ${T[i].downs}<span class="wz-tally-bar"><b style="width:${round(T[i].dmg / most * 100)}%"></b></span></span>
+                <span class="wz-tally-dmg">${round(T[i].dmg)}</span></li>`).join('')}</ul>
             ${g.theyWantRematch && !g.solo ? '<p>they want another one.</p>' : ''}
-            ${canAgain
+            <div class="wz-end-go">${canAgain
                 ? '<button class="wz-btn wz-go wz-wide" id="wz-rematch">rematch</button>'
                 : `<button class="wz-btn wz-go wz-wide" id="wz-rematch-ask">${g.wantRematch ? 'waiting for the host...' : 'ask for a rematch'}</button>`}
-            <button class="wz-btn wz-wide" id="wz-quit">leave</button>
+            <button class="wz-btn wz-wide" id="wz-quit">leave</button></div>
         </div>`;
+        o.querySelectorAll('canvas[data-face]').forEach(cv => { const w = s.wiz[+cv.dataset.face]; GL.paintPortrait(cv, w.avatar, 1, { angle: 0.5, bg: w.team === g.myTeam ? [0.05, 0.25, 0.14] : [0.3, 0.07, 0.1] }); });
         const again = o.querySelector('#wz-rematch');
         if (again) again.onclick = () => restartMatch(g);
         const ask = o.querySelector('#wz-rematch-ask');
@@ -2183,6 +2313,11 @@
         winRef = createAppWindow(title || 'wizardz 98', { icon: 'auto_fix_high', width: min(1000, vw - 20) });
         winRef.id = winRef.id || winRef.win.id;
         winRef.body.classList.add('wz-body');
+        if (!document.getElementById('wz-css')) {
+            const l = document.createElement('link');
+            l.id = 'wz-css'; l.rel = 'stylesheet'; l.href = 'games/wizardz/wizardz.css';
+            document.head.appendChild(l);
+        }
         if (document.documentElement.clientHeight < 500) winRef.win.style.top = '0px';
         else if (document.documentElement.clientHeight < 900) winRef.win.style.top = '44px';
         // a rotation can land on a menu as well as on a match
@@ -2209,6 +2344,7 @@
     }
     function tearDown() {
         stopLoop();
+        MUSIC.stop();
         if (G) {
             if (G._unbind) G._unbind();
             if (G._netOffs) G._netOffs.forEach(off => off());
@@ -2279,6 +2415,7 @@
             else toggleMenu(g);
         };
         focusGame(g);
+        MUSIC.start(g.map, g.settings.music);
         lastT = performance.now();
         raf = requestAnimationFrame(loop);
         if (typeof unlockAchievement === 'function') unlockAchievement('wizardz');
@@ -2344,6 +2481,7 @@
     // ===============================================================
     function leaveMatch() {
         stopLoop();
+        MUSIC.stop();
         if (G && G._unbind) G._unbind();
         if (G && G._netOffs) G._netOffs.forEach(off => off());
         if (G && G.session && !G.solo && G.session.alive) G.session.leave();
@@ -2366,6 +2504,31 @@
             requestAnimationFrame(spin);
         };
         requestAnimationFrame(spin);
+    }
+    // One picture of a map, taken with a camera of its own and kept. A webgl canvas is not
+    // cheap and a browser only has so many, so it is given back as soon as it is taken
+    const mapShots = {};
+    function paintMap(cv, id) {
+        if (!cv) return;
+        const show = () => { const c = cv.getContext('2d'); c.imageSmoothingEnabled = false; c.drawImage(mapShots[id], 0, 0, cv.width, cv.height); };
+        if (mapShots[id]) { show(); return; }
+        cv.dataset.map = id;
+        setTimeout(() => {
+            // somebody got on with it in the meantime
+            if (G || !document.body.contains(cv) || cv.dataset.map !== id) return;
+            S.useMap(id);
+            const work = document.createElement('canvas'), renderer = GL.create(work);
+            if (!renderer) return;
+            renderer.resize(cv.width, cv.height);
+            const th = S.LAYOUT.theme, x = 21, z = 25, y = max(S.heightAt(x, z), 0) + 7.4, l = hypot(x, z, 6);
+            renderer.frame({ cam: { x, y, z, fx: -x / l, fy: -6 / l, fz: -z / l }, fov: 1.1, fog: [(th.near || 9) * 2.2, (th.far || 30) * 1.9], wizards: [], walls: [], gems: [], pickups: [], t: 103 });
+            const keep = document.createElement('canvas'); keep.width = cv.width; keep.height = cv.height;
+            keep.getContext('2d').drawImage(work, 0, 0);
+            mapShots[id] = keep;
+            const lose = renderer.gl && renderer.gl.getExtension && renderer.gl.getExtension('WEBGL_lose_context');
+            if (lose) lose.loseContext();
+            show();
+        }, 60);
     }
     function openMenu() {
         ensureWindow('wizardz 98');
@@ -2402,7 +2565,8 @@
                                 <option value="hard">hard</option>
                             </select>
                         </div>
-                        <div class="wz-hint" id="wz-mapnote"></div>
+                        <div class="wz-mapcard"><canvas id="wz-mapview" width="256" height="144" aria-hidden="true"></canvas>
+                        <div class="wz-hint" id="wz-mapnote"></div></div>
                         <button class="wz-btn wz-wide" id="wz-load2">your eight spells — and ready made ones</button>
                         <div class="wz-row wz-idrow">
                             <label for="wz-loid">loadout id</label>
@@ -2435,7 +2599,7 @@
         const modePick = root.querySelector('#wz-modepick'), mapPick = root.querySelector('#wz-mappick'), note = root.querySelector('#wz-mapnote');
         modePick.value = String(chosenMode());
         mapPick.value = chosenMap();
-        const paintNote = () => { note.textContent = D.mapById(mapPick.value).blurb; };
+        const paintNote = () => { note.textContent = D.mapById(mapPick.value).blurb; paintMap(root.querySelector('#wz-mapview'), mapPick.value); };
         paintNote();
         modePick.onchange = () => savePreference(LS.mode, modePick.value);
         mapPick.onchange = () => { savePreference(LS.map, mapPick.value); paintNote(); };
@@ -2554,9 +2718,10 @@
             <label class="wz-row"><input id="wz-assist" type="checkbox" ${cur.assist ? 'checked' : ''}> aim assist with thumbs: a light pull towards whoever is near the crosshair</label>
             <label class="wz-row"><input id="wz-man" type="checkbox" ${manual ? 'checked' : ''}> manual cast: wait for enter instead of reading the ink when you stop</label>
             <label class="wz-row"><input id="wz-fps" type="checkbox" ${G && G.showFps ? 'checked' : ''}> show frames per second</label>
+            <label class="wz-row"><input id="wz-music" type="checkbox" ${cur.music ? 'checked' : ''}> music (it waits while the site's own player is on)</label>
         </div>`;
         const save = () => {
-            const s = { sens: Number(body.querySelector('#wz-sens').value), invert: body.querySelector('#wz-inv').checked, assist: body.querySelector('#wz-assist').checked };
+            const s = { sens: Number(body.querySelector('#wz-sens').value), invert: body.querySelector('#wz-inv').checked, assist: body.querySelector('#wz-assist').checked, music: body.querySelector('#wz-music').checked };
             savePreference(LS.settings, JSON.stringify(s));
             const m = body.querySelector('#wz-man').checked;
             savePreference(LS.manual, String(m));
