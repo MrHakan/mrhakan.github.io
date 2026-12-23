@@ -4,7 +4,7 @@
 
 // ---------- achievements ----------
 const ACHIEVEMENTS = {
-    firstboot: { icon: 'floppy', name: 'hello world', desc: 'booted the shithole' },
+    firstboot: { icon: 'floppy', name: 'hello world', desc: 'booted the basement' },
     signer: { icon: 'pen', name: 'certified bradar', desc: 'signed the guestbook' },
     konami: { icon: 'gamepad', name: 'up up down down', desc: 'entered the konami code', hint: 'a very old cheat code still works here' },
     hacker: { icon: 'skull', name: 'h4x0r', desc: 'read passwords.txt', hint: 'the terminal has files you should not read' },
@@ -540,7 +540,7 @@ function openSiteStats() {
 
 // ---------- web ring ----------
 function openWebRing() {
-    const { body } = createAppWindow('the shithole web ring', { icon: 'public', width: 320 });
+    const { body } = createAppWindow('the basement web ring', { icon: 'public', width: 320 });
     body.innerHTML = `
         <div class="webring">
             <img src="src/88x31/geocities.gif" alt="" class="webring-badge" onerror="this.style.display='none'">

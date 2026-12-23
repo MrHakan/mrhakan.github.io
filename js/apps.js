@@ -266,7 +266,7 @@ function openTerminal() {
         out.scrollTop = out.scrollHeight;
     };
     print('mrhakan 98 [Version 4.20.1998]');
-    print('(c) shithole industries. all rights reserved.');
+    print('(c) basement industries. all rights reserved.');
     print('type "help" for a list of commands.');
     print('');
 
@@ -274,7 +274,7 @@ function openTerminal() {
     const commands = {
         help: () => print('commands: help, dir, cd, cat, echo, ver, date, whoami, color, cls, tree, matrix, sudo, snake, paint, calc, notepad, party, exit'),
         dir: () => {
-            print(' Volume in drive C is SHITHOLE');
+            print(' Volume in drive C is BASEMENT');
             print('');
             fakeFiles.forEach(f => print(`  ${new Date().toLocaleDateString()}   ${String((Math.random() * 9000 | 0) + 100).padStart(6)}  ${f}`));
             print(`               ${fakeFiles.length} File(s)`);
@@ -290,7 +290,7 @@ function openTerminal() {
         echo: (a) => print(a || ''),
         ver: () => print('mrhakan 98 SE [Version 4.20.1998] — built with notepad'),
         date: () => print(new Date().toString()),
-        whoami: () => print('SHITHOLE\\bradar'),
+        whoami: () => print('BASEMENT\\bradar'),
         color: () => { out.classList.toggle('term-amber'); print('color scheme toggled'); },
         cls: () => { out.innerHTML = ''; },
         tree: () => { print('C:.'); print('├── src'); print('│   ├── music'); print('│   └── emoj'); print('├── data'); print('│   ├── guestbook'); print('│   └── shouts'); print('└── vibes.sys'); },
@@ -302,7 +302,7 @@ function openTerminal() {
         calc: () => { openCalculator(); print('launching calc.exe...'); },
         notepad: () => { openNotepad(); print('launching notepad.exe...'); },
         party: () => { togglePartyMode(); print('party protocol engaged'); },
-        exit: () => print('you cannot escape the shithole.')
+        exit: () => print('you cannot escape the basement.')
     };
 
     input.addEventListener('keydown', (e) => {
@@ -392,7 +392,7 @@ function openCharMap() {
 function openMyComputer() {
     const { body } = createAppWindow('my computer', { icon: 'computer', width: 380 });
     const drives = [
-        { icon: 'folder', name: 'C:\\ shithole (local disk)', info: '640K free of 20MB', act: () => openTerminal() },
+        { icon: 'folder', name: 'C:\\ basement (local disk)', info: '640K free of 20MB', act: () => openTerminal() },
         { icon: 'folder_open', name: 'D:\\ my_projects', info: 'github repos', act: () => showSection('github') },
         { icon: 'edit_note', name: 'E:\\ guestbook', info: 'signed by legends', act: () => showSection('guestbook') },
         { icon: 'graphic_eq', name: 'F:\\ music (audio cd)', info: 'absolute bangers', act: () => playTrack() },
@@ -478,7 +478,7 @@ function openSystemProperties() {
                 <br>
                 <b>Registered to:</b>
                 <div>a certified bradar</div>
-                <div>shithole industries</div>
+                <div>basement industries</div>
             </div>
         </div>
         <div class="sysprop-specs bevel-in">

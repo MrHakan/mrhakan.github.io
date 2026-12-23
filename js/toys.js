@@ -419,7 +419,7 @@ function openScanDisk() {
     const FOUND = [
         'lost chain found in c:\\windows\\temp — converted to file0001.chk',
         'cross-linked file: guestbook.dat and passwords.txt',
-        'invalid date stamp on shithole.sys — 1st january 1980',
+        'invalid date stamp on basement.sys — 1st january 1980',
         'directory entry with no name. left it alone.',
         'file allocation table has two opinions about cluster 4096'
     ];
@@ -468,7 +468,7 @@ function openSetup() {
     body.classList.add('toy-body');
     const STEPS = [
         ['preparing setup wizard', 12],
-        ['copying shithole.sys', 40],
+        ['copying basement.sys', 40],
         ['registering components', 55],
         ['installing winamp skins', 68],
         ['copying guestbook.dat', 74],
@@ -570,7 +570,7 @@ function openVirusScan() {
     const { body, win } = createAppWindow('antivirus 98', { icon: 'bug_report', width: 320 });
     body.classList.add('toy-body');
     const FILES = [
-        'c:\\windows\\shithole.sys', 'c:\\windows\\system\\winamp.dll',
+        'c:\\windows\\basement.sys', 'c:\\windows\\system\\winamp.dll',
         'c:\\my documents\\guestbook.dat', 'c:\\windows\\temp\\file0001.chk',
         'c:\\games\\minesweeper.exe', 'c:\\windows\\passwords.txt',
         'c:\\windows\\system\\trolldll.dll', 'c:\\my documents\\homework.doc.exe',

@@ -111,7 +111,7 @@ export function pageFor(g) {
 <link rel="canonical" href="${url}">
 <meta name="theme-color" content="#008080">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="mrhakan's shithole">
+<meta property="og:site_name" content="mrhakan's basement">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">

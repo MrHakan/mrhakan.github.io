@@ -6,7 +6,7 @@
             {
                 "title": "currently building",
                 "items": [
-                    "this shithole (it will never be finished)",
+                    "this basement (it will never be finished)",
                     "minecraft mods & clients in java",
                     "random tools nobody asked for"
                 ]
@@ -38,7 +38,7 @@
         ]
     },
     "uses": {
-        "intro": "the gear and software behind the shithole.",
+        "intro": "the gear and software in the basement.",
         "groups": [
             {
                 "title": "editor & tools",
@@ -127,7 +127,7 @@
         { "year": "20??", "text": "learned java because a mod wouldnt compile." },
         { "year": "20??", "text": "made a discord bot. it got the server raided." },
         { "year": "2024", "text": "started putting projects on github properly." },
-        { "year": "2026", "text": "built this shithole. peak achieved." }
+        { "year": "2026", "text": "built this basement. peak achieved." }
     ],
     "buttons": [
         { "img": "src/88x31/notepad.gif", "alt": "made with notepad", "url": "" },
@@ -158,6 +158,13 @@
         { "name": "poolsuite fm", "url": "https://poolsuite.net", "note": "retro internet radio" }
     ],
     "changelog": [
+        {
+            "version": "11.3",
+            "date": "2026-12-23",
+            "changes": [
+                "the site is called mrhakan's basement now, from the boot screen to the link previews and the 88x31 button"
+            ]
+        },
         {
             "version": "11.2",
             "date": "2026-12-23",

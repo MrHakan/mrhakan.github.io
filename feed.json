@@ -1,6 +1,6 @@
 {
   "version": "https://jsonfeed.org/version/1.1",
-  "title": "mrhakan's shithole",
+  "title": "mrhakan's basement",
   "home_page_url": "https://mrhakan.github.io/",
   "feed_url": "https://mrhakan.github.io/feed.json",
   "description": "a retro y2k personal site — winamp, guestbook, minesweeper, trolls and all. best viewed at 800x600.",
@@ -13,6 +13,13 @@
     }
   ],
   "items": [
+    {
+      "id": "mrhakan-v11.3",
+      "url": "https://mrhakan.github.io/",
+      "title": "v11.3 — mrhakan's basement",
+      "content_text": "The site has a new name: mrhakan's basement. Same mess, cleaner name. The address is the same, and so is this feed.",
+      "date_published": "2026-12-23T18:30:00.000Z"
+    },
     {
       "id": "mrhakan-v11.2",
       "url": "https://mrhakan.github.io/?app=wizardz",
