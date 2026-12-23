@@ -216,8 +216,10 @@
           <!-- komarev's ghpvc badge, the same counter as my github profile readme.
                it has to be an <img>: komarev sends no CORS headers so js cannot read
                the number, and it only tracks real github usernames so the site cannot
-               have its own key. the LED span is the offline / blocked fallback. -->
-          <img id="visitor-badge" class="visitor-badge" alt="total visitors" height="20"
+               have its own key. the LED span is the offline / blocked fallback.
+               lazy, so that the page never waits for somebody else's server to finish
+               loading. js/index.js asks for it after that, wherever it is on the page -->
+          <img id="visitor-badge" class="visitor-badge" alt="total visitors" height="20" loading="lazy"
             src="https://komarev.com/ghpvc/?username=MrHakan&amp;color=0df259&amp;style=flat-square&amp;label=">
           <span id="visitor-count"
             class="hidden text-red-600 font-pixel font-bold tracking-[4px] text-xl shadow-[0_0_10px_rgba(220,38,38,0.8)]">...</span>
