@@ -18,7 +18,9 @@
     const TILE = Object.assign({}, P.TILE, {
         task: 44, tray: 45, banner: 46, frieze: 47,
         pane: 50, ribs: 51, recycle: 52, paper: 53, rack: 54, metal: 55,
-        prog: 56, prog2: 57, fire: 58, ivy: 59, wood: 60, stars: 61, sky: 62, sky2: 63
+        prog: 56, prog2: 57, fire: 58, ivy: 59, wood: 60, stars: 61, sky: 62, sky2: 63,
+        // the page is full, so minesweeper paints its own over ones it does not use
+        cell: 47, n1: 50, n2: 51, n3: 52, n4: 53, open: 54, smile: 59
     });
     const WHITE = [1, 1, 1];
     const WALL_H = 9;
@@ -169,6 +171,40 @@
             bank(30, 16, 1); bank(98, 40, 1.15); bank(62, 54, 0.6); bank(104, 9, 0.5); bank(12, 44, 0.55);
             c.restore();
         }
+        if (S.LAYOUT.id === 'mines') paintMines(k);
+    }
+
+    function paintMines({ fill, speckle, clip, at, c, CELL }) {
+        fill(TILE.cell, '#c0c0c0');
+        speckle(TILE.cell, 90, ['#b8b8b8', '#c8c8c8']);
+        clip(TILE.cell, g => {
+            g.fillStyle = '#ffffff'; g.fillRect(0, 0, CELL, 6); g.fillRect(0, 0, 6, CELL);
+            g.fillStyle = '#7a7a7a'; for (let i = 0; i < 6; i++) { g.fillRect(i, CELL - 1 - i, CELL - i, 1); g.fillRect(CELL - 1 - i, i, 1, CELL - i); }
+        });
+        const open = (t, n, col) => {
+            fill(t, '#b4b4b8');
+            speckle(t, 160, ['#a8a8ae', '#bcbcc0', '#acacb0']);
+            clip(t, g => {
+                g.fillStyle = '#808086'; g.fillRect(0, 0, CELL, 2); g.fillRect(0, 0, 2, CELL);
+                if (n) { g.fillStyle = col; g.font = 'bold 46px "Courier New", monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n, 33, 35); }
+            });
+        };
+        open(TILE.open); open(TILE.n1, '1', '#1a1ae0'); open(TILE.n2, '2', '#0a7a1a'); open(TILE.n3, '3', '#d01818'); open(TILE.n4, '4', '#10106a');
+        // the one who has been watching you do this since 1992
+        fill(TILE.smile, '#c0c0c0');
+        clip(TILE.smile, g => {
+            g.fillStyle = '#fff'; g.fillRect(0, 0, CELL, 4); g.fillRect(0, 0, 4, CELL); g.fillStyle = '#7a7a7a'; g.fillRect(0, 60, CELL, 4); g.fillRect(60, 0, 4, CELL);
+            g.fillStyle = '#000'; g.beginPath(); g.arc(32, 32, 23, 0, 7); g.fill(); g.fillStyle = '#ffe020'; g.beginPath(); g.arc(32, 32, 21, 0, 7); g.fill();
+            g.fillStyle = '#000'; g.fillRect(14, 23, 36, 3); g.fillRect(18, 24, 11, 9); g.fillRect(35, 24, 11, 9);
+            g.strokeStyle = '#000'; g.lineWidth = 3; g.beginPath(); g.arc(32, 34, 12, 0.4, PI - 0.4); g.stroke();
+        });
+        // how many are left, and how long you have been at it
+        const [x, y] = at(TILE.prog), w = CELL * 2;
+        c.save(); c.beginPath(); c.rect(x, y, w, CELL); c.clip(); c.translate(x, y);
+        c.fillStyle = '#7a7a7a'; c.fillRect(0, 0, w, CELL); c.fillStyle = '#100000'; c.fillRect(4, 4, w - 8, CELL - 8);
+        c.font = 'bold 52px "Courier New", monospace'; c.textAlign = 'center'; c.textBaseline = 'middle';
+        c.fillStyle = '#400000'; c.fillText('888', w / 2, 35); c.fillStyle = '#ff2018'; c.fillText('098', w / 2, 35);
+        c.restore();
     }
 
     // ---------------------------------------------------------------
@@ -243,6 +279,19 @@
             poles: true,
             air: { n: 30, col: [0.75, 1, 0.35], tile: 'glow', size: 0.085, vy: 0.05, blink: true },
             towers: { col: [0.34, 0.52, 0.4], win: [1, 0.95, 0.6], n: 8, roof: true }
+        },
+        mines: {
+            ambient: 0.8, wall: ['cell', 'cell', 'cell'], post: 'metal', postCol: [0.62, 0.64, 0.68], sconce: [1, 0.3, 0.24], neon: true, numbers: true,
+            lamps: [[14, 5.9, 26, [1, 0.26, 0.2], 10, 0.7, 0.24, 'wisp'], [-22, 5.9, 22, [1, 0.26, 0.2], 10, 0.7, 0.24, 'wisp']],
+            bay(k, b) {
+                if (k === 3) {
+                    const a = tileUv(TILE.prog), z = tileUv(TILE.prog2);
+                    b.quad([-3, 4.4, 0.5], [3, 4.4, 0.5], [3, 7.4, 0.5], [-3, 7.4, 0.5], TILE.prog, [1.3, 1.3, 1.3], null, null, null, [a[0], a[1], z[2], a[3]]);
+                    b.box(-3.2, 4.2, 0, 3.2, 7.6, 0.2, TILE.metal, [0.5, 0.5, 0.54]);
+                } else if (k % 2) b.quad([-1.5, 4.2, 0.2], [1.5, 4.2, 0.2], [1.5, 7.2, 0.2], [-1.5, 7.2, 0.2], TILE.smile, [1.1, 1.1, 1.1]);
+            },
+            air: { n: 18, col: [0.9, 0.95, 1], tile: 'glow', size: 0.05, vy: 0.2 },
+            towers: { col: [0.36, 0.52, 0.56], win: [1, 1, 0.85], n: 9 }
         }
     };
     const PLAIN = { ambient: 0.8, post: 'slab', postCol: [0.86, 0.84, 0.98], sconce: WARM, lamps: [], bay() { }, air: null, towers: null };
@@ -348,6 +397,13 @@
             if (D.octagon(mx, mz) <= altar.r && abs(c[0] - altar.h) < 0.01 && flat(c)) return TILE.rune;
             if (!flat(c)) return TILE.ramp;
             if (c[0] > 0.01) return raised;
+            if (dress.numbers) {
+                // how many of the eight squares round this one have something in them
+                const sx = floor((mx + EDGE) / 2) * 2 - EDGE + 1, sz = floor((mz + EDGE) / 2) * 2 - EDGE + 1;
+                let n = 0;
+                for (let i = -2; i <= 2; i += 2) for (let j = -2; j <= 2; j += 2) if ((i || j) && abs(sx + i) < EDGE && abs(sz + j) < EDGE && h(sx + i, sz + j) > g(sx + i, sz + j) + 0.9) n++;
+                return n ? TILE['n' + min(n, 4)] : TILE.open;
+            }
             return (floor((mx + EDGE) / 2) + floor((mz + EDGE) / 2)) % 2 ? floorA : floorB;
         };
         P.terrain(B, {
@@ -410,6 +466,14 @@
             }
             const H = y1 - y0;
             if (q[5] === 'low') block(b, x0, y0, z0, x1, y1, z1, l.tile, l.col, 1.3, [TILE.task, TILE.tray]);
+            else if (q[5] === 'mine') block(b, x0, y0, z0, x1, y1, z1, TILE.cell, [1.05, 1.05, 1.05], 2);
+            else if (q[5] === 'flag') {
+                b.box(-0.09, 0, -0.09, 0.09, H, 0.09, TILE.metal, [0.3, 0.3, 0.34]);
+                const top = [1, 0.12, 0.1], bot = [0.7, 0.06, 0.06];
+                b.tri([0, H - 1.5, 0.02], [1.5, H - 0.8, 0.02], [0, H - 0.1, 0.02], TILE.cloth, top); b.tri([1.5, H - 0.8, -0.02], [0, H - 1.5, -0.02], [0, H - 0.1, -0.02], TILE.cloth, bot);
+                stamp(b, q[0], y0, q[1], 0.7);
+                continue;
+            }
             else if (q[5] === 'crate') block(b, x0, y0, z0, x1, y1, z1, l.tile, l.col, 2.2);
             else if (q[5] === 'disk') {
                 block(b, x0, y0, z0, x1, y1, z1, l.tile, l.col, 2.6);

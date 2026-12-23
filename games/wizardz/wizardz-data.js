@@ -564,6 +564,18 @@
         clock: { name: 'overclocked', short: 'clock', color: '#ff67d3' }
     };
 
+    // One spell on top of what another one left behind. The first of these that fits happens,
+    // once, and uses up the status it needed, so freezing somebody and then setting fire to
+    // them is a choice: more damage now, or them stood still for longer. Hits only, never burns.
+    //   mul: how much harder it lands   ink: what it knocks out of them   status: what it leaves
+    const REACTIONS = [
+        { el: 'fire', on: ['freeze', 'chill'], name: 'thermal shock', color: '#ffb36b', mul: 1.35 },
+        { el: 'storm', on: ['freeze', 'chill'], name: 'short circuit', color: '#ffe14d', mul: 1.15, ink: 12 },
+        { el: 'ice', on: ['burn'], name: 'flash steam', color: '#dff4ff', mul: 1.1, status: { k: 'blind', dur: 1.2 } },
+        { el: 'fire', on: ['root'], name: 'kindling', color: '#ff8a3d', mul: 1.3 }
+    ];
+    const reactionOf = (el, st) => REACTIONS.findIndex(r => r.el === el && r.on.some(k => st[k] && st[k].t > 0));
+
     // ---------------------------------------------------------------
     // the arena and the match
     // ---------------------------------------------------------------
@@ -629,6 +641,7 @@
     //   the recycle bin  a bowl. holding the altar means everyone is above you
     //   defrag           a grid of tall blocks. no long shots, corners everywhere
     //   the long wire    a causeway down the middle with the altar on it, lanes either side
+    //   minesweeper      nothing to hide behind that is taller than you
     // ---------------------------------------------------------------
     function octagon(x, z) { return Math.max(Math.abs(x), Math.abs(z), (Math.abs(x) + Math.abs(z)) * 0.7071); }
     const MAPS = [
@@ -777,6 +790,42 @@
                 { kind: 'ink', x: -28, z: 10 }, { kind: 'ink', x: 12, z: 26 },
                 { kind: 'hp', x: 28, z: 6 },
                 { kind: 'turbo', x: -12, z: 8 }, { kind: 'clock', x: 0, z: 21 }
+            ]
+        },
+        {
+            id: 'mines', name: 'minesweeper',
+            blurb: 'nothing in here is taller than you are. see everybody, be seen by everybody, and duck. the numbers are right, by the way.',
+            altar: { r: 6, h: 1 },
+            ground(x, z) {
+                if (octagon(x, z) <= 6) return 1;
+                const along = Math.max(Math.abs(x), Math.abs(z)), across = Math.min(Math.abs(x), Math.abs(z));
+                if (across <= 3 && along <= 10) return (10 - along) / 4;
+                return 0;
+            },
+            theme: { fog: [0.4, 0.54, 0.57], skyMid: [0.42, 0.68, 0.72], skyTop: [0.82, 0.95, 1], skyHigh: [0.62, 0.86, 0.95], floor: ['open', 'open'], light: [1, 1, 1.02], raised: 'low', cliff: 'low', wall: 'cell', moon: false, far: 40 },
+            // on the two metre squares of the floor, so that the numbers can be counted
+            boxes: [
+                [11, 10, 2, 1, 1.25, 'mine'],
+                [12, 13, 1, 2, 1.25, 'mine'],
+                [-10, 12, 1, 3, 1.25, 'mine'],
+                [0, 18, 3, 1, 1.25, 'mine'],
+                [-17, 17, 2, 2, 1.25, 'mine'],
+                [18, 20, 3, 1, 1.25, 'mine'],
+                [22, 17, 1, 2, 1.25, 'mine'],
+                [-6, 23, 1, 2, 1.25, 'mine'],
+                [7, 24, 2, 1, 1.25, 'mine'],
+                [-24, 10, 1, 3, 1.25, 'mine'],
+                [25, 8, 2, 1, 1.25, 'mine'],
+                [-14, 3, 1, 2, 1.25, 'mine'],
+                [18, 1, 1, 2, 1.25, 'mine'],
+                [14, 26, 1, 1, 1.25, 'mine'], [14, 26, 0.25, 0.25, 5.5, 'flag'],
+                [-22, 22, 1, 1, 1.25, 'mine'], [-22, 22, 0.25, 0.25, 5.5, 'flag']
+            ],
+            spawns: [[-26, 28.5], [-20, 28.5], [-29, 21], [-13, 28.5]],
+            pickups: [
+                { kind: 'ink', x: 0, z: 27 }, { kind: 'ink', x: 28, z: 4 },
+                { kind: 'hp', x: -28, z: 4 },
+                { kind: 'turbo', x: 8, z: 18 }, { kind: 'clock', x: -6, z: 16 }
             ]
         }
     ];
@@ -1112,7 +1161,7 @@
         DEFAULT_LOADOUT, LOADOUT_SIZE,
         SIGIL_NUMBERS, PRESETS, LOADOUT_WHY, ID_LENGTH,
         loadoutProblem, loadoutToId, loadoutFromId, cleanLoadoutId,
-        randomAvatar, makeLayout, MAPS, mapById, octagon,
+        randomAvatar, makeLayout, MAPS, mapById, octagon, REACTIONS, reactionOf,
         byId: (id) => SPELLS.find(s => s.id === id) || null,
         botById: (id) => BOTS.find(b => b.id === id) || null,
         helpers: { LINE, PATH, CLOSED, ARC, CIRCLE, QUAD, POLY, PENTAGRAM, ZIG, WAVE, SPIRAL, LEMNISCATE, RAYS }

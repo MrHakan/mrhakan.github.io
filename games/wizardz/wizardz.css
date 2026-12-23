@@ -26,7 +26,7 @@
 .wz-tally-bar b { display: block; height: 100%; background: #0df259; }
 .wz-tally li.theirs .wz-tally-bar b { background: #e4485f; }
 .wz-tally-dmg { text-align: right; font-weight: bold; font-variant-numeric: tabular-nums; }
-.wz-end-go { display: flex; gap: 6px; position: sticky; bottom: -8px; padding: 6px 0 8px; background: #c0c0c0; }
+.wz-end-go { display: flex; gap: 6px; position: sticky; bottom: -10px; margin-bottom: -10px; padding: 6px 0 10px; background: #c0c0c0; }
 .wz-dialog .wz-end-go .wz-btn { flex: 1; margin-top: 0; }
 
 /* four a side: everybody on one page */

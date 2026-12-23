@@ -36,7 +36,9 @@ Three of the files are not a game:
 - **`ps1/`** — what makes wizardz and dungeonz look like 1996 (`ps1-gl.js`:
   the shaders, the texture page, the wizards, a height map mesher, `core()`,
   which owns the webgl context) and the world they stand in (`ps1-world.js`:
-  a height map, and the flow fields bots find their way with). A game builds
+  a height map, and the flow fields bots find their way with) and what it sounds
+  like (`ps1-audio.js`: oscillators, static, and a sixteen step loop in four
+  layers). A game builds
   its own frame out of `core()`, so a third one (a kart race, say) needs no
   copy of either.
 - **`wizardz/`** — the first game that uses it. `age-of-troll/` is the
@@ -45,14 +47,15 @@ Three of the files are not a game:
 ## wizardz 98
 
 A third person shooter that looks like 1996, in which a sigil is how you load your
-staff. Five files, split the way age of troll is:
+staff. Split the way age of troll is:
 
 | file | what it is |
 | --- | --- |
-| `wizardz-data.js` | every number, the fifty symbols, the four maps, the bots |
+| `wizardz-data.js` | every number, the fifty symbols, the five maps, the bots |
 | `wizardz-sigil.js` | reads a drawing. no page in it |
 | `wizardz-sim.js` | the rules and the bots' brains. no page in it |
-| `wizardz-gl.js` | the renderer: hand written WebGL1, no library |
+| `wizardz-gl.js` | the arenas and what stands in them, on `games/ps1/ps1-gl.js`: hand written WebGL1, no library |
+| `wizardz-audio.js` | the effects and a song a map, on `games/ps1/ps1-audio.js`. nothing to download |
 | `wizardz.js` | the window, the mouse, the wire, the hud |
 
 ### the loop
@@ -81,6 +84,21 @@ it stops the clock. Being knocked out costs your side a quarter of its progress 
 1 v 1, and a quarter of that divided by the team size in a bigger match. At 2:30 the fog
 starts closing in on the altar and hurts anyone outside it, so nothing stalls. At 5:00
 the clock decides, on knockouts, then ritual, then health.
+
+### one spell on top of another
+
+`REACTIONS` in `wizardz-data.js`. A hit that lands on what an earlier spell left behind does
+something extra, once, and uses it up. Burns ticking over do not count, only hits.
+
+| hit with | on somebody who is | what happens |
+| --- | --- | --- |
+| fire | chilled or frozen | thermal shock: 35% harder |
+| storm | chilled or frozen | short circuit: 15% harder, and 12 ink gone |
+| ice | burning | flash steam: 10% harder, and they are blind for 1.2 seconds |
+| fire | rooted | kindling: 30% harder |
+
+Bots take the chance when they have both, which with a random book is about one match in
+seven. It did not move how long a match takes or who wins it.
 
 ### loadouts
 
@@ -146,10 +164,14 @@ They are not skins. They are different height maps, and that changes what is goo
 | the recycle bin | a bowl with the altar at the bottom | whoever holds the altar can be seen from every rim |
 | defrag | a dense grid of tall disks | no long sight lines, so beams and strikes suffer |
 | the long wire | one raised causeway through the middle, lanes either side | long sight lines, and the high ground is the altar |
+| minesweeper | an open floor and blocks up to your waist | nothing breaks a line of sight for long, so you duck |
 
 A map is an entry in `MAPS` in `wizardz-data.js`: `ground(x, z)`, `boxes`, four spawns a
 side, pickups and a theme. The renderer builds its mesh from that, so a new map needs
-no code. `check-wizardz.mjs` checks that every spawn and pickup on every map can be
+no code. What it looks like beyond that is an entry in `DRESS` in `wizardz-gl.js`: the walls,
+the lamps, what hangs in the bays and what is in the air. None of it is in the rules, so no
+decoration ever stops a shot. The numbers on minesweeper's floor are counted from the blocks
+when the floor is built. `check-wizardz.mjs` checks that every spawn and pickup on every map can be
 reached on foot by both sides, that the two halves are mirror images, and then plays
 matches on every map at every size.
 
@@ -173,9 +195,20 @@ a stick, the right looks, and in the stance the right thumb is the pen while the
 one keeps walking. Bot matches pause when the mouse is let go, or the tab loses focus.
 Online matches never pause; they freeze only when the other side goes quiet.
 
+### the page keeps its own notes
+
+The rules say what happened (`hit`, `ko`, `spawn`, ...) and `wizardz.js` works out the rest from
+that: who leans which way, whose staff just kicked, where a hit came from, and the score sheet at
+the end. So a guest sees all of it as well, and nothing new goes over the wire except the name
+of a reaction. `mood()` picks how many layers of the song you hear: nobody about, a fight,
+the round that decides it, somebody nearly down.
+
+The hud is drawn at the size of the screen and not stretched from 240 lines, and nothing on
+it is written smaller than eleven real pixels.
+
 ### the look
 
-All of it comes from what the renderer leaves out, and `wizardz-gl.js` says how: 240
+All of it comes from what the renderer leaves out, and `ps1-gl.js` says how: 240
 lines scaled up with no smoothing, corners snapped to whole pixels in the vertex
 shader, affine textures, nearest filtering off one 512x512 page, light baked into the
 corners, a 4x4 bayer dither down to 5 bits a channel, and fog. The whole arena is a
@@ -244,7 +277,7 @@ whatever seats nobody is in.
 | `dungeonz-data.js` | every number: the three dungeons, nine minions, a captain for each section, three bosses and their attacks, twelve skills, ten passives |
 | `dungeonz-sim.js` | the rules, the dungeon built from a seed, the minions, the bosses, the bots, the wire. no page in it |
 | `dungeonz-gl.js` | the dungeon, the minions and the bosses, on `games/ps1/ps1-gl.js` |
-| `dungeonz-audio.js` | the effects and the music, out of oscillators. nothing to download |
+| `dungeonz-audio.js` | the effects and the music, on `games/ps1/ps1-audio.js`. nothing to download |
 | `dungeonz.js` | the window, the mouse, the thumbs, the hud, the cards, the wire |
 | `dungeonz.css` | what the wizardz styles do not cover. It comes with the game, not with the desktop |
 

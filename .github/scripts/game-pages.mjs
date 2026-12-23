@@ -34,7 +34,7 @@ export const GAMES = [
         about: 'every deadline wants points, and poker hands are how you make them. collect plug-ins that bend the rules, call in sick when it suits you, and get through eight weeks of reviews.',
         show: async p => { await p.click('[data-act="start"]'); await p.waitForTimeout(3000); } },
     { dir: 'wizardz', name: 'wizardz 98', kind: 'a low poly wizard shooter', players: '1 to 8 players, online or with bots',
-        about: 'draw a sigil to load your staff, then go and hit somebody. 1 v 1 up to 4 v 4 on four maps, and bots fill the empty seats.',
+        about: 'draw a sigil to load your staff, then go and hit somebody. 1 v 1 up to 4 v 4 on five maps, and bots fill the empty seats.',
         controls: 'wasd or arrows walk, the mouse looks, left click fires, E starts a drawing, space jumps, shift dashes. on a phone the left thumb walks and the right one looks and draws.' },
     { dir: 'dungeonz', name: 'dungeonz 98', kind: 'a co-op dungeon raid', players: '1 to 4 players, online or with bots',
         about: 'rooms of minions, shrines with cards, and a boss at the end. skills are sigils you draw, and bots take the empty seats.' },

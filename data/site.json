@@ -159,6 +159,14 @@
     ],
     "changelog": [
         {
+            "version": "11.2",
+            "date": "2026-12-23",
+            "changes": [
+                "wizardz 98 overhauled: wizards on hinges that lean, kick and flinch, arenas with lamps and weather, a sharper hud, music for each map, and an end screen with a line for every wizard",
+                "a fifth map, minesweeper, where nothing is taller than you, and four combos for a spell on top of what another one left"
+            ]
+        },
+        {
             "version": "11.1",
             "date": "2026-12-23",
             "changes": [

@@ -1231,6 +1231,15 @@
                 }
                 break;
             }
+            case 'react': {
+                const w = s.wiz[e[1]], re = D.REACTIONS[e[2]];
+                if (!w || !re) break;
+                addFloat(g, w.x, w.y + 2.5, w.z, re.name, re.color);
+                g.rings.push({ x: w.x, y: w.y + 0.9, z: w.z, r0: 0.3, r1: 2.6, t: 0.35, life: 0.35, col: elCol(re.el), tile: GL.TILE.ring });
+                burst(g, w.x, w.y + 1, w.z, 14, elGlow(re.el), 6, 0.2, 0.4);
+                if (e[1] === me || e[3] === me) SFX.react();
+                break;
+            }
             case 'ko': {
                 const vic = e[1], by = e[2];
                 const w = s.wiz[vic], side = w.team === g.myTeam ? [0.1, 0.95, 0.4] : [1, 0.3, 0.35];
