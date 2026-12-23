@@ -1786,6 +1786,12 @@ function initVisitorCounter() {
     // request (adblock, offline) can fail before this listener exists — a
     // finished image with no intrinsic width is one that already failed
     if (badge.complete && badge.naturalWidth === 0) fallback();
+    // It is lazy in the markup because an ordinary image holds up the load event, and
+    // offline support and the online counter both start on that: one slow day at komarev
+    // and neither did. Once the page has loaded it counts the visit, on screen or not.
+    const count = () => { badge.loading = 'eager'; };
+    if (document.readyState === 'complete') count();
+    else window.addEventListener('load', count, { once: true });
 }
 // How many are here right now, from our own Worker (server/board/): the
 // frame, embed/online.html, pings /presence with a random per-tab id while

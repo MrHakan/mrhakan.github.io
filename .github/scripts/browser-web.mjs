@@ -1123,6 +1123,27 @@ section('the play counter');
     }
 }
 
+// ===================================================================
+section('the visitor counter never holds the page up');
+// ===================================================================
+for (const [who, size] of [['a desktop', { width: 1280, height: 800 }], ['a phone', { width: 390, height: 844 }]]) {
+    // komarev takes the request and never answers it
+    const c = await browser.newContext({ viewport: size, serviceWorkers: 'block' });
+    await c.addInitScript(() => { try { sessionStorage.setItem('welcomed', '1'); } catch (e) { } });
+    let asked = 0;
+    await c.route('**/*', route => {
+        const u = route.request().url();
+        if (/^https:\/\/komarev\.com\//.test(u)) { asked++; return; }
+        return /^https?:\/\/localhost[:/]|^(data|blob):/.test(u) ? route.continue() : route.abort();
+    });
+    const p = await c.newPage();
+    const loaded = await p.goto(BASE + '/index.html', { waitUntil: 'load', timeout: 15000 }).then(() => true, () => false);
+    expect(loaded, who + ' finishes loading while the counter hangs');
+    for (let i = 0; i < 50 && !asked; i++) await p.waitForTimeout(100);
+    expect(asked === 1, 'and the visit is still counted, once', String(asked));
+    await c.close();
+}
+
 await browser.close();
 // close() on its own waits for keep-alive sockets that nothing is going to
 // close, so the run sat there for ten minutes after passing everything —
