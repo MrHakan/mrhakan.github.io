@@ -940,10 +940,9 @@ void main() {
             const tilt = 0.12 + raise * (0.42 - aim * 0.7) * (1 - kneel) + kick * 0.75 + kneel * 0.5 - cheer * 0.2;
             hang(tmpC, m.staff, tmpA, 0, -0.28, 0.02, 0, tilt - u - f - bend, 0);
             if (m.fam && m.fam.count) {
-                // off the left shoulder; in a portrait, where it was in front of the face, further out
-                const fa = w.yaw + (w.still ? 0.1 : 0.7), fd = w.still ? -0.72 : -0.9;
-                const fx = w.x + cos(fa) * fd, fz = w.z + sin(fa) * fd;
-                const f = M4.trs(fx, w.y + (w.still ? 1.35 : 1.9) + sin(t * 3) * 0.14, fz, yaw + sin(t) * 0.5);
+                // off the left shoulder. A portrait says where, or it would be in front of the face
+                const fx = w.still ? w.still[0] : w.x + cos(w.yaw + 0.7) * -0.9, fz = w.still ? w.still[1] : w.z + sin(w.yaw + 0.7) * -0.9;
+                const f = M4.trs(fx, w.y + (w.still ? 1.75 : 1.9) + sin(t * 3) * 0.14, fz, yaw + sin(t) * 0.5);
                 draw(m.fam, f);
             }
         }
@@ -1108,7 +1107,7 @@ void main() {
                 gl.disable(gl.BLEND);
                 gl.depthMask(true);
                 gl.disable(gl.CULL_FACE);
-                drawWizard({ x: 0, y: 0, z: 0, yaw: PI, pitch: 0, avatar: av, walk: 0, raise: 0.0, still: true }, t);
+                drawWizard({ x: 0, y: 0, z: 0, yaw: PI, pitch: 0, avatar: av, walk: 0, raise: 0.0, still: [cos(ang) * 0.68 - sin(ang) * 0.5, -sin(ang) * 0.68 - cos(ang) * 0.5] }, t);
                 gl.enable(gl.CULL_FACE);
                 return canvas;
             },

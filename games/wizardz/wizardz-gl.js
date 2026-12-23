@@ -684,10 +684,11 @@
                 const mesh = p.kind === 'ink' ? M.bottleInk : p.kind === 'hp' ? M.bottleHp : p.kind === 'turbo' ? M.cubeTurbo : M.cubeCpu;
                 R.draw(mesh, M4.trs(p.x, p.y + 0.35 + sin(view.t * 2 + p.x) * 0.1, p.z, view.t * 1.4));
             }
-            for (const b of view.walls || []) {
+            const drawWall = b => {
                 R.add(b.flash || 0);
                 R.draw(b.ice ? M.wallIce : M.wallRock, M4.trs(b.x, b.y, b.z, b.yaw, 0, 0, b.sx, b.sy, b.sz));
-            }
+            };
+            for (const b of view.walls || []) if (!b.ice) drawWall(b);
             R.add(0);
             for (const g of view.gems || []) {
                 const c = g.col;
@@ -701,6 +702,15 @@
             const wizards = view.wizards || [];
             R.shadows(wizards.filter(w => !w.hidden).map(w => ({ x: w.x, y: w.groundY === undefined ? w.y : w.groundY + 0.02, z: w.z, r: 0.75 })));
             R.wizards(wizards, view.t);
+            // ice last, furthest first, because you can see through it: hardly there when it is
+            // right in front of the camera, and a wall from across the arena
+            const ice = (view.walls || []).filter(b => b.ice);
+            if (ice.length) {
+                const far = b => hypot(b.x - view.cam.x, b.z - view.cam.z);
+                for (const b of ice.sort((p, q) => far(q) - far(p))) { R.alpha(max(0.34, min(0.86, 0.1 + far(b) * 0.045))); drawWall(b); }
+                R.alpha(1);
+                R.add(0);
+            }
             R.glow(b => { if (view.arena !== false) drawDress(b, view); if (view.glow) view.glow(b); });
             R.cull(true);
         };
