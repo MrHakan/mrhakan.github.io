@@ -8152,6 +8152,7 @@ p.tagline { display: grid; line-height: 1.15; }
 .cl-discord { --cl-bg: radial-gradient(rgba(255, 255, 255, .18) 1.5px, transparent 2px) 0 0 / 12px 12px, linear-gradient(135deg, #5865f2, #3c45a5); }
 .cl-youtube { --cl-bg: repeating-linear-gradient(0deg, rgba(0, 0, 0, .12) 0 2px, transparent 2px 4px), linear-gradient(135deg, #ff2a2a, #a80000); }
 .cl-github { --cl-bg: linear-gradient(90deg, #161b22 2px, transparent 2px) 0 0 / 9px 9px, linear-gradient(#161b22 2px, transparent 2px) 0 0 / 9px 9px, linear-gradient(90deg, #161b22 45%, #0e4429 68%, #26a641 88%, #39d353); }
+.cl-bridge3d { grid-column: 1 / -1; --cl-bg: repeating-radial-gradient(circle at 88% 50%, rgba(94, 234, 212, .22) 0 1px, transparent 1px 16px), linear-gradient(135deg, #06212e, #0b4a5c); }
 .cl-coffee { grid-column: 1 / -1; --cl-bg: repeating-radial-gradient(circle at 100% 0, rgba(0, 0, 0, .08) 0 6px, transparent 6px 14px), #ffdd00; color: #000; }
 .cl-coffee .cl-title { text-shadow: 1px 1px 0 rgba(255, 255, 255, .6); }
 .cl-coffee .cl-logo { background: rgba(255, 255, 255, .45); }
@@ -8173,7 +8174,8 @@ p.tagline { display: grid; line-height: 1.15; }
 .pj-shot img { width: 100%; height: 100%; object-fit: cover; }
 .pj-name { font-size: 15px; font-weight: bold; color: #1e40af; text-decoration: underline; }
 .pj-desc { margin-top: 2px; font-size: 11px; line-height: 1.35; }
-.pj-foot { display: flex; align-items: center; gap: 8px; padding: 4px 6px 6px; font-size: 10px; color: #4b5563; }
-.pj-play { margin-left: auto; padding: 1px 8px; color: #000; background: #c0c0c0; border: 2px solid; border-color: #fff #000 #000 #fff; text-decoration: none; font-weight: bold; }
+.pj-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; white-space: nowrap; padding: 4px 6px 6px; font-size: 10px; color: #4b5563; }
+.pj-play { padding: 1px 8px; color: #000; background: #c0c0c0; border: 2px solid; border-color: #fff #000 #000 #fff; text-decoration: none; font-weight: bold; }
+.pj-go { display: flex; gap: 6px; margin-left: auto; }
 .pj-play:hover { background: #000080; color: #fff; }
 .pj-play:active { border-color: #000 #fff #fff #000; }

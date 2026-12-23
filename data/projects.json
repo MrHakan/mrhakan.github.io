@@ -4,6 +4,7 @@
         "description": "A ship's bridge in the browser: ECDIS, radar and a 3D bridge view over the Bosphorus, with multiplayer.",
         "url": "https://github.com/MrHakan/bridge3d",
         "demo": "https://mrhakan.github.io/bridge3d/",
+        "videos": "https://www.youtube.com/playlist?list=PLDh-iISDlR0k",
         "type": "Simulator",
         "language": "JavaScript",
         "image": "src/projects/bridge3d.webp"
