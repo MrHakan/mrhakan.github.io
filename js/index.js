@@ -1742,7 +1742,7 @@ async function fetchManualProjects() {
                 <div class="pj-foot font-pixel">
                     <span>★ ${escapeHtml(project.type || 'Project')}</span>
                     <span>⑂ ${escapeHtml(project.language || 'N/A')}</span>
-                    ${project.demo ? `<a class="pj-play" href="${escapeHtml(project.demo)}" target="_blank" rel="noopener" aria-label="open ${escapeHtml(project.name)}">▶ open</a>` : ''}
+                    <span class="pj-go">${project.videos ? `<a class="pj-play" href="${escapeHtml(project.videos)}" target="_blank" rel="noopener" aria-label="${escapeHtml(project.name)} videos">videos</a>` : ''}${project.demo ? `<a class="pj-play" href="${escapeHtml(project.demo)}" target="_blank" rel="noopener" aria-label="open ${escapeHtml(project.name)}">▶ open</a>` : ''}</span>
                 </div>
             </div>
         `).join('');
