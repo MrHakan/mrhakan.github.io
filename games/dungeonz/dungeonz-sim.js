@@ -204,6 +204,7 @@
             if (room.i === 1) size = min(size, 5);
             if (kind === 'brute') size = 1 + (r() < 0.3 ? 1 : 0);
             if (kind === 'healer') size = 1;
+            if (kind === 'trojan' || kind === 'spooler') size = 1 + (r() < 0.4 ? 1 : 0);
             // the pack's middle: away from the door you came in by
             let ax = room.cx, az = room.cz;
             for (let k = 0; k < 30; k++) {
@@ -228,8 +229,23 @@
                 if (attempt > 0) mn.xp *= 0.5;
                 out.push(mn);
                 n++;
-                if (n >= 63) return out;
+                if (n >= 58) return out;
             }
+        }
+        // an ambush: half of them stay out of it until the first half is nearly gone
+        if (room.section >= 1 && !room.last && n >= 8 && r() < (def.ambush || 0)) out.forEach((mn, k) => { if (k >= n / 2) mn.wave = 1; });
+        // the captain, at the back of the last room before the shrine
+        const C = room.last && (def.captains || [])[room.section];
+        if (C) {
+            let x = room.cx, z = room.z1 - 5;
+            for (let k = 0; k < 30 && !W.passable[W.navCell(x, z)]; k++) { x = room.x0 + 3 + r() * (room.x1 - room.x0 - 6); z = room.z1 - 4 - r() * 5; }
+            const mn = newMinion(s, room.i * 64 + n, C.kind, x, z, room.i, false, room.section);
+            const K = D.CAPTAIN;
+            mn.captain = C.name;
+            mn.hp = mn.maxHp = K.hp * def.hpMul * (1 + K.grow * room.section);
+            mn.dmgMul *= K.dmg; mn.r *= K.size;
+            mn.xp = K.xp * (1 + 0.15 * room.section) * (attempt > 0 ? 0.5 : 1);
+            out.push(mn);
         }
         return out;
     }
@@ -246,7 +262,7 @@
             r: M.r * (elite ? D.ELITE.size : 1),
             state: 0,          // 0 asleep, 1 awake, 2 dead
             act: 0, actT: 0,   // what it is doing: 0 nothing, 1 winding up, 2 fuse
-            cd: 0, target: -1, think: 0,
+            cd: 0, target: -1, think: 0, wave: 0, captain: null,
             slow: 0, slowT: 0, stunT: 0, hitT: 0
         };
     }
@@ -586,10 +602,20 @@
             const from = atan2(-src.fx, src.fz);
             if (abs(angleDiff(from, e.yaw)) < M.arc && e.stunT <= 0) { amount *= 1 - M.guard; emit(s, 'block', e.id); }
         }
+        const h = s.heroes[src.o];
+        amount *= critOf(s, h, src);
+        // ice, and then something that is not ice
+        const re = e.slowT > 0 && src.src && src.src !== 'bolt' ? D.REACTIONS[(D.skillById(src.src) || {}).el] : null;
+        if (re) {
+            amount *= re.mul;
+            e.slowT = 0; e.slow = 0;
+            if (re.stun) e.stunT = max(e.stunT, re.stun);
+            if (s.stats) s.stats.combos = (s.stats.combos || 0) + 1;
+            emit(s, 'combo', e.id, re.stun ? 1 : 0, src.o);
+        }
         amount = min(amount, e.hp);
         e.hp -= amount;
         e.hitT = 0.2;
-        const h = s.heroes[src.o];
         if (h) {
             h.threat += amount;
             if (src.src === 'bolt' && h.pas.leech) h.hp = min(h.maxHp, h.hp + 1.5 * h.pas.leech);
@@ -599,21 +625,42 @@
         if (e.hp <= 0.001) killMinion(s, e, src.o);
         return amount;
     }
+    // a buffer overflow: never on weather, which hits twenty times a second
+    function critOf(s, h, src) {
+        if (!h || !h.pas.crit || !src.src || src.src === 'blizzard') return 1;
+        if (rnd(s) >= 0.1 * h.pas.crit) return 1;
+        emit(s, 'crit', h.i);
+        return 2;
+    }
     function killMinion(s, m, by) {
         m.state = 2;
         m.hp = 0;
         emit(s, 'die', m.id, r1(m.x), r1(m.z), by === undefined ? -1 : by);
         if (s.stats) s.stats.kills++;
         giveXp(s, m.xp);
+        const h = s.heroes[by], M = D.MINIONS[m.kind];
+        if (h && h.pas.cache) for (const k of h.skills) k.cd = max(0, k.cd - 0.4 * h.pas.cache);
+        // what was in the horse
+        if (M.spill) for (let k = 0; k < M.spill.n; k++) {
+            const a = k / M.spill.n * PI * 2, x = m.x + sin(a) * 0.8, z = m.z + cos(a) * 0.8, ok = s.dun.world.at(x, z) < 0.3;
+            const o = newMinion(s, s.nextDyn++, M.spill.kind, ok ? x : m.x, ok ? z : m.z, m.room, false, max(0, s.dun.rooms[m.room].section || 0));
+            o.state = 1; o.cd = 0.8; o.xp *= 0.5; o.kx = sin(a) * 5; o.kz = cos(a) * 5;
+            addMinion(s, o);
+        }
+        if (m.captain) {
+            for (const o of s.minions) if (o.state === 1 && o.room === m.room) o.stunT = max(o.stunT, D.CAPTAIN.shaken);
+            emit(s, 'captain', m.id);
+        }
+        checkWave(s, m.room);
         checkCleared(s, m.room);
     }
     function damageBoss(s, amount, src) {
         const b = s.boss;
         if (!b || !s.bossOn || b.hp <= 0 || b.safe > 0) return 0;
-        amount = min(amount, b.hp);
+        const h = s.heroes[src.o];
+        amount = min(amount * critOf(s, h, src), b.hp);
         b.hp -= amount;
         b.hitT = 0.15;
-        const h = s.heroes[src.o];
         if (h) h.threat += amount;
         if (s.stats && src.src) s.stats.dmg[src.src] = (s.stats.dmg[src.src] || 0) + amount;
         emit(s, 'bhit', round(amount), src.o === undefined ? -1 : src.o);
@@ -638,6 +685,13 @@
         h.hp -= amount;
         h.hitT = 0.25;
         emit(s, 'hurt', h.i, round(amount), src || 0);
+        if (h.hp <= 0 && h.pas.restore && !h.restored) {
+            h.restored = true;
+            h.hp = round(h.maxHp * 0.35);
+            h.safe = 1.2;
+            emit(s, 'restore', h.i);
+            return amount;
+        }
         if (h.hp <= 0) {
             h.hp = 0;
             h.down = true;
@@ -737,7 +791,7 @@
                 s.lastShrine = sh.room;
                 for (const h of s.heroes) {
                     if (h.out || h.down || !inRoom(rm, h.x, h.z)) standUp(s, h, rm.cx + (h.i - 1.5) * 1.5, rm.cz, 1);
-                    h.hp = h.maxHp; h.regen = [];
+                    h.hp = h.maxHp; h.regen = []; h.restored = false;
                 }
                 emit(s, 'shrine', sh.room);
             }
@@ -781,9 +835,17 @@
     }
     function wakeRoom(s, ri) {
         let n = 0;
-        for (const m of s.minions) if (m.room === ri && m.state === 0) { m.state = 1; m.think = rnd(s) * 0.5; m.cd = 0.4 + rnd(s) * 0.8; n++; }
+        for (const m of s.minions) if (m.room === ri && m.state === 0 && !m.wave) { m.state = 1; m.think = rnd(s) * 0.5; m.cd = 0.4 + rnd(s) * 0.8; n++; }
         emit(s, 'wake', ri, n);
         if (!n) checkCleared(s, ri);
+    }
+    // the other half of an ambush, once there are only a couple of the first half left
+    function checkWave(s, ri) {
+        let up = 0, waiting = 0;
+        for (const m of s.minions) if (m.room === ri) { if (m.state === 1) up++; else if (m.state === 0 && m.wave) waiting++; }
+        if (!waiting || up > 2) return;
+        for (const m of s.minions) if (m.room === ri && m.state === 0 && m.wave) { m.state = 1; m.think = rnd(s) * 0.5; m.cd = 1 + rnd(s) * 0.8; }
+        emit(s, 'wave', ri, waiting);
     }
 
     // ===============================================================
@@ -1106,7 +1168,11 @@
             const R = M.ranged, tgt = T.hero || T.decoy;
             m.cd = R.cd;
             const a = atan2(tgt.x - m.x, -(tgt.z - m.z));
-            shoot(s, { side: 1, o: -1, kind: 'orb', x: m.x + sin(a) * 0.6, z: m.z - cos(a) * 0.6, vx: sin(a) * R.speed, vz: -cos(a) * R.speed, r: 0.35, dmg: R.dmg * m.dmgMul, life: R.range * 1.4 / R.speed });
+            const n = R.n || 1;
+            for (let k = 0; k < n; k++) {
+                const q = a + (n > 1 ? (k / (n - 1) - 0.5) * R.spread : 0);
+                shoot(s, { side: 1, o: -1, kind: 'orb', x: m.x + sin(q) * 0.6, z: m.z - cos(q) * 0.6, vx: sin(q) * R.speed, vz: -cos(q) * R.speed, r: 0.35, dmg: R.dmg * m.dmgMul, life: R.range * 1.4 / R.speed });
+            }
         }
     }
 

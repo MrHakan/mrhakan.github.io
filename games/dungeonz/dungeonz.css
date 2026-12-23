@@ -50,6 +50,7 @@
 .dz-card-name { font-weight: bold; font-size: 12px; text-align: center; }
 .dz-card-sub { font-size: 11px; color: #ffe14d; }
 .dz-card-blurb { font-size: 11px; color: #c8bcea; text-align: center; }
+.dz-card-tip { display: block; margin-top: 3px; font-weight: normal; color: #6fe8ff; }
 
 /* thumbs: four skills in an arc round fire, and ink */
 .dz-t-skill { width: 50px; height: 50px; background: rgba(123, 47, 247, .55); color: #fff; }

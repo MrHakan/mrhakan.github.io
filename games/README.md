@@ -241,9 +241,10 @@ whatever seats nobody is in.
 
 | file | what it is |
 | --- | --- |
-| `dungeonz-data.js` | every number: the three dungeons, seven minions, three bosses and their attacks, twelve skills, seven passives |
+| `dungeonz-data.js` | every number: the three dungeons, nine minions, a captain for each section, three bosses and their attacks, twelve skills, ten passives |
 | `dungeonz-sim.js` | the rules, the dungeon built from a seed, the minions, the bosses, the bots, the wire. no page in it |
 | `dungeonz-gl.js` | the dungeon, the minions and the bosses, on `games/ps1/ps1-gl.js` |
+| `dungeonz-audio.js` | the effects and the music, out of oscillators. nothing to download |
 | `dungeonz.js` | the window, the mouse, the thumbs, the hud, the cards, the wire |
 | `dungeonz.css` | what the wizardz styles do not cover. It comes with the game, not with the desktop |
 
@@ -259,6 +260,10 @@ files in `games/ps1/`.
   corridors between them, pillars and low walls, and the packs of minions asleep in them.
   Every screen builds the same one from the same seed, so none of that goes over the wire.
 - The gate out of a room opens when everything in it is dead.
+- The last room of a section has its **captain**: one minion with a name, a bar of its own and
+  a lot of health. When it goes, the rest of the room stands there for 2.5 seconds.
+- After the first shrine a room can be an **ambush**: half of it stays asleep until two of the
+  first half are left. Both are rolled from the seed, so a guest builds them too.
 - Every kill gives **everyone** the xp, whoever landed it. A level is a card.
 - Cards are spent at the shrines, where the party is healed and the dead come back: three
   to choose from each time, rolled for you alone. A new skill (up to four), a rank on one
@@ -277,6 +282,11 @@ blizzard. Press 1 to 4, or press **E** and draw it. A drawing goes through the w
 recogniser with your four skills as the book, and how clean it was sets its power: a key
 is 100%, a clean drawing up to 150%. While you draw you walk slowly and take a quarter
 more damage, so it is a choice and not a tax.
+
+**Ice sets something up, and what lands next cashes it in.** Fire on a slowed minion is a
+thermal shock (half as much again), storm is a short circuit (a quarter more, and it is
+stunned). Either uses the ice up, and a staff bolt never does. It does not matter whose ice
+it was, which is the point. The cards say which skills do it.
 
 ### dying
 
@@ -360,7 +370,11 @@ so it never waits. A guest whose line goes quiet freezes until the host is heard
 
 The dungeon is one height map, so its floor and walls come out of the same mesher as the
 wizardz arenas, about ten thousand triangles in one draw call, with the rock nobody can see
-the top of left out. Minions and bosses are boxes on hinges. A frame with four wizards and 45
+the top of left out. On top of it each room is one more mesh: a skirting, a runner on the floor,
+lamps baked into the corners, and clutter that suits the dungeon. **None of the clutter is in the
+rules**: it stands against the walls and stops no bolt, so a guest and a host cannot disagree
+about it. Minions and bosses are lists of parts, each on its own hinge, and `pose()` says
+what a part does while its owner walks, winds up and swings. A frame with four wizards and 45
 minions awake is about 75 draw calls and 1 to 3.5ms of javascript a frame. On this machine's gpu
 (headless chromium, `DZ_GPU=1`) it holds 60fps, which is all headless gives, and on a software
 renderer with no gpu at all, as CI has, 37 to 60fps depending on what else the machine is doing.

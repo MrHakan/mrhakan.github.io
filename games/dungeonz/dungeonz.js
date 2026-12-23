@@ -793,18 +793,20 @@
             case 'hit': {
                 const m = s.byId.get(e[1]);
                 if (!m) break;
-                const big = e[2] >= 40, y = D.MINIONS[m.kind].h * 0.8 + 0.5;
+                const crit = g.critFrom === e[3], big = crit || e[2] >= 40, y = D.MINIONS[m.kind].h * 0.8 + 0.5;
                 if (g.tally[e[3]]) g.tally[e[3]].dmg += e[2];
-                if (e[3] === me) { addFloat(g, m.x, y, m.z, String(e[2]), big ? '#ff9a3c' : '#ffe14d', big ? 1.6 : 1); g.hitMark = 0.14; SFX.hit(big); }
+                g.critFrom = -1;
+                if (e[3] === me) { addFloat(g, m.x, y, m.z, e[2] + (crit ? '!' : ''), crit ? '#ff5a5a' : big ? '#ff9a3c' : '#ffe14d', crit ? 1.9 : big ? 1.6 : 1); g.hitMark = 0.14; if (crit) SFX.crit(); else SFX.hit(big); }
                 if (e[3] === me || hypot(m.x - s.heroes[me].x, m.z - s.heroes[me].z) < 14) burst(g, m.x, y, m.z, big ? 7 : 3, [1, 0.9, 0.6], big ? 5 : 3, 0.12, 0.25);
                 break;
             }
             case 'bhit': {
                 if (g.tally[e[2]]) { g.tally[e[2]].dmg += e[1]; g.tally[e[2]].boss += e[1]; }
                 if (e[2] !== me) break;
-                const big = e[1] >= 40;
-                addFloat(g, s.boss ? s.boss.x : 0, 4.4, s.boss ? s.boss.z : 0, String(e[1]), big ? '#ff9a3c' : '#ffe14d', big ? 1.6 : 1);
-                g.hitMark = 0.14; SFX.hit(big);
+                const crit = g.critFrom === me, big = crit || e[1] >= 40;
+                g.critFrom = -1;
+                addFloat(g, s.boss ? s.boss.x : 0, 4.4, s.boss ? s.boss.z : 0, e[1] + (crit ? '!' : ''), crit ? '#ff5a5a' : big ? '#ff9a3c' : '#ffe14d', crit ? 1.9 : big ? 1.6 : 1);
+                g.hitMark = 0.14; if (crit) SFX.crit(); else SFX.hit(big);
                 break;
             }
             case 'die': {
@@ -861,7 +863,14 @@
             case 'revived': { const h = s.heroes[e[1]]; if (g.tally[e[2]]) g.tally[e[2]].ups = (g.tally[e[2]].ups || 0) + 1; if (e[1] === me) { banner(g, 'back up', '#0df259', 1.4); SFX.up(); } else if (h) say(g, h.name + ' is back up', 'ok'); botLine(g, e[1], 'up'); break; }
             case 'out': if (e[1] === me) banner(g, 'out until the room is clear', '#ff6b6b', 2.4); break;
             case 'up': break;
-            case 'wake': if (e[2] > 0) SFX.wake(); if (e[2] > 0) say(g, e[2] + ' of them woke up', 'bad', 1.4); break;
+            case 'wake': {
+                if (!(e[2] > 0)) break;
+                const cap = s.minions.find(m => m.room === e[1] && m.captain && m.state !== 2);
+                SFX.wake();
+                if (cap) banner(g, cap.captain, '#ff8a8a', 2);
+                say(g, cap ? 'the one in charge of this section' : e[2] + ' of them woke up', 'bad', cap ? 2.4 : 1.4);
+                break;
+            }
             case 'clear': SFX.gate(); banner(g, 'room clear. the gate is open', '#0df259', 1.6); break;
             case 'shrine': SFX.shrine(); banner(g, 'checkpoint', '#6fe8ff', 2); say(g, 'healed. spend your cards: 1, 2 or 3', 'pick', 3); break;
             case 'onward': if (e[1] > 0) say(g, 'the way on is open', 'ok', 2); break;
@@ -881,6 +890,32 @@
             case 'go': SFX.tick(); break;
             case 'block': { const m = s.byId.get(e[1]); SFX.guard(); if (m) burst(g, m.x + sin(m.yaw) * 0.6, 1.2, m.z - cos(m.yaw) * 0.6, 5, [1, 0.8, 0.4], 3.5, 0.13, 0.25); break; }
             case 'battack': SFX.warn(); break;
+            // the next hit from this seat is the double one
+            case 'crit': g.critFrom = e[1]; break;
+            case 'combo': {
+                const m = s.byId.get(e[1]), re = e[2] ? D.REACTIONS.storm : D.REACTIONS.fire, col = e[2] ? [0.8, 0.85, 1] : [1, 0.6, 0.3];
+                if (g.tally[e[3]]) g.tally[e[3]].combos = (g.tally[e[3]].combos || 0) + 1;
+                if (!m || performance.now() - (g.comboAt || 0) < 140) break;
+                g.comboAt = performance.now();
+                addFloat(g, m.x, D.MINIONS[m.kind].h + 1, m.z, re.name, e[2] ? '#bcd0ff' : '#ffb27a', 1.2);
+                g.rings.push({ x: m.x, y: 0.12, z: m.z, r0: 0.3, r1: 2.2, t: 0.3, life: 0.3, col, tile: P.TILE.halo });
+                burst(g, m.x, 1, m.z, 12, col, 5, 0.18, 0.4);
+                if (e[3] === me) SFX.crit();
+                break;
+            }
+            case 'restore': {
+                const h = s.heroes[e[1]];
+                if (h) { burst(g, h.x, h.y + 1, h.z, 24, [0.5, 1, 0.8], 4, 0.2, 0.7); g.rings.push({ x: h.x, y: 0.1, z: h.z, r0: 0.3, r1: 3, t: 0.5, life: 0.5, col: [0.4, 1, 0.7], tile: P.TILE.halo }); }
+                if (e[1] === me) { banner(g, 'restored from the last good point', '#0df259', 1.8); SFX.up(); }
+                break;
+            }
+            case 'wave': SFX.wake(); banner(g, 'ambush. ' + e[2] + ' more', '#ff9a3c', 1.6); break;
+            case 'captain': {
+                const m = s.byId.get(e[1]);
+                SFX.boom(); g.hitStop = 0.2; g.shake = min(0.6, g.shake + 0.35);
+                if (m) { banner(g, (m.captain || 'the captain') + ' is gone. finish them', '#0df259', 1.8); shatter(g, m.kind, m.x, 2, m.z, 18, 0.34, 5); }
+                break;
+            }
         }
     }
     function cosmeticBolt(h, kind, yaw, speed) {
@@ -953,8 +988,8 @@
             out.push({
                 kind: m.kind, x, y: floats ? 0.3 + sin(s.t * 3 + m.id) * 0.15 : 0, z, yaw: m.yaw, v,
                 lean: m.stunT > 0 ? 0.3 : m.hitT > 0 ? -0.14 : v.strike * 0.12, roll: m.stunT > 0 ? sin(s.t * 14 + m.id) * 0.12 : 0,
-                scale: m.elite ? D.ELITE.size : 1, r: m.r, elite: m.elite,
-                tint: m.slowT > 0 ? [0.6, 0.85, 1.35] : m.elite ? [1.25, 1.05, 0.6] : null, glow: m.elite ? [0.9, 0.65, 0.15] : null,
+                scale: m.captain ? D.CAPTAIN.size : m.elite ? D.ELITE.size : 1, r: m.r, elite: m.elite || !!m.captain,
+                tint: m.slowT > 0 ? [0.6, 0.85, 1.35] : m.captain ? [1.35, 0.72, 0.68] : m.elite ? [1.25, 1.05, 0.6] : null, glow: m.captain ? [1, 0.25, 0.2] : m.elite ? [0.9, 0.65, 0.15] : null,
                 flash: m.hitT > 0 ? 0.7 : m.act === 2 ? (floor(s.t * 12) % 2 ? 0.8 : 0) : 0, m
             });
         }
@@ -970,7 +1005,7 @@
         }
         const v = g.bossAnim || (g.bossAnim = { t: 0, walk: 0, go: 0, atk: null, u: 0, hit: 0, phase: 0, x: b.x, z: b.z });
         const name = g.isHost ? b.atk : S.ATTACK_NAMES[(b.atkN || 0) - 1];
-        const atk = name ? (name === 'bigslam' ? 'slam' : name.replace(/\d+$/, '')) : null;
+        const atk = name ? (name === 'bigslam' ? 'slam' : name.replace(/\d+$/, '').replace('cross', 'lane')) : null;
         const speed = dt > 0 ? min(8, hypot(b.x - v.x, b.z - v.z) / dt) : 0;
         v.x = b.x; v.z = b.z;
         v.t = s.t; v.phase = b.phase;
@@ -1255,7 +1290,13 @@
             if (!small) text(c, dun.def.name + ' · ' + sec, mid, 11, '#ddd2ff', 10, 'center');
             drawTrack(g, c, mid, small ? 34 : 25, small ? W * 0.95 : W);
             const alive = s.minions.filter(m => m.state === 1).length;
-            if (alive) text(c, alive + ' left', mid, small ? 50 : 40, '#ff9a6b', 10, 'center');
+            const cap = s.minions.find(m => m.state === 1 && m.captain), ay = small ? 50 : 40;
+            if (cap) {
+                const bw = small ? W - px0 - pw - 60 : min(200, W * 0.34);
+                text(c, cap.captain, mid, ay, '#ff8a8a', 11, 'center');
+                bar(c, mid - bw / 2, ay + 8, bw, 6, cap.hp / cap.maxHp, '#e4485f', '#3a0f1c');
+                if (alive > 1) text(c, '+ ' + (alive - 1), mid + bw / 2 + 6, ay + 11, '#ff9a6b', 10);
+            } else if (alive) text(c, alive + ' left', mid, ay, '#ff9a6b', 10, 'center');
         }
         // ---- continues, as the disks they are saved on ----
         const cr = small ? W - 8 : W - 8, cw = 11;
@@ -1282,7 +1323,7 @@
         });
         // ---- the hp of whatever is hurt, over its head ----
         for (const m of minions) {
-            if (m.m.hp >= m.m.maxHp) continue;
+            if (m.m.hp >= m.m.maxHp || m.m.captain) continue;
             const p = g.R.project(m.x, (D.MINIONS[m.kind].h + 0.4) * m.scale, m.z);
             if (!p || p.d > 26) continue;
             const w = clamp(260 / max(4, p.d), 14, 40) * (m.elite ? 1.3 : 1);
@@ -1411,13 +1452,15 @@
     // ===============================================================
     // cards at the shrine, the menu, the end
     // ===============================================================
+    const PAS_CHIP = { ram: '♥', overclock: '»', turbo: '⚡', defrag: '▦', leech: '♦', fatstaff: '!', firstaid: '✚', crit: '×2', cache: '↻', restore: '⟲' };
     function cardHtml(c) {
         if (c.t === 'pas') {
             const p = D.passiveById(c.id);
-            return { title: p.name, sub: 'passive', blurb: p.blurb, sigil: null };
+            return { title: p.name, sub: 'passive', blurb: p.blurb, sigil: null, chip: PAS_CHIP[p.id] || '+' };
         }
-        const sk = D.skillById(c.id);
-        return { title: sk.name + (c.t === 'rank' ? ' +' : ''), sub: c.t === 'rank' ? 'rank up' : 'new skill · ' + sk.kind, blurb: sk.blurb, sigil: sk.id };
+        const sk = D.skillById(c.id), re = D.REACTIONS[sk.el];
+        const tip = sk.el === 'ice' ? 'then fire or storm: a combo' : re ? 'after ice: ' + re.name : '';
+        return { title: sk.name + (c.t === 'rank' ? ' +' : ''), sub: c.t === 'rank' ? 'rank up' : 'new skill · ' + sk.kind, blurb: sk.blurb, sigil: sk.id, tip };
     }
     function paintCards(g, force) {
         const el = g.cardsEl;
@@ -1441,10 +1484,10 @@
                 const d = cardHtml(c);
                 return `<button type="button" class="dz-card${c.t === 'pas' ? ' dz-card-pas' : ''}" data-card="${k}">
                     <span class="dz-card-key">${k + 1}</span>
-                    ${d.sigil ? `<canvas width="44" height="44" data-sigil="${esc(d.sigil)}"></canvas>` : '<span class="dz-card-chip">+</span>'}
+                    ${d.sigil ? `<canvas width="44" height="44" data-sigil="${esc(d.sigil)}"></canvas>` : `<span class="dz-card-chip">${esc(d.chip)}</span>`}
                     <span class="dz-card-name">${esc(d.title)}</span>
                     <span class="dz-card-sub">${esc(d.sub)}</span>
-                    <span class="dz-card-blurb">${esc(d.blurb)}</span>
+                    <span class="dz-card-blurb">${esc(d.blurb)}${d.tip ? `<b class="dz-card-tip">${esc(d.tip)}</b>` : ''}</span>
                 </button>`;
             }).join('') + '</div>';
         el.querySelectorAll('canvas[data-sigil]').forEach(cv => { const sk = D.skillById(cv.dataset.sigil); paintSigil(cv, cv.dataset.sigil, { color: hex(EL[sk.el] || [1, 1, 1]), width: 5 }); });

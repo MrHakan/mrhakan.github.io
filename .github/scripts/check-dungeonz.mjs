@@ -243,6 +243,65 @@ function RUN() { return D.RUN; }
     expect(t.skills.length <= D.MAX_SKILLS && t.skills.every(q => q.rank <= 3) && D.PASSIVES.every(p => (t.pas[p.id] || 0) <= p.max), 'never more than four skills, rank three, or a passive past its limit', t.skills.map(q => q.id + q.rank).join(' '));
 }
 
+{
+    // what the sections are made of: a captain at the end of each, and an ambush now and then
+    let ambush = 0, bad = [];
+    for (const d of D.DUNGEONS) for (let seed = 1; seed <= 25; seed++) {
+        const s = fresh(d.id, seed), last = s.dun.rooms.filter(r => r.kind === 'fight' && r.last);
+        for (const r of last) { const c = s.minions.filter(m => m.room === r.i && m.captain); if (c.length !== 1 || c[0].captain !== d.captains[r.section].name) bad.push(d.id + '#' + seed + ' room ' + r.i); }
+        if (s.minions.some(m => m.captain && !s.dun.rooms[m.room].last)) bad.push(d.id + '#' + seed + ' has one somewhere else');
+        ambush += s.dun.rooms.filter(r => s.minions.some(m => m.room === r.i && m.wave)).length;
+        if (new Set(s.minions.map(m => m.id)).size !== s.minions.length) bad.push(d.id + '#' + seed + ' reuses an id');
+    }
+    expect(!bad.length, 'every section ends with its own captain, and only there', bad.slice(0, 4).join('; '));
+    expect(ambush > 10, 'and some rooms keep half of them back', ambush + ' ambushes in 75 dungeons');
+}
+{
+    // an ambush does not open the gate early, and the rest do come
+    let s = null, room = -1;
+    for (let seed = 1; seed < 60 && room < 0; seed++) { s = fresh('bsod', seed); const w = s.minions.find(m => m.wave); if (w) room = w.room; }
+    const all = s.minions.filter(m => m.room === room), first = all.filter(m => !m.wave), late = all.filter(m => m.wave);
+    first.forEach(m => { m.state = 1; m.kind = 'gremlin'; m.stunT = 99; });
+    first.forEach((m, i) => { if (i < first.length - 3) S.damageEnemy(s, m, 1e6, { o: 0, src: 'bolt' }); });
+    expect(late.every(m => m.state === 0), 'the second half of an ambush waits');
+    first.slice(-3).forEach(m => S.damageEnemy(s, m, 1e6, { o: 0, src: 'bolt' }));
+    expect(late.every(m => m.state === 1) && !s.cleared[room], 'and comes when the first is nearly gone, with the gate still shut', late.length + ' of them');
+    late.forEach(m => { m.kind = 'gremlin'; S.damageEnemy(s, m, 1e6, { o: 0, src: 'bolt' }); });
+    expect(!!s.cleared[room], 'and the room is clear once they are dead too');
+}
+{
+    // two people's skills meeting, and the cards that came with them
+    const s = fresh('registry', 12), h = s.heroes[0], hit = (m, src, o = 0) => S.damageEnemy(s, m, 20, { o, src, fx: 0, fz: 0 });
+    const mk = i => Object.assign(s.minions[i], { kind: 'gremlin', state: 1, hp: 1e5, maxHp: 1e5, slowT: 0, stunT: 0 });
+    const plain = hit(mk(0), 'fireball'), cold = mk(1);
+    Object.assign(cold, { slowT: 2, slow: 0.4 });
+    const shock = hit(cold, 'fireball', 1), again = hit(cold, 'fireball', 1);
+    expect(shock > plain * 1.4 && again < shock, 'fire on something frozen hits harder, once per freeze', plain + ', ' + shock + ', then ' + again);
+    const wet = Object.assign(mk(2), { slowT: 2, slow: 0.4 });
+    hit(wet, 'chainlightning');
+    expect(wet.stunT > 0 && wet.slowT === 0, 'and storm on it stops it where it stands');
+    const bolt = Object.assign(mk(3), { slowT: 2, slow: 0.4 });
+    hit(bolt, 'bolt');
+    expect(bolt.slowT > 0, 'a staff bolt does not use the ice up');
+    h.pas.crit = 3;
+    const sum = []; for (let i = 0; i < 400; i++) { const m = mk(4); const b = m.hp; hit(m, 'magicmissile'); sum.push(b - m.hp); }
+    const twice = sum.filter(v => v > 30).length / 400;
+    expect(twice > 0.2 && twice < 0.4, 'buffer overflow at three doubles about three hits in ten', pct(twice));
+    h.pas = { cache: 2 }; h.skills = [{ id: 'fireball', rank: 1, cd: 5 }];
+    S.damageEnemy(s, Object.assign(mk(5), { hp: 1 }), 10, { o: 0, src: 'bolt' });
+    expect(Math.abs(h.skills[0].cd - 4.2) < 0.01, 'cache hit takes time off for a kill', h.skills[0].cd.toFixed(1) + 's left of 5');
+    h.pas = { restore: 1 }; h.safe = 0;
+    S.hurtHero(s, h, 1e6, 0);
+    const saved = !h.down && h.hp > 0;
+    h.safe = 0;
+    S.hurtHero(s, h, 1e6, 0);
+    expect(saved && h.down, 'and a restore point saves you once, not twice');
+    // what is in the horse
+    const n0 = s.minions.length, horse = Object.assign(s.minions[6], { kind: 'trojan', state: 1, hp: 1 });
+    S.damageEnemy(s, horse, 10, { o: 0, src: 'bolt' });
+    expect(s.minions.length === n0 + D.MINIONS.trojan.spill.n && !s.cleared[horse.room], 'a trojan has something in it, and the room is not clear until that is dead', (s.minions.length - n0) + ' came out');
+}
+
 // ===================================================================
 section('the wire');
 // ===================================================================

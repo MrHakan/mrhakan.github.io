@@ -142,8 +142,17 @@
         { id: 'defrag', name: 'defragged', blurb: 'skills come back 12% sooner', max: 3 },
         { id: 'leech', name: 'leech staff', blurb: 'every staff bolt that lands gives you 1.5 health', max: 3 },
         { id: 'fatstaff', name: 'fat staff', blurb: '+30% staff bolt damage', max: 3 },
-        { id: 'firstaid', name: 'first aid', blurb: 'you get people up 40% faster, and with more health', max: 2 }
+        { id: 'firstaid', name: 'first aid', blurb: 'you get people up 40% faster, and with more health', max: 2 },
+        { id: 'crit', name: 'buffer overflow', blurb: 'one hit in ten does double. more of it, more often', max: 3 },
+        { id: 'cache', name: 'cache hit', blurb: 'every kill of yours takes 0.4s off your skills', max: 3 },
+        { id: 'restore', name: 'restore point', blurb: 'the first time you would go down after a shrine, you do not', max: 1 }
     ];
+    // two skills that meet on the same minion. Ice sets it up, and what lands next cashes it
+    // in: the reason to stand near somebody whose cards are not yours
+    const REACTIONS = {
+        fire: { id: 'shock', name: 'thermal shock', mul: 1.5 },
+        storm: { id: 'conduct', name: 'short circuit', mul: 1.25, stun: 0.7 }
+    };
     const MAX_SKILLS = 4;
 
     // ---------------------------------------------------------------
@@ -191,8 +200,22 @@
             name: 'scandisk', hp: 150, speed: 3.0, xp: 12, r: 0.5, h: 1.3,
             heal: { range: 10, amount: 40, cd: 2.0 }, keep: 11,
             blurb: 'fixes the others. kill it first'
+        },
+        trojan: {
+            name: 'trojan', hp: 240, speed: 3.6, xp: 12, r: 0.7, h: 2.2,
+            melee: { reach: 1.6, windup: 0.5, dmg: 28, cd: 1.4 },
+            spill: { kind: 'swarm', n: 4 },
+            blurb: 'a present. there is something in it'
+        },
+        spooler: {
+            name: 'spooler', hp: 170, speed: 1.5, xp: 12, r: 0.62, h: 1.5,
+            ranged: { range: 18, keep: 0, dmg: 15, cd: 2.8, speed: 9, windup: 0.7, n: 3, spread: 0.5 },
+            blurb: 'prints at you, three pages at a time. stand between them'
         }
     };
+    // the one in charge of a section: the last room before the chest has one. It is a lot
+    // tougher than its kind, it has a name, and when it goes the rest stand there for a bit
+    const CAPTAIN = { hp: 620, grow: 0.7, dmg: 1.25, xp: 36, size: 1.4, shaken: 2.5 };
     const MINION_KINDS = Object.keys(MINIONS);
 
     // ---------------------------------------------------------------
@@ -221,6 +244,7 @@
         rain2: { kind: 'rain', r: 2.4, windup: 1.2, dmg: 36, n: 2 },
         lane: { kind: 'lane', w: 1.6, len: 26, windup: 1.1, dmg: 51 },
         lane3: { kind: 'lane', w: 1.4, len: 26, windup: 1.2, dmg: 45, n: 3, spread: 0.5 },
+        cross: { kind: 'lane', w: 1.5, len: 24, windup: 1.4, dmg: 45, n: 4, spread: Math.PI / 2 },
         ring: { kind: 'ring', speed: 9, dmg: 33, max: 22 },
         ring2: { kind: 'ring', speed: 11, dmg: 36, max: 24, n: 2, gap: 0.8 },
         volley: { kind: 'volley', n: 5, spread: 0.7, dmg: 17, speed: 13 },
@@ -245,7 +269,7 @@
             gap: 1,
             phases: [
                 { at: 1, attacks: ['slam', 'lane', 'volley'], line: 'problem?' },
-                { at: 0.66, attacks: ['ring', 'lane', 'summon', 'rain'], summon: { kinds: ['brute', 'gremlin', 'gremlin', 'healer'], n: 4 }, line: 'u mad bradar' },
+                { at: 0.66, attacks: ['ring', 'cross', 'summon', 'rain'], summon: { kinds: ['brute', 'gremlin', 'gremlin', 'healer'], n: 4 }, line: 'u mad bradar' },
                 { at: 0.33, attacks: ['ring2', 'rain2', 'spiral', 'lane3', 'bigslam'], line: 'trolololo' }
             ]
         },
@@ -256,7 +280,7 @@
             phases: [
                 { at: 1, attacks: ['lane', 'spiral', 'volley9'], line: 'a fatal exception has occurred' },
                 { at: 0.66, attacks: ['rain2', 'ring', 'summon', 'lane3'], summon: { kinds: ['bomber', 'bomber', 'healer', 'shield'], n: 5 }, line: 'press any key to continue' },
-                { at: 0.33, attacks: ['lane3', 'spiral5', 'rain2', 'ring2', 'bigslam'], enrage: 0.8, line: 'your computer will restart' }
+                { at: 0.33, attacks: ['cross', 'spiral5', 'rain2', 'ring2', 'lane3', 'bigslam'], enrage: 0.8, line: 'your computer will restart' }
             ]
         }
     };
@@ -274,7 +298,9 @@
             blurb: 'where deleted files go to sulk. gremlins, pop-ups, and something that wants to help',
             rooms: [3, 3, 3], packs: [2, 3], pack: [4, 6],
             kinds: { gremlin: 5, swarm: 3, popup: 3, bomber: 2 },
-            late: { brute: 1 },
+            late: { brute: 1, spooler: 1 },
+            captains: [{ kind: 'gremlin', name: 'gremlin, senior' }, { kind: 'popup', name: 'the pop-up blocker blocker' }, { kind: 'brute', name: 'setup.exe' }],
+            ambush: 0.4,
             hpMul: 1, dmgMul: 1, grow: 0.6, elite: 0, bossDmg: 1.25,
             boss: 'clippy',
             theme: {
@@ -288,8 +314,10 @@
             id: 'registry', name: 'the registry', tier: 'normal',
             blurb: 'endless corridors of keys nobody understands. the troll king lives at HKEY_LOCAL_MACHINE',
             rooms: [3, 4, 4], packs: [2, 3], pack: [5, 7],
-            kinds: { gremlin: 4, popup: 3, shield: 2, brute: 1, healer: 1, bomber: 2, swarm: 2 },
-            late: { brute: 1, healer: 1 },
+            kinds: { gremlin: 4, popup: 2, spooler: 1, shield: 2, trojan: 1, brute: 1, healer: 1, bomber: 2, swarm: 2 },
+            late: { brute: 1, healer: 1, trojan: 1 },
+            captains: [{ kind: 'shield', name: 'group policy' }, { kind: 'trojan', name: 'a gift from helen' }, { kind: 'brute', name: 'regedit' }],
+            ambush: 0.5,
             hpMul: 1, dmgMul: 1.1, grow: 0.66, elite: 0.08, bossDmg: 2.1,
             boss: 'trollking',
             theme: {
@@ -303,8 +331,10 @@
             id: 'bsod', name: 'the blue screen', tier: 'hard',
             blurb: 'the last thing a computer sees. everything in here has been elevated to administrator',
             rooms: [4, 4, 4], packs: [3, 3], pack: [5, 8],
-            kinds: { gremlin: 3, popup: 3, shield: 2, brute: 2, healer: 2, bomber: 3, swarm: 2 },
+            kinds: { gremlin: 3, popup: 2, spooler: 2, shield: 2, trojan: 2, brute: 2, healer: 2, bomber: 3, swarm: 2 },
             late: { brute: 1, healer: 1, shield: 1 },
+            captains: [{ kind: 'spooler', name: 'pc load letter' }, { kind: 'trojan', name: 'free_ram.exe' }, { kind: 'shield', name: 'kernel panic' }],
+            ambush: 0.6,
             hpMul: 1.05, dmgMul: 1.2, grow: 1, elite: 0.14, bossDmg: 2.25,
             boss: 'bsod',
             theme: {
@@ -338,7 +368,7 @@
     };
 
     window.DZ = {
-        RUN, SKILLS, PASSIVES, MAX_SKILLS, MINIONS, MINION_KINDS, ATTACKS, BOSSES, DUNGEONS, ELITE,
+        RUN, SKILLS, PASSIVES, MAX_SKILLS, MINIONS, MINION_KINDS, ATTACKS, BOSSES, DUNGEONS, ELITE, CAPTAIN, REACTIONS,
         PARTY_BOTS, BOT_LINES,
         xpFor, dungeonById,
         skillById: id => SKILLS.find(s => s.id === id) || null,
