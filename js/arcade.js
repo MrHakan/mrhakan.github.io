@@ -193,7 +193,7 @@ const HANGMAN_WORDS = [
     ['modem', 'fifty six kilobits, on a good day'],
     ['screensaver', 'it only exists while nobody is looking'],
     ['bradar', 'you, apparently'],
-    ['shithole', 'this website, affectionately'],
+    ['basement', 'this website, affectionately'],
     ['marquee', 'text that will not sit still'],
     ['recyclebin', 'where things go, briefly'],
     ['scandisk', 'checking the surface, one cluster at a time'],

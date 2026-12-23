@@ -124,7 +124,7 @@
     function nameTab() {
         if (playing && track) {
             if (document.title !== songTitle) pageTitle = document.title;
-            document.title = songTitle = `▶ ${track.artist} - ${track.title} | mrhakan's shithole`;
+            document.title = songTitle = `▶ ${track.artist} - ${track.title} | mrhakan's basement`;
         } else if (songTitle && document.title === songTitle) document.title = pageTitle;
     }
     function sync() {

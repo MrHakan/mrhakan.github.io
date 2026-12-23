@@ -315,7 +315,7 @@ function openTaskManager() {
         // final process empties the list and unleashes the windows error remix.
         if (p.name === 'vibes.sys' && procs.length > 1) {
             playSound('error');
-            showRetroDialog({ title: 'access denied', lines: ['cannot end vibes.sys.', 'this process is critical to the shithole.', '(kill everything else first if you dare)'], okLabel: 'fair enough' });
+            showRetroDialog({ title: 'access denied', lines: ['cannot end vibes.sys.', 'this process is critical to the basement.', '(kill everything else first if you dare)'], okLabel: 'fair enough' });
             return;
         }
         if (p.kill) p.kill();

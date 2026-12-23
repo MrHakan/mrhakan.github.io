@@ -97,11 +97,11 @@ function initBootScreen() {
     const log = document.getElementById('boot-log');
     const prompt = document.getElementById('boot-prompt');
     const lines = [
-        'mrhakan BIOS v4.20 (c) 1998 shithole industries',
+        'mrhakan BIOS v4.20 (c) 1998 basement industries',
         'CPU: Intel Pentium II 400MHz .......... OK',
         'Memory Test: 65536K ................... OK',
         'Detecting IDE drives .................. OK',
-        'Loading shithole.sys .................. OK',
+        'Loading basement.sys .................. OK',
         'Initializing winamp.exe ............... OK',
         'Mounting guestbook.dat ................ OK',
         'Starting mrhakan 98 ...'
@@ -992,7 +992,7 @@ function triggerBSOD() {
             <p><br>A fatal exception 0E has occurred at 0028:C0011E36 in VXD VIBES(01) +
             00010E36. The current application will be terminated.</p>
             <p><br>*&nbsp; Press any key to terminate the current vibe.</p>
-            <p>*&nbsp; Press CTRL+ALT+DEL again to restart your shithole. You will
+            <p>*&nbsp; Press CTRL+ALT+DEL again to restart your basement. You will
             lose any unsaved swag in all applications.</p>
             <p><br><br><span class="bsod-center">Press any key to continue _</span></p>
         </div>

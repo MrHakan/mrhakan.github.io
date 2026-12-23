@@ -107,7 +107,7 @@ async function openChangelog() {
 }
 
 // ---------- 88x31 button wall + link to me ----------
-const LINK_HTML = '<a href="https://mrhakan.github.io"><img src="https://mrhakan.github.io/src/88x31/mrhakan.png" alt="mrhakan\'s shithole" width="88" height="31"></a>';
+const LINK_HTML = '<a href="https://mrhakan.github.io"><img src="https://mrhakan.github.io/src/88x31/mrhakan.png" alt="mrhakan\'s basement" width="88" height="31"></a>';
 async function openButtonWall() {
     const { body } = docWindow('buttons.html', 'photo_camera', 420);
     try {
@@ -118,7 +118,7 @@ async function openButtonWall() {
 
             <h3 class="doc-h2">:: link to me ::</h3>
             <div class="btn-mine">
-                <img src="src/88x31/mrhakan.png" width="88" height="31" alt="mrhakan's shithole" class="btn-badge">
+                <img src="src/88x31/mrhakan.png" width="88" height="31" alt="mrhakan's basement" class="btn-badge">
                 <div class="btn-mine-txt">
                     <p>put me on your site bradar. copy this:</p>
                     <textarea id="btn-code" class="bevel-in btn-code" readonly rows="3">${escapeHtml(LINK_HTML)}</textarea>
@@ -187,7 +187,7 @@ async function openInternetHistory() {
         const d = (await loadSiteData()).history;
         body.innerHTML = `
             <h2 class="doc-h1">my internet life</h2>
-            <p class="doc-intro">where i hung out before this shithole existed.</p>
+            <p class="doc-intro">where i hung out before this basement existed.</p>
             <div class="timeline">${d.map(h => `
                 <div class="tl-row">
                     <span class="tl-year">${escapeHtml(h.year)}</span>
@@ -284,7 +284,7 @@ function openSiteMap() {
     const { body } = docWindow('sitemap.html', 'public', 400);
     body.innerHTML = `
         <h2 class="doc-h1">site map</h2>
-        <p class="doc-intro">everything in the shithole, in one list. ${SITE_MAP.reduce((n, g) => n + g.items.length, 0)} destinations.</p>
+        <p class="doc-intro">everything in the basement, in one list. ${SITE_MAP.reduce((n, g) => n + g.items.length, 0)} destinations.</p>
         ${SITE_MAP.map(g => `
             <h3 class="doc-h2">:: ${escapeHtml(g.group)} ::</h3>
             <div class="map-grid">${g.items.map(([label, fn]) =>
@@ -398,7 +398,7 @@ function openQuiz() {
             step = 0; Object.keys(scores).forEach(k => scores[k] = 0); render();
         };
         body.querySelector('#quiz-share').onclick = () => {
-            const txt = `i took the quiz on mrhakan's shithole and i am "${r.title}" by ${r.artist} — https://mrhakan.github.io`;
+            const txt = `i took the quiz in mrhakan's basement and i am "${r.title}" by ${r.artist} — https://mrhakan.github.io`;
             if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => { });
             showToast('quiz', 'result copied! go brag about it');
         };

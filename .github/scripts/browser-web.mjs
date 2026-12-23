@@ -183,7 +183,7 @@ section('somebody who leaves the boot screen up for a while');
     await p.waitForSelector('.doc-tools', { timeout: 15000 }).catch(() => { });
     expect((await titles(p)).some(t => /colophon/.test(t)), 'a minute later the link still opens its page', (await titles(p)).join(', '));
     await p.waitForFunction(() => tracks.length > 0 && document.querySelector('#effects-container canvas'), null, { timeout: 15000 }).catch(() => { });
-    expect(await p.title() === "mrhakan's shithole", 'and the tab still has the site\'s name on it, not a song\'s', await p.title());
+    expect(await p.title() === "mrhakan's basement", 'and the tab still has the site\'s name on it, not a song\'s', await p.title());
     await p.close();
 }
 
