@@ -296,6 +296,7 @@
         const th = dun.def.theme, plan = planOf(dun), rm = dun.rooms[ri], lt = th.light;
         const tileOf = n => T[n] === undefined ? T.floor : T[n];
         const floorA = tileOf(th.floor[0]), floorB = tileOf(th.floor[1]), wallT = tileOf(th.wall), trimT = tileOf(th.trim);
+        const tk = th.trimK || 1;   // brass, not a gold bar
         const hall = dun.corridors[ri], prevHall = ri > 0 ? dun.corridors[ri - 1] : null;
         const lamps = plan.rooms[ri].lamps.concat(hall ? plan.halls[ri] : [], prevHall ? plan.halls[ri - 1] : []);
         const base = rm.kind === 'shrine' ? 0.44 : 0.4;
@@ -323,7 +324,7 @@
                     B.quad([x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0], tile, L(x0, y0, z0, m0), L(x1, y0, z1, m0), L(x1, y1, z1, m1), L(x0, y1, z0, m1),
                         [u[0], u[1] + dv * v0, u[0] + du * (t - f) / 2, u[1] + dv * v1]);
                 };
-                band(0, 0.4, trimT, 0.6, 0.85, 0, 0.3);
+                band(0, 0.4, trimT, 0.6 * tk, 0.85 * tk, 0, 0.3);
                 band(0.4, 2.5, wallT, 0.75, 1, 0, 1);
                 band(2.5, WH, wallT, 1, 0.75, 0, 0.95);
                 const top = o.top || TALL, dark = times(th.fog, 0.8), lit = times(lightAt((x0 + x1) / 2, WH, (z0 + z1) / 2), 0.32);
@@ -356,7 +357,7 @@
             let tile = floorA, col = WHITE;
             const c = hypot(mx - rm.cx, mz - rm.cz);
             if (rm.kind === 'shrine') tile = c < 5 ? T.shrine : floorB;
-            else if (rm.kind === 'boss') { tile = c > 14 ? floorB : floorA; if (abs(c - 12.5) < 0.8) { tile = T.hazard; } }
+            else if (rm.kind === 'boss') { tile = c > 13 ? floorB : floorA; if (c > 13) col = [0.75, 0.75, 0.75]; }
             else if (path(mx, mz)) { tile = floorB; col = [1.18, 1.18, 1.18]; }
             slab(x, z, 0, tile, col, near);
         }
@@ -365,15 +366,15 @@
             const [x, z, hx, hz, h] = b, c = times(lightAt(x, 1.4, z), 1.05);
             if (h > 2) {
                 B.box(x - hx, 0, z - hz, x + hx, h, z + hz, wallT, c);
-                B.box(x - hx - 0.12, 0, z - hz - 0.12, x + hx + 0.12, 0.45, z + hz + 0.12, trimT, c);
-                B.box(x - hx - 0.12, h - 0.35, z - hz - 0.12, x + hx + 0.12, h, z + hz + 0.12, trimT, times(c, 0.9));
+                B.box(x - hx - 0.12, 0, z - hz - 0.12, x + hx + 0.12, 0.45, z + hz + 0.12, trimT, times(c, tk));
+                B.box(x - hx - 0.12, h - 0.35, z - hz - 0.12, x + hx + 0.12, h, z + hz + 0.12, trimT, times(c, 0.9 * tk));
             } else {
                 B.box(x - hx, 0, z - hz, x + hx, h - 0.12, z + hz, wallT, c);
                 B.box(x - hx - 0.06, h - 0.12, z - hz - 0.06, x + hx + 0.06, h, z + hz + 0.06, T.hazard, c);
             }
         }
         // ---- beams overhead, above where the camera can go ----
-        if (rm.kind !== 'boss') for (let z = rm.z0 + 3; z < rm.z1 - 1; z += 6) B.box(rm.x0, 4.9, z, rm.x1, 5.4, z + 0.5, trimT, times(lt, 0.34), { bottom: true });
+        if (rm.kind !== 'boss') for (let z = rm.z0 + 3; z < rm.z1 - 1; z += 6) B.box(rm.x0, 4.9, z, rm.x1, 5.4, z + 0.5, trimT, times(lt, 0.34 * tk), { bottom: true });
         // ---- the lamps themselves ----
         for (const l of plan.rooms[ri].lamps) {
             if (l.style === 'wall') {
@@ -388,8 +389,8 @@
             const c = times(lightAt(x, 2, z), 1);
             const z0 = min(z, z + s * 0.5), z1 = max(z, z + s * 0.5);
             B.box(x - 2.35, DOOR_H, z0, x + 2.35, TALL, z1, wallT, times(c, 0.6), { bottom: true });
-            B.box(x - 2.2, DOOR_H - 0.02, min(z - s * 0.12, z), x + 2.2, DOOR_H + 0.4, max(z - s * 0.12, z), trimT, times(c, 1.1));
-            for (const q of [-1, 1]) B.box(x + (q < 0 ? -2.3 : 1.95), 0, min(z - s * 0.14, z), x + (q < 0 ? -1.95 : 2.3), DOOR_H, max(z - s * 0.14, z), trimT, times(c, 1.1));
+            B.box(x - 2.2, DOOR_H - 0.02, min(z - s * 0.12, z), x + 2.2, DOOR_H + 0.4, max(z - s * 0.12, z), trimT, times(c, 1.1 * tk));
+            for (const q of [-1, 1]) B.box(x + (q < 0 ? -2.3 : 1.95), 0, min(z - s * 0.14, z), x + (q < 0 ? -1.95 : 2.3), DOOR_H, max(z - s * 0.14, z), trimT, times(c, 1.1 * tk));
         };
         if (rm.exit) door(rm.exit.x, rm.z1, 1);
         if (prevHall) door(rm.entry.x, rm.z0, -1);
@@ -399,7 +400,7 @@
             for (let z = hall.z0; z < hall.z1; z++) for (let x = hall.x0; x < hall.x1; x++) {
                 slab(x, z, 0, abs(x + 0.5 - (hall.x0 + hall.x1) / 2) < 1 ? T.carpet : floorB, abs(x + 0.5 - (hall.x0 + hall.x1) / 2) < 1 ? th.rug : WHITE);
                 const d = times(lightAt(x + 0.5, 4, z + 0.5), 0.5);
-                B.quad([x, 4.25, z], [x + 1, 4.25, z], [x + 1, 4.25, z + 1], [x, 4.25, z + 1], trimT, d);
+                B.quad([x, 4.25, z], [x + 1, 4.25, z], [x + 1, 4.25, z + 1], [x, 4.25, z + 1], trimT, times(d, tk));
             }
         }
         // ---- the clutter ----
@@ -769,7 +770,7 @@
             // minions
             for (const m of view.minions) {
                 const parts = M.minion[m.kind];
-                if (!parts || close(m.x, m.z, 0.9)) continue;
+                if (!parts || close(m.x, m.z, 0.5 + m.r * 1.2)) continue;
                 const v = m.v || still;
                 v.t = view.t;
                 R.add(m.flash, m.flash * 0.6, m.flash * 0.5);

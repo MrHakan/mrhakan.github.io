@@ -204,6 +204,7 @@ const PRECACHE_LATER = [
     '/games/dungeonz/dungeonz-data.js',
     '/games/dungeonz/dungeonz-sim.js',
     '/games/dungeonz/dungeonz-gl.js',
+    '/games/dungeonz/dungeonz-audio.js',
     '/games/dungeonz/dungeonz.js',
     '/games/dungeonz/dungeonz.css',
     '/games/trailz/trailz-data.js',

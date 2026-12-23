@@ -293,7 +293,7 @@
             hpMul: 1, dmgMul: 1.1, grow: 0.66, elite: 0.08, bossDmg: 2.1,
             boss: 'trollking',
             theme: {
-                floor: ['regFloor', 'floor2'], wall: 'regWall', trim: 'gold', rug: [0.72, 0.16, 0.34],
+                floor: ['regFloor', 'floor2'], wall: 'regWall', trim: 'gold', trimK: 0.5, rug: [0.72, 0.16, 0.34],
                 lamp: [1, 0.72, 0.36], accent: [0.72, 0.42, 1], rise: 0.08,
                 fog: [0.08, 0.05, 0.15], near: 13, far: 40,
                 light: [0.95, 0.9, 1.15], skyMid: [0.08, 0.06, 0.16], skyTop: [0.04, 0.03, 0.1], skyHigh: [0.02, 0.01, 0.05]
