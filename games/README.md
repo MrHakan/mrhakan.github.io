@@ -1754,7 +1754,9 @@ the same framed popup as bridge3d (`f-mega/?embed=1`, width 1280) from the Games
 menu, Playground, search and `/?app=f-mega`; the action key is `fmega`. On
 `{type: 'game-pause'}` it pauses the race, stops drawing and suspends its sound
 until the window is back on screen. It has no online play, so it is not in
-`NP.CATALOG`.
+`NP.CATALOG`. It is played sideways (`sideways: true`): on a phone
+`frame-window.js` makes the window fullscreen as it opens and, where the browser
+allows it, turns the screen; the game asks a phone held upright to turn.
 
 Saves: `fmini.*` (best times, ghosts, settings; backed up in My Documents).
 Test: `browser-bridge3d.mjs` stubs `/f-mega/` and opens it from the Games menu,

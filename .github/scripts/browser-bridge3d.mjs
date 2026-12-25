@@ -43,8 +43,8 @@ const browser = await chromium.launch({
 let fail = 0;
 const ok = (c, m) => { console.log((c ? '  ok  ' : '  FAIL  ') + m); if (!c) fail++; };
 
-async function newSiteContext() {
-    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+async function newSiteContext(opts = {}) {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, ...opts });
     await ctx.route('**/*', route => {
         const u = route.request().url();
         if (u.startsWith(BASE + '/bridge3d/') || u.startsWith(BASE + '/f-mega/')) {
@@ -170,6 +170,24 @@ try {
         await p.waitForSelector(frame, { timeout: 15000 });
         ok(true, '?app=f-mega opens it');
         ok(!errors.length, 'no page errors on f-mega' + (errors.length ? ': ' + errors.join(' | ') : ''));
+        await ctx.close();
+    }
+
+    // 5. f-mega on a phone held sideways: it takes the whole screen by itself, once. No fullscreen api, as on an iphone
+    {
+        const ctx = await newSiteContext({ viewport: { width: 844, height: 390 }, screen: { width: 844, height: 390 }, isMobile: true, hasTouch: true });
+        await ctx.addInitScript(() => { delete Element.prototype.requestFullscreen; delete Element.prototype.webkitRequestFullscreen; });
+        const p = await ctx.newPage();
+        const win = '.framed-fmega-window';
+        await p.goto(BASE + '/?app=f-mega', { waitUntil: 'load' });
+        await p.waitForSelector(win + '.fs-active iframe', { timeout: 15000 });
+        await p.waitForTimeout(500);
+        const box = await p.locator(win + ' iframe').boundingBox();
+        ok(box.x === 0 && box.width === 844 && box.y <= 34 && Math.abs(box.y + box.height - 390) < 1, 'on a phone f-mega fills the screen under a slim title bar (' + JSON.stringify(box) + ')');
+        await p.locator(win + ' .fs-btn').tap();
+        await p.setViewportSize({ width: 800, height: 390 });
+        await p.waitForTimeout(400);
+        ok(await p.locator(win + '.fs-active').count() === 0 && await p.locator(win).count() === 1, 'leaving fullscreen there sticks, and the game stays open');
         await ctx.close();
     }
 } finally {
