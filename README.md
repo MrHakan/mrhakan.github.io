@@ -51,7 +51,9 @@ games and useful tools, all dressed up as a late-1990s PC.
 
 [bridge3d](https://mrhakan.github.io/bridge3d/), a 3D ship-bridge simulator
 for the Istanbul and Çanakkale straits, opens from the games menu, solo or
-with an instructor and up to five trainees. The playground gained, among
+with an instructor and up to five trainees.
+[f-mega](https://mrhakan.github.io/f-mega/), one-on-one race car duels drawn
+like an inked manga, sits next to it. The playground gained, among
 others, [Euclid Duel 98](https://mrhakan.github.io/games/euclid-duel/),
 [Matchstick Squares 98](https://mrhakan.github.io/games/matchstick-squares/),
 [Hex Link 98](https://mrhakan.github.io/games/hex-link/),

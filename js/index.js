@@ -351,6 +351,7 @@ function appActions() {
         scribblez: () => openClassic('scribblez'),
         chainz: () => openClassic('chainz'),
         bridge3d: () => openClassic('bridge3d'),
+        fmega: () => openClassic('fmega'),
         becomeuser: openBecomeUser,
         wizardz: () => openWizardz(),
         wizardzbot: () => openWizardz('bot'),
@@ -2930,7 +2931,7 @@ let playgroundFilter = 'all';
 let playgroundShown = 0;
 const PLAYGROUND_STEP = 24;
 // the big games come first, in this order, each with a picture in src/games/
-const BIG_GAMES = ['poker', 'wizardz', 'trollproblem', 'dungeonz', 'brawlz', 'bridge3d',
+const BIG_GAMES = ['poker', 'wizardz', 'trollproblem', 'dungeonz', 'brawlz', 'bridge3d', 'fmega',
     'jokerz', 'okey', 'tankz', 'ageoftroll', 'echoes', 'becomeuser'];
 
 async function fetchPlaygroundCatalog() {

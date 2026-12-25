@@ -212,6 +212,24 @@
     ]
   },
   {
+    "name": "f-mega",
+    "app": "fmega",
+    "type": "game",
+    "date": "2026-12-25",
+    "daily": false,
+    "external": true,
+    "url": "/f-mega/",
+    "description": "One-on-one race car duels, drawn like an inked manga: lock wheels, spin the spikes out and drive on the ceiling. Five tracks, four cars, against the computer, a ghost or a friend on the same keyboard.",
+    "icon": "flag-checkered",
+    "tags": [
+      "racing",
+      "3d",
+      "two-player",
+      "manga",
+      "gamepad"
+    ]
+  },
+  {
     "name": "Hexapawn 98",
     "type": "game",
     "date": "2026-12-08",
