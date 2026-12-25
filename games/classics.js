@@ -37,7 +37,8 @@ const FRAMED_CLASSICS = {
     splitz: { key: 'splitz', title: 'splitz 98', icon: 'bolt', src: 'games/splitz/', loading: 'charging the sparks...' },
     scribblez: { key: 'scribblez', title: 'scribblez 98', icon: 'brush', src: 'games/scribblez/', loading: 'sharpening the pencil...' },
     chainz: { key: 'chainz', title: 'chainz 98', icon: 'palette', src: 'games/chainz/', loading: 'counting my marbles...' },
-    bridge3d: { key: 'bridge3d', title: 'bridge3d', icon: 'explore', src: 'bridge3d/', width: 1280, loading: 'stepping onto the bridge...' }
+    bridge3d: { key: 'bridge3d', title: 'bridge3d', icon: 'explore', src: 'bridge3d/', width: 1280, loading: 'stepping onto the bridge...' },
+    fmega: { key: 'fmega', title: 'f-mega', icon: 'flag', src: 'f-mega/', width: 1280, loading: 'warming up the engines...' }
 };
 function bridge3dQuery(opts) {
     const q = new URLSearchParams(location.search);

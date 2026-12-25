@@ -1746,6 +1746,20 @@ Saves: `bridge3d.input` and `bridge3d.fx` (backed up in My Documents). Tests:
 `browser-bridge3d.mjs` stubs `/bridge3d/` and checks the Games menu popup, the
 `?app=bridge3d&room=CODE` deep link, and the `join/bridge3d/?lobby=` redirect.
 
+## f-mega
+
+One-on-one race car duels in three.js (WebGPU, with WebGL2 as the fallback),
+served from its own repository at `/f-mega/`. `games/classics.js` opens it in
+the same framed popup as bridge3d (`f-mega/?embed=1`, width 1280) from the Games
+menu, Playground, search and `/?app=f-mega`; the action key is `fmega`. On
+`{type: 'game-pause'}` it pauses the race, stops drawing and suspends its sound
+until the window is back on screen. It has no online play, so it is not in
+`NP.CATALOG`.
+
+Saves: `fmini.*` (best times, ghosts, settings; backed up in My Documents).
+Test: `browser-bridge3d.mjs` stubs `/f-mega/` and opens it from the Games menu,
+the playground card and the address.
+
 ## freecell 98
 
 `/?app=freecell` frames `freecell/index.html?embed=1`. It plays the Windows 98

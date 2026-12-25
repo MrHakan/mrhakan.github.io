@@ -238,6 +238,7 @@ const SITE_MAP = [
             ['blastz 98 (guns and knockback)', 'openBlastz()'],
             ['harbor master 98 (port traffic)', 'openHarborMaster()'],
             ['bridge3d (ship-bridge simulator)', "openClassic('bridge3d')"],
+            ['f-mega (race car duels)', "openClassic('fmega')"],
             ['battleship 98 (the bot or a friend online)', 'openBattleship()'],
             ['okey 98 (turkish tile rummy)', "openClassic('okey')"],
             ['kartz 98 (batak, king, pisti)', "openClassic('kartz')"],

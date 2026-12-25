@@ -298,6 +298,19 @@
             }
         },
         {
+            id: 'fmega',
+            name: 'f-mega',
+            icon: 'flag-checkered',
+            keys: ['fmini.best', 'fmini.opt', 'fmini.pick2', 'fmini.ghost.kizil', 'fmini.ghost.fener',
+                'fmini.ghost.burun', 'fmini.ghost.kutup', 'fmini.ghost.derin'],
+            open: 'fmega',
+            summary() {
+                const best = Object.keys(json('fmini.best') || {}).length;
+                if (best) return { line: 'best times on ' + plural(best, 'track'), when: '' };
+                return this.keys.some(k => raw(k) !== null) ? { line: 'saved settings', when: '' } : null;
+            }
+        },
+        {
             id: 'snake',
             name: 'snake',
             icon: 'snake',

@@ -30,6 +30,7 @@ const WEB = (function () {
         taskmgr: 'task-manager',
         thememaker: 'theme-maker',
         l33t: 'l33t-name',
+        fmega: 'f-mega',
         '8ball': 'magic-8-ball'
     };
     const CANONICAL = Object.keys(PRETTY).reduce((m, k) => (m[PRETTY[k]] = k, m), {});
