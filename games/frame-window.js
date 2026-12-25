@@ -11,6 +11,16 @@
         style.href = 'games/frame-window.css';
         document.head.appendChild(style);
     }
+    // a game played sideways takes the whole screen of a phone as it opens, once, so
+    // leaving fullscreen sticks. Android also turns the screen; iphones leave that to the hand
+    function fillPhone(win) {
+        if (!matchMedia('(pointer: coarse)').matches || Math.min(screen.width, screen.height) >= 600) return;
+        win.classList.add('framed-sideways');
+        document.addEventListener('fullscreenchange', () => {
+            if (document.fullscreenElement === win) screen.orientation?.lock?.('landscape')?.catch(() => { });
+        }, { once: true });
+        toggleWindowFullscreen(win);
+    }
     window.startFramedGame = function (g) {
         const cls = 'framed-' + g.key + '-window';
         const params = new URLSearchParams({ embed: '1' });
@@ -35,6 +45,7 @@
         frame.allow = 'fullscreen';
         frame.allowFullscreen = true;
         app.body.appendChild(frame);
+        if (g.sideways) fillPhone(app.win);
         let hidden = false;
         const visibility = new MutationObserver(() => {
             const next = app.win.style.display === 'none';
