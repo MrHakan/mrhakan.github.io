@@ -1,1 +1,78 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Estimate free linear expansion or contraction from length, temperature change and material coefficient."><meta name="theme-color" content="#008080"><title>Thermal Expansion Desk 98</title><link rel="canonical" href="https://mrhakan.github.io/apps/thermal-expansion-desk/"><meta property="og:title" content="Thermal Expansion Desk 98"><meta property="og:description" content="Estimate free linear expansion or contraction from length, temperature change and material coefficient."><meta property="og:type" content="website"><meta property="og:url" content="https://mrhakan.github.io/apps/thermal-expansion-desk/"><meta property="og:image" content="https://mrhakan.github.io/src/og/apps-thermal-expansion-desk.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><style>*{box-sizing:border-box}body{margin:0;padding:12px;background:#008080;color:#111;font:16px Tahoma,Arial,sans-serif}main{max-width:720px;margin:12px auto;background:#c0c0c0;border:3px outset #eee;padding:12px}h1{background:#000080;color:white;font-size:20px;padding:9px;margin:0 0 16px}a{color:#000080}button,input,select{font:inherit;min-height:44px;max-width:100%}button{background:#ddd;border:3px outset #eee;padding:8px;cursor:pointer}button:disabled{cursor:default}button:active{border-style:inset}:focus-visible{outline:3px solid #a04000;outline-offset:2px}p{line-height:1.5}label{display:block;margin:12px 0 4px}input:not([type=checkbox]),select{width:100%;padding:6px}input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:middle}.panel{background:#fff;border:3px inset #ddd;padding:12px;margin:12px 0;overflow-wrap:anywhere}#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#board button{color:#000080;font-size:22px;padding:2px}#board button:disabled{color:#666} @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body><main><h1>Thermal Expansion Desk 98</h1><a href="../../" aria-label="Back to Playground">Back to Playground</a><p>Estimate unconstrained expansion using ΔL = L × α × ΔT. Coefficients are approximate; actual values depend on alloy and temperature.</p><label for="material">Material preset</label><select id="material"><option value="">Custom</option><option value="12">Steel (approx. 12)</option><option value="23">Aluminum (approx. 23)</option><option value="17">Copper (approx. 17)</option></select><label for="length">Initial length (m)</label><input id="length" type="number" min="0" step="any" value="10"><label for="alpha">Coefficient (µm/m/°C)</label><input id="alpha" type="number" min="0" step="any" value="12"><label for="temp">Temperature change (°C; negative for cooling)</label><input id="temp" type="number" step="any" value="50"><p class="panel" id="result" aria-live="polite"></p></main><script>function expansion(l,a,t){if(![l,a,t].every(Number.isFinite)||l<=0||a<0)return null;const delta=l*a*1e-6*t,final=l+delta;if(!Number.isFinite(delta)||!Number.isFinite(final)||final<=0)return null;return {delta,final}}const $=id=>document.getElementById(id);function update(){const ids=['length','alpha','temp'];const values=ids.map(id=>$(id).value.trim()===''?NaN:Number($(id).value));const r=expansion(...values);$('result').textContent=r?'Change: '+(r.delta*1000).toPrecision(6)+' mm | Final length: '+r.final.toPrecision(8)+' m':'Enter finite values, positive length and nonnegative coefficient; final length must be positive.'}for(const id of ['length','alpha','temp'])$(id).addEventListener('input',update);$('material').onchange=()=>{if($('material').value!=='')$('alpha').value=$('material').value;update()};update();</script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Estimate free linear expansion or contraction from length, temperature change and material coefficient."><meta name="theme-color" content="#008080"><title>Thermal Expansion Desk 98</title><link rel="canonical" href="https://mrhakan.github.io/apps/thermal-expansion-desk/"><meta property="og:title" content="Thermal Expansion Desk 98"><meta property="og:description" content="Estimate free linear expansion or contraction from length, temperature change and material coefficient."><meta property="og:type" content="website"><meta property="og:url" content="https://mrhakan.github.io/apps/thermal-expansion-desk/"><meta property="og:image" content="https://mrhakan.github.io/src/og/apps-thermal-expansion-desk.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><style>*{box-sizing:border-box}body{margin:0;padding:12px;background:#008080;color:#111;font:16px Tahoma,Arial,sans-serif}main{max-width:720px;margin:12px auto;background:#c0c0c0;border:3px outset #eee;padding:12px}h1{background:#000080;color:white;font-size:20px;padding:9px;margin:0 0 16px}a{color:#000080}button,input,select{font:inherit;min-height:44px;max-width:100%}button{background:#ddd;border:3px outset #eee;padding:8px;cursor:pointer}button:disabled{cursor:default}button:active{border-style:inset}:focus-visible{outline:3px solid #a04000;outline-offset:2px}p{line-height:1.5}label{display:block;margin:12px 0 4px}input:not([type=checkbox]),select{width:100%;padding:6px}input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:middle}.panel{background:#fff;border:3px inset #ddd;padding:12px;margin:12px 0;overflow-wrap:anywhere}#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#board button{color:#000080;font-size:22px;padding:2px}#board button:disabled{color:#666} @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.inputs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.compare{display:grid;gap:10px;margin:0;padding:0;list-style:none}.compare li{display:grid;grid-template-columns:minmax(90px,1fr) 2fr minmax(75px,1fr);align-items:center;gap:8px}.track{height:14px;background:#eee;border:1px inset #aaa;display:block}.track i{display:block;height:100%;background:#087777}.track.cooling i{background:#345890}.number{text-align:right;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}@media(max-width:450px){.inputs{grid-template-columns:1fr}.compare li{grid-template-columns:minmax(65px,1fr) 1fr minmax(63px,1fr);font-size:14px}}
+</style></head><body><main><h1>Thermal Expansion Desk 98</h1><a href="../../" aria-label="Back to Playground">Back to Playground</a>
+<p>Estimate free linear expansion with ΔL = L × α × ΔT. Material coefficients are approximate and vary with alloy and temperature.</p>
+<div class="inputs">
+<label for="material">Material preset<select id="material"><option value="12" selected>Steel (approx. 12)</option><option value="23">Aluminum (approx. 23)</option><option value="17">Copper (approx. 17)</option><option value="">Custom</option></select></label>
+<label for="length">Initial length (m)<input id="length" type="number" min="0" step="any" value="10"></label>
+<label for="alpha">Coefficient (µm/m/°C)<input id="alpha" type="number" min="0" step="any" value="12"></label>
+<label for="temp">Temperature change (°C)<input id="temp" type="number" step="any" value="50"></label></div>
+<p class="panel" id="result" aria-live="polite"></p>
+<section class="panel" aria-labelledby="comparison-heading"><h2 id="comparison-heading">Compare materials</h2><p>Same starting length and temperature change. A negative result means contraction. Bars show the magnitude.</p><ul class="compare" id="comparison"></ul></section></main>
+<script>
+const MATERIALS = [['Steel', 12], ['Aluminum', 23], ['Copper', 17]];
+function expansion(length, coefficient, temperature) {
+    if (![length, coefficient, temperature].every(Number.isFinite) ||
+        length <= 0 || coefficient < 0) return null;
+    const relativeChange = coefficient === 0 || temperature === 0
+        ? 0 : (coefficient * 1e-6) * temperature;
+    const delta = length * relativeChange;
+    const final = length + delta;
+    if (!Number.isFinite(delta * 1000) || !Number.isFinite(final) || final <= 0) return null;
+    return {delta, final};
+}
+
+function comparison(length, temperature) {
+    const rows = MATERIALS.map(([name, coefficient]) => ({
+        name, result: expansion(length, coefficient, temperature)
+    }));
+    const maxChange = Math.max(0, ...rows.map(row => Math.abs(row.result?.delta ?? 0)));
+    return rows.map(row => ({...row,
+        fraction: maxChange && row.result ? Math.abs(row.result.delta) / maxChange : 0
+    }));
+}
+
+function signedMillimeters(delta) {
+    const millimeters = Number((delta * 1000).toPrecision(6));
+    return (millimeters > 0 ? '+' : '') + millimeters + ' mm';
+}
+
+const $ = id => document.getElementById(id);
+const read = id => $(id).valueAsNumber;
+function update() {
+    const length = read('length'), alpha = read('alpha'), temperature = read('temp');
+    const result = expansion(length, alpha, temperature);
+    $('result').textContent = result
+        ? 'Change: ' + signedMillimeters(result.delta) + ' · Final length: ' +
+          Number(result.final.toPrecision(9)) + ' m'
+        : 'Enter a positive length, nonnegative coefficient and finite temperature change. Final length must remain positive.';
+    $('comparison').replaceChildren();
+    for (const row of comparison(length, temperature)) {
+        const item = document.createElement('li');
+        const label = document.createElement('span');
+        label.textContent = row.name;
+        const track = document.createElement('span');
+        track.className = 'track' + (temperature < 0 ? ' cooling' : '');
+        track.setAttribute('aria-hidden', 'true');
+        const fill = document.createElement('i');
+        fill.style.width = row.fraction * 100 + '%';
+        track.append(fill);
+        const number = document.createElement('span');
+        number.className = 'number';
+        number.textContent = row.result ? signedMillimeters(row.result.delta) : '—';
+        item.append(label, track, number);
+        $('comparison').append(item);
+    }
+}
+
+for (const id of ['length', 'temp']) $(id).addEventListener('input', update);
+$('alpha').addEventListener('input', () => {
+    $('material').value = '';
+    update();
+});
+$('material').addEventListener('change', () => {
+    if ($('material').value) $('alpha').value = $('material').value;
+    update();
+});
+update();
+</script></body></html>

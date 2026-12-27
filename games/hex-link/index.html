@@ -1,9 +1,165 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Connect opposite edges on a five-by-five hex grid in a local two-player connection duel."><meta name="theme-color" content="#008080"><meta property="og:title" content="Hex Link 98"><meta property="og:description" content="Connect opposite edges on a five-by-five hex grid in a local two-player connection duel."><meta property="og:type" content="website"><meta property="og:url" content="https://mrhakan.github.io/games/hex-link/"><meta property="og:image" content="https://mrhakan.github.io/src/og/games-hex-link.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://mrhakan.github.io/games/hex-link/"><title>Hex Link 98 · Playground</title><style>*{box-sizing:border-box}body{margin:0;padding:12px;background:#008080;color:#202020;font:15px Tahoma,Verdana,sans-serif}main{max-width:720px;margin:auto;background:#c0c0c0;border:3px solid;border-color:#fff #555 #555 #fff;padding:3px;box-shadow:4px 4px #004e4e}header{background:linear-gradient(90deg,#000080,#187cb0);color:#fff;padding:8px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:19px;margin:0}h2{font-size:16px}p{line-height:1.5}section{padding:12px}.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}button,a.back{font:inherit;color:#222;background:#ddd;border:2px solid;border-color:#fff #555 #555 #fff;min-height:44px;padding:8px;cursor:pointer}a.back{font-size:13px;text-decoration:none;display:inline-flex;align-items:center}button:disabled{opacity:.6;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a95c00;outline-offset:2px}input,select{font:inherit;padding:8px;border:2px inset #aaa;background:white;min-height:44px;width:100%;min-width:0}label{display:block;font-weight:bold}label input,label select{display:block;margin-top:4px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.status,.result{background:white;border:2px inset #aaa;padding:10px;overflow-wrap:anywhere}.result{font-size:20px}.board{display:grid;gap:4px;max-width:390px;margin:12px auto;padding:6px;background:#536363;border:3px inset #aaa}.cell{aspect-ratio:1;min-height:0;min-width:0;padding:0;background:#eee6cd;font-weight:bold;font-size:clamp(15px,5vw,28px)}.p1{background:#903451;color:white}.p2{background:#22578c;color:white}.legal{box-shadow:inset 0 0 0 3px #d59c00}.selected{outline:3px solid #0056a5;outline-offset:-4px}.cell:disabled{opacity:1}footer{padding:8px;border-top:2px groove white;font-size:12px}@media(max-width:480px){body{padding:4px}section{padding:8px}.fields{gap:6px}h1{font-size:17px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}.hexboard{max-width:360px;margin:12px auto;background:#d9d9d9;padding:8px;border:3px inset #aaa}.hexrow{display:flex;gap:3px;width:76%;margin:3px 0}.hexrow .cell{flex:1;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);border:0;min-height:36px}.hexrow .cell:focus-visible{outline:0;box-shadow:inset 0 0 0 5px #f9bf00}.hexrow .path{box-shadow:inset 0 0 0 5px #ffe671}.edge{font-weight:bold;text-align:center;color:#22578c}</style></head><body><main><header><h1>Hex Link 98</h1><a class="back" href="../../" aria-label="Back to Playground">Playground</a></header><section><p>Rose connects left to right. Blue connects top to bottom. Neighbors share a hexagon edge (six possible directions). Place one stone per turn; the first connected path wins. Local variant without swap rule.</p><div class="bar"><strong id="turn"></strong><button type="button" id="restart">New round</button><button type="button" id="undo">Undo</button></div><div class="hexboard"><div class="edge">BLUE — TOP</div><div id="board" role="group" aria-label="Hex connection board"></div><div class="edge">BLUE — BOTTOM</div><p style="text-align:center;color:#903451;font-weight:bold">ROSE: LEFT ↔ RIGHT</p></div><p id="wins"></p><p class="status" id="status" aria-live="polite"></p></section><footer>Playground 98 · Offline and local</footer></main><script>
-const $=id=>document.getElementById(id);function btn(parent,cls,click){const e=document.createElement('button');e.type='button';e.className=cls;e.addEventListener('click',click);parent.append(e);return e}function load(key){try{const a=JSON.parse(localStorage.getItem(key));if(Array.isArray(a)&&a.length===2&&a.every(x=>Number.isSafeInteger(x)&&x>=0))return a}catch{}return [0,0]}function save(key,a){try{localStorage.setItem(key,JSON.stringify(a))}catch{}}
-function hexPath(b,p){const seen=new Set(),q=[],prev={};for(let i=0;i<5;i++){const j=p===1?i*5:i;if(b[j]===p){q.push(j);seen.add(j)}}while(q.length){const i=q.shift(),r=Math.floor(i/5),c=i%5;if((p===1?c:r)===4){const path=[i];while(prev[path[path.length-1]]!==undefined)path.push(prev[path[path.length-1]]);return path}for(const [dr,dc] of [[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0]]){const y=r+dr,x=c+dc,j=y*5+x;if(y>=0&&y<5&&x>=0&&x<5&&b[j]===p&&!seen.has(j)){seen.add(j);prev[j]=i;q.push(j)}}}return []}
-let b,p,start=2,done,history,path,wins=load('hex-link:wins');const names=['','Rose','Blue'],cells=[];for(let r=0;r<5;r++){const row=document.createElement('div');row.className='hexrow';row.style.marginLeft=(r*5)+'%';$('board').append(row);for(let c=0;c<5;c++){const i=r*5+c;cells.push(btn(row,'cell',()=>act(i)))}}
-function render(msg){cells.forEach((e,i)=>{e.className='cell'+(b[i]?' p'+b[i]:'')+(path.includes(i)?' path':'');e.textContent=['·','R','B'][b[i]];e.disabled=done;e.setAttribute('aria-label','Row '+(Math.floor(i/5)+1)+', column '+(i%5+1)+': '+(names[b[i]]||'empty'))});$('turn').textContent=done?'Round over':names[p]+' to move';$('wins').textContent='Wins: Rose '+wins[0]+' · Blue '+wins[1];$('undo').disabled=done||!history.length;$('status').textContent=msg}
-function act(i){if(done)return;if(b[i]){render('That cell is occupied.');return}history.push(i);b[i]=p;path=hexPath(b,p);if(path.length){done=true;wins[p-1]++;save('hex-link:wins',wins);render(names[p]+' wins with a connected path!');$('restart').focus()}else{p=3-p;render(names[p]+', place a stone.')}}
-function reset(){start=3-start;p=start;b=Array(25).fill(0);done=false;history=[];path=[];render(names[p]+' starts.')} $('restart').addEventListener('click',reset);$('undo').addEventListener('click',()=>{if(done||!history.length)return;b[history.pop()]=0;p=3-p;render('Move undone.')});reset();
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Connect opposite edges on a five-by-five hex grid in a local two-player connection duel."><meta name="theme-color" content="#008080"><meta property="og:title" content="Hex Link 98"><meta property="og:description" content="Connect opposite edges on a five-by-five hex grid in a local two-player connection duel."><meta property="og:type" content="website"><meta property="og:url" content="https://mrhakan.github.io/games/hex-link/"><meta property="og:image" content="https://mrhakan.github.io/src/og/games-hex-link.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://mrhakan.github.io/games/hex-link/"><title>Hex Link 98 · Playground</title><style>*{box-sizing:border-box}body{margin:0;padding:12px;background:#008080;color:#202020;font:15px Tahoma,Verdana,sans-serif}main{max-width:720px;margin:auto;background:#c0c0c0;border:3px solid;border-color:#fff #555 #555 #fff;padding:3px;box-shadow:4px 4px #004e4e}header{background:linear-gradient(90deg,#000080,#187cb0);color:#fff;padding:8px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}h1{font-size:19px;margin:0}h2{font-size:16px}p{line-height:1.5}section{padding:12px}.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}button,a.back{font:inherit;color:#222;background:#ddd;border:2px solid;border-color:#fff #555 #555 #fff;min-height:44px;padding:8px;cursor:pointer}a.back{font-size:13px;text-decoration:none;display:inline-flex;align-items:center}button:disabled{opacity:.6;cursor:default}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #a95c00;outline-offset:2px}input,select{font:inherit;padding:8px;border:2px inset #aaa;background:white;min-height:44px;width:100%;min-width:0}label{display:block;font-weight:bold}label input,label select{display:block;margin-top:4px}.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.status,.result{background:white;border:2px inset #aaa;padding:10px;overflow-wrap:anywhere}.result{font-size:20px}.board{display:grid;gap:4px;max-width:390px;margin:12px auto;padding:6px;background:#536363;border:3px inset #aaa}.cell{aspect-ratio:1;min-height:0;min-width:0;padding:0;background:#eee6cd;font-weight:bold;font-size:clamp(15px,5vw,28px)}.p1{background:#903451;color:white}.p2{background:#22578c;color:white}.legal{box-shadow:inset 0 0 0 3px #d59c00}.selected{outline:3px solid #0056a5;outline-offset:-4px}.cell:disabled{opacity:1}footer{padding:8px;border-top:2px groove white;font-size:12px}@media(max-width:480px){body{padding:4px}section{padding:8px}.fields{gap:6px}h1{font-size:17px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}.hexboard{max-width:360px;margin:12px auto;background:#d9d9d9;padding:8px;border:3px inset #aaa}.hexrow{display:flex;gap:3px;width:76%;margin:3px 0}.hexrow .cell{flex:1;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);border:0;min-height:36px}.hexrow .cell:focus-visible{outline:0;box-shadow:inset 0 0 0 5px #f9bf00}.hexrow .path{box-shadow:inset 0 0 0 5px #ffe671}.edge{font-weight:bold;text-align:center;color:#22578c}
+.hexboard{max-width:440px}.hexrow{width:78%}.hexrow .cell{min-height:28px}.hexrow .path:focus-visible{box-shadow:inset 0 0 0 3px #142843,inset 0 0 0 7px #ffe671}.game-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:end}.game-tools select{width:auto}.game-tools strong{min-width:100%}
+</style></head><body><main><header><h1>Hex Link 98</h1><a class="back" href="../../" aria-label="Back to Playground">Playground</a></header><section>
+<p>Rose connects left to right. Blue connects top to bottom. Neighbors share a hexagon edge. Place one stone per turn. The first connected path wins.</p>
+<div class="game-tools"><strong id="turn"></strong><label for="size">Board size<select id="size"><option value="5">5 × 5</option><option value="7">7 × 7</option></select></label><button type="button" id="restart">New round</button><button type="button" id="undo">Undo</button></div><p id="controls">Use arrow keys to move on the board and Enter or Space to place a stone.</p>
+<div class="hexboard"><div class="edge">BLUE — TOP</div><div id="board" role="group" aria-label="Hex connection board" aria-describedby="controls"></div><div class="edge">BLUE — BOTTOM</div><p style="text-align:center;color:#903451;font-weight:bold">ROSE: LEFT ↔ RIGHT</p></div>
+<p id="wins"></p><p class="status" id="status" aria-live="polite"></p></section><footer>Playground 98 · Offline and local</footer></main>
+<script>
+function hexPath(board, player, size) {
+    const queue = [];
+    const previous = new Map();
+    for (let index = 0; index < size; index++) {
+        const edge = player === 1 ? index * size : index;
+        if (board[edge] === player) {
+            queue.push(edge);
+            previous.set(edge, null);
+        }
+    }
+    const offsets = [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, -1], [1, 0]];
+    for (let cursor = 0; cursor < queue.length; cursor++) {
+        const index = queue[cursor];
+        const row = Math.floor(index / size);
+        const column = index % size;
+        if ((player === 1 ? column : row) === size - 1) {
+            const path = [];
+            for (let spot = index; spot !== null; spot = previous.get(spot)) path.push(spot);
+            return path;
+        }
+        for (const [dy, dx] of offsets) {
+            const y = row + dy, x = column + dx;
+            const neighbor = y * size + x;
+            if (y >= 0 && y < size && x >= 0 && x < size &&
+                board[neighbor] === player && !previous.has(neighbor)) {
+                previous.set(neighbor, index);
+                queue.push(neighbor);
+            }
+        }
+    }
+    return [];
+}
+
+function keyboardCell(index, key, size) {
+    const row = Math.floor(index / size), column = index % size;
+    const clamp = value => Math.max(0, Math.min(size - 1, value));
+    switch (key) {
+        case 'ArrowDown': return clamp(row + 1) * size + column;
+        case 'ArrowUp': return clamp(row - 1) * size + column;
+        case 'ArrowLeft': return row * size + clamp(column - 1);
+        case 'ArrowRight': return row * size + clamp(column + 1);
+        case 'Home': return row * size;
+        case 'End': return row * size + size - 1;
+        default: return null;
+    }
+}
+
+const $ = id => document.getElementById(id);
+const names = ['', 'Rose', 'Blue'];
+let board, player, size, done, history, path, cells, focused, wins;
+const starters = {5: 2, 7: 2};
+const storageKey = () => size === 5 ? 'hex-link:wins' : 'hex-link:wins:7';
+function readWins() {
+    try {
+        const saved = JSON.parse(localStorage.getItem(storageKey()));
+        if (Array.isArray(saved) && saved.length === 2 &&
+            saved.every(value => Number.isSafeInteger(value) && value >= 0)) return saved;
+    } catch {}
+    return [0, 0];
+}
+
+function focusCell(index, moveFocus = true) {
+    cells[focused].tabIndex = -1;
+    focused = index;
+    cells[focused].tabIndex = 0;
+    if (moveFocus) cells[focused].focus();
+}
+
+function render(message) {
+    cells.forEach((cell, index) => {
+        const stone = board[index];
+        cell.className = 'cell' + (stone ? ' p' + stone : '') + (path.includes(index) ? ' path' : '');
+        cell.textContent = ['·', 'R', 'B'][stone];
+        cell.setAttribute('aria-disabled', String(done || Boolean(stone)));
+        cell.setAttribute('aria-label', 'Row ' + (Math.floor(index / size) + 1) +
+            ', column ' + (index % size + 1) + ': ' + (names[stone] || 'empty'));
+    });
+    $('turn').textContent = done ? 'Round over' : names[player] + ' to move';
+    $('wins').textContent = size + ' × ' + size + ' wins: Rose ' + wins[0] + ' · Blue ' + wins[1];
+    $('undo').disabled = done || !history.length;
+    $('status').textContent = message;
+}
+
+function act(index) {
+    if (done) return;
+    if (board[index]) {
+        $('status').textContent = 'That cell is occupied. ' + names[player] + ' to move.';
+        return;
+    }
+    history.push(index);
+    board[index] = player;
+    path = hexPath(board, player, size);
+    if (path.length) {
+        done = true;
+        wins[player - 1] = Math.min(wins[player - 1] + 1, Number.MAX_SAFE_INTEGER);
+        try { localStorage.setItem(storageKey(), JSON.stringify(wins)); } catch {}
+        render(names[player] + ' wins with a connected path!');
+        $('restart').focus();
+    } else {
+        player = 3 - player;
+        render(names[player] + ', place a stone.');
+    }
+}
+
+function reset() {
+    size = Number($('size').value);
+    starters[size] = 3 - starters[size];
+    player = starters[size];
+    board = Array(size * size).fill(0);
+    done = false;
+    history = [];
+    path = [];
+    wins = readWins();
+    cells = [];
+    focused = 0;
+    $('board').replaceChildren();
+    for (let row = 0; row < size; row++) {
+        const rowNode = document.createElement('div');
+        rowNode.className = 'hexrow';
+        rowNode.style.marginLeft = (row * 20 / (size - 1)) + '%';
+        $('board').append(rowNode);
+        for (let column = 0; column < size; column++) {
+            const index = row * size + column;
+            const cell = document.createElement('button');
+            cell.type = 'button';
+            cell.tabIndex = index === 0 ? 0 : -1;
+            cell.addEventListener('focus', () => focusCell(index, false));
+            cell.addEventListener('click', () => {
+                focusCell(index, false);
+                act(index);
+            });
+            cell.addEventListener('keydown', event => {
+                const next = keyboardCell(index, event.key, size);
+                if (next === null) return;
+                event.preventDefault();
+                focusCell(next);
+            });
+            rowNode.append(cell);
+            cells.push(cell);
+        }
+    }
+    render(names[player] + ' starts.');
+}
+
+$('size').addEventListener('change', reset);
+$('restart').addEventListener('click', reset);
+$('undo').addEventListener('click', () => {
+    if (done || !history.length) return;
+    const index = history.pop();
+    board[index] = 0;
+    player = 3 - player;
+    render('Move undone. ' + names[player] + ' to move.');
+    focusCell(index);
+});
+reset();
 </script></body></html>

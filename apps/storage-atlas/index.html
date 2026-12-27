@@ -3,32 +3,128 @@
 </style></head><body><main><header class="title"><h1>Storage Atlas 98</h1><a href="../../" aria-label="Back to Playground">Back to Playground</a></header>
 <div class="work"><div class="left"><section class="panel"><h2>Load files</h2><p>Explore the size distribution of a selected folder or batch of files. Only names and sizes are read; no file contents are opened or uploaded.</p><label class="label" for="folder">Choose a folder (supported browsers)</label><input type="file" class="file-input" id="folder" webkitdirectory multiple><label class="label" for="files">Or select individual files</label><input type="file" class="file-input" id="files" multiple><div class="row"><button type="button" id="sample" class="primary">Load sample</button><button type="button" id="clear">Clear data</button></div><p class="state" id="status" aria-live="polite">Load a folder, file batch or sample to begin.</p></section>
 <section class="panel"><h2>Paste a size manifest</h2><p class="hint">One file per line, bytes followed by a tab and the file path. No header required.</p><label class="label" for="manifest">Size manifest</label><textarea id="manifest" class="manifest" spellcheck="false" placeholder="1024&#9;notes/todo.txt"></textarea><button type="button" id="import">Import manifest</button></section>
-<section class="panel"><h2>Export group summary</h2><p class="hint">Export file counts and total bytes grouped by extension. Export includes all loaded data.</p><div class="row"><button type="button" id="export" disabled>Save CSV</button><button type="button" id="copy" disabled>Copy CSV</button></div></section></div>
-<div class="right"><section class="panel"><h2>Storage overview</h2><div class="statgrid"><div class="stat"><b id="total">—</b><span>Total size</span></div><div class="stat"><b id="count">—</b><span>Files</span></div><div class="stat"><b id="types">—</b><span>File types</span></div></div><div class="map" id="map" role="img" aria-label="Storage breakdown — no data"></div><p class="hint">Select a file type below to filter the file inventory. Select it again to clear the filter.</p><div class="groups" id="groups" aria-label="Storage by file extension"><p class="empty">No data loaded.</p></div><button type="button" id="more-groups" hidden>Show next 50 file types</button></section>
+<section class="panel"><h2>Export group summary</h2><p class="hint">Export file counts and total bytes using the current grouping. Export includes all loaded data.</p><div class="row"><button type="button" id="export" disabled>Save CSV</button><button type="button" id="copy" disabled>Copy CSV</button></div></section></div>
+<div class="right"><section class="panel"><h2>Storage overview</h2><label class="label" for="grouping">Group by</label><select id="grouping"><option value="extension">File extension</option><option value="folder">Top-level folder</option></select><div class="statgrid"><div class="stat"><b id="total">—</b><span>Total size</span></div><div class="stat"><b id="count">—</b><span>Files</span></div><div class="stat"><b id="types">—</b><span id="group-label">File types</span></div></div><div class="map" id="map" role="img" aria-label="Storage breakdown — no data"></div><p class="hint">Select a group to filter the inventory, or select it again to clear the filter. Folder groups are relative to the chosen folder or manifest paths.</p><div class="groups" id="groups" aria-label="Storage groups"><p class="empty">No data loaded.</p></div><button type="button" id="more-groups" hidden>Show next 50 groups</button></section>
 <section class="panel"><h2>File inventory</h2><div class="controls"><label for="search">Filter by name<input id="search" type="search" placeholder="e.g. project"></label><label for="sort">Sort by<select id="sort"><option value="size-desc">Largest first</option><option value="size-asc">Smallest first</option><option value="name">Name A–Z</option></select></label></div><p class="hint" id="inventory-summary">No files loaded.</p><div class="tablewrap" tabindex="0" aria-label="Scrollable file inventory"><table><thead><tr><th scope="col">Path</th><th scope="col">Type</th><th scope="col">Size</th></tr></thead><tbody id="inventory"></tbody></table></div><button type="button" id="more" hidden>Show next 100</button></section></div></div><p class="credits">Sizes use binary units (KiB, MiB, GiB). File size is logical content size, not physical space consumed on disk. No data is saved between visits.</p></main><script>
 "use strict";
 const MAX_FILES=20000,LIMIT=Number.MAX_SAFE_INTEGER,PALETTE=["#176b85","#c68d24","#925f89","#4d9078","#6d77ad","#bd665e","#528ba0","#859540"];
 function extension(path){const name=String(path).split(/[\\/]/).pop();const i=name.lastIndexOf(".");return i<=0||i===name.length-1?"[no extension]":"."+name.slice(i+1).toLowerCase()}
+function parentGroup(path, stripRoot) {
+    const segments = path.split(/[\\/]/).filter(Boolean).slice(stripRoot ? 1 : 0);
+    return segments.length > 1 ? segments[0] + '/' : '[root files]';
+}
+function groupKey(row, mode) {
+    return mode === 'folder' ? row.folder : row.ext;
+}
 function formatBytes(n){if(n===0)return "0 B";const units=["B","KiB","MiB","GiB","TiB","PiB"];const i=Math.min(Math.floor(Math.log(n)/Math.log(1024)),units.length-1);return n===1?"1 B":i===0?String(n)+" B":(n/1024**i).toLocaleString("en-US",{maximumFractionDigits:2})+" "+units[i]}
-function normalize(rows){if(!rows.length)throw Error("No files were found.");if(rows.length>MAX_FILES)throw Error("Please select or import no more than 20,000 files.");let sum=0;return rows.map(row=>{if(typeof row.path!=="string"||!row.path.trim()||!Number.isSafeInteger(row.size)||row.size<0||sum+row.size>LIMIT)throw Error("Invalid file path or byte count, or total size is too large.");sum+=row.size;return {path:row.path,size:row.size,ext:extension(row.path)}})}
+function normalize(rows){if(!rows.length)throw Error("No files were found.");if(rows.length>MAX_FILES)throw Error("Please select or import no more than 20,000 files.");let sum=0;return rows.map(row=>{if(typeof row.path!=="string"||!row.path.trim()||!Number.isSafeInteger(row.size)||row.size<0||sum+row.size>LIMIT)throw Error("Invalid file path or byte count, or total size is too large.");sum+=row.size;return {path:row.path,size:row.size,ext:extension(row.path),folder:parentGroup(row.path, row.stripRoot === true)}})}
 function parseManifest(text){const rows=[];for(const [index,line] of text.split(/\r?\n/).entries()){if(!line.trim())continue;const i=line.indexOf("\t"),n=line.slice(0,i).trim(),path=line.slice(i+1);if(i<1||!/^\d+$/.test(n)||!path.trim())throw Error("Line "+(index+1)+": use bytes, a tab, then a file path.");rows.push({size:Number(n),path})}return normalize(rows)}
-function groupFiles(rows){const map=new Map();let total=0;for(const r of rows){total+=r.size;const group=map.get(r.ext)||{ext:r.ext,bytes:0,count:0};group.bytes+=r.size;group.count++;map.set(r.ext,group)}return {total,groups:[...map.values()].sort((a,b)=>b.bytes-a.bytes||a.ext.localeCompare(b.ext))}}
-function filteredFiles(rows,term,ext,sort){const q=term.trim().toLowerCase();return rows.filter(r=>(!ext||r.ext===ext)&&(!q||r.path.toLowerCase().includes(q))).sort((a,b)=>sort==="name"?a.path.localeCompare(b.path):sort==="size-asc"?a.size-b.size||a.path.localeCompare(b.path):b.size-a.size||a.path.localeCompare(b.path))}
-function csvEscape(value){let s=String(value);if(/^[=+\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"'}
-function makeCSV(groups,total){return ["extension,file_count,total_bytes,percentage",...groups.map(g=>[csvEscape(g.ext),g.count,g.bytes,total?(100*g.bytes/total).toFixed(3):"0.000"].join(","))].join("\r\n")}
+function groupFiles(rows, mode) {
+    const map = new Map();
+    let total = 0;
+    for (const row of rows) {
+        total += row.size;
+        const key = groupKey(row, mode);
+        const group = map.get(key) ?? {key, bytes: 0, count: 0};
+        group.bytes += row.size;
+        group.count++;
+        map.set(key, group);
+    }
+    return {total, groups: [...map.values()].sort((a, b) => b.bytes - a.bytes || a.key.localeCompare(b.key))};
+}
+function filteredFiles(rows, term, selected, sort, mode) {
+    const query = term.trim().toLowerCase();
+    return rows.filter(row => (selected === null || groupKey(row, mode) === selected) &&
+        (!query || row.path.toLowerCase().includes(query)))
+        .sort((a, b) => {
+            if (sort === 'name') return a.path.localeCompare(b.path);
+            const difference = sort === 'size-asc' ? a.size - b.size : b.size - a.size;
+            return difference || a.path.localeCompare(b.path);
+        });
+}
+function csvEscape(value) {
+    let text = String(value);
+    if (/^\s*[=+\-@]/.test(text) || /^[\t\r\n]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+}
+function makeCSV(groups, total, mode) {
+    return [
+        (mode === 'folder' ? 'folder' : 'extension') + ',file_count,total_bytes,percentage',
+        ...groups.map(group => [csvEscape(group.key), group.count, group.bytes,
+            total ? (100 * group.bytes / total).toFixed(3) : '0.000'].join(','))
+    ].join('\r\n');
+}
 const DEMO=[["projects/atlas.png",4278190],["projects/cover.png",3398221],["media/interview.mp4",84299754],["media/waves.wav",18427920],["media/loop.wav",6813660],["report/notes.md",26714],["report/presentation.pdf",1481790],["report/spreadsheet.csv",88468],["archive/backup.zip",15264712],["archive/old.zip",45020013],["assets/icon.svg",4321],["assets/map.svg",72912],["scripts/main.js",36113],["scripts/main.css",18823],["README",9321],["config/.env",142],["empty.txt",0]];
 const $=id=>document.getElementById(id);let files=[],groups=[],total=0,selected=null,limit=100,groupLimit=50;
+const grouping = () => $("grouping").value;
 function say(message){$("status").textContent=message}
-function loadRows(rows,source){try{const data=normalize(rows);files=data;const summary=groupFiles(files);groups=summary.groups;total=summary.total;selected=null;limit=100;groupLimit=50;$("search").value="";render();say("Loaded "+files.length.toLocaleString("en-US")+" files from "+source+".")}catch(e){say(e.message+" Existing data was not changed.")}}
-function filePicker(e){const list=e.target.files;if(list.length)loadRows(Array.from(list,f=>({path:f.webkitRelativePath||f.name,size:f.size})),"your device");e.target.value=""}
+function loadRows(rows,source){try{const data=normalize(rows);files=data;const summary=groupFiles(files,grouping());groups=summary.groups;total=summary.total;selected=null;limit=100;groupLimit=50;$("search").value="";render();say("Loaded "+files.length.toLocaleString("en-US")+" files from "+source+".")}catch(e){say(e.message+" Existing data was not changed.")}}
+function filePicker(e){const list=e.target.files;if(list.length)loadRows(Array.from(list,f=>({path:f.webkitRelativePath||f.name,size:f.size,stripRoot:e.target.id==="folder" && Boolean(f.webkitRelativePath)})),"your device");e.target.value=""}
 function node(tag,cls,content){const el=document.createElement(tag);if(cls)el.className=cls;if(content!==undefined)el.textContent=content;return el}
-function renderGroups(){const box=$("groups"),map=$("map");box.replaceChildren();map.replaceChildren();$("more-groups").hidden=groups.length<=groupLimit;map.setAttribute("aria-label",groups.length?"Storage breakdown: "+groups.slice(0,8).map(g=>g.ext+" "+(total?Math.round(g.bytes/total*100):0)+" percent").join(", "):"Storage breakdown — no data");if(!groups.length){box.append(node("p","empty","No data loaded."));return}const mapGroups=groups.slice(0,12);if(groups.length>12)mapGroups.push({ext:"Other",bytes:groups.slice(12).reduce((sum,g)=>sum+g.bytes,0)});mapGroups.forEach((g,i)=>{const pct=total?g.bytes/total*100:0,segment=node("span");segment.style.width=pct+"%";segment.style.background=g.ext==="Other"?"#87928a":PALETTE[i%PALETTE.length];segment.title=g.ext+" "+pct.toFixed(1)+"%";map.append(segment)});groups.slice(0,groupLimit).forEach((g,i)=>{const color=PALETTE[i%PALETTE.length],pct=total?g.bytes/total*100:0;const b=node("button","group");b.type="button";b.dataset.ext=g.ext;b.setAttribute("aria-pressed",String(selected===g.ext));b.title=g.ext+" · "+g.count+" files";const name=node("span",null,g.ext+" ("+g.count+")");const bar=node("span","bar"),fill=node("span");fill.style.width=pct+"%";fill.style.background=color;bar.append(fill);const value=node("span","end",formatBytes(g.bytes));b.append(name,bar,value);b.addEventListener("click",()=>{selected=selected===g.ext?null:g.ext;limit=100;render();[...$("groups").querySelectorAll("button")].find(el=>el.dataset.ext===g.ext)?.focus()});box.append(b)})}
-function renderInventory(){const matches=filteredFiles(files,$("search").value,selected,$("sort").value),tbody=$("inventory");tbody.replaceChildren();const frag=document.createDocumentFragment();for(const f of matches.slice(0,limit)){const tr=node("tr");tr.append(node("td",null,f.path),node("td",null,f.ext),node("td",null,formatBytes(f.size)));frag.append(tr)}tbody.append(frag);$("inventory-summary").textContent=files.length?"Showing "+Math.min(limit,matches.length).toLocaleString("en-US")+" of "+matches.length.toLocaleString("en-US")+" matching files"+(selected?" · "+selected:"")+".":"No files loaded.";$("more").hidden=matches.length<=limit}
-function render(){$("total").textContent=files.length?formatBytes(total):"—";$("count").textContent=files.length?files.length.toLocaleString("en-US"):"—";$("types").textContent=files.length?groups.length.toLocaleString("en-US"):"—";$("export").disabled=!files.length;$("copy").disabled=!files.length;renderGroups();renderInventory()}
+function renderGroups() {
+    const box = $("groups"), map = $("map");
+    box.replaceChildren();
+    map.replaceChildren();
+    $("more-groups").hidden = groups.length <= groupLimit;
+    map.setAttribute("aria-label", groups.length
+        ? "Storage by " + (grouping() === "folder" ? "folder" : "extension") + ": " +
+          groups.slice(0, 8).map(group => group.key + " " +
+              (total ? Math.round(group.bytes / total * 100) : 0) + " percent").join(", ")
+        : "Storage breakdown — no data");
+    if (!groups.length) {
+        box.append(node("p", "empty", "No data loaded."));
+        return;
+    }
+    const mapGroups = groups.slice(0, 12);
+    if (groups.length > 12) mapGroups.push({
+        key: "Other groups", bytes: groups.slice(12).reduce((sum, group) => sum + group.bytes, 0)
+    });
+    mapGroups.forEach((group, index) => {
+        const percent = total ? group.bytes / total * 100 : 0;
+        const segment = node("span");
+        segment.style.width = percent + "%";
+        segment.style.background = index === 12 ? "#87928a" : PALETTE[index % PALETTE.length];
+        segment.title = group.key + " " + percent.toFixed(1) + "%";
+        map.append(segment);
+    });
+    groups.slice(0, groupLimit).forEach((group, index) => {
+        const percent = total ? group.bytes / total * 100 : 0;
+        const button = node("button", "group");
+        button.type = "button";
+        button.dataset.group = group.key;
+        button.setAttribute("aria-pressed", String(selected === group.key));
+        button.title = group.key + " · " + group.count + " files";
+        const label = node("span", null, group.key + " (" + group.count + ")");
+        const bar = node("span", "bar"), fill = node("span");
+        fill.style.width = percent + "%";
+        fill.style.background = PALETTE[index % PALETTE.length];
+        bar.append(fill);
+        button.append(label, bar, node("span", "end", formatBytes(group.bytes)));
+        button.addEventListener("click", () => {
+            selected = selected === group.key ? null : group.key;
+            limit = 100;
+            renderInventory();
+            for (const control of box.querySelectorAll("button")) {
+                control.setAttribute("aria-pressed", String(selected === control.dataset.group));
+            }
+        });
+        box.append(button);
+    });
+}
+function renderInventory(){const matches=filteredFiles(files,$("search").value,selected,$("sort").value,grouping()),tbody=$("inventory");tbody.replaceChildren();const frag=document.createDocumentFragment();for(const f of matches.slice(0,limit)){const tr=node("tr");tr.append(node("td",null,f.path),node("td",null,f.ext),node("td",null,formatBytes(f.size)));frag.append(tr)}tbody.append(frag);$("inventory-summary").textContent=files.length?"Showing "+Math.min(limit,matches.length).toLocaleString("en-US")+" of "+matches.length.toLocaleString("en-US")+" matching files"+(selected?" · "+selected:"")+".":"No files loaded.";$("more").hidden=matches.length<=limit}
+function render(){$("total").textContent=files.length?formatBytes(total):"—";$("count").textContent=files.length?files.length.toLocaleString("en-US"):"—";$("types").textContent=files.length?groups.length.toLocaleString("en-US"):"—";$("group-label").textContent=grouping()==="folder"?"Folder groups":"File types";$("export").disabled=!files.length;$("copy").disabled=!files.length;renderGroups();renderInventory()}
+$("grouping").addEventListener("change", () => {
+    const summary = groupFiles(files, grouping());
+    groups = summary.groups;
+    selected = null;
+    limit = 100;
+    groupLimit = 50;
+    render();
+});
 $("folder").addEventListener("change",filePicker);$("files").addEventListener("change",filePicker);$("sample").onclick=()=>loadRows(DEMO.map(([path,size])=>({path,size})),"sample");$("clear").onclick=()=>{files=[];groups=[];total=0;selected=null;limit=100;groupLimit=50;$("search").value="";$("manifest").value="";render();say("Cleared. No data retained.")};
 $("import").onclick=()=>{try{loadRows(parseManifest($("manifest").value),"manifest")}catch(e){say(e.message+" Existing data was not changed.")}};
 for(const id of ["search","sort"])$(id).addEventListener("input",()=>{limit=100;renderInventory()});$("more").onclick=()=>{limit+=100;renderInventory()};$("more-groups").onclick=()=>{groupLimit+=50;renderGroups()};
-$("export").onclick=()=>{const blob=new Blob([makeCSV(groups,total)],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=node("a");a.href=url;a.download="storage-atlas-summary.csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);say("CSV group summary exported.")};
-$("copy").onclick=async()=>{const csv=makeCSV(groups,total);try{await navigator.clipboard.writeText(csv);say("CSV group summary copied.")}catch{say("Clipboard access unavailable. Use Save CSV instead.")}};
+$("export").onclick=()=>{const blob=new Blob([makeCSV(groups,total,grouping())],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),a=node("a");a.href=url;a.download="storage-atlas-summary.csv";document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1200);say("CSV group summary exported.")};
+$("copy").onclick=async()=>{const csv=makeCSV(groups,total,grouping());try{await navigator.clipboard.writeText(csv);say("CSV group summary copied.")}catch{say("Clipboard access unavailable. Use Save CSV instead.")}};
 render();
 </script></body></html>

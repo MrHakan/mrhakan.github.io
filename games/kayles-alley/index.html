@@ -1,1 +1,117 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Knock down one or two neighboring pins and try to take the last pin against a computer opponent."><meta name="theme-color" content="#008080"><title>Kayles Alley 98</title><link rel="canonical" href="https://mrhakan.github.io/games/kayles-alley/"><meta property="og:title" content="Kayles Alley 98"><meta property="og:description" content="Knock down one or two neighboring pins and try to take the last pin against a computer opponent."><meta property="og:type" content="website"><meta property="og:url" content="https://mrhakan.github.io/games/kayles-alley/"><meta property="og:image" content="https://mrhakan.github.io/src/og/games-kayles-alley.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><style>*{box-sizing:border-box}body{margin:0;padding:12px;background:#008080;color:#111;font:16px Tahoma,Arial,sans-serif}main{max-width:720px;margin:12px auto;background:#c0c0c0;border:3px outset #eee;padding:12px}h1{background:#000080;color:white;font-size:20px;padding:9px;margin:0 0 16px}a{color:#000080}button,input,select{font:inherit;min-height:44px;max-width:100%}button{background:#ddd;border:3px outset #eee;padding:8px;cursor:pointer}button:disabled{cursor:default}button:active{border-style:inset}:focus-visible{outline:3px solid #a04000;outline-offset:2px}p{line-height:1.5}label{display:block;margin:12px 0 4px}input:not([type=checkbox]),select{width:100%;padding:6px}input[type=checkbox]{min-height:0;width:24px;height:24px;vertical-align:middle}.panel{background:#fff;border:3px inset #ddd;padding:12px;margin:12px 0;overflow-wrap:anywhere}#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#board button{color:#000080;font-size:22px;padding:2px}#board button:disabled{color:#666} @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}</style></head><body><main><h1>Kayles Alley 98</h1><a href="../../" aria-label="Back to Playground">Back to Playground</a><p>Take one pin or two originally adjacent pins per turn. The last player to remove a pin wins. Enable pair mode to remove the chosen pin and its right neighbor. The computer plays optimally.</p><label><input type="checkbox" id="pair"> Remove two adjacent pins</label><div class="panel" id="board" aria-label="Bowling pins"></div><p id="status" aria-live="polite">Your turn.</p><button type="button" id="restart">New round</button></main><script>function moves(mask){const out=[];for(let i=0;i<12;i++){const b=1<<i;if(mask&b){out.push(b);if(i<11&&(mask&(b<<1)))out.push(b|(b<<1))}}return out}const memo=new Map([[0,false]]);function win(mask){if(!memo.has(mask))memo.set(mask,moves(mask).some(m=>!win(mask^m)));return memo.get(mask)}function choose(mask){const ms=moves(mask);return ms.find(m=>!win(mask^m))??ms[0]}const $=id=>document.getElementById(id);let mask=4095,done=false;function render(){const board=$('board');board.replaceChildren();for(let i=0;i<12;i++){const b=document.createElement('button');b.type='button';b.textContent=mask&(1<<i)?'●':'·';b.setAttribute('aria-label','Pin '+(i+1));const m=(1<<i)|($('pair').checked?1<<(i+1):0);b.disabled=done||!moves(mask).includes(m);b.onclick=()=>play(m);board.append(b)}}function play(m){if(done||!moves(mask).includes(m))return;mask^=m;if(!mask){done=true;$('status').textContent='You win!';render();return}const ai=choose(mask);mask^=ai;done=!mask;$('status').textContent=done?'Computer wins. Try again!':'Computer removed pin(s) '+Array.from({length:12},(_,i)=>i+1).filter(i=>ai&(1<<(i-1))).join(', ')+'. Your turn.';render();if(!done)$('board').querySelector('button:not(:disabled)')?.focus()}$('pair').onchange=render;$('restart').onclick=()=>{mask=4095;done=false;$('pair').checked=false;$('status').textContent='Your turn.';render()};render();</script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Knock down one or two neighboring pins and try to take the last pin against a computer opponent."><meta name="theme-color" content="#008080"><title>Kayles Alley 98</title><link rel="canonical" href="https://mrhakan.github.io/games/kayles-alley/"><meta property="og:title" content="Kayles Alley 98"><meta property="og:description" content="Knock down one or two neighboring pins and try to take the last pin against a computer opponent."><meta property="og:type" content="website"><meta property="og:url" content="https://mrhakan.github.io/games/kayles-alley/"><meta property="og:image" content="https://mrhakan.github.io/src/og/games-kayles-alley.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><style>*{box-sizing:border-box}body{margin:0;padding:12px;background:#008080;color:#111;font:16px Tahoma,Arial,sans-serif}main{max-width:720px;margin:12px auto;background:#c0c0c0;border:3px outset #eee;padding:12px}h1{background:#000080;color:white;font-size:20px;padding:9px;margin:0 0 16px}a{color:#000080}button,input,select{font:inherit;min-height:44px;max-width:100%}button{background:#ddd;border:3px outset #eee;padding:8px;cursor:pointer}button:disabled{cursor:default}button:active{border-style:inset}:focus-visible{outline:3px solid #a04000;outline-offset:2px}p{line-height:1.5}label{display:block;margin:12px 0 4px}input:not([type=checkbox]),select{width:100%;padding:6px}input[type=checkbox]{min-height:0;width:24px;height:24px;vertical-align:middle}.panel{background:#fff;border:3px inset #ddd;padding:12px;margin:12px 0;overflow-wrap:anywhere}#board{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}#board button{color:#000080;font-size:22px;padding:2px}#board button:disabled{color:#666} @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.settings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:end}#board button{min-width:0}.pin-number{display:block;font-size:11px}@media(max-width:430px){.settings{grid-template-columns:1fr}#board{padding:5px;gap:3px}}
+</style></head><body><main><h1>Kayles Alley 98</h1><a href="../../" aria-label="Back to Playground">Back to Playground</a>
+<p>Take one pin or two originally adjacent pins. Take the last pin to win. Pair mode removes the pin you select and its right neighbor.</p>
+<div class="settings"><label for="mode">Opening and opponent<select id="mode"><option value="challenge">Shuffle · optimal opponent</option><option value="practice">Shuffle · practice opponent</option><option value="classic">Classic · full rack</option></select></label><button type="button" id="restart">New round</button></div>
+<label><input type="checkbox" id="pair"> Take a pair</label><div class="panel" id="board" role="group" aria-label="Bowling pins"></div><p id="status" aria-live="polite"></p></main>
+<script>
+const FULL_RACK = 4095;
+function moves(mask) {
+    const legal = [];
+    for (let index = 0; index < 12; index++) {
+        const pin = 1 << index;
+        if (!(mask & pin)) continue;
+        legal.push(pin);
+        if (index < 11 && (mask & (pin << 1))) legal.push(pin | (pin << 1));
+    }
+    return legal;
+}
+
+const memo = new Map([[0, false]]);
+function win(mask) {
+    if (!memo.has(mask)) memo.set(mask, moves(mask).some(move => !win(mask ^ move)));
+    return memo.get(mask);
+}
+
+function opening(mode, prior, random = Math.random) {
+    if (mode === 'classic') return FULL_RACK;
+    const candidates = [];
+    for (let left = 1; left < 10; left++) {
+        for (let right = left + 2; right < 11; right++) {
+            const rack = FULL_RACK ^ (1 << left) ^ (1 << right);
+            if (rack !== prior && win(rack)) candidates.push(rack);
+        }
+    }
+    return candidates[Math.floor(random() * candidates.length)];
+}
+
+function choose(mask, mode, random = Math.random) {
+    const legal = moves(mask);
+    if (mode === 'practice') return legal[Math.floor(random() * legal.length)];
+    return legal.find(move => !win(mask ^ move)) ?? legal[0];
+}
+
+function pinNames(move) {
+    return Array.from({length: 12}, (_, index) => index + 1)
+        .filter(pin => move & (1 << (pin - 1))).join(' and ');
+}
+
+const $ = id => document.getElementById(id);
+let mask, initialRack, mode, done;
+const pins = Array.from({length: 12}, (_, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.onclick = () => play(index);
+    $('board').append(button);
+    return button;
+});
+
+function selectedMove(index) {
+    const pin = 1 << index;
+    return $('pair').checked ? pin | (pin << 1) : pin;
+}
+
+function render() {
+    const legal = moves(mask);
+    const singleMoves = legal.filter(move => (move & (move - 1)) === 0);
+    $('pair').disabled = done || singleMoves.length === legal.length;
+    if ($('pair').disabled) $('pair').checked = false;
+    pins.forEach((button, index) => {
+        const present = Boolean(mask & (1 << index));
+        button.textContent = present ? '●' : '·';
+        const number = document.createElement('span');
+        number.className = 'pin-number';
+        number.textContent = index + 1;
+        button.append(number);
+        button.disabled = done || !legal.includes(selectedMove(index));
+        button.setAttribute('aria-label', present && !button.disabled
+            ? 'Take pin ' + pinNames(selectedMove(index))
+            : 'Pin ' + (index + 1) + (present ? ' unavailable' : ' removed'));
+    });
+}
+
+function play(index) {
+    const move = selectedMove(index);
+    if (done || !moves(mask).includes(move)) return;
+    mask ^= move;
+    if (!mask) {
+        done = true;
+        $('status').textContent = 'You took the last pin. You win!';
+    } else {
+        const reply = choose(mask, mode);
+        mask ^= reply;
+        done = mask === 0;
+        $('status').textContent = 'Computer took ' + pinNames(reply) + '. ' +
+            (done ? 'Computer wins.' : 'Your turn.');
+    }
+    render();
+    if (document.activeElement === pins[index] || document.activeElement === document.body) {
+        (done ? $('restart') : pins.find(pin => !pin.disabled))?.focus();
+    }
+}
+
+function start() {
+    mode = $('mode').value;
+    initialRack = opening(mode, initialRack);
+    mask = initialRack;
+    done = false;
+    $('pair').checked = false;
+    $('status').textContent = 'Your turn. ' + moves(mask).filter(move => (move & (move - 1)) === 0).length + ' pins standing.';
+    render();
+}
+
+$('pair').addEventListener('change', render);
+$('mode').addEventListener('change', start);
+$('restart').addEventListener('click', start);
+start();
+</script></body></html>
