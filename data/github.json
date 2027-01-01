@@ -1,13 +1,91 @@
 {
-  "generated_at": "2026-12-31T13:08:19.782Z",
+  "generated_at": "2027-01-01T13:40:56.607Z",
   "user": {
     "login": "MrHakan",
     "avatar_url": "https://avatars.githubusercontent.com/u/15964553?v=4",
-    "public_repos": 96,
+    "public_repos": 99,
     "followers": 22,
     "created_at": "2015-11-22T08:01:29Z"
   },
   "repos": [
+    {
+      "name": "deadlock-modkit",
+      "html_url": "https://github.com/MrHakan/deadlock-modkit",
+      "description": "It was a \"In game deadlock counter item overlay for enemy team\" now tf happened dude",
+      "language": "Go",
+      "stargazers_count": 4,
+      "forks_count": 0,
+      "pushed_at": "2027-01-01T13:40:44Z",
+      "updated_at": "2027-01-01T11:56:25Z",
+      "has_pages": true,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "hermes-agent",
+      "html_url": "https://github.com/MrHakan/hermes-agent",
+      "description": "The agent that grows with you",
+      "language": "Python",
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "pushed_at": "2027-01-01T04:58:24Z",
+      "updated_at": "2027-01-01T04:30:05Z",
+      "has_pages": false,
+      "fork": true,
+      "archived": false
+    },
+    {
+      "name": "open-remote-ssh",
+      "html_url": "https://github.com/MrHakan/open-remote-ssh",
+      "description": "VSCode Remote Development: Open any folder on a remote machine using SSH.",
+      "language": null,
+      "stargazers_count": 0,
+      "forks_count": 0,
+      "pushed_at": "2027-01-01T02:47:55Z",
+      "updated_at": "2027-01-01T02:47:48Z",
+      "has_pages": false,
+      "fork": true,
+      "archived": false
+    },
+    {
+      "name": "words-to-icons",
+      "html_url": "https://github.com/MrHakan/words-to-icons",
+      "description": "Agent skill that turns the wordy, crowded parts of a website, app or game into icons that match the project. For Claude Code, Codex and Hermes Agent.",
+      "language": "JavaScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2027-01-01T02:21:18Z",
+      "updated_at": "2027-01-01T02:33:35Z",
+      "has_pages": false,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "universe-timeline",
+      "html_url": "https://github.com/MrHakan/universe-timeline",
+      "description": "Seeded galactic civilization simulator in the browser: empires expand, trade, ally, rebel and go to war",
+      "language": "TypeScript",
+      "stargazers_count": 3,
+      "forks_count": 0,
+      "pushed_at": "2026-12-23T22:14:06Z",
+      "updated_at": "2026-12-31T21:40:29Z",
+      "has_pages": true,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "readme-duet",
+      "html_url": "https://github.com/MrHakan/readme-duet",
+      "description": "Agent skill that writes two READMEs: a short one with pictures for people, and README-forAI.md with the facts for AI agents. For Claude Code, Codex and Hermes Agent.",
+      "language": "Python",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-31T18:48:07Z",
+      "updated_at": "2026-12-31T18:40:32Z",
+      "has_pages": false,
+      "fork": false,
+      "archived": false
+    },
     {
       "name": "science-around-us",
       "html_url": "https://github.com/MrHakan/science-around-us",
@@ -28,7 +106,7 @@
       "language": null,
       "stargazers_count": 0,
       "forks_count": 0,
-      "pushed_at": "2026-12-29T19:49:32Z",
+      "pushed_at": "2026-12-31T16:47:59Z",
       "updated_at": "2026-12-29T19:49:30Z",
       "has_pages": false,
       "fork": true,
@@ -67,7 +145,7 @@
       "language": "JavaScript",
       "stargazers_count": 4,
       "forks_count": 0,
-      "pushed_at": "2026-12-26T16:23:21Z",
+      "pushed_at": "2027-01-01T01:48:01Z",
       "updated_at": "2026-12-29T15:42:03Z",
       "has_pages": true,
       "fork": false,
@@ -184,7 +262,7 @@
       "language": null,
       "stargazers_count": 0,
       "forks_count": 0,
-      "pushed_at": "2026-12-30T03:21:40Z",
+      "pushed_at": "2027-01-01T04:50:16Z",
       "updated_at": "2026-12-27T02:24:08Z",
       "has_pages": false,
       "fork": true,
@@ -243,19 +321,6 @@
       "archived": false
     },
     {
-      "name": "AutoClicker",
-      "html_url": "https://github.com/MrHakan/AutoClicker",
-      "description": "AutoClicker.",
-      "language": "Python",
-      "stargazers_count": 1,
-      "forks_count": 0,
-      "pushed_at": "2026-12-13T13:49:12Z",
-      "updated_at": "2026-12-26T21:53:54Z",
-      "has_pages": false,
-      "fork": true,
-      "archived": false
-    },
-    {
       "name": "Entropy-Pass",
       "html_url": "https://github.com/MrHakan/Entropy-Pass",
       "description": null,
@@ -263,6 +328,19 @@
       "stargazers_count": 1,
       "forks_count": 0,
       "pushed_at": "2026-12-13T13:49:07Z",
+      "updated_at": "2026-12-26T21:53:54Z",
+      "has_pages": false,
+      "fork": true,
+      "archived": false
+    },
+    {
+      "name": "AutoClicker",
+      "html_url": "https://github.com/MrHakan/AutoClicker",
+      "description": "AutoClicker.",
+      "language": "Python",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-13T13:49:12Z",
       "updated_at": "2026-12-26T21:53:54Z",
       "has_pages": false,
       "fork": true,
@@ -282,16 +360,16 @@
       "archived": false
     },
     {
-      "name": "PSPotify-ME",
-      "html_url": "https://github.com/MrHakan/PSPotify-ME",
-      "description": null,
-      "language": "C",
+      "name": ".github",
+      "html_url": "https://github.com/MrHakan/.github",
+      "description": "Default community health files for MrHakan's repositories",
+      "language": null,
       "stargazers_count": 1,
       "forks_count": 0,
-      "pushed_at": "2026-12-21T23:46:15Z",
+      "pushed_at": "2026-12-19T16:09:24Z",
       "updated_at": "2026-12-26T21:53:46Z",
       "has_pages": false,
-      "fork": true,
+      "fork": false,
       "archived": false
     },
     {
@@ -308,16 +386,16 @@
       "archived": false
     },
     {
-      "name": ".github",
-      "html_url": "https://github.com/MrHakan/.github",
-      "description": "Default community health files for MrHakan's repositories",
-      "language": null,
+      "name": "PSPotify-ME",
+      "html_url": "https://github.com/MrHakan/PSPotify-ME",
+      "description": null,
+      "language": "C",
       "stargazers_count": 1,
       "forks_count": 0,
-      "pushed_at": "2026-12-19T16:09:24Z",
+      "pushed_at": "2026-12-21T23:46:15Z",
       "updated_at": "2026-12-26T21:53:46Z",
       "has_pages": false,
-      "fork": false,
+      "fork": true,
       "archived": false
     },
     {
@@ -373,19 +451,6 @@
       "archived": false
     },
     {
-      "name": "ukc-planner",
-      "html_url": "https://github.com/MrHakan/ukc-planner",
-      "description": "Under keel clearance, squat, tidal window and bridge air clearance planner for deck officers (training aid)",
-      "language": "JavaScript",
-      "stargazers_count": 2,
-      "forks_count": 0,
-      "pushed_at": "2026-12-23T14:34:52Z",
-      "updated_at": "2026-12-26T21:52:51Z",
-      "has_pages": true,
-      "fork": false,
-      "archived": false
-    },
-    {
       "name": "infinite-minesweeper",
       "html_url": "https://github.com/MrHakan/infinite-minesweeper",
       "description": null,
@@ -399,14 +464,14 @@
       "archived": false
     },
     {
-      "name": "tropical-storm-simulation",
-      "html_url": "https://github.com/MrHakan/tropical-storm-simulation",
-      "description": "Interactive tropical revolving storm (TRS) simulator for mariners: veering/backing, dangerous & navigable semicircles, both hemispheres",
+      "name": "ukc-planner",
+      "html_url": "https://github.com/MrHakan/ukc-planner",
+      "description": "Under keel clearance, squat, tidal window and bridge air clearance planner for deck officers (training aid)",
       "language": "JavaScript",
       "stargazers_count": 2,
       "forks_count": 0,
-      "pushed_at": "2026-12-23T17:33:38Z",
-      "updated_at": "2026-12-26T21:52:49Z",
+      "pushed_at": "2026-12-23T14:34:52Z",
+      "updated_at": "2026-12-26T21:52:51Z",
       "has_pages": true,
       "fork": false,
       "archived": false
@@ -425,14 +490,14 @@
       "archived": false
     },
     {
-      "name": "port-congestion-sim",
-      "html_url": "https://github.com/MrHakan/port-congestion-sim",
-      "description": null,
+      "name": "tropical-storm-simulation",
+      "html_url": "https://github.com/MrHakan/tropical-storm-simulation",
+      "description": "Interactive tropical revolving storm (TRS) simulator for mariners: veering/backing, dangerous & navigable semicircles, both hemispheres",
       "language": "JavaScript",
-      "stargazers_count": 3,
+      "stargazers_count": 2,
       "forks_count": 0,
-      "pushed_at": "2026-12-23T19:43:13Z",
-      "updated_at": "2026-12-26T21:52:48Z",
+      "pushed_at": "2026-12-23T17:33:38Z",
+      "updated_at": "2026-12-26T21:52:49Z",
       "has_pages": true,
       "fork": false,
       "archived": false
@@ -445,6 +510,19 @@
       "stargazers_count": 2,
       "forks_count": 1,
       "pushed_at": "2026-12-23T18:09:10Z",
+      "updated_at": "2026-12-26T21:52:48Z",
+      "has_pages": true,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "port-congestion-sim",
+      "html_url": "https://github.com/MrHakan/port-congestion-sim",
+      "description": null,
+      "language": "JavaScript",
+      "stargazers_count": 3,
+      "forks_count": 0,
+      "pushed_at": "2026-12-23T19:43:13Z",
       "updated_at": "2026-12-26T21:52:48Z",
       "has_pages": true,
       "fork": false,
@@ -464,19 +542,6 @@
       "archived": false
     },
     {
-      "name": "WorldForge",
-      "html_url": "https://github.com/MrHakan/WorldForge",
-      "description": "Procedural World, Civilization & Story Simulation Studio",
-      "language": "TypeScript",
-      "stargazers_count": 2,
-      "forks_count": 0,
-      "pushed_at": "2026-12-23T22:06:47Z",
-      "updated_at": "2026-12-26T21:52:46Z",
-      "has_pages": true,
-      "fork": false,
-      "archived": false
-    },
-    {
       "name": "chart-symbols",
       "html_url": "https://github.com/MrHakan/chart-symbols",
       "description": null,
@@ -486,6 +551,19 @@
       "pushed_at": "2026-12-23T20:29:08Z",
       "updated_at": "2026-12-26T21:52:46Z",
       "has_pages": false,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "WorldForge",
+      "html_url": "https://github.com/MrHakan/WorldForge",
+      "description": "Procedural World, Civilization & Story Simulation Studio",
+      "language": "TypeScript",
+      "stargazers_count": 2,
+      "forks_count": 0,
+      "pushed_at": "2026-12-23T22:06:47Z",
+      "updated_at": "2026-12-26T21:52:46Z",
+      "has_pages": true,
       "fork": false,
       "archived": false
     },
@@ -516,19 +594,6 @@
       "archived": false
     },
     {
-      "name": "universe-timeline",
-      "html_url": "https://github.com/MrHakan/universe-timeline",
-      "description": "Seeded galactic civilization simulator in the browser: empires expand, trade, ally, rebel and go to war",
-      "language": "TypeScript",
-      "stargazers_count": 2,
-      "forks_count": 0,
-      "pushed_at": "2026-12-23T22:14:06Z",
-      "updated_at": "2026-12-26T21:52:44Z",
-      "has_pages": true,
-      "fork": false,
-      "archived": false
-    },
-    {
       "name": "bonded-store",
       "html_url": "https://github.com/MrHakan/bonded-store",
       "description": "Bonded Store/Slop Chest item sales tracker for android devices. Working offline, file transfer via json/html.",
@@ -555,19 +620,6 @@
       "archived": false
     },
     {
-      "name": "memeforge",
-      "html_url": "https://github.com/MrHakan/memeforge",
-      "description": "imgflip clone",
-      "language": "JavaScript",
-      "stargazers_count": 2,
-      "forks_count": 0,
-      "pushed_at": "2026-12-24T18:46:05Z",
-      "updated_at": "2026-12-26T21:52:41Z",
-      "has_pages": true,
-      "fork": false,
-      "archived": false
-    },
-    {
       "name": "MrHakan",
       "html_url": "https://github.com/MrHakan/MrHakan",
       "description": "my readme",
@@ -577,6 +629,19 @@
       "pushed_at": "2026-12-31T12:44:02Z",
       "updated_at": "2026-12-26T21:52:41Z",
       "has_pages": false,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "memeforge",
+      "html_url": "https://github.com/MrHakan/memeforge",
+      "description": "imgflip clone",
+      "language": "JavaScript",
+      "stargazers_count": 2,
+      "forks_count": 0,
+      "pushed_at": "2026-12-24T18:46:05Z",
+      "updated_at": "2026-12-26T21:52:41Z",
+      "has_pages": true,
       "fork": false,
       "archived": false
     },
@@ -626,7 +691,7 @@
       "language": "JavaScript",
       "stargazers_count": 2,
       "forks_count": 0,
-      "pushed_at": "2026-12-31T12:23:50Z",
+      "pushed_at": "2027-01-01T12:53:28Z",
       "updated_at": "2026-12-26T21:52:35Z",
       "has_pages": true,
       "fork": false,
@@ -641,19 +706,6 @@
       "forks_count": 0,
       "pushed_at": "2026-12-26T16:28:29Z",
       "updated_at": "2026-12-26T21:52:33Z",
-      "has_pages": false,
-      "fork": false,
-      "archived": false
-    },
-    {
-      "name": "deadlock-modkit",
-      "html_url": "https://github.com/MrHakan/deadlock-modkit",
-      "description": "It was a \"In game deadlock counter item overlay for enemy team\" now tf happened dude",
-      "language": "Go",
-      "stargazers_count": 4,
-      "forks_count": 0,
-      "pushed_at": "2026-12-31T12:14:47Z",
-      "updated_at": "2026-12-26T21:45:54Z",
       "has_pages": false,
       "fork": false,
       "archived": false
@@ -717,7 +769,7 @@
       "language": "JavaScript",
       "stargazers_count": 2,
       "forks_count": 0,
-      "pushed_at": "2026-12-30T12:51:49Z",
+      "pushed_at": "2027-01-01T03:44:01Z",
       "updated_at": "2026-12-21T21:01:23Z",
       "has_pages": true,
       "fork": false,
@@ -812,19 +864,6 @@
       "updated_at": "2026-12-12T12:19:55Z",
       "has_pages": false,
       "fork": false,
-      "archived": false
-    },
-    {
-      "name": "hermes-agent",
-      "html_url": "https://github.com/MrHakan/hermes-agent",
-      "description": "The agent that grows with you",
-      "language": null,
-      "stargazers_count": 0,
-      "forks_count": 0,
-      "pushed_at": "2026-12-04T09:53:22Z",
-      "updated_at": "2026-12-04T09:53:04Z",
-      "has_pages": false,
-      "fork": true,
       "archived": false
     },
     {
@@ -984,19 +1023,6 @@
       "archived": false
     },
     {
-      "name": "termux-aify",
-      "html_url": "https://github.com/MrHakan/termux-aify",
-      "description": null,
-      "language": "Shell",
-      "stargazers_count": 1,
-      "forks_count": 0,
-      "pushed_at": "2026-12-02T13:19:56Z",
-      "updated_at": "2026-11-25T03:56:37Z",
-      "has_pages": true,
-      "fork": false,
-      "archived": false
-    },
-    {
       "name": "FTPortal",
       "html_url": "https://github.com/MrHakan/FTPortal",
       "description": "File transferring via WIFI, HOTSPOT, LAN. All of them combined in one lobby.",
@@ -1006,6 +1032,19 @@
       "pushed_at": "2026-12-02T13:18:54Z",
       "updated_at": "2026-11-25T03:56:37Z",
       "has_pages": false,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "termux-aify",
+      "html_url": "https://github.com/MrHakan/termux-aify",
+      "description": null,
+      "language": "Shell",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-12-02T13:19:56Z",
+      "updated_at": "2026-11-25T03:56:37Z",
+      "has_pages": true,
       "fork": false,
       "archived": false
     },
@@ -1023,19 +1062,6 @@
       "archived": false
     },
     {
-      "name": "pdf-editor",
-      "html_url": "https://github.com/MrHakan/pdf-editor",
-      "description": null,
-      "language": "JavaScript",
-      "stargazers_count": 1,
-      "forks_count": 0,
-      "pushed_at": "2026-07-31T00:26:17Z",
-      "updated_at": "2026-11-25T03:56:35Z",
-      "has_pages": true,
-      "fork": false,
-      "archived": false
-    },
-    {
       "name": "retro",
       "html_url": "https://github.com/MrHakan/retro",
       "description": null,
@@ -1043,6 +1069,19 @@
       "stargazers_count": 1,
       "forks_count": 0,
       "pushed_at": "2026-08-01T18:22:30Z",
+      "updated_at": "2026-11-25T03:56:35Z",
+      "has_pages": true,
+      "fork": false,
+      "archived": false
+    },
+    {
+      "name": "pdf-editor",
+      "html_url": "https://github.com/MrHakan/pdf-editor",
+      "description": null,
+      "language": "JavaScript",
+      "stargazers_count": 1,
+      "forks_count": 0,
+      "pushed_at": "2026-07-31T00:26:17Z",
       "updated_at": "2026-11-25T03:56:35Z",
       "has_pages": true,
       "fork": false,
@@ -1088,6 +1127,19 @@
       "archived": true
     },
     {
+      "name": "Minecraft-Client",
+      "html_url": "https://github.com/MrHakan/Minecraft-Client",
+      "description": "Minecraft player assistance tool mod.",
+      "language": "Java",
+      "stargazers_count": 9,
+      "forks_count": 1,
+      "pushed_at": "2027-01-01T04:03:01Z",
+      "updated_at": "2026-11-25T03:56:14Z",
+      "has_pages": false,
+      "fork": false,
+      "archived": false
+    },
+    {
       "name": "TurjHack",
       "html_url": "https://github.com/MrHakan/TurjHack",
       "description": "salhack ama türkçe neüü",
@@ -1099,19 +1151,6 @@
       "has_pages": false,
       "fork": false,
       "archived": true
-    },
-    {
-      "name": "Minecraft-Client",
-      "html_url": "https://github.com/MrHakan/Minecraft-Client",
-      "description": "Minecraft player assistance tool mod.",
-      "language": "Java",
-      "stargazers_count": 9,
-      "forks_count": 1,
-      "pushed_at": "2026-12-29T19:30:19Z",
-      "updated_at": "2026-11-25T03:56:14Z",
-      "has_pages": false,
-      "fork": false,
-      "archived": false
     },
     {
       "name": "freemonke",
