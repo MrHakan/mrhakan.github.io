@@ -1,5 +1,35 @@
 [
   {
+    "name": "Field Orders 98",
+    "type": "game",
+    "date": "2027-01-01",
+    "url": "/games/field-orders/",
+    "description": "Allocate squads across three outposts, read rival forecasts and win a five-round strategy campaign.",
+    "icon": "flag-checkered",
+    "tags": [
+      "strategy",
+      "management",
+      "keyboard",
+      "touch",
+      "offline"
+    ]
+  },
+  {
+    "name": "Spring Network 98",
+    "type": "app",
+    "date": "2027-01-01",
+    "url": "/apps/spring-network/",
+    "description": "Compare series and parallel spring networks, visualize deflections and export individual spring results.",
+    "icon": "calculator",
+    "tags": [
+      "engineering",
+      "physics",
+      "visualization",
+      "offline",
+      "export"
+    ]
+  },
+  {
     "name": "Magnet Salvage 98",
     "type": "game",
     "date": "2026-12-21",

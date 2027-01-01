@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Allocate squads across three outposts, read rival forecasts and win a five-round strategy campaign."><meta name="theme-color" content="#087474"><title>Field Orders 98</title><link rel="canonical" href="https://mrhakan.github.io/games/field-orders/"><meta property="og:title" content="Field Orders 98"><meta property="og:description" content="Allocate squads across three outposts, read rival forecasts and win a five-round strategy campaign."><meta property="og:type" content="website"><meta property="og:url" content="https://mrhakan.github.io/games/field-orders/"><style>*{box-sizing:border-box}body{margin:0;background:#087474;color:#172b30;font:15px/1.45 Tahoma,Verdana,sans-serif;padding:12px}main{max-width:960px;margin:12px auto;background:#d0d1c7;border:3px outset #eee;padding:5px;box-shadow:4px 4px 0 #045555}header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;background:linear-gradient(90deg,#102b52,#116b7d);color:white}h1{font-size:20px;margin:0}header a{color:white;font-size:12px}h2{font-size:16px;margin:0 0 8px}p{margin:0 0 10px}.body{padding:10px;display:grid;gap:10px}.panel{background:#efeee4;border:2px solid;border-color:#fff #888 #888 #fff;padding:11px;min-width:0}button,input,select{font:inherit;color:#122d35;min-height:40px;max-width:100%;border:2px solid;border-color:#fff #777 #777 #fff;border-radius:0;padding:6px 9px}button{background:#d6d7ce;cursor:pointer;font-weight:bold}button:active{border-color:#777 #fff #fff #777}button:disabled{opacity:.55;cursor:default}input,select{background:white;border-color:#777 #fff #fff #777}button.primary{background:#e9dba4}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #194bd2;outline-offset:2px}label{font-weight:bold;font-size:13px;display:block}small,.hint{color:#40585b;font-size:12px}.status{background:#f8f2d3;border:1px solid #9b926d;padding:8px;min-height:36px;margin:0}.row{display:flex;flex-wrap:wrap;gap:7px;align-items:center}.row button{flex:1 1 auto}@media(max-width:600px){body{padding:5px}main{margin:3px auto}.body{padding:6px}.panel{padding:8px}h1{font-size:17px}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto}}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.stat{background:#f9f7e9;border:2px inset #ccc;padding:8px}.stat b{display:block;font-size:23px;font-variant-numeric:tabular-nums;color:#154849}.stat span{font-size:11px;text-transform:uppercase;color:#425553}.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.lane{background:#eee9dc;border:2px inset #b4b7a9;padding:10px;min-width:0}.lane h2{overflow-wrap:anywhere}.lane .flag{display:block;background:#d9d9ca;padding:4px;font-size:12px;margin-bottom:8px;min-height:29px}.lane .flag.you{background:#c0dac6;color:#17472c}.lane .flag.rival{background:#ead0c8;color:#6b2524}.allocation{display:flex;gap:5px;align-items:center;justify-content:space-between}.allocation button{width:42px;min-width:40px;font-size:20px}.allocation strong{font-size:23px}.dots{display:flex;flex-wrap:wrap;gap:3px;min-height:12px;margin:6px 0 9px}.dot{width:9px;height:9px;border:1px solid #779094;background:#d2dacf}.dot.on{background:#16856f;border-color:#085e4e}.last{font-size:12px;margin:5px 0 0;min-height:42px;overflow-wrap:anywhere}.command{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:9px}.command select{display:block;width:100%;margin:4px 0 8px}.history{max-height:176px;overflow:auto;margin:0;padding-left:24px}.history li{padding:4px 0;border-bottom:1px solid #c5c9bf;font-size:13px}@media(max-width:620px){.lanes{grid-template-columns:1fr}.lane{display:grid;grid-template-columns:1fr minmax(115px,1fr);gap:4px 7px;align-items:center}.lane h2,.lane .flag{margin:0}.last{min-height:0;grid-column:1/-1}.dots{margin:4px 0}.command{grid-template-columns:1fr}.stat b{font-size:20px}}
+</style></head><body><main><header><h1>Field Orders 98</h1><a href="../../" aria-label="Back to Playground">Back to Playground</a></header><div class="body">
+<div class="stats" aria-label="Campaign score"><div class="stat"><span>Round</span><b id="round">1 / 5</b></div><div class="stat"><span>Your points</span><b id="score">0</b></div><div class="stat"><span>Rival points</span><b id="enemy">0</b></div></div>
+<section class="panel"><p>Command three outposts over five rounds. Allocate six squads, then commit. Each outpost pays its point value to the side with more strength. A held outpost gives +1 strength if defended with at least one squad. Equal strength scores no points and leaves control unchanged.</p><p id="forecast" class="hint"></p><p id="budget"><strong>Unassigned squads: <span id="remaining">6</span></strong></p><div id="lanes" class="lanes" aria-label="Squad allocation"></div></section>
+<div class="command"><section class="panel"><h2>Orders</h2><div class="row"><button type="button" id="reset">Clear orders</button><button type="button" class="primary" id="commit">Commit orders</button></div><p class="status" id="status" aria-live="polite">Assign six squads to begin.</p></section><section class="panel"><label for="difficulty">Opponent<select id="difficulty"><option value="cadet">Cadet</option><option value="standard" selected>Standard</option></select></label><button type="button" id="new">New campaign</button><p id="record" class="hint"></p></section></div>
+<section class="panel"><h2>Campaign log</h2><ol id="history" class="history"></ol></section></div></main><script>
+"use strict";
+const BUDGET = 6;
+const WEIGHTS = [1, 2, 3];
+const NAMES = ["Relay", "Depot", "Citadel"];
+function allocations(budget = BUDGET) {
+    const options = [];
+    for (let a = 0; a <= budget; a++) {
+        for (let b = 0; b <= budget - a; b++) options.push([a, b, budget - a - b]);
+    }
+    return options;
+}
+function strength(amount, side, owner) { return amount + (amount > 0 && side === owner ? 1 : 0); }
+function resolveRound(you, rival, owners) {
+    const valid = values => Array.isArray(values) && values.length === 3 &&
+        values.every(value => Number.isInteger(value) && value >= 0) &&
+        values.reduce((sum, value) => sum + value, 0) === BUDGET;
+    if (!valid(you) || !valid(rival)) throw Error("Allocate exactly six squads.");
+    const nextOwners = owners.slice();
+    let playerPoints = 0, rivalPoints = 0;
+    const outcomes = you.map((amount, i) => {
+        const a = strength(amount, 1, owners[i]);
+        const b = strength(rival[i], 2, owners[i]);
+        const winner = a === b ? 0 : a > b ? 1 : 2;
+        if (winner === 1) playerPoints += WEIGHTS[i];
+        if (winner === 2) rivalPoints += WEIGHTS[i];
+        if (winner) nextOwners[i] = winner;
+        return {a, b, winner};
+    });
+    return {owners: nextOwners, playerPoints, rivalPoints, outcomes};
+}
+function enemyOrders(priority, owners, difficulty, random = Math.random) {
+    const options = allocations();
+    const candidates = options.filter(option =>
+        option[priority] >= 2 && option[priority] >= Math.max(...option) &&
+        (difficulty === "cadet" || option.filter(Boolean).length >= 2));
+    const weighted = candidates.map(option => {
+        let weight = 1;
+        if (difficulty === "standard") {
+            weight += option[priority] * 2;
+            owners.forEach((owner, i) => { if (owner === 2 && option[i] > 0) weight += 2; });
+        }
+        return {option, weight};
+    });
+    let pick = random() * weighted.reduce((sum, item) => sum + item.weight, 0);
+    for (const item of weighted) {
+        pick -= item.weight;
+        if (pick < 0) return item.option;
+    }
+    return weighted.at(-1).option;
+}
+function campaign(random = Math.random) {
+    return {round:1, points:0, rival:0, owners:[0,0,0], assigned:[0,0,0],
+        priority:Math.floor(random()*3), previous:null, done:false};
+}
+function assign(state, index, delta) {
+    const current = state.assigned[index];
+    if (state.done || current + delta < 0 ||
+        state.assigned.reduce((sum, val) => sum + val, 0) + delta > BUDGET) return false;
+    state.assigned[index] += delta;
+    return true;
+}
+function finishRound(state, rival, random = Math.random) {
+    if (state.done) return false;
+    const result = resolveRound(state.assigned, rival, state.owners);
+    state.points += result.playerPoints;
+    state.rival += result.rivalPoints;
+    state.owners = result.owners;
+    state.previous = {you:state.assigned.slice(), rival:rival.slice(), ...result};
+    state.assigned = [0,0,0];
+    if (state.round === 5) state.done = true;
+    else { state.round++; state.priority = Math.floor(random()*3); }
+    return true;
+}
+const $ = id => document.getElementById(id);
+let state = campaign(), difficulty = "standard", wins = 0;
+const key = "field-orders.wins";
+try { const value = Number(localStorage.getItem(key)); if (Number.isSafeInteger(value) && value >= 0) wins = value; } catch {}
+const controls = NAMES.map((name,i) => {
+    const lane = document.createElement("article"); lane.className = "lane";
+    const heading=document.createElement("h2"); heading.textContent=name+" · "+WEIGHTS[i]+" pt";
+    const flag=document.createElement("span"); flag.className="flag";
+    const group=document.createElement("div"); group.className="allocation";
+    const minus=document.createElement("button"); minus.type="button"; minus.textContent="−"; minus.setAttribute("aria-label","Remove squad from "+name);
+    const plus=document.createElement("button"); plus.type="button"; plus.textContent="+"; plus.setAttribute("aria-label","Add squad to "+name);
+    const count=document.createElement("strong"); group.append(minus,count,plus);
+    const dots=document.createElement("div"); dots.className="dots"; dots.setAttribute("aria-hidden","true");
+    const markers=Array.from({length:BUDGET},()=>{const dot=document.createElement("span"); dot.className="dot"; dots.append(dot);return dot;});
+    const last=document.createElement("p"); last.className="last";
+    minus.onclick=()=>{const hadFocus=document.activeElement===minus;assign(state,i,-1);render();if(hadFocus&&minus.disabled)plus.focus();};
+    plus.onclick=()=>{const hadFocus=document.activeElement===plus;assign(state,i,1);render();if(hadFocus&&plus.disabled)$("commit").focus();};
+    lane.append(heading,flag,group,dots,last); $("lanes").append(lane);
+    return {flag,minus,plus,count,markers,last};
+});
+function render() {
+    const remaining=BUDGET-state.assigned.reduce((sum,n)=>sum+n,0);
+    $("round").textContent=state.round+" / 5"; $("score").textContent=state.points; $("enemy").textContent=state.rival;
+    $("remaining").textContent=remaining;
+    $("record").textContent="Campaign wins: "+wins;
+    $("forecast").textContent=state.done?"Campaign ended.":"Scout report: rival's largest allocation will target "+NAMES[state.priority]+" (possibly tied).";
+    controls.forEach((control,i)=>{
+        control.flag.className="flag"+(state.owners[i]===1?" you":state.owners[i]===2?" rival":"");
+        control.flag.textContent=["Unclaimed","You hold (+1 if defended)","Rival holds (+1 if defended)"][state.owners[i]];
+        control.count.textContent=state.assigned[i];
+        control.markers.forEach((marker,j)=>marker.className="dot"+(j<state.assigned[i]?" on":""));
+        control.minus.disabled=state.done||state.assigned[i]===0; control.plus.disabled=state.done||remaining===0;
+        const last=state.previous;
+        control.last.textContent=last?"Previous: "+last.outcomes[i].a+" vs "+last.outcomes[i].b+" strength · "+["Tie","You scored","Rival scored"][last.outcomes[i].winner]:"No orders resolved yet.";
+    });
+    $("commit").disabled=state.done||remaining!==0; $("reset").disabled=state.done||remaining===BUDGET;
+    $("difficulty").disabled=state.round!==1||state.previous!==null;
+}
+$("reset").onclick=()=>{state.assigned=[0,0,0];render();$("status").textContent="Orders cleared.";};
+$("difficulty").onchange=()=>{difficulty=$("difficulty").value;};
+$("new").onclick=()=>{
+    state=campaign();difficulty=$("difficulty").value;
+    $("history").replaceChildren();render();$("status").textContent="New campaign. Assign six squads.";
+};
+$("commit").onclick=()=>{
+    if(state.done||state.assigned.reduce((a,b)=>a+b,0)!==BUDGET)return;
+    const round=state.round, rival=enemyOrders(state.priority,state.owners,difficulty);
+    finishRound(state,rival);
+    const last=state.previous, entry=document.createElement("li");
+    entry.textContent="Round "+round+": "+last.you.join("/")+" vs "+last.rival.join("/")+" squads · +"+last.playerPoints+" / +"+last.rivalPoints+" points.";
+    $("history").prepend(entry);
+    let message="Orders resolved. You scored "+last.playerPoints+", rival "+last.rivalPoints+".";
+    if(state.done){
+        if(state.points>state.rival){wins=Math.min(Number.MAX_SAFE_INTEGER,wins+1);try{localStorage.setItem(key,String(wins));}catch{}message+=" Campaign won!";}
+        else message+=state.points===state.rival?" Campaign drawn.":" Campaign lost.";
+    }
+    render();$("status").textContent=message;
+    (state.done?$("new"):controls[0].plus).focus();
+};
+render();
+</script></body></html>
