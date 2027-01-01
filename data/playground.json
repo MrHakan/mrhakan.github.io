@@ -30,6 +30,298 @@
     ]
   },
   {
+    "name": "Waterwheel Works 98",
+    "type": "game",
+    "date": "2026-12-31",
+    "url": "/games/waterwheel-works/",
+    "description": "Balance a fictional mill pond and fluctuating energy requests across a 12-turn resource puzzle.",
+    "icon": "calculator",
+    "tags": [
+      "strategy",
+      "management",
+      "simulation",
+      "offline"
+    ]
+  },
+  {
+    "name": "Label Sheet Desk 98",
+    "type": "app",
+    "date": "2026-12-31",
+    "url": "/apps/label-sheet-desk/",
+    "description": "Arrange multiline labels on customizable printable A4 or Letter sheets and export the label list.",
+    "icon": "notepad",
+    "tags": [
+      "printing",
+      "productivity",
+      "offline",
+      "export"
+    ]
+  },
+  {
+    "name": "Gravity Shift 98",
+    "type": "game",
+    "date": "2026-12-30",
+    "url": "/games/gravity-shift/",
+    "description": "Tilt a maze to slide a marble toward its goal through a series of solvable puzzle layouts.",
+    "icon": "puzzle",
+    "tags": [
+      "puzzle",
+      "logic",
+      "keyboard",
+      "touch",
+      "offline"
+    ]
+  },
+  {
+    "name": "Image Crop Desk 98",
+    "type": "app",
+    "date": "2026-12-30",
+    "url": "/apps/image-crop-desk/",
+    "description": "Crop local images by precise pixel coordinates, preview the region and export a PNG without uploading.",
+    "icon": "picture",
+    "tags": [
+      "image",
+      "graphics",
+      "offline",
+      "export"
+    ]
+  },
+  {
+    "name": "Print Shop 98",
+    "type": "game",
+    "date": "2026-12-29",
+    "url": "/games/print-shop/",
+    "description": "Schedule urgent print jobs, balancing deadlines, setup costs and earnings in a compact shop puzzle.",
+    "icon": "clock",
+    "tags": [
+      "puzzle",
+      "management",
+      "strategy",
+      "offline"
+    ]
+  },
+  {
+    "name": "Packing List 98",
+    "type": "app",
+    "date": "2026-12-29",
+    "url": "/apps/packing-list/",
+    "description": "Build reusable categorized packing lists, track packed quantities and save progress locally or export CSV.",
+    "icon": "folder",
+    "tags": [
+      "organization",
+      "productivity",
+      "offline",
+      "export",
+      "checklist"
+    ]
+  },
+  {
+    "name": "Meteor Mail 98",
+    "type": "game",
+    "date": "2026-12-28",
+    "url": "/games/meteor-mail/",
+    "description": "Pilot a courier through a meteor field, choosing lanes to collect mail and avoid debris.",
+    "icon": "star",
+    "tags": [
+      "arcade",
+      "strategy",
+      "keyboard",
+      "touch",
+      "offline"
+    ]
+  },
+  {
+    "name": "Histogram Desk 98",
+    "type": "app",
+    "date": "2026-12-28",
+    "url": "/apps/histogram-desk/",
+    "description": "Inspect numeric data with adjustable histogram bins, summary statistics and a CSV export.",
+    "icon": "chart",
+    "tags": [
+      "data",
+      "statistics",
+      "visualization",
+      "offline",
+      "export"
+    ]
+  },
+  {
+    "name": "Shift Mosaic 98",
+    "type": "game",
+    "date": "2026-12-27",
+    "url": "/games/shift-mosaic/",
+    "description": "Rebuild a shuffled mosaic by rotating rows and columns of tiles.",
+    "icon": "tile",
+    "tags": [
+      "experimental",
+      "puzzle",
+      "logic",
+      "offline"
+    ]
+  },
+  {
+    "name": "Text Redaction 98",
+    "type": "app",
+    "date": "2026-12-27",
+    "url": "/apps/text-redaction/",
+    "description": "Preview and redact common identifiers in local text with selectable patterns and literal matches.",
+    "icon": "shield",
+    "tags": [
+      "privacy",
+      "text",
+      "utility",
+      "export",
+      "offline"
+    ]
+  },
+  {
+    "name": "Cave Survey 98",
+    "type": "game",
+    "date": "2026-12-26",
+    "url": "/games/cave-survey/",
+    "description": "Explore a procedural cave, collect three survey markers and find the exit.",
+    "icon": "compass",
+    "tags": [
+      "procedural",
+      "maze",
+      "exploration",
+      "keyboard",
+      "touch",
+      "offline"
+    ]
+  },
+  {
+    "name": "Dependency Layers 98",
+    "type": "app",
+    "date": "2026-12-26",
+    "url": "/apps/dependency-layers/",
+    "description": "Turn task dependencies into execution layers, detect cycles and export an ordered plan.",
+    "icon": "code",
+    "tags": [
+      "developer",
+      "planning",
+      "graph",
+      "export",
+      "offline"
+    ]
+  },
+  {
+    "name": "Coin Row Duel 98",
+    "type": "game",
+    "date": "2026-12-25",
+    "url": "/games/coin-row-duel/",
+    "description": "Take coins from either end of a row and outscore a computer opponent.",
+    "icon": "coins",
+    "tags": [
+      "strategy",
+      "logic",
+      "board-game",
+      "offline"
+    ]
+  },
+  {
+    "name": "Tolerance Stack 98",
+    "type": "app",
+    "date": "2026-12-25",
+    "url": "/apps/tolerance-stack/",
+    "description": "Explore a dimensional chain using worst-case and root-sum-square tolerance estimates.",
+    "icon": "ruler",
+    "tags": [
+      "engineering",
+      "education",
+      "visualization",
+      "export",
+      "offline"
+    ]
+  },
+  {
+    "name": "Greenhouse Shift 98",
+    "type": "game",
+    "date": "2026-12-24",
+    "url": "/games/greenhouse-shift/",
+    "description": "Keep a fictional greenhouse stable through seven changing weather days with limited water and energy.",
+    "icon": "sprout",
+    "tags": [
+      "simulation",
+      "management",
+      "strategy",
+      "offline"
+    ]
+  },
+  {
+    "name": "Badge Workshop 98",
+    "type": "app",
+    "date": "2026-12-24",
+    "url": "/apps/badge-workshop/",
+    "description": "Design a simple original badge with editable colors, typography and layout, then export PNG.",
+    "icon": "palette",
+    "tags": [
+      "creative",
+      "design",
+      "canvas",
+      "export",
+      "offline"
+    ]
+  },
+  {
+    "name": "Capsule Catch 98",
+    "type": "game",
+    "date": "2026-12-23",
+    "url": "/games/capsule-catch/",
+    "description": "Launch a training capsule into changing landing bays by adjusting its angle and speed.",
+    "icon": "target",
+    "tags": [
+      "physics",
+      "arcade",
+      "precision",
+      "offline"
+    ]
+  },
+  {
+    "name": "Contact Sheet 98",
+    "type": "app",
+    "date": "2026-12-23",
+    "url": "/apps/contact-sheet/",
+    "description": "Arrange local images into a captioned thumbnail sheet and export a PNG.",
+    "icon": "picture",
+    "tags": [
+      "media",
+      "image",
+      "layout",
+      "export",
+      "privacy"
+    ]
+  },
+  {
+    "name": "Market Stall 98",
+    "type": "game",
+    "date": "2026-12-22",
+    "url": "/games/market-stall/",
+    "description": "Run a small produce stall for eight market days, balancing stock, prices and spoilage.",
+    "icon": "cart",
+    "tags": [
+      "management",
+      "economy",
+      "simulation",
+      "offline"
+    ]
+  },
+  {
+    "name": "Agenda Blocks 98",
+    "type": "app",
+    "date": "2026-12-22",
+    "url": "/apps/agenda-blocks/",
+    "description": "Build a timeline from work blocks and breaks, see finish times and export a reusable agenda.",
+    "icon": "clock",
+    "tags": [
+      "productivity",
+      "planning",
+      "timeline",
+      "export",
+      "offline"
+    ]
+  },
+  {
     "name": "Magnet Salvage 98",
     "type": "game",
     "date": "2026-12-21",
